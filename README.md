@@ -11,6 +11,7 @@ SWORD STUDIO is a browser-based modular 3D character creation and animation work
 - Correct mesh/unique-geometry statistics, resource cleanup when replacing a model, and safer download URL handling.
 - Browser-local project save and portable `.sword.json` project manifests (model geometry remains a separate file and must be re-imported after opening a manifest).
 - Runtime morph-target editor for imported GLB/glTF characters: discovers real morphs, exposes filtered sliders, and persists their values in the project; available on desktop and through the mobile inspector drawer.
+- Appearance resource browser in Personalización and Vestuario: searchable source catalog for hair, beards, skin, eyes, tattoos, body hair, clothes, shoes and accessories, with license/source labels. External resources are research candidates and are not yet applied to the 3D model.
 - Static web app structure. No paid app builder or paid API is required.
 
 ## Important status
@@ -19,7 +20,7 @@ The production male and female anatomical base meshes are **not included yet**. 
 
 ## Appearance asset research
 
-The expanded asset research and acceptance rules are documented in [docs/APPEARANCE-ASSET-PLAN.md](docs/APPEARANCE-ASSET-PLAN.md). It covers hair, beards, wardrobe, accessories, skin materials, optional body hair for both body types, tattoo decals, licensing and fitting requirements. Research candidates are not represented as integrated assets.
+The expanded asset research and acceptance rules are documented in [docs/APPEARANCE-ASSET-PLAN.md](docs/APPEARANCE-ASSET-PLAN.md). It covers hair, beards, wardrobe, accessories, skin materials, optional body hair for both body types, tattoo decals, licensing and fitting requirements. The app now exposes a searchable resource catalog in Personalización and Vestuario. HumanForge is being evaluated as a reusable MIT/CC0 technical candidate, but its documentation does not establish complete genital anatomy, so it is not accepted as the final base or bundled into this project.
 
 ## Roadmap
 
