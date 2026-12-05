@@ -53,3 +53,23 @@ References:
 - https://github.com/kblood/CharacterCreator/blob/master/LICENSE-NOTES.md
 - https://github.com/kblood/CharacterCreator/blob/master/blender/build_base.py
 - https://github.com/makehumancommunity/makehuman/blob/master/LICENSE.md
+
+## Additional base-mesh candidates reviewed (2026-12-05)
+
+### Innerscene male and female rigged bases
+
+- Male base mesh: https://www.innerscene.com/tools/library/3d-parts/male-base-mesh-3d-person-rigged-a-pose-380e6d89
+- Female base mesh: https://www.innerscene.com/tools/library/3d-parts/female-base-mesh-3d-person-rigged-a-pose-dba97ed5
+- Both pages describe a CC0 GLB derived from MakeHuman CC0 assets, with a 163-bone rig and skin weights.
+- The public descriptions do not identify genital geometry, morph-target support, or the exact mesh topology. Because they are adapted from the standard MakeHuman base, and the official MakeHuman documentation treats genitalia as a separately added proxy/body part, these files do **not** pass the anatomy gate on documentation alone.
+- Decision: research candidates only. Do not import as the production male/female bases until the actual GLBs are visually and structurally inspected and their genital anatomy and topology are confirmed.
+
+### General 53-bone base
+
+- https://www.innerscene.com/tools/library/3d-parts/human-base-mesh-with-editable-53-bone-rig-8e7c8ab1
+- The page says the body is a repackaged MakeHuman/MPFB CC0 base with deletion masks removed. It does not establish genitalia, morph targets, or a separate male/female pair.
+- Decision: not accepted as the production base.
+
+Evidence:
+- MakeHuman recommends a compatible proxy/topology for genitalia to avoid seams: https://makehumancommunity.org/assets/creatingassets/faq/how_can_i_create_extra_bodyparts.html
+- Innerscene library terms: https://www.innerscene.com/tools/library/terms
