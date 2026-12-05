@@ -1,5 +1,6 @@
 import { ProjectStore } from './project-store.js';
 import { CharacterEditor } from './character-editor.js';
+import { renderAppearanceCatalog } from './appearance-library.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
@@ -31,7 +32,12 @@ document.querySelector('#homeView').onclick=()=>{camera.position.set(4.2,2.7,5.2
 document.querySelector('#fullscreenBtn').onclick=()=>{if(!document.fullscreenElement)host.requestFullscreen?.();else document.exitFullscreen?.()};
 document.querySelector('#collapsePanel').onclick=()=>document.querySelector('#assetPanel').classList.toggle('collapsed');document.querySelector('#collapseInspector').onclick=()=>document.querySelector('#inspector').classList.toggle('collapsed');
 document.querySelector('#menuToggle').onclick=()=>document.querySelector('#assetPanel').classList.toggle('mobile-open');\ndocument.querySelector('#toggleInspectorMobile').onclick=()=>document.querySelector('#inspector').classList.toggle('mobile-open');
-document.querySelectorAll('.module').forEach(b=>b.onclick=()=>{document.querySelectorAll('.module').forEach(x=>x.classList.toggle('active',x===b));document.querySelector('#panelTitle').textContent=b.dataset.title;say('Módulo seleccionado: '+b.dataset.title)});
+const catalogHost=document.querySelector('#appearanceCatalog'),emptyLibrary=document.querySelector('#emptyLibrary'),assetSearch=document.querySelector('#assetSearch');
+let catalogMode='all';
+function showCatalog(mode){catalogMode=mode;catalogHost.hidden=false;emptyLibrary.hidden=true;renderAppearanceCatalog(catalogHost,assetSearch.value,mode);}
+function hideCatalog(){catalogHost.hidden=true;emptyLibrary.hidden=false;}
+document.querySelectorAll('.module').forEach(b=>b.onclick=()=>{document.querySelectorAll('.module').forEach(x=>x.classList.toggle('active',x===b));document.querySelector('#panelTitle').textContent=b.dataset.title;if(b.dataset.title==='Personalización')showCatalog('personal');else if(b.dataset.title==='Vestuario')showCatalog('wardrobe');else if(b.dataset.title==='Personajes'){hideCatalog();}else{hideCatalog();}say('Módulo seleccionado: '+b.dataset.title)});
+assetSearch.addEventListener('input',()=>{if(!catalogHost.hidden)renderAppearanceCatalog(catalogHost,assetSearch.value,catalogMode)});
 document.querySelectorAll('.view-tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.view-tab').forEach(x=>x.classList.toggle('active',x===b));const v=b.dataset.view;if(v==='front')camera.position.set(0,1,8);else if(v==='side')camera.position.set(8,1,0);else camera.position.set(4.2,2.7,5.2);controls.update()});
 document.querySelector('#undoBtn').onclick=()=>say('El historial de deshacer se integrará con las herramientas de edición.');document.querySelector('#redoBtn').onclick=()=>say('El historial de cambios de personaje llegará con el editor de anatomía.');
 function loop(){requestAnimationFrame(loop);controls.update();renderer.render(scene,camera)}loop();stats();
