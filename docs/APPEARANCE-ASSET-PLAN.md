@@ -78,6 +78,34 @@ Planned implementation: a tattoo/decal layer that can place, rotate, scale, reco
 
 Use physically based skin materials with separate albedo, normal and roughness maps where available. Avoid stretching a single low-resolution image across the body. Tattoos and body hair must be separate optional layers so skin tone/material changes do not erase them.
 
+
+## Additional candidate: HumanForge
+
+Repository: https://github.com/abdulrehman043/humanforge
+Published package: https://www.jsdelivr.com/package/npm/humanforge
+
+The inspected repository documents a browser-ready MakeHuman/MPFB2 3D human system with:
+- 19 hairstyles, 28 outfits and 6 shoe styles in its 3D editor.
+- 20 skin textures, 9 eye colors, 12 eyebrow styles and 4 eyelash styles.
+- 11 macro and 57 detail morph controls, ARKit expression blendshapes and a Mixamo rig.
+- CC0 human assets (base, targets, rig, weights, skins, hair and clothes); MIT application code.
+- On-demand asset loading and 512 px / 1k / 2k texture tiers.
+
+The inspected source confirms that its base is the MakeHuman/MPFB2 body mesh with gender morph targets. Its README, runtime and slider files do not document complete external male/female genital geometry or a genital proxy. Therefore it is a strong candidate for the shared character runtime, wardrobe, hair, skin and rig pipeline, but **it does not pass SWORD STUDIO's complete-anatomy acceptance gate yet**. Do not replace our final male/female bases with it until genital geometry, topology and deformation are visually verified and solved.
+
+The repository also documents that its 3D wardrobe currently uses one outfit slot, rather than independent tops, bottoms and layered garments. SWORD STUDIO should retain its more ambitious modular wardrobe design rather than inherit this limitation.
+
+### Integration approach
+
+1. Evaluate HumanForge's MIT runtime and CC0 asset package as a reusable technical foundation; preserve its license notices and per-item provenance.
+2. Keep SWORD STUDIO's own UI, project format and modular wardrobe architecture.
+3. Inspect the actual base mesh and proxy topology before approving it for either production body.
+4. Test hair, clothing, shoes, rig and morphs at low, medium and high quality levels.
+5. Keep body hair and tattoos as separate optional UV-following layers, not baked into the skin texture.
+6. Only publish resources in our in-app catalog as integrated after the actual files are hosted and loaded successfully.
+
+HumanForge is an external candidate, not a dependency or asset currently bundled into SWORD STUDIO.
+
 ## Current status
 
 This document is a research and acceptance plan, not a claim that these assets have already been downloaded, converted, integrated or visually tested. The existing runtime morph editor still only edits morph targets present in an imported model. Wardrobe fitting, grooming, body hair, tattoo decals and the complete final male/female bases remain unimplemented.
