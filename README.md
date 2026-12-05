@@ -9,12 +9,12 @@ SWORD STUDIO is a browser-based modular 3D character creation and animation work
 - Local import of GLB, glTF and OBJ files.
 - GLB export of an imported scene model.
 - Correct mesh/unique-geometry statistics, resource cleanup when replacing a model, and safer download URL handling.
-- Browser-local project save and portable `.sword.json` project manifests (model geometry remains a separate file and must be re-imported after opening a manifest).
+- Browser-local project save and portable `.sword.json` project manifests (model geometry remains a separate file and must be re-imported after opening a manifest).\n- Runtime morph-target editor for imported GLB/glTF characters: discovers real morphs, exposes filtered sliders, and persists their values in the project; available on desktop and through the mobile inspector drawer.
 - Static web app structure. No paid app builder or paid API is required.
 
 ## Important status
 
-The production male and female anatomical base meshes are **not included yet**. The empty scene is intentional. No rough procedural mannequin is being presented as a finished human model. The next milestone is to source or create complete, high-quality base meshes, verify topology and licensing, then integrate them into the shared character system.
+The production male and female anatomical base meshes are **not included yet**. The morph editor works only when an imported model actually contains morph targets; it does not create missing anatomy or synthesize body sliders. The empty scene is intentional. No rough procedural mannequin is being presented as a finished human model. The next milestone is to source or create complete, high-quality base meshes, verify topology and licensing, then integrate them into the shared character system.
 
 ## Roadmap
 
