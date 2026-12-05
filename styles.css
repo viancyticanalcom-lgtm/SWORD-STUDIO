@@ -27,3 +27,24 @@
 .starter-card:focus-visible,.top-btn:focus-visible,.module:focus-visible,.tool-btn:focus-visible{outline:2px solid #aab8c0;outline-offset:2px}
 .starter-copy{display:block;min-width:0}
 .icon-btn:disabled{opacity:.3;cursor:not-allowed}
+
+
+.human-editor-section{max-height:66%;overflow:auto;border-bottom:1px solid var(--line);padding-bottom:12px}
+.human-field-label{display:block;margin:11px 0 5px;color:#98a4aa;font-size:9px;letter-spacing:.5px;text-transform:uppercase}
+.human-select{width:100%;height:32px;padding:0 8px;background:#141719;border:1px solid #384147;color:#e3e8ea;font:11px var(--font);border-radius:3px}
+.human-select:disabled{opacity:.45}
+.human-section-note{font-size:10px;color:#839098;margin:10px 0 7px}
+.human-control{padding:10px 0;border-top:1px solid #2a3034}
+.human-control-head{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#d4dade;font-size:10px;margin-bottom:8px}
+.human-control-head output{font-size:9px;color:#91a0a7;font-variant-numeric:tabular-nums}
+.human-range{width:100%;height:18px;accent-color:#b7c2c8}
+.human-choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-height:260px;overflow:auto;padding:2px}
+.human-choice{min-width:0;min-height:78px;padding:5px;background:#1b2023;border:1px solid #343d42;color:#aeb9be;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font:9px var(--font);cursor:pointer;border-radius:3px}
+.human-choice img{width:100%;height:56px;object-fit:contain;background:#15191b}
+.human-choice span:last-child{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.human-choice.selected,.human-swatch.selected{border-color:#bdc8ce;box-shadow:0 0 0 1px #87969e}
+.human-swatches{display:flex;flex-wrap:wrap;gap:7px;padding:2px}
+.human-swatch{width:22px;height:22px;border-radius:50%;border:2px solid #414b51;cursor:pointer}
+.human-choice-swatch{width:24px;height:24px;border-radius:50%;border:1px solid #68747a;display:block}
+.human-choice:focus-visible,.human-swatch:focus-visible{outline:2px solid #b7c2c8;outline-offset:2px}
+@media(max-width:650px){.human-editor-section{max-height:none}.human-choice-grid{max-height:220px}}
