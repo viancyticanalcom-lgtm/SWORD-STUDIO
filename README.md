@@ -6,13 +6,14 @@ SWORD STUDIO is a browser-based modular 3D character creation and animation work
 
 - Responsive graphite interface with main module navigation.
 - Three.js real-time viewport with orbit, pan, zoom, lighting, grid and camera presets.
-- Local import of GLB, glTF and OBJ files.
+- Local import of GLB and OBJ, plus glTF with its companion `.bin` and texture files selected together.
 - GLB export of an imported scene model.
 - Correct mesh/unique-geometry statistics, resource cleanup when replacing a model, and safer download URL handling.
 - Browser-local project save and portable `.sword.json` project manifests (model geometry remains a separate file and must be re-imported after opening a manifest).
 - Runtime morph-target editor for imported GLB/glTF characters: discovers real morphs, exposes filtered sliders, and persists their values in the project; available on desktop and through the mobile inspector drawer.
 - Appearance resource browser in Personalización and Vestuario: searchable source catalog for hair, beards, skin, eyes, tattoos, body hair, clothes, shoes and accessories, with license/source labels. External resources are research candidates and are not yet applied to the 3D model.
 - Static web app structure. No paid app builder or paid API is required.
+- GitHub Actions validation for JavaScript syntax and HTML selector/local-module consistency.
 
 ## Important status
 
@@ -34,7 +35,7 @@ The expanded asset research and acceptance rules are documented in [docs/APPEARA
 
 ## Run
 
-Serve the repository root as a static website, or enable GitHub Pages. A deployment workflow is included at .github/workflows/pages.yml. For the first publication, open Settings → Pages in the repository and choose GitHub Actions as the build and deployment source. A modern browser with WebGL and ES module support is required. Three.js modules are loaded from jsDelivr, so an internet connection is needed on first load.
+Serve the repository root as a static website, or enable GitHub Pages. A deployment workflow is included at .github/workflows/pages.yml. For the first publication, open Settings → Pages in the repository and choose GitHub Actions as the build and deployment source. The workflow cannot enable Pages itself with the current GitHub App permissions. A modern browser with WebGL and ES module support is required. Three.js modules are loaded from jsDelivr, so an internet connection is needed on first load.
 
 ## Formats
 
