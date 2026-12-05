@@ -21,7 +21,7 @@ SWORD STUDIO is a browser-based modular 3D character creation and animation work
 
 ## Important status
 
-A complete final male/female anatomical solution is not included yet; the current HumanForge body uses its gender morph system and serves as the working base. The HumanForge runtime, shape data, skeleton and fitting-aware appearance proxies are wired to a new SWORD character editor. The editor's controls and asset-loading flow are implemented in source, but the browser runtime, CDN module transformation and final visual fit have not yet been verified in a live browser. Do not treat a successful source check as visual QA.
+A complete final male/female anatomical solution is not included yet; the current HumanForge body uses its gender morph system and serves as the working base. The HumanForge runtime, shape data, skeleton and fitting-aware appearance proxies are wired to a new SWORD character editor. The editor's controls and asset-loading flow are implemented in source, but the browser runtime, CDN module transformation and final visual fit have not yet been verified in a live browser. Current HumanForge wardrobe controls expose one main outfit plus shoes and headwear; separate tops, bottoms and layered garment slots still need development. Facial hair, body hair and tattoos are also not yet integrated. Do not treat a successful source check as visual QA.
 
 ## Appearance asset research
 
