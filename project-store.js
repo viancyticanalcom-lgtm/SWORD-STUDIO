@@ -7,7 +7,8 @@ function createEmptyProject() {
     name: 'Proyecto sin título',
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
-    characters: [],\n    character: { morphs: {} },
+    characters: [],
+    character: { morphs: {} },
     scene: { asset: null, camera: { position: [4.2, 2.7, 5.2], target: [0, 1, 0] } },
     notes: []
   };
@@ -23,7 +24,12 @@ export class ProjectStore {
     return structuredClone(this.project);
   }
 
-  setCharacterState(morphs) {\n    this.project.character = { ...(this.project.character || {}), morphs: { ...morphs } };\n    this.touch();\n  }\n\n  setSceneAsset(file) {
+  setCharacterState(morphs) {
+    this.project.character = { ...(this.project.character || {}), morphs: { ...morphs } };
+    this.touch();
+  }
+
+  setSceneAsset(file) {
     this.project.scene.asset = file ? {
       name: file.name,
       format: file.format,
