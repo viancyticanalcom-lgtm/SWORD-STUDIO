@@ -25,7 +25,7 @@ The production male and female anatomical base meshes are **not included yet**. 
 
 ## Run
 
-Serve the repository root as a static website, or enable GitHub Pages. A modern browser with WebGL and ES module support is required. Three.js modules are loaded from jsDelivr, so an internet connection is needed on first load.
+Serve the repository root as a static website, or enable GitHub Pages. A deployment workflow is included at .github/workflows/pages.yml. For the first publication, open Settings → Pages in the repository and choose GitHub Actions as the build and deployment source. A modern browser with WebGL and ES module support is required. Three.js modules are loaded from jsDelivr, so an internet connection is needed on first load.
 
 ## Formats
 
