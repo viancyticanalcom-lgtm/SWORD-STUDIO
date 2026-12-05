@@ -105,3 +105,19 @@ Decision: advance both to the next inspection stage, but do not bundle or integr
 Sources:
 - https://commons.wikimedia.org/wiki/File:We_Are_Beautiful_%E2%80%93_148876-PSNN-1_%E2%80%93_surface.stl
 - https://commons.wikimedia.org/wiki/File:We_Are_Beautiful_%E2%80%93_865997-VSNN-1_%E2%80%93_surface.stl
+
+
+## Updated project decision (user-approved priority change, 2026-12-05)
+
+Do not let the unresolved genital-proxy search block the broader character system. Preserve and evaluate usable CC0 resources even if the first working body base is anatomically incomplete. The genital donor meshes remain optional follow-up work, not a prerequisite for importing the rest of the body, morph, skin, hair, clothing, footwear and accessory resources.
+
+HumanForge is now promoted from research-only to the **preferred integration candidate for the first working 3D character pipeline**, subject to practical integration checks. Its published asset license record identifies its human assets as CC0 1.0 and its SDK source as MIT. Its current 3D human manifest includes a shared morphable body mesh with male/female shape targets, rig/weights, skin options, eyes, brows, lashes, hair and garment proxies. The base is anatomically neutral, so it is an interim character foundation, not a claim that the final complete male/female anatomy has been solved.
+
+Implementation rule from this point:
+1. Preserve and integrate the usable HumanForge 3D resource library in stages, beginning with its shared body, skin/materials, face details and hair.
+2. Add its outfit, shoes and headwear resources after confirming loading and fit. Keep SWORD STUDIO's longer-term layered wardrobe design.
+3. Do not discard usable CC0 assets just because one optional body component is incomplete.
+4. Keep genital donor meshes and topology work as a separate enhancement milestone.
+5. Do not claim any HumanForge asset is already integrated until the files are actually hosted and loaded by SWORD STUDIO.
+
+The separate Forge2D cartoon/fashion avatar module is not a substitute for the 3D pipeline and is not being adopted as the main character system.
