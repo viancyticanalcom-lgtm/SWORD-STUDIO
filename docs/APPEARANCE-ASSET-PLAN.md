@@ -118,6 +118,17 @@ However, its README explicitly says its generated bodies are anatomically neutra
 
 **Decision:** research reference only. Do not bundle its body as a final base or add its generator as a dependency. The useful ideas are selective morph-target packing, fitted proxy garments, and automated skin-weight transfer. SWORD STUDIO still needs its own approved complete male/female anatomy solution. No 3d-gen-TU files or assets are currently integrated.
 
+
+
+## New anatomical donor source: We Are Beautiful
+
+A male and female CC0 1.0 genital surface-mesh candidate pair has been identified on Wikimedia Commons. They are independent donor meshes, not fitted body proxies, and have not yet passed geometry or runtime inspection. Do not list them as available in the app's appearance catalog or claim that genital anatomy is integrated.
+
+- Male: https://commons.wikimedia.org/wiki/File:We_Are_Beautiful_%E2%80%93_148876-PSNN-1_%E2%80%93_surface.stl
+- Female: https://commons.wikimedia.org/wiki/File:We_Are_Beautiful_%E2%80%93_865997-VSNN-1_%E2%80%93_surface.stl
+
+Their next stage is mesh validation, topology-aware fitting to the pelvis, skin-weight transfer, pose deformation tests and low-poly GLB export. See docs/GENITAL-PROXY-CANDIDATES.md for the full acceptance checklist.
+
 ## Current status
 
 This document is a research and acceptance plan, not a claim that these assets have already been downloaded, converted, integrated or visually tested. The existing runtime morph editor still only edits morph targets present in an imported model. Wardrobe fitting, grooming, body hair, tattoo decals and the complete final male/female bases remain unimplemented.
