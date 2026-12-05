@@ -60,7 +60,7 @@ export class ProjectStore {
       if (!raw) return false;
       const data = JSON.parse(raw);
       if (data?.schema !== 'sword-studio-project' || data.schemaVersion !== 1) return false;
-      this.project = { ...createEmptyProject(), ...data };
+      this.project = { ...createEmptyProject(), ...data, character: { morphs: {}, ...(data.character || {}) }, scene: { ...createEmptyProject().scene, ...(data.scene || {}) } };
       return true;
     } catch (error) {
       console.error('Project restore failed:', error);
@@ -85,7 +85,9 @@ export class ProjectStore {
     const link = document.createElement('a');
     link.href = url;
     link.download = 'sword-studio-project.sword.json';
+    document.body.append(link);
     link.click();
-    URL.revokeObjectURL(url);
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 }
