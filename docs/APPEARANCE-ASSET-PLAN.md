@@ -106,6 +106,18 @@ The repository also documents that its 3D wardrobe currently uses one outfit slo
 
 HumanForge is an external candidate, not a dependency or asset currently bundled into SWORD STUDIO.
 
+
+
+## Additional candidate reviewed: 3d-gen-TU
+
+Repository: https://github.com/gustavtk/3d-gen-TU
+
+The project documents 935 morph targets, 219 detail controls, 10 hairstyles, 12 outfits, 6 shoes and a 65-bone game rig, with CC0 MakeHuman-derived character assets and MIT application code. Its proxy-fitting and morph-target packing approach is technically relevant to SWORD STUDIO.
+
+However, its README explicitly says its generated bodies are anatomically neutral and have no genital geometry. Its build script also skips genital/penis/bulge/testicle targets. Its full asset setup downloads about 420 MB and produces about 85 MB of browser assets, which is not suitable for wholesale delivery to our mobile-data target.
+
+**Decision:** research reference only. Do not bundle its body as a final base or add its generator as a dependency. The useful ideas are selective morph-target packing, fitted proxy garments, and automated skin-weight transfer. SWORD STUDIO still needs its own approved complete male/female anatomy solution. No 3d-gen-TU files or assets are currently integrated.
+
 ## Current status
 
 This document is a research and acceptance plan, not a claim that these assets have already been downloaded, converted, integrated or visually tested. The existing runtime morph editor still only edits morph targets present in an imported model. Wardrobe fitting, grooming, body hair, tattoo decals and the complete final male/female bases remain unimplemented.
