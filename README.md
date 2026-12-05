@@ -9,21 +9,27 @@ SWORD STUDIO is a browser-based modular 3D character creation and animation work
 - Local import of GLB, glTF and OBJ files.
 - GLB export of an imported scene model.
 - Correct mesh/unique-geometry statistics, resource cleanup when replacing a model, and safer download URL handling.
-- Browser-local project save and portable `.sword.json` project manifests (model geometry remains a separate file and must be re-imported after opening a manifest).\n- Runtime morph-target editor for imported GLB/glTF characters: discovers real morphs, exposes filtered sliders, and persists their values in the project; available on desktop and through the mobile inspector drawer.
+- Browser-local project save and portable `.sword.json` project manifests (model geometry remains a separate file and must be re-imported after opening a manifest).
+- Runtime morph-target editor for imported GLB/glTF characters: discovers real morphs, exposes filtered sliders, and persists their values in the project; available on desktop and through the mobile inspector drawer.
 - Static web app structure. No paid app builder or paid API is required.
 
 ## Important status
 
 The production male and female anatomical base meshes are **not included yet**. The morph editor works only when an imported model actually contains morph targets; it does not create missing anatomy or synthesize body sliders. The empty scene is intentional. No rough procedural mannequin is being presented as a finished human model. The next milestone is to source or create complete, high-quality base meshes, verify topology and licensing, then integrate them into the shared character system.
 
+## Appearance asset research
+
+The expanded asset research and acceptance rules are documented in [docs/APPEARANCE-ASSET-PLAN.md](docs/APPEARANCE-ASSET-PLAN.md). It covers hair, beards, wardrobe, accessories, skin materials, optional body hair for both body types, tattoo decals, licensing and fitting requirements. Research candidates are not represented as integrated assets.
+
 ## Roadmap
 
 1. Complete male and female base meshes with coherent anatomy and clean topology.
 2. Non-destructive body proportions, face controls and materials.
 3. Hair, clothing, footwear and accessory library with fit rules.
-4. Skeletons, skin weights, IK/FK and pose tools.
-5. Timeline, keyframes, motion library, cameras and cinematic scenes.
-6. Performance tiers and testing on lower-memory Android devices.
+4. Optional grooming layers: facial hair, body hair and UV-following tattoo decals.
+5. Skeletons, skin weights, IK/FK and pose tools.
+6. Timeline, keyframes, motion library, cameras and cinematic scenes.
+7. Performance tiers and testing on lower-memory Android devices.
 
 ## Run
 
