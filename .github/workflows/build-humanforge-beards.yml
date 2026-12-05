@@ -1,0 +1,81 @@
+name: Build CC0 facial-hair proxies
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-humanforge-beards.yml'
+      - 'tools/prepare-humanforge-beards.mjs'
+      - 'tools/extract-facehair-overlay.mjs'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout SWORD STUDIO
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Checkout pinned HumanForge builder
+        run: |
+          git clone --filter=blob:none https://github.com/abdulrehman043/humanforge.git /tmp/humanforge
+          git -C /tmp/humanforge checkout b629cbc9106f0565c909c4fa15cd91e5c98b38cf
+
+      - name: Prepare MakeHuman source data
+        run: |
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/makehumancommunity/mpfb2.git /tmp/mpfb2
+          git -C /tmp/mpfb2 sparse-checkout set src/mpfb/data
+
+      - name: Download CC0 source packs
+        run: |
+          curl --retry 4 --retry-all-errors --fail --location \
+            https://files2.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip \
+            --output /tmp/makehuman_system_assets_cc0.zip
+          curl --retry 4 --retry-all-errors --fail --location \
+            https://files2.makehumancommunity.org/asset_packs/bodyparts05/bodyparts05_cc0.zip \
+            --output /tmp/bodyparts05_cc0.zip
+          mkdir -p /tmp/mh_assets /tmp/bodyparts05
+          unzip -q /tmp/makehuman_system_assets_cc0.zip -d /tmp/mh_assets
+          unzip -q /tmp/bodyparts05_cc0.zip -d /tmp/bodyparts05
+          echo "Bodyparts pack contents:"
+          find /tmp/bodyparts05 -maxdepth 3 -type d | head -30
+
+      - name: Register five CC0 beard and moustache assets
+        run: node tools/prepare-humanforge-beards.mjs /tmp/humanforge
+
+      - name: Install HumanForge build dependencies
+        working-directory: /tmp/humanforge
+        run: npm ci
+
+      - name: Build fitting-aware beard proxies
+        working-directory: /tmp/humanforge
+        run: |
+          PACK_ROOT="$(dirname "$(find /tmp/bodyparts05 -type d -name clothes -print -quit)")"
+          if [ -z "$PACK_ROOT" ] || [ ! -d "$PACK_ROOT/clothes" ]; then
+            echo "Could not locate the bodyparts05/clothes asset directory."
+            exit 1
+          fi
+          npm run build:human -- /tmp/mpfb2/src/mpfb/data /tmp/mh_assets /tmp/humanforge/assets/human --extra "$PACK_ROOT"
+
+      - name: Extract only the facial-hair assets
+        run: node tools/extract-facehair-overlay.mjs /tmp/humanforge/assets/human assets/facehair
+
+      - name: Commit the compact CC0 overlay
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/facehair
+          if git diff --cached --quiet; then
+            echo "No facial-hair asset changes to commit."
+          else
+            git commit -m "Add CC0 beard and moustache proxy assets"
+            git push
+          fi
