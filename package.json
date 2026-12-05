@@ -4,6 +4,6 @@
   "version": "0.2.0",
   "type": "module",
   "scripts": {
-    "check": "node --check app.js && node --check project-store.js && node --check character-editor.js && node --check appearance-library.js"
+    "check": "node --check app.js && node --check human-base.js && node --check project-store.js && node --check character-editor.js && node --check appearance-library.js && node tools/check-ui.mjs"
   }
 }
