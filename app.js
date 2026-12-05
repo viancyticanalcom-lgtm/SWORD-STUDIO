@@ -21,13 +21,45 @@ function stats(){let meshes=0;const geometries=new Set();if(model)model.traverse
 function fit(root){const b=new THREE.Box3().setFromObject(root),s=b.getSize(new THREE.Vector3()),c=b.getCenter(new THREE.Vector3()),d=Math.max(s.x,s.y,s.z);controls.target.copy(c);camera.position.copy(c).add(new THREE.Vector3(d*1.5,d*.85,d*1.8));camera.near=Math.max(d/1000,.001);camera.far=d*100;camera.updateProjectionMatrix();controls.update()}
 function disposeModel(root){root.traverse(o=>{if(o.geometry)o.geometry.dispose();const mats=Array.isArray(o.material)?o.material:[o.material];for(const mat of mats){if(!mat)continue;for(const value of Object.values(mat)){if(value?.isTexture)value.dispose()}mat.dispose()}})}
 function add(root,name,file){if(model){scene.remove(model);disposeModel(model)}model=root;model.name=name;scene.add(model);characterEditor.attach(model,projectStore.project.character?.morphs||{});fit(model);projectStore.setSceneAsset({name:file?.name||name,format:file?.name?.split('.').pop()?.toLowerCase()||'unknown',size:file?.size||0});stats();say('Modelo cargado en la escena.');}
-async function importFile(file){const ext=file.name.split('.').pop().toLowerCase(),url=URL.createObjectURL(file);try{let obj;if(ext==='glb'||ext==='gltf'){const g=await new GLTFLoader().loadAsync(url);obj=g.scene}else if(ext==='obj'){obj=await new OBJLoader().loadAsync(url)}else{say('Formato no compatible. Usa GLB, glTF u OBJ.');return}add(obj,file.name.replace(/\.[^.]+$/,''),file)}catch(e){console.error(e);say('No se pudo abrir el modelo.')}finally{URL.revokeObjectURL(url)}}
+async function importFiles(selection){
+  const files=[...selection];
+  const main=files.find(file=>/\\.(glb|gltf|obj)$/i.test(file.name));
+  if(!main){say('Selecciona un archivo GLB, glTF u OBJ.');return}
+  const ext=main.name.split('.').pop().toLowerCase(),urls=[];
+  try{
+    let obj;
+    if(ext==='glb'){
+      const url=URL.createObjectURL(main);urls.push(url);
+      obj=(await new GLTFLoader().loadAsync(url)).scene;
+    }else if(ext==='obj'){
+      const url=URL.createObjectURL(main);urls.push(url);
+      obj=await new OBJLoader().loadAsync(url);
+    }else{
+      const documentData=JSON.parse(await main.text());
+      const byName=new Map(files.filter(file=>file!==main).map(file=>[decodeURIComponent(file.name).toLowerCase(),file]));
+      let missing=[];
+      const replaceUri=uri=>{
+        if(!uri||uri.startsWith('data:')||/^(https?:|blob:)/i.test(uri))return uri;
+        const name=decodeURIComponent(uri.split(/[?#]/)[0].split('/').pop()).toLowerCase();
+        const companion=byName.get(name);
+        if(!companion){missing.push(name);return uri;}
+        const url=URL.createObjectURL(companion);urls.push(url);return url;
+      };
+      for(const item of documentData.buffers||[])if(item.uri)item.uri=replaceUri(item.uri);
+      for(const item of documentData.images||[])if(item.uri)item.uri=replaceUri(item.uri);
+      if(missing.length)throw new Error('Faltan archivos asociados al glTF: '+[...new Set(missing)].join(', ')+'. Selecciona el .gltf junto con sus archivos .bin y texturas.');
+      obj=await new Promise((resolve,reject)=>new GLTFLoader().parse(JSON.stringify(documentData),'',gltf=>resolve(gltf.scene),reject));
+    }
+    add(obj,main.name.replace(/\\.[^.]+$/,''),main);
+  }catch(error){console.error(error);say(error.message||'No se pudo abrir el modelo.');}
+  finally{for(const url of urls)URL.revokeObjectURL(url);}
+}
 document.querySelector('#importBtn').onclick=()=>document.querySelector('#fileInput').click();
 document.querySelector('#createCharacterBtn').onclick=()=>{say('Las bases humanas completas aún se están integrando. Puedes importar un modelo 3D para usar el visor y sus morph targets.');document.querySelector('#fileInput').click();};
 document.querySelector('#saveProjectBtn').onclick=()=>{if(projectStore.saveLocal())say('Proyecto guardado en este navegador.');else say('No se pudo guardar. Comprueba el almacenamiento disponible.');};
 document.querySelector('#openProjectBtn').onclick=()=>document.querySelector('#projectInput').click();
 document.querySelector('#downloadProjectBtn').onclick=()=>{projectStore.download();say('Archivo de proyecto descargado. Los modelos 3D se conservan como archivos externos.');};
-document.querySelector('#projectInput').onchange=async e=>{const file=e.target.files?.[0];if(!file)return;try{const data=JSON.parse(await file.text());projectStore.importDocument(data);say('Proyecto abierto. Vuelve a importar su modelo 3D para cargar la geometría.');}catch(err){say(err.message||'No se pudo abrir el proyecto.');}e.target.value='';};document.querySelector('#fileInput').onchange=e=>{if(e.target.files[0])importFile(e.target.files[0]);e.target.value=''};
+document.querySelector('#projectInput').onchange=async e=>{const file=e.target.files?.[0];if(!file)return;try{const data=JSON.parse(await file.text());projectStore.importDocument(data);say('Proyecto abierto. Vuelve a importar su modelo 3D para cargar la geometría.');}catch(err){say(err.message||'No se pudo abrir el proyecto.');}e.target.value='';};document.querySelector('#fileInput').onchange=e=>{if(e.target.files.length)importFiles(e.target.files);e.target.value=''};
 document.querySelector('#exportBtn').onclick=()=>{if(!model){say('No hay ningún modelo para exportar.');return}new GLTFExporter().parse(model,result=>{const blob=new Blob([result],{type:'model/gltf-binary'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='sword-studio-model.glb';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);say('Exportación GLB iniciada.')},e=>{console.error(e);say('Error al exportar.')},{binary:true})};
 document.querySelector('#gridToggle').onclick=e=>{grid.visible=!grid.visible;axes.visible=grid.visible;e.currentTarget.classList.toggle('active',grid.visible)};
 document.querySelector('#homeView').onclick=()=>{camera.position.set(4.2,2.7,5.2);controls.target.set(0,1,0);controls.update()};
