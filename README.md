@@ -17,11 +17,11 @@ SWORD STUDIO is a browser-based modular 3D character creation and animation work
 
 ## Important status
 
-The production male and female anatomical base meshes are **not included yet**. The morph editor works only when an imported model actually contains morph targets; it does not create missing anatomy or synthesize body sliders. The empty scene is intentional. No rough procedural mannequin is being presented as a finished human model. The next milestone is to source or create complete, high-quality base meshes, verify topology and licensing, then integrate them into the shared character system.
+A complete final male/female anatomical solution is not included yet. However, the project will not wait for that one component: HumanForge's MIT runtime and CC0 3D human asset library are now the preferred candidate for the first working character pipeline. Its shared morphable base is anatomically neutral, so it can serve as an interim foundation while the optional genital proxy and final anatomy are developed separately. The next milestone is to integrate and test the shared body, morphs, skin, hair and wardrobe assets in stages. The current imported-model morph editor remains separate and only edits morphs already present on imported models.
 
 ## Appearance asset research
 
-The expanded asset research and acceptance rules are documented in [docs/APPEARANCE-ASSET-PLAN.md](docs/APPEARANCE-ASSET-PLAN.md). It covers hair, beards, wardrobe, accessories, skin materials, optional body hair for both body types, tattoo decals, licensing and fitting requirements. The app now exposes a searchable resource catalog in Personalización and Vestuario. HumanForge is being evaluated as a reusable MIT/CC0 technical candidate, but its documentation does not establish complete genital anatomy, so it is not accepted as the final base or bundled into this project.
+The expanded asset research and acceptance rules are documented in [docs/APPEARANCE-ASSET-PLAN.md](docs/APPEARANCE-ASSET-PLAN.md). It covers hair, beards, wardrobe, accessories, skin materials, optional body hair for both body types, tattoo decals, licensing and fitting requirements. The app now exposes a searchable resource catalog in Personalización and Vestuario. HumanForge is the preferred integration candidate for the first working 3D character pipeline: its SDK code is MIT and its human asset package is declared CC0. Its base is anatomically neutral, so it is an interim foundation while the optional complete-anatomy enhancement remains separate. No HumanForge assets are yet bundled or loaded by this project.
 
 ## Roadmap
 
