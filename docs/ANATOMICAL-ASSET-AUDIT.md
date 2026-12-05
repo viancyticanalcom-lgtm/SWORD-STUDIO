@@ -38,3 +38,18 @@ SWORD STUDIO will not ship the conflicting male proxies or the AGPL female proxy
 - MakeHuman official CC0 target example: https://github.com/makehumancommunity/makehuman/blob/master/makehuman/data/targets/genitals/penis-length-incr.target
 - Developer discussion on original genital proxy and asset metadata: https://github.com/makehumancommunity/mpfb2/issues/462
 
+
+## Additional candidate reviewed: CharacterCreator (2026-12-05)
+
+Repository: https://github.com/kblood/CharacterCreator
+
+- Its owner documents generated body, hair, clothing, morph-target and animation GLB outputs as CC0-1.0, while the generator source code is GPL-3.0-or-later. The output asset manifest lists 37 source assets, each marked CC0.
+- The body build script describes a 13,380-vertex body and a 53-bone game-engine rig. The viewer supports body/face morph targets, skin tinting and hair styles; the clothing catalog includes garments and generated underwear.
+- **Not accepted as the production anatomical base:** the reviewed build notes do not establish complete external male and female genital geometry. The body is based on the standard MakeHuman base mesh, whose official FAQ treats genitalia as separately added proxy/topology assets. It therefore does not satisfy SWORD STUDIO's complete-anatomy acceptance gate.
+- **Decision:** use as technical research only. Do not copy GPL generator code into the MIT application. A separately licensed CC0 output may be evaluated as a temporary integration candidate only after visual inspection and explicit confirmation that it meets the full anatomy requirement. No asset is bundled by this review.
+
+References:
+- https://github.com/kblood/CharacterCreator
+- https://github.com/kblood/CharacterCreator/blob/master/LICENSE-NOTES.md
+- https://github.com/kblood/CharacterCreator/blob/master/blender/build_base.py
+- https://github.com/makehumancommunity/makehuman/blob/master/LICENSE.md
