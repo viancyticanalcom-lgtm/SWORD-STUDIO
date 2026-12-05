@@ -8,6 +8,7 @@ SWORD STUDIO is a browser-based modular 3D character creation and animation work
 - Three.js real-time viewport with orbit, pan, zoom, lighting, grid and camera presets.
 - Local import of GLB, glTF and OBJ files.
 - GLB export of an imported scene model.
+- Correct mesh/unique-geometry statistics, resource cleanup when replacing a model, and safer download URL handling.
 - Browser-local project save and portable `.sword.json` project manifests (model geometry remains a separate file and must be re-imported after opening a manifest).
 - Static web app structure. No paid app builder or paid API is required.
 
