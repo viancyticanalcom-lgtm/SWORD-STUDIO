@@ -61,7 +61,7 @@ jobs:
 
       - name: Install HumanForge build dependencies
         working-directory: /tmp/humanforge
-        run: npm ci
+        run: npm ci --legacy-peer-deps
 
       - name: Build fitting-aware beard proxies
         working-directory: /tmp/humanforge
