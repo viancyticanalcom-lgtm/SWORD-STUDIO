@@ -36,12 +36,20 @@ jobs:
 
       - name: Download CC0 source packs
         run: |
-          curl --retry 4 --retry-all-errors --fail --location \
-            https://files2.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip \
-            --output /tmp/makehuman_system_assets_cc0.zip
-          curl --retry 4 --retry-all-errors --fail --location \
-            https://files2.makehumancommunity.org/asset_packs/bodyparts05/bodyparts05_cc0.zip \
-            --output /tmp/bodyparts05_cc0.zip
+          fetch_asset() {
+            local path="$1"
+            local output="$2"
+            for host in files.makehumancommunity.org files2.makehumancommunity.org; do
+              if curl --retry 2 --retry-all-errors --connect-timeout 15 --max-time 180 --fail --location \
+                "https://${host}/asset_packs/${path}" --output "${output}"; then
+                return 0
+              fi
+            done
+            echo "Could not download ${path} from either MakeHuman mirror."
+            return 1
+          }
+          fetch_asset makehuman_system_assets/makehuman_system_assets_cc0.zip /tmp/makehuman_system_assets_cc0.zip
+          fetch_asset bodyparts05/bodyparts05_cc0.zip /tmp/bodyparts05_cc0.zip
           mkdir -p /tmp/mh_assets /tmp/bodyparts05
           unzip -q /tmp/makehuman_system_assets_cc0.zip -d /tmp/mh_assets
           unzip -q /tmp/bodyparts05_cc0.zip -d /tmp/bodyparts05
