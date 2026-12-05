@@ -13,4 +13,4 @@ if (missing.length || missingImports.length) {
   if (missingImports.length) console.error('Missing local modules:', missingImports.join(', '));
   process.exit(1);
 }
-console.log(\`UI consistency check passed: \${selectors.length} selectors and \${imports.length} local imports resolved.\`);
+console.log('UI consistency check passed: ' + selectors.length + ' selectors and ' + imports.length + ' local imports resolved.');
