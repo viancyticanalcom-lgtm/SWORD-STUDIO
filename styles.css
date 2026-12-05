@@ -21,3 +21,9 @@
 .catalog-footnote{border-top:1px solid var(--line);padding-top:10px;margin:4px 0 12px}
 .catalog-empty{padding:20px 8px;text-align:center;color:#8b969d;font-size:10px}
 @media(max-width:650px){.appearance-catalog{padding-bottom:24px}.catalog-card{padding:9px}.catalog-card p{font-size:9px}}
+
+.starter-card{width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer;border-radius:3px}
+.starter-card:hover{border-color:#69767e;background:#252c30}
+.starter-card:focus-visible,.top-btn:focus-visible,.module:focus-visible,.tool-btn:focus-visible{outline:2px solid #aab8c0;outline-offset:2px}
+.starter-copy{display:block;min-width:0}
+.icon-btn:disabled{opacity:.3;cursor:not-allowed}
