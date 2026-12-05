@@ -1,1 +1,36 @@
-# SWORD-STUDIO
+# SWORD STUDIO
+
+SWORD STUDIO is a browser-based modular 3D character creation and animation workspace.
+
+## Current implementation
+
+- Responsive graphite interface with main module navigation.
+- Three.js real-time viewport with orbit, pan, zoom, lighting, grid and camera presets.
+- Local import of GLB, glTF and OBJ files.
+- GLB export of an imported scene model.
+- Static web app structure. No paid app builder or paid API is required.
+
+## Important status
+
+The production male and female anatomical base meshes are **not included yet**. The empty scene is intentional. No rough procedural mannequin is being presented as a finished human model. The next milestone is to source or create complete, high-quality base meshes, verify topology and licensing, then integrate them into the shared character system.
+
+## Roadmap
+
+1. Complete male and female base meshes with coherent anatomy and clean topology.
+2. Non-destructive body proportions, face controls and materials.
+3. Hair, clothing, footwear and accessory library with fit rules.
+4. Skeletons, skin weights, IK/FK and pose tools.
+5. Timeline, keyframes, motion library, cameras and cinematic scenes.
+6. Performance tiers and testing on lower-memory Android devices.
+
+## Run
+
+Serve the repository root as a static website, or enable GitHub Pages. A modern browser with WebGL and ES module support is required. Three.js modules are loaded from jsDelivr, so an internet connection is needed on first load.
+
+## Formats
+
+Import: GLB, glTF, OBJ. Export: GLB. FBX, native character editing, rigging and animation are not implemented yet.
+
+## License
+
+Application source: MIT. Third-party libraries retain their own licenses. Character assets will be separately documented before bundling.
