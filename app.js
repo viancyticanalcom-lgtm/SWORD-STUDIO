@@ -15,7 +15,7 @@ const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.se
 scene.add(new THREE.HemisphereLight(0xc9d5df,0x30343a,2));const key=new THREE.DirectionalLight(0xf2f5f7,2.5);key.position.set(4,7,5);scene.add(key);const fill=new THREE.DirectionalLight(0x8ca8bd,1);fill.position.set(-5,3,-4);scene.add(fill);
 const grid=new THREE.GridHelper(12,24,0x485158,0x30373c);scene.add(grid);const axes=new THREE.AxesHelper(.75);axes.position.y=.01;scene.add(axes);
 const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.07;controls.target.set(0,1,0);controls.maxPolarAngle=Math.PI*.495;
-let model=null,timer;const toast=document.querySelector('#toast');
+let model=null,timer,humanSession=null,humanSection='body';const toast=document.querySelector('#toast');
 function say(s){toast.textContent=s;toast.classList.add('show');clearTimeout(timer);timer=setTimeout(()=>toast.classList.remove('show'),2400)}
 function resize(){const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)}new ResizeObserver(resize).observe(host);resize();
 function stats(){let meshes=0;const geometries=new Set();if(model)model.traverse(o=>{if(o.isMesh){meshes++;if(o.geometry)geometries.add(o.geometry)}});document.querySelector('#objectCount').textContent=meshes;document.querySelector('#geometryCount').textContent=geometries.size;document.querySelector('#objectName').textContent=model?(model.name||'Modelo importado'):'Ninguno seleccionado';document.querySelector('#sceneStatus').textContent=model?'MODELO CARGADO':'ESCENA VACÍA';document.querySelector('#viewportHint').hidden=!!model}
@@ -51,12 +51,90 @@ async function importFiles(selection){
       if(missing.length)throw new Error('Faltan archivos asociados al glTF: '+[...new Set(missing)].join(', ')+'. Selecciona el .gltf junto con sus archivos .bin y texturas.');
       obj=await new Promise((resolve,reject)=>new GLTFLoader().parse(JSON.stringify(documentData),'',gltf=>resolve(gltf.scene),reject));
     }
+    humanSession=null;renderHumanEditor();
     add(obj,main.name.replace(/\\.[^.]+$/,''),main);
   }catch(error){console.error(error);say(error.message||'No se pudo abrir el modelo.');}
   finally{for(const url of urls)URL.revokeObjectURL(url);}
 }
+
+const humanEditorHost=document.querySelector('#humanEditorControls');
+const humanSectionSelect=document.querySelector('#humanSectionSelect');
+const humanGenderSelect=document.querySelector('#humanGenderSelect');
+const sectionNames={body:'Cuerpo',face:'Rostro',skin:'Piel',eyes:'Ojos',brows:'Cejas',nose:'Nariz',mouth:'Boca',ears:'Orejas',hair:'Cabello',outfit:'Ropa',shoes:'Calzado',hat:'Sombreros',headwear:'Accesorios'};
+function applyHumanControl(control,value){
+  if(!humanSession)return;
+  const next=control.apply(humanSession.getConfig(),value);
+  humanSession.setConfig(next).then(config=>{
+    projectStore.setHumanConfig(config);
+    if(control.kind!=='slider')renderHumanEditor();
+  }).catch(error=>{console.error(error);say('No se pudo aplicar ese ajuste.');});
+}
+function renderHumanEditor(){
+  if(!humanSession){
+    humanEditorHost.innerHTML='<p class="editor-empty-note">Crea una base humana para activar la personalización.</p>';
+    humanGenderSelect.disabled=true;humanSectionSelect.disabled=true;return;
+  }
+  const editor=humanSession.getEditor(),config=humanSession.getConfig();
+  humanGenderSelect.disabled=false;humanGenderSelect.value=config.gender>=.5?'male':'female';
+  humanSectionSelect.disabled=false;
+  const previous=humanSection;
+  humanSectionSelect.replaceChildren(...editor.sections.map(section=>{
+    const option=document.createElement('option');option.value=section.id;option.textContent=sectionNames[section.id]||section.label;return option;
+  }));
+  humanSection=editor.sections.some(section=>section.id===previous)?previous:editor.sections[0]?.id||'body';
+  humanSectionSelect.value=humanSection;
+  const section=editor.sections.find(item=>item.id===humanSection);
+  humanEditorHost.replaceChildren();
+  if(!section)return;
+  const intro=document.createElement('p');intro.className='human-section-note';intro.textContent=sectionNames[section.id]||section.label;humanEditorHost.append(intro);
+  for(const control of section.controls){
+    const group=document.createElement('div');group.className='human-control';
+    const label=document.createElement('div');label.className='human-control-head';
+    const title=document.createElement('span');title.textContent=control.label;label.append(title);
+    if(control.kind==='slider'){
+      const valueLabel=document.createElement('output');valueLabel.textContent=Number(control.value(config)).toFixed(2);label.append(valueLabel);group.append(label);
+      const input=document.createElement('input');input.type='range';input.className='human-range';input.min=control.min;input.max=control.max;input.step=control.step;input.value=control.value(config);
+      input.addEventListener('input',()=>{valueLabel.textContent=Number(input.value).toFixed(2);});
+      input.addEventListener('change',()=>applyHumanControl(control,Number(input.value)));
+      group.append(input);
+    }else if(control.kind==='color'){
+      group.append(label);
+      const grid=document.createElement('div');grid.className='human-swatches';
+      for(const color of control.colors){
+        const button=document.createElement('button');button.type='button';button.className='human-swatch'+(control.value(config)===color?' selected':'');button.style.background=color;button.title=color;button.setAttribute('aria-label',color);
+        button.addEventListener('click',()=>applyHumanControl(control,color));grid.append(button);
+      }
+      group.append(grid);
+    }else if(control.kind==='choice'){
+      group.append(label);
+      const grid=document.createElement('div');grid.className=control.display==='swatch'?'human-swatches':'human-choice-grid';
+      for(const option of control.options){
+        const button=document.createElement('button');button.type='button';button.className='human-choice'+(control.value(config)===option.id?' selected':'');button.title=option.label;
+        if(option.swatch){const swatch=document.createElement('span');swatch.className='human-choice-swatch';swatch.style.background=option.swatch;button.append(swatch);}
+        else if(option.preview){const image=document.createElement('img');image.src=option.preview;image.alt='';image.loading='lazy';button.append(image);}
+        const caption=document.createElement('span');caption.textContent=option.label;button.append(caption);
+        button.addEventListener('click',()=>applyHumanControl(control,option.id));grid.append(button);
+      }
+      group.append(grid);
+    }
+    humanEditorHost.append(group);
+  }
+}
+humanSectionSelect.addEventListener('change',()=>{humanSection=humanSectionSelect.value;renderHumanEditor();});
+humanGenderSelect.addEventListener('change',async()=>{
+  if(!humanSession)return;
+  humanGenderSelect.disabled=true;
+  try{
+    await humanSession.setGender(humanGenderSelect.value);
+    projectStore.setHumanConfig(humanSession.getConfig());
+    if(model)fit(model);
+    renderHumanEditor();say('Tipo de cuerpo actualizado.');
+  }catch(error){console.error(error);say(error.message||'No se pudo cambiar el tipo de cuerpo.');}
+  finally{humanGenderSelect.disabled=false;}
+});
+
 document.querySelector('#importBtn').onclick=()=>document.querySelector('#fileInput').click();
-document.querySelector('#createCharacterBtn').onclick=async()=>{const button=document.querySelector('#createCharacterBtn');button.disabled=true;button.classList.add('loading');say('Preparando la base humana 3D…');try{const {root,manifest}=await loadHumanBase(GLTFLoader);add(root,'HumanForge · Base humana CC0',{name:'HumanForge · body.glb.gz'});projectStore.setSceneAsset({name:'HumanForge · Base humana CC0',format:'glb.gz',size:0,source:'HumanForge / MakeHuman / MPFB2',license:'CC0-1.0',triangles:manifest.body?.triangles||0});say('Base humana cargada. La personalización avanzada se integra por etapas.');}catch(error){console.error(error);say(error.message||'No se pudo cargar la base humana.');}finally{button.disabled=false;button.classList.remove('loading');}};
+document.querySelector('#createCharacterBtn').onclick=async()=>{const button=document.querySelector('#createCharacterBtn');button.disabled=true;button.classList.add('loading');say('Preparando cuerpo, morphs y apariencia 3D…');try{const saved=projectStore.project.character?.humanConfig||null;const gender=saved?.gender>=.5?'male':'female';const session=await loadHumanBase({gender,config:saved});humanSession=null;add(session.root,'SWORD STUDIO · Personaje 3D',{name:'HumanForge CC0'});humanSession=session;projectStore.setHumanConfig(session.getConfig());projectStore.setSceneAsset({name:'HumanForge · Personaje 3D',format:'GLB runtime',size:0,source:'HumanForge / MakeHuman / MPFB2',license:'CC0-1.0',triangles:session.manifest.body?.triangles||0});renderHumanEditor();say('Personaje listo. Cuerpo, rostro, cabello y vestuario están conectados.');}catch(error){console.error(error);say(error.message||'No se pudo cargar el personaje.');}finally{button.disabled=false;button.classList.remove('loading');}};
 document.querySelector('#saveProjectBtn').onclick=()=>{if(projectStore.saveLocal())say('Proyecto guardado en este navegador.');else say('No se pudo guardar. Comprueba el almacenamiento disponible.');};
 document.querySelector('#openProjectBtn').onclick=()=>document.querySelector('#projectInput').click();
 document.querySelector('#downloadProjectBtn').onclick=()=>{projectStore.download();say('Archivo de proyecto descargado. Los modelos 3D se conservan como archivos externos.');};
