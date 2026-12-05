@@ -73,3 +73,19 @@ References:
 Evidence:
 - MakeHuman recommends a compatible proxy/topology for genitalia to avoid seams: https://makehumancommunity.org/assets/creatingassets/faq/how_can_i_create_extra_bodyparts.html
 - Innerscene library terms: https://www.innerscene.com/tools/library/terms
+
+
+## Additional generator reviewed: 3d-gen-TU (2026-12-05)
+
+Repository: https://github.com/gustavtk/3d-gen-TU
+
+- The project documents a MakeHuman-based CC0 human dataset, 935 morph targets, 219 detail controls, body proxies, 10 hairstyles, 12 outfits, 6 shoes and a 65-bone game rig. Its generator/application code is MIT; character assets are declared CC0 in its asset license record.
+- Its README explicitly states that generated bodies are anatomically neutral and contain **no genital geometry**. The asset build script also excludes genital, penis, bulge and testicle targets from the public slider set.
+- Its one-time asset setup downloads roughly 420 MB of source data and generates about 85 MB of browser assets. That is too heavy to adopt wholesale for SWORD STUDIO's mobile-data and low-end-phone target without a much smaller selective build.
+- **Decision:** not accepted as either final anatomical base or a drop-in application dependency. It is a useful technical reference for morph-target packing, proxy fitting, automatic skin weights, and the CC0 MakeHuman pipeline. Do not copy or bundle its output as a complete anatomical character. Any later reuse must preserve MIT code notices and the separate CC0 asset provenance.
+- No 3d-gen-TU files or assets have been added to SWORD STUDIO.
+
+References:
+- https://github.com/gustavtk/3d-gen-TU
+- https://github.com/gustavtk/3d-gen-TU/blob/main/scripts/build-assets.ts
+- https://github.com/gustavtk/3d-gen-TU/blob/main/scripts/ASSETS_LICENSE.txt
