@@ -89,3 +89,19 @@ References:
 - https://github.com/gustavtk/3d-gen-TU
 - https://github.com/gustavtk/3d-gen-TU/blob/main/scripts/build-assets.ts
 - https://github.com/gustavtk/3d-gen-TU/blob/main/scripts/ASSETS_LICENSE.txt
+
+
+## New anatomical donor candidates: We Are Beautiful (2026-12-05)
+
+Two independent genital surface meshes were found on Wikimedia Commons with CC0 1.0 metadata:
+
+- Male: 148876-PSNN-1 surface.stl, standing male, natural arrangement, average body type, 1.35 MB.
+- Female: 865997-VSNN-1 surface.stl, standing female, natural arrangement, average body type, 1.69 MB.
+
+The file pages identify the publisher as We Are Beautiful and state CC0 1.0. These are promising donor meshes, not MakeHuman-compatible proxies. Their actual STL geometry has not yet been downloaded or inspected, so topology, scan quality, watertightness, scale, attachment boundaries and rig compatibility remain unknown.
+
+Decision: advance both to the next inspection stage, but do not bundle or integrate them yet. They must be checked for mesh integrity, fitted to the body pelvis, joined without seams, weighted and deformation-tested. Full acceptance criteria are recorded in docs/GENITAL-PROXY-CANDIDATES.md.
+
+Sources:
+- https://commons.wikimedia.org/wiki/File:We_Are_Beautiful_%E2%80%93_148876-PSNN-1_%E2%80%93_surface.stl
+- https://commons.wikimedia.org/wiki/File:We_Are_Beautiful_%E2%80%93_865997-VSNN-1_%E2%80%93_surface.stl
