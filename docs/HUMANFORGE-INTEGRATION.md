@@ -35,6 +35,12 @@ The runtime decodes the compressed body/shape data in the browser. The HumanForg
 
 Mobile quality defaults are set to 512 px textures, anisotropy 1 and no normal maps to reduce GPU and memory pressure.
 
+## Next CC0 facial-hair candidate
+
+MakeHuman Community's `bodyparts05` pack is documented as a CC0 set of five beard/moustache assets: `culturalibre_faun_beard`, `grinsegold_beard_sigmund_wip`, `rehmanpolanski_beard_viking`, `rehmanpolanski_moustache_viking` and `wdg_scruffy_beard`. The pack documentation says these assets are treated as clothes in MPFB2, which matches HumanForge's proxy build path. This is a strong next integration candidate, but it has not yet been added to the generated HumanForge manifest or SWORD controls.
+
+Source: https://www.makehumancommunity.org/assets/assetpacks/bodyparts05.html
+
 ## Current limits
 
 - The current source editor offers one main outfit slot, plus shoes and headwear. Independent tops, bottoms and arbitrary clothing layers still need a separate SWORD wardrobe system.
