@@ -29,11 +29,19 @@ export class ProjectStore {
     this.touch();
   }
 
+  setHumanConfig(config) {
+    this.project.character = { ...(this.project.character || {}), humanConfig: structuredClone(config) };
+    this.touch();
+  }
+
   setSceneAsset(file) {
     this.project.scene.asset = file ? {
       name: file.name,
       format: file.format,
       size: file.size,
+      source: file.source || null,
+      license: file.license || null,
+      triangles: file.triangles || null,
       importedAt: new Date().toISOString()
     } : null;
     this.touch();
