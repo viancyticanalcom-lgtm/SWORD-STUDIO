@@ -1,5 +1,6 @@
 import { ProjectStore } from './project-store.js';
 import { CharacterEditor } from './character-editor.js';
+import { loadHumanBase } from './human-base.js';
 import { renderAppearanceCatalog } from './appearance-library.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
@@ -55,7 +56,7 @@ async function importFiles(selection){
   finally{for(const url of urls)URL.revokeObjectURL(url);}
 }
 document.querySelector('#importBtn').onclick=()=>document.querySelector('#fileInput').click();
-document.querySelector('#createCharacterBtn').onclick=()=>{say('Las bases humanas completas aún se están integrando. Puedes importar un modelo 3D para usar el visor y sus morph targets.');document.querySelector('#fileInput').click();};
+document.querySelector('#createCharacterBtn').onclick=async()=>{const button=document.querySelector('#createCharacterBtn');button.disabled=true;button.classList.add('loading');say('Preparando la base humana 3D…');try{const {root,manifest}=await loadHumanBase(GLTFLoader);add(root,'HumanForge · Base humana CC0',{name:'HumanForge · body.glb.gz'});projectStore.setSceneAsset({name:'HumanForge · Base humana CC0',format:'glb.gz',size:0,source:'HumanForge / MakeHuman / MPFB2',license:'CC0-1.0',triangles:manifest.body?.triangles||0});say('Base humana cargada. La personalización avanzada se integra por etapas.');}catch(error){console.error(error);say(error.message||'No se pudo cargar la base humana.');}finally{button.disabled=false;button.classList.remove('loading');}};
 document.querySelector('#saveProjectBtn').onclick=()=>{if(projectStore.saveLocal())say('Proyecto guardado en este navegador.');else say('No se pudo guardar. Comprueba el almacenamiento disponible.');};
 document.querySelector('#openProjectBtn').onclick=()=>document.querySelector('#projectInput').click();
 document.querySelector('#downloadProjectBtn').onclick=()=>{projectStore.download();say('Archivo de proyecto descargado. Los modelos 3D se conservan como archivos externos.');};
