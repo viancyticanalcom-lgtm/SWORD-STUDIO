@@ -3,7 +3,7 @@ import { createHumanEditor } from 'https://esm.sh/gh/abdulrehman043/humanforge@b
 
 export const HUMAN_ASSET_BASE = 'https://cdn.jsdelivr.net/gh/abdulrehman043/humanforge@b629cbc9106f0565c909c4fa15cd91e5c98b38cf/assets/human';
 
-export async function loadHumanBase({ gender = 'female' } = {}) {
+export async function loadHumanBase({ gender = 'female', config: savedConfig = null } = {}) {
   const pkg = await loadHumanPackage(HUMAN_ASSET_BASE, {
     textureFormat: 'webp',
     fetch: async (url) => {
@@ -50,7 +50,7 @@ export async function loadHumanBase({ gender = 'female' } = {}) {
     labels,
   });
   let editor = makeEditor(gender);
-  let config = editor.initial;
+  let config = editor.normalize(savedConfig || editor.initial);
   await avatar.setConfig(config);
   const setGender = async (nextGender) => {
     editor = makeEditor(nextGender);
