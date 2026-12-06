@@ -133,7 +133,9 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
   await avatar.setConfig(config);
   const setGender = async (nextGender) => {
     editor = makeEditor(nextGender);
-    config = normalize({ ...config, gender: nextGender === 'male' ? 1 : 0 }, editor);
+    const compatibleWardrobe = new Set(pkg.manifest.proxies.filter(proxy => wardrobeIds.has(proxy.id) && (proxy.assetFit === 'unisex' || proxy.assetFit === nextGender)).map(proxy => proxy.id));
+    const compatibleClothes = config.clothes.filter(id => !wardrobeIds.has(id) || compatibleWardrobe.has(id));
+    config = normalize({ ...config, gender: nextGender === 'male' ? 1 : 0, clothes: compatibleClothes }, editor);
     await avatar.setConfig(config);
     return { editor, config };
   };
@@ -148,7 +150,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     pkg,
     manifest: pkg.manifest,
     getFacialHair: () => pkg.manifest.proxies.filter(proxy => faceHairIds.has(proxy.id)).map(proxy => ({ ...proxy, label: FACEHAIR_LABELS[proxy.id] || proxy.id, preview: proxy.preview ? `${FACEHAIR_ASSET_BASE}/${(proxy.preview.startsWith('facehair/') ? proxy.preview.slice(9) : proxy.preview)}` : null })),
-    getWardrobe: () => pkg.manifest.proxies.filter(proxy => wardrobeIds.has(proxy.id)).map(proxy => ({ ...proxy, categoryLabel: WARDROBE_CATEGORY_LABELS[proxy.category] || 'Accesorios', label: proxy.label || proxy.id, preview: proxy.preview ? `${WARDROBE_ASSET_BASE}/${(proxy.preview.startsWith('wardrobe/') ? proxy.preview.slice(9) : proxy.preview)}` : null })),
+    getWardrobe: () => pkg.manifest.proxies.filter(proxy => wardrobeIds.has(proxy.id)).map(proxy => ({ ...proxy, categoryLabel: WARDROBE_CATEGORY_LABELS[proxy.category] || 'Accesorios', label: proxy.label || proxy.id, fit: proxy.assetFit || 'unisex', preview: proxy.preview ? `${WARDROBE_ASSET_BASE}/${(proxy.preview.startsWith('wardrobe/') ? proxy.preview.slice(9) : proxy.preview)}` : null })),
     getEditor: () => editor,
     getConfig: () => config,
     setGender,
