@@ -1,0 +1,64 @@
+# External asset sources for SWORD STUDIO
+
+Research date: 2026-12-06
+
+This register separates usable sources from research candidates. Nothing is considered integrated until SWORD STUDIO has downloaded or hosted the actual file, verified its license and format, loaded it in the browser, and passed visual fit/performance checks.
+
+## Character appearance and modular parts
+
+### MakeHuman Community asset packs
+
+- Catalog: https://static.makehumancommunity.org/assets/assetpacks.html
+- System assets inventory: https://download.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html
+- License: the catalog explicitly marks the relevant system assets and listed packs as CC0.
+- Useful categories: hair, eyebrows, eyelashes, eyes, skin materials, poses, beards, dresses, tops, pants, shoes, skirts, glasses, gloves, hats, helmets, masks, jewelry and accessories.
+- Compatibility: MakeHuman/MPFB asset formats and proxy-fitting metadata need conversion or HumanForge-compatible loading. The full system archive is 267 MB, so do not download or bundle it wholesale. Select individual assets and convert them into compressed GLB overlays, with lazy previews.
+- Priority: high for more hairstyles, eye/brow/lash choices, skin materials and pose resources.
+
+### HumanForge
+
+- Repository: https://github.com/abdulrehman043/humanforge
+- Asset license: CC0; application/runtime code: MIT, according to the source's published license records.
+- Useful features: shared male/female morphable body, rig and skin weights, face/body morphs, skin, eyes, brows, lashes, hair and outfit proxies.
+- Integration status: the runtime and manifests are connected in SWORD STUDIO source. A real browser smoke test is being added to verify actual load and wardrobe application. Do not call the garment fit visually approved until that test passes and a human checks screenshots.
+
+## Rigged characters and animation references
+
+### three.ws Character Library
+
+- Documentation: https://github.com/nirholas/three.ws/blob/main/docs/character-library.md
+- Library: https://three.ws/character-library
+- API: https://three.ws/api/avatars/library
+- License: the library documentation describes its published humanoid characters as CC0.
+- Format: web-ready GLB with skeleton, skin weights and textures.
+- Useful for: sample rigged characters, testing retargeting, comparing skeleton conventions and later reusable motion clips.
+- Important limitation: these are ready-made character assets, not an editable human-body generator. Import only individual GLBs whose manifest entry confirms CC0 and whose size/rig passes SWORD STUDIO checks.
+
+## Props, equipment and future scene assets
+
+### 3DAssets.dev
+
+- Website: https://3dassets.dev/
+- Catalog/docs: https://3dassets.dev/docs
+- License and format: site currently describes its catalog as CC0, self-contained GLB, compatible with Three.js, Blender, Godot and Unity. It advertises more than 22,000 assets and CORS-enabled CDN hosting.
+- Useful categories for SWORD STUDIO: wearable accessories, props, tools, furniture, environment pieces and scene-building kits. Its Characters & Creatures category may provide supplemental examples, but must not replace the custom human base.
+- Mobile rule: select only small, optimized models and load on demand. Avoid importing entire scene packs into the character editor.
+
+## Acceptance checklist
+
+1. Record exact source URL, author, item ID, license and license evidence.
+2. Prefer CC0. CC-BY is acceptable only when attribution is stored with the asset and displayed in the project credits.
+3. Reject assets with unclear provenance, incompatible or conflicting license headers, or redistribution restrictions.
+4. Confirm GLB/glTF or build a tested conversion pipeline for MakeHuman proxy assets.
+5. Check scale, orientation, topology, normals, UVs, materials, texture sizes and triangle count.
+6. For clothing and hair, test fit on both base body types and across body morph extremes and poses.
+7. Load only selected files and thumbnails on demand; preserve a low-data mode.
+8. Add the asset to the app catalog only after it is hosted and successfully loaded. Mark fit as verified only after visual QA.
+
+## Current exclusions
+
+- No paid libraries, subscriptions, API keys or hosted GPU services.
+- No bulk 267 MB MakeHuman archive on the user's phone or as an app dependency.
+- No Mixamo character redistribution; three.ws documentation explicitly excludes Mixamo-sourced standalone downloads.
+- No unverified tattoo sheets or body-hair textures. Build those as UV-following layers or accept only assets with clear CC0/CC-BY provenance.
+- No claims that a source catalog equals assets already installed in SWORD STUDIO.
