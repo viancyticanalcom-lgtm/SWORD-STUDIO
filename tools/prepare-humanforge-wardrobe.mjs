@@ -449,7 +449,7 @@ const newMaterial = [
   "    ?? matFiles[0];",
   "  if (!matFile) { console.warn('  skipping ' + kind + '/' + id + ': no .mhmat material file'); return null; }",
   "  const mhmat = parseMhmat(matFile);",
-].join('\\n');
+].join('\n');
 if (!builder.includes(oldMaterial)) throw new Error('HumanForge material parser insertion point missing.');
 builder = builder.replace(oldMaterial, newMaterial);
 builder = builder.replace(
