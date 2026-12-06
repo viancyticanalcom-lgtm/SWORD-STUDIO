@@ -242,6 +242,9 @@ This register separates usable sources from research candidates. Nothing is cons
 
 Estos elementos están clasificados en el catálogo de Sword Studio como fuentes/especificaciones pendientes. No deben anunciarse como integrados hasta que los modelos, controles y pruebas estén dentro del editor.
 
+El panel **Escena** de Sword Studio permite cargar fondos GLB remotos cuando el servidor ofrece CORS y también importar archivos GLB/glTF descargados al dispositivo. Los escenarios locales se cargan en una capa independiente del personaje; el proyecto guarda la referencia del escenario remoto, mientras que un archivo local debe volver a seleccionarse tras recargar el navegador.
+
+
 ## Escenarios 3D y animación
 
 ### Escenarios cargables desde el panel Escena
