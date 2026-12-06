@@ -56,17 +56,27 @@ try {
   await choices.first().waitFor({ state: 'visible' });
   const choiceCount = await choices.count();
   if (choiceCount < 2) throw new Error('Wardrobe tops category did not expose an item and clear option.');
-
-  await choices.nth(1).click();
-  await page.waitForFunction(() => {
-    const items = [...document.querySelectorAll('#humanEditorControls .human-choice')];
-    return items[1]?.classList.contains('selected');
-  }, null, { timeout: 20000 });
+  const femaleTitles = await choices.evaluateAll(items => items.slice(1).map(item => item.title));
+  if (femaleTitles.some(title => /\\bMale\\b/i.test(title))) throw new Error('Male-only tops are visible on the female body.');
+  if (!femaleTitles.some(title => /Female/i.test(title))) throw new Error('Female wardrobe item is missing from the female body catalog.');
+  const femaleTop = page.locator('#humanEditorControls button[title*="Joepal Crude"]');
+  if (!(await femaleTop.count())) throw new Error('Expected female CC0 top was not found.');
+  await femaleTop.click();
+  await page.waitForFunction(() => [...document.querySelectorAll('#humanEditorControls .human-choice')].some(item => item.title.includes('Joepal Crude') && item.classList.contains('selected')), null, { timeout: 20000 });
   await page.screenshot({ path: 'artifacts/sword-studio-browser.png', fullPage: true });
   await page.locator('#humanEditorControls .human-choice').first().click();
   await page.waitForFunction(() => document.querySelector('#humanEditorControls .human-choice')?.classList.contains('selected'), null, { timeout: 20000 });
   const selectedCount = await page.locator('#humanEditorControls .human-choice.selected').count();
   if (selectedCount !== 1) throw new Error('Clearing the tops slot did not leave exactly one selected clear option.');
+
+  await genderSelect.selectOption('male');
+  await page.waitForFunction(() => (document.querySelector('#toast')?.textContent || '').includes('Tipo de cuerpo actualizado'), null, { timeout: 30000 });
+  await sectionSelect.selectOption('wardrobe:tops');
+  const maleTitles = await page.locator('#humanEditorControls .human-choice').evaluateAll(items => items.slice(1).map(item => item.title));
+  if (maleTitles.some(title => /Female/i.test(title))) throw new Error('Female-only tops are visible on the male body.');
+  if (!maleTitles.some(title => /Male/i.test(title))) throw new Error('Male-specific tops are missing from the male body catalog.');
+  await genderSelect.selectOption('female');
+  await page.waitForFunction(() => (document.querySelector('#toast')?.textContent || '').includes('Tipo de cuerpo actualizado'), null, { timeout: 30000 });
 
   await page.setViewportSize({ width: 390, height: 844 });
   const mobileWidth = await page.evaluate(() => document.documentElement.scrollWidth);
@@ -91,6 +101,8 @@ try {
     hairChoices: hairChoiceCount,
     extraHairApplied: extraHairAvailable,
     wardrobeTopChoices: choiceCount - 1,
+    femaleWardrobeFilter: 'passed',
+    maleWardrobeFilter: 'passed',
     clearSlot: 'passed',
     mobileWidth,
     mobileInspector: 'passed',
