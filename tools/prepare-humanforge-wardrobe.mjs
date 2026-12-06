@@ -5,7 +5,46 @@ const root = process.argv[2];
 if (!root) throw new Error('Pass the checked-out HumanForge repository path.');
 const file = path.join(root, 'tools/extra-assets.json');
 const data = JSON.parse(readFileSync(file, 'utf8'));
+data.packs ??= {};
+data.packs.bodyparts04 = { url: 'https://files2.makehumancommunity.org/asset_packs/bodyparts04/bodyparts04_cc0.zip', license: 'CC0-1.0' };
+data.packs.underwear01 = { url: 'https://files2.makehumancommunity.org/asset_packs/underwear01/underwear01_cc0.zip', license: 'CC0-1.0' };
 const items = {
+  "grinsegold_fingernails_female_natural": [
+    "bodyparts04",
+    "grinsegold"
+  ],
+  "mindfront_nails_01_short": [
+    "bodyparts04",
+    "Mindfront"
+  ],
+  "mindfront_nails_02_medium": [
+    "bodyparts04",
+    "Mindfront"
+  ],
+  "mindfront_nails_03_long": [
+    "bodyparts04",
+    "Mindfront"
+  ],
+  "mindfront_nails_toes_01": [
+    "bodyparts04",
+    "Mindfront"
+  ],
+  "toigo_long_fingernails_blue_butterfly": [
+    "bodyparts04",
+    "MargaretToigo"
+  ],
+  "wolgade_female_fingernails": [
+    "bodyparts04",
+    "wolgade"
+  ],
+  "wolgade_female_panties_01": [
+    "underwear01",
+    "wolgade"
+  ],
+  "wolgade_female_top_01": [
+    "underwear01",
+    "wolgade"
+  ],
   "culturalibre_doc_ock_glasses": [
     "glasses01",
     "culturalibre",
@@ -426,7 +465,7 @@ for (const [id, [pack, author]] of Object.entries(items)) {
   data.clothes[id] = { pack, author, license: 'CC0-1.0', source: sources[pack] };
 }
 writeFileSync(file, JSON.stringify(data, null, 2) + '\n');
-console.log('Registered ' + Object.keys(items).length + ' selected CC0 wardrobe proxies across eight packs.');
+console.log('Registered ' + Object.keys(items).length + ' selected CC0 wardrobe proxies across ten packs.');
 
 
 const builderPath = path.join(root, 'tools/build-human.ts');
