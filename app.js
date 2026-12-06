@@ -60,7 +60,7 @@ async function importFiles(selection){
 const humanEditorHost=document.querySelector('#humanEditorControls');
 const humanSectionSelect=document.querySelector('#humanSectionSelect');
 const humanGenderSelect=document.querySelector('#humanGenderSelect');
-const sectionNames={body:'Cuerpo',face:'Rostro',skin:'Piel',eyes:'Ojos',brows:'Cejas',nose:'Nariz',mouth:'Boca',ears:'Orejas',hair:'Cabello',outfit:'Ropa',shoes:'Calzado',hat:'Sombreros',headwear:'Accesorios',facialHair:'Barba y bigote'};
+const sectionNames={body:'Cuerpo',face:'Rostro',skin:'Piel',eyes:'Ojos',brows:'Cejas',nose:'Nariz',mouth:'Boca',ears:'Orejas',hair:'Cabello',outfit:'Ropa',shoes:'Calzado',hat:'Sombreros',headwear:'Accesorios',facialHair:'Barba y bigote',tops:'Camisetas y tops',pants:'Pantalones',skirts:'Faldas',dresses:'Vestidos',glasses:'Gafas',gloves:'Guantes',hats:'Sombreros'};
 function applyHumanControl(control,value){
   if(!humanSession)return;
   const next=control.apply(humanSession.getConfig(),value);
@@ -83,12 +83,39 @@ function renderHumanEditor(){
     const option=document.createElement('option');option.value=section.id;option.textContent=sectionNames[section.id]||section.label;return option;
   });
   const facialHair=humanSession.getFacialHair();
+  const wardrobe=humanSession.getWardrobe();
   if(facialHair.length){const option=document.createElement('option');option.value='facialHair';option.textContent=sectionNames.facialHair;sectionOptions.push(option);}
+  const wardrobeCategories=[...new Set(wardrobe.map(item=>item.category))];
+  for(const category of wardrobeCategories){const option=document.createElement('option');option.value='wardrobe:'+category;option.textContent=sectionNames[category]||wardrobe.find(item=>item.category===category)?.categoryLabel||category;sectionOptions.push(option);}
   humanSectionSelect.replaceChildren(...sectionOptions);
-  humanSection=editor.sections.some(section=>section.id===previous)?previous:(previous==='facialHair'&&facialHair.length?'facialHair':editor.sections[0]?.id||'body');
+  humanSection=editor.sections.some(section=>section.id===previous)?previous:(previous==='facialHair'&&facialHair.length?'facialHair':(previous.startsWith('wardrobe:')&&wardrobeCategories.includes(previous.slice(9))?previous:editor.sections[0]?.id||'body'));
   humanSectionSelect.value=humanSection;
   const section=editor.sections.find(item=>item.id===humanSection);
   humanEditorHost.replaceChildren();
+  if(humanSection.startsWith('wardrobe:')){
+    const category=humanSection.slice(9);
+    const items=wardrobe.filter(item=>item.category===category);
+    const categoryLabel=items[0]?.categoryLabel||sectionNames[category]||category;
+    const intro=document.createElement('p');intro.className='human-section-note';intro.textContent=categoryLabel+' · recursos CC0';humanEditorHost.append(intro);
+    const grid=document.createElement('div');grid.className='human-choice-grid';
+    const current=humanSession.getConfig();
+    const choices=[{id:null,label:'Sin '+categoryLabel.toLowerCase()},...items];
+    for(const choice of choices){
+      const button=document.createElement('button');button.type='button';
+      button.className='human-choice'+((choice.id?current.clothes.includes(choice.id):!current.clothes.some(id=>items.some(item=>item.id===id)))?' selected':'');
+      button.title=choice.label;
+      if(choice.preview){const image=document.createElement('img');image.src=choice.preview;image.alt='';image.loading='lazy';button.append(image);}
+      const caption=document.createElement('span');caption.textContent=choice.label;button.append(caption);
+      button.addEventListener('click',()=>{
+        const nextConfig={...humanSession.getConfig(),clothes:humanSession.getConfig().clothes.filter(id=>!items.some(item=>item.id===id))};
+        if(choice.id)nextConfig.clothes.push(choice.id);
+        humanSession.setConfig(nextConfig).then(config=>{projectStore.setHumanConfig(config);renderHumanEditor();}).catch(error=>{console.error(error);say('No se pudo aplicar esa prenda.');});
+      });
+      grid.append(button);
+    }
+    humanEditorHost.append(grid);
+    return;
+  }
   if(humanSection==='facialHair'){
     const intro=document.createElement('p');intro.className='human-section-note';intro.textContent='Barbas y bigotes CC0';humanEditorHost.append(intro);
     const grid=document.createElement('div');grid.className='human-choice-grid';
