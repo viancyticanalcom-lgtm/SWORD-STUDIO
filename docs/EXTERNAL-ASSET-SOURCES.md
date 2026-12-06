@@ -25,6 +25,15 @@ This register separates usable sources from research candidates. Nothing is cons
 - Poses 01-05 are listed as CC0. The three newer packs (standing, dramatic/fantasy and fighting) were announced with 59 new poses in total. Useful for the future pose library and animation preview, but the source rig and pose format need conversion/retargeting tests.
 - Hair 01 and the system asset pack contain useful additional options, but they are not yet integrated into SWORD STUDIO. The source's CC0 listing is a license lead; still inspect each archive's item headers before conversion.
 
+### CC0 fantasy and sci-fi clothing
+
+- Suits 02: https://www.makehumancommunity.org/assets/assetpacks/suits02.html
+  - The catalog lists 20 CC0 themed pieces, including original hero suits, monk robes, a cyborg suit, sci-fi armor, a Viking tunic and pants, and a galactic-warrior uniform.
+  - The full pack is about 183 MB. Only selected proxies and textures should be built and hosted; never bundle the full archive.
+- Suits 05: https://www.makehumancommunity.org/assets/assetpacks/suits05.html
+  - Three CC0 Culturalibre heroine suits, about 1.2 MB total.
+- Integration note: these are the strongest next candidates for a more distinctive wardrobe. They are not installed yet. Each piece needs its own fit check on both bodies, plus body-morph and pose checks, before it is exposed in the editor.
+
 ### CC0 jewelry and underwear packs
 
 - Jewelry 01: https://www.makehumancommunity.org/assets/assetpacks/jewelry01.html
