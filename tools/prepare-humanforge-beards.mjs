@@ -21,4 +21,16 @@ for (const [id, [author, source]] of Object.entries(assets)) {
   data.clothes[id] = { pack: 'bodyparts05', author, license: 'CC0-1.0', source };
 }
 writeFileSync(file, JSON.stringify(data, null, 2) + '\n');
+const previewBuilder = path.join(root, 'tools/build-previews.mts');
+let previewSource = readFileSync(previewBuilder, 'utf8');
+previewSource = previewSource.replace(
+  "if (only && !key.startsWith(only)) { continue; }",
+  "if (only === 'facehair' ? !/beard|moustache/i.test(p.id) : only && !key.startsWith(only)) { continue; }",
+);
+previewSource = previewSource.replace(
+  "if (info.slot === 'outfit') spec = { config: { ...neutral, ...base, clothes: [p.id, base.clothes[1]] }, shot: 'body', yaw: 0.3 };",
+  "if (/beard|moustache/i.test(p.id)) spec = { config: { ...neutral, ...BODY.male, clothes: [...BODY.male.clothes, p.id] }, shot: 'head', yaw: 0.3 };\n    else if (info.slot === 'outfit') spec = { config: { ...neutral, ...base, clothes: [p.id, base.clothes[1]] }, shot: 'body', yaw: 0.3 };",
+);
+writeFileSync(previewBuilder, previewSource);
+
 console.log('Registered five CC0 beard/moustache proxies in HumanForge build metadata.');
