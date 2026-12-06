@@ -36,7 +36,7 @@ try {
   const genderSelect = page.locator('#humanGenderSelect');
   await sectionSelect.selectOption('outfit');
   const initialOutfitTitles = await page.locator('#humanEditorControls .human-choice.selected').evaluateAll(items => items.map(item => item.title));
-  if (initialOutfitTitles.some(title => !/^Sin /i.test(title))) {
+  if (initialOutfitTitles.some(title => !/^(Sin|None)\b/i.test(title))) {
     throw new Error('A full outfit is still equipped on the new character: ' + initialOutfitTitles.join(', '));
   }
   await sectionSelect.selectOption('shoes');
