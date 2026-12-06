@@ -32,7 +32,7 @@ See [docs/EXTERNAL-ASSET-SOURCES.md](docs/EXTERNAL-ASSET-SOURCES.md) for newly r
 
 ## Run
 
-Serve the repository root as a static website, or enable GitHub Pages. For the first publication, open repository Settings → Pages and choose GitHub Actions as the build and deployment source. The workflow cannot enable Pages itself with the current GitHub App permissions.
+Serve the repository root as a static website, or enable GitHub Pages. For the first publication, open repository Settings → Pages, set **Build and deployment → Source** to **GitHub Actions**, and save. This one-time setting must be enabled by a repository owner; the deployment workflow deliberately does not try to create or enable the Pages site because the connected GitHub App does not have that permission. After saving, open Actions → Deploy SWORD STUDIO to GitHub Pages and run the workflow, or push a new commit to `main`.
 
 A modern browser with WebGL and ES module support is required. Three.js and HumanForge runtime modules are loaded from CDNs; character and selected proxy assets are fetched on demand, so an internet connection is required.
 
