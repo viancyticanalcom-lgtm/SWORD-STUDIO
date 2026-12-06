@@ -68,6 +68,15 @@ try {
   const selectedCount = await page.locator('#humanEditorControls .human-choice.selected').count();
   if (selectedCount !== 1) throw new Error('Clearing the tops slot did not leave exactly one selected clear option.');
 
+  await page.setViewportSize({ width: 390, height: 844 });
+  const mobileWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+  if (mobileWidth > 390) throw new Error('Mobile layout overflows horizontally: ' + mobileWidth + 'px at 390px viewport.');
+  await page.locator('#toggleInspectorMobile').click();
+  if (!(await page.locator('#inspector').evaluate(el => el.classList.contains('mobile-open')))) {
+    throw new Error('Mobile inspector drawer did not open.');
+  }
+  await page.screenshot({ path: 'artifacts/sword-studio-mobile.png', fullPage: true });
+
   if (pageErrors.length) throw new Error('Browser JavaScript errors: ' + pageErrors.join(' | '));
   console.log(JSON.stringify({
     status: 'passed',
@@ -77,6 +86,8 @@ try {
     extraHairApplied: extraHairAvailable,
     wardrobeTopChoices: choiceCount - 1,
     clearSlot: 'passed',
+    mobileWidth,
+    mobileInspector: 'passed',
     failedRequests,
   }, null, 2));
 } finally {
