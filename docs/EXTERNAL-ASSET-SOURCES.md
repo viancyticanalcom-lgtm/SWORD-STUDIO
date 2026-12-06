@@ -30,12 +30,15 @@ This register separates usable sources from research candidates. Nothing is cons
 - Jewelry 01: https://www.makehumancommunity.org/assets/assetpacks/jewelry01.html
   - 14 listed items: rings, bracelets, piercings, hoop earrings, pearl earrings/necklace, choker and small decorative pieces
   - The pack is about 10 MB and its listed assets are CC0
+- Bodyparts 04: https://www.makehumancommunity.org/assets/assetpacks/bodyparts04.html
+  - Seven listed CC0 nail meshes: natural, short, medium, long, toe and decorative options.
+  - The pack is about 4 MB; seven selected variants are being added to the compact wardrobe overlay.
 - Underwear 01: https://www.makehumancommunity.org/assets/assetpacks/underwear01.html
-  - 19 listed items, including panties, pantyhose, stockings, fishnet stockings and arm sleeves
-  - The pack is about 57 MB; its listed assets are CC0 and are primarily female underwear
+  - 19 listed items, including panties, pantyhose, stockings, fishnet stockings and arm sleeves.
+  - The pack is about 57 MB; its listed assets are CC0 and are primarily female underwear. Two basic pieces (top and panties) are being added as separate removable slots. A compatible male CC0 underwear mesh has not yet been verified.
 - Underwear 04: https://www.makehumancommunity.org/assets/assetpacks/underwear04.html
   - Four listed CC0 sock and leg-warmer styles, about 5 MB
-- Integration note: these are strong candidates, but jewelry and underwear need independent wardrobe slots so selecting them does not replace an outer top, dress or trousers. They are documented for the next modular-layer pass, not yet included in the hosted 81-item wardrobe overlay.
+- Integration note: the existing 81-item overlay remains the verified baseline while the build workflow adds seven nail variants and two female underwear pieces. The new items will only be counted as integrated after the generated proxies, hosted files and browser checks pass. Jewelry and socks remain future additions.
 
 ### HumanForge
 
@@ -83,6 +86,7 @@ This register separates usable sources from research candidates. Nothing is cons
 
 ## Gaps that still need original work
 
+- Makeup and lipstick: MPFB2 documents an “ink layer” system for eyeshadow, blush and lip colour. These are transparent texture layers composited over the base skin using dedicated UV focus maps (including a face-focused UV layout): https://static.makehumancommunity.org/mpfb/docs/assets/makeup.html. This is the right technical route, but HumanForge's current browser runtime does not expose the MPFB ink-layer loader or focus maps. Do not show lipstick/makeup controls as functional until a compatible UV-layer pipeline and visual tests are in place.
 - No trustworthy, clearly licensed CC0 UV tattoo collection was confirmed in this search. Do not import random tattoo PNGs as if they were skin-ready. The right route is an original decal/layer system mapped to the body's UVs, with adjustable opacity, placement, rotation and mirroring.
 - The confirmed facial-hair resources are beards and moustaches, not full body-hair maps. Chest, arm, leg, underarm and pubic hair should be separate optional texture/geometry layers; no compatible CC0 pack has been approved yet.
 - The MakeHuman CC0 asset catalog explicitly distinguishes CC0 from CC-BY packs. Do not silently mix the latter into a CC0-only bundle.
