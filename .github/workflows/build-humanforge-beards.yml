@@ -75,6 +75,17 @@ jobs:
           fi
           npm run build:human -- /tmp/mpfb2/src/mpfb/data /tmp/mh_assets /tmp/humanforge/assets/human --extra "$PACK_ROOT"
 
+      - name: Generate focused beard and moustache previews
+        working-directory: /tmp/humanforge
+        continue-on-error: true
+        run: |
+          CHROME_PATH="$(command -v google-chrome || command -v chromium || true)"
+          if [ -n "$CHROME_PATH" ]; then
+            CHROME_PATH="$CHROME_PATH" npm run build:previews -- facehair
+          else
+            echo "Chrome is not available on this runner; facial-hair previews will be omitted."
+          fi
+
       - name: Extract only the facial-hair assets
         run: node tools/extract-facehair-overlay.mjs /tmp/humanforge/assets/human assets/facehair
 
