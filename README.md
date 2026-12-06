@@ -8,11 +8,13 @@ SWORD STUDIO is a browser-based modular 3D character creation and animation work
 - Local import of GLB and OBJ, plus glTF with companion .bin and texture files selected together.
 - GLB export of the loaded scene model.
 - HumanForge character runtime connected in source: shared MakeHuman-derived body, male/female morph controls, rig/skin weights and fitting-aware proxy system.
-- Dedicated character editor controls for body, face, skin, eyes, brows, lashes, hair, outfits and footwear.
+- Dedicated character editor controls for body, face, skin, eyes, brows, lashes, hair, outfits, footwear, removable underwear layers and nails.
 - Five CC0 beard/moustache proxy meshes, textures and previews hosted as an optional facial-hair overlay.
 - **81 CC0 modular wardrobe items committed to the repository:** 23 shoes/boots, 13 dresses, 10 tops, 10 glasses, 9 gloves, 6 hats, 6 skirts and 4 pants.
 - Wardrobe overlays load selected mesh/texture resources on demand; thumbnails use lazy loading. Full overlay is approximately 26.9 MB, not fetched as one bundle.
-- Wardrobe slot rules: tops combine with pants or skirts; pants and skirts are mutually exclusive; dresses replace tops/bottoms; shoes and accessories remain independent. Clearing a slot only clears that slot.
+- Wardrobe slot rules now normalize the actual HumanForge clothing list as well as overlays: a modular top or bottom removes a conflicting full outfit, pants and skirts replace one another, dresses replace upper/lower pieces, and shoes/accessories remain independent. Clearing a slot only clears that slot.
+- Hair colour pass: hair colour textures are neutralized to grayscale before the selected tint is applied, preventing the source texture hue from leaving mismatched coloured sections.
+- Nail polish controls: a separate saved polish colour is applied to selected nail meshes.
 - Runtime morph-target editor for imported models that already contain morph targets.
 - Browser-local project save and portable .sword.json manifests. Model geometry remains a separate file and must be re-imported after opening a manifest.
 - Mobile-oriented render defaults and selective asset loading for limited data and memory.
@@ -20,11 +22,11 @@ SWORD STUDIO is a browser-based modular 3D character creation and animation work
 
 ## Verification status
 
-The 81 wardrobe assets and five facial-hair assets are committed, with static checks for licenses, unique IDs and referenced files. JavaScript syntax and UI selector checks are handled by the validation workflow.
+The existing 81 wardrobe assets and five facial-hair assets are committed, with static checks for licenses, unique IDs and referenced files. The build workflow is now preparing seven CC0 nail meshes and two CC0 female underwear pieces from MakeHuman Community; these nine additions will only be counted as integrated after their generated proxies, hosted files and browser tests pass. JavaScript syntax and UI selector checks are handled by the validation workflow.
 
 Chromium browser smoke test passed on GitHub Actions: HumanForge loaded 10 mesh objects with no failed requests; the female editor exposed 16 compatible built-in hairstyles and eight compatible tops; male/female switching and clothing filters passed; a top could be applied and cleared; the 390px mobile layout had no horizontal overflow and its inspector drawer opened. This verifies runtime loading and core selection behavior, not the visual quality of every garment or fit across all body morphs. Visual review of clipping, textures and fit is still required.
 
-The final male/female anatomical bases are not complete. HumanForge is the interim morphable base, not a claim that complete external anatomy has been solved. Sixteen additional CC0 hairstyles from MakeHuman Hair 01 are being prepared as a selective overlay; they are not counted as integrated until the asset build and browser test pass. Jewelry01, Underwear01 and Underwear04 CC0 packs are documented for a later independent-layer pass. Body hair, UV-following tattoos, full rigging/animation tools, undo/redo and final visual quality checks remain future work. The morph editor only changes morph targets already present in imported models.
+The final male/female anatomical bases are not complete. HumanForge is the interim morphable base, not a claim that complete external anatomy has been solved. Sixteen additional CC0 hairstyles from MakeHuman Hair 01 are being prepared as a selective overlay; they are not counted as integrated until the asset build and browser test pass. The selected Underwear 01 pieces are female-only; a compatible male CC0 underwear mesh is still being sourced, so the male default must not be described as dressed in underwear yet. Makeup and lipstick need a compatible UV ink-layer pipeline; MPFB2 documents the source approach, but it is not yet wired into this browser runtime. Jewelry01, socks, body hair, UV-following tattoos, full rigging/animation tools, undo/redo and final visual quality checks remain future work. The morph editor only changes morph targets already present in imported models.
 
 ## Free asset sources
 
