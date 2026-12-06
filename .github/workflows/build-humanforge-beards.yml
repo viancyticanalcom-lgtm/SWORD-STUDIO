@@ -99,6 +99,6 @@ jobs:
           else
             git commit -m "Add CC0 beard and moustache proxy assets"
             git fetch origin main
-            git rebase origin/main
+            git rebase -X theirs origin/main
             git push
           fi
