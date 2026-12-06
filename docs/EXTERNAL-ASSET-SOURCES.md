@@ -241,3 +241,19 @@ This register separates usable sources from research candidates. Nothing is cons
 - **Piercings:** joyería CC0 localizada en MakeHuman Community. Cada pieza necesita anclaje independiente, transformaciones locales y validación de penetración con la piel.
 
 Estos elementos están clasificados en el catálogo de Sword Studio como fuentes/especificaciones pendientes. No deben anunciarse como integrados hasta que los modelos, controles y pruebas estén dentro del editor.
+
+## Escenarios 3D y animación
+
+### Escenarios cargables desde el panel Escena
+- **Furnished Apartment Room (tevy):** GLB LOD1, 8,116 triángulos, 481 KB, CC0 1.0. Sala amueblada abierta al frente, escala real, cortinas y persianas móviles. URL: `https://tevy.dev/models/apartment-room/v2/lod1.glb`. LOD2 (3,248 tris / 168 KB) para móviles modestos.
+- **Nightclub and DJ Booth (3DAssets.dev):** escena starter GLB con pista, cabina DJ, paneles LED, barras, altavoces, iluminación y booths; 125,192 triángulos, 4.9 MB para el pack completo, CC0 1.0. URL de escena: `https://cdn.3dassets.dev/assets/34142/v1/model.glb`. Es una escena pesada; usar como opción de calidad alta y ofrecer reducción de carga más adelante.
+- **Cozy Home Interiors:** kit modular CC0 de 129 piezas, 70,908 tris en el pack. Su starter scene es una prueba de conexiones de paredes, no un dormitorio terminado. URL: `https://cdn.3dassets.dev/assets/17236/v1/model.glb`. No describirla como habitación completa.
+
+### Catálogo externo de habitaciones
+- **Vinish.Dev Isometric Rooms:** 12 GLB/glTF bajo CC BY 4.0, 2,359–11,487 tris y 136–836 KB. Incluye dormitorio, baño, sala, cocina, gamer room, cafetería, biblioteca, playroom, estudio musical, estudio de arte y lavandería. Requiere atribución al autor. Catálogo: `https://vinish.dev/free-3d-models/isometric-rooms`.
+- **3DAssets.dev Cozy Home Interiors:** kit modular CC0 con paredes, sala, cocina, dormitorio y baño; piezas individuales y CDN en su manifiesto: `https://3dassets.dev/api/v1/packs/cozy-home-interiors`.
+- **Nightclub and DJ Booth:** kit CC0 de 56 modelos y escena ensamblada; ficha: `https://3dassets.dev/packs/nightclub-and-dj-booth`.
+
+### Animación de referencia
+- **Four-bar club phrase - Dancing 3D Person:** GLB de 19.7 MB, CC0, personaje humanoide con rig de 53 huesos y un clip de baile en bucle de 8 segundos. Fuente: `https://www.innerscene.com/tools/library/3d-parts/four-bar-club-phrase-dancing-3d-person-animated-86561105`. Es un personaje completo de referencia para probar importación de clips y compatibilidad de nombres; no afirmar que su clip se retargetea al avatar HumanForge hasta validar esa operación.
+- El módulo Rigging expone huesos detectados, visualización de esqueleto y pose manual por rotación. El módulo Animación reproduce clips glTF incluidos en modelos importados y ciclos procedurales básicos solo cuando encuentra nombres de huesos compatibles. No es un sustituto de un rig autoral con pesos revisados ni de retargeting entre esqueletos distintos.
