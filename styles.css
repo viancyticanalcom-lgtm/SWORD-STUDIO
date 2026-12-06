@@ -57,3 +57,22 @@
   .top-actions .top-btn{flex:0 0 auto}
   .top-actions .menu-toggle{position:absolute;right:9px;top:11px}
 }
+
+
+.tool-panel{display:flex;flex-direction:column;gap:10px;overflow:auto;min-height:0;padding:12px 1px 24px}
+.tool-panel[hidden]{display:none}
+.rig-summary{font-size:10px;line-height:1.5;color:#b8c4ca;background:#20272b;border:1px solid #39434a;padding:9px;border-radius:3px}
+.rig-check{display:flex;align-items:center;gap:8px;font-size:10px;color:#c5cdd1;padding:6px 0}
+.rig-check input{accent-color:#bac7ce}
+.rig-axis{display:grid;grid-template-columns:1fr auto;gap:5px 8px;align-items:center;font-size:10px;color:#c5cdd1;padding:8px 0;border-top:1px solid #30383c}
+.rig-axis output{color:#a6b3ba;font-variant-numeric:tabular-nums}
+.rig-axis input{grid-column:1/-1;width:100%;accent-color:#b7c2c8}
+.rig-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.rig-button{min-height:34px;padding:7px 8px;background:#252d31;border:1px solid #46535a;color:#e2e8eb;font:10px var(--font);border-radius:3px;cursor:pointer}
+.rig-button:hover{background:#303a40;border-color:#71818a}
+.rig-button:disabled{opacity:.5;cursor:wait}
+.scene-card{padding:11px;background:#1d2428;border:1px solid #39434a;border-radius:3px;display:flex;flex-direction:column;gap:7px}
+.scene-card strong{font-size:11px;color:#e3e9ec}
+.scene-card p{font-size:9px;line-height:1.5;color:#9aa7ae;margin:0}
+.tool-panel>a{color:#c8d6de;font-size:10px;text-decoration:underline;padding:4px 0}
+@media(max-width:650px){.tool-panel{padding-bottom:30px}.rig-actions{grid-template-columns:1fr 1fr}.rig-button{min-height:38px}}
