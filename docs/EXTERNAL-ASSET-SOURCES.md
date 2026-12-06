@@ -230,3 +230,14 @@ This register separates usable sources from research candidates. Nothing is cons
 4. For accessories, define stable attachment points and collision/visibility rules.
 5. Reduce polygons and texture sizes, compress textures, split optional pieces and lazy-load previews/assets.
 6. Only then mark an item as integrated. Catalog entries marked as sources/candidates are not installed assets.
+
+## Anatomía, deformación, tatuajes y piercings
+
+- **Anatomía genital masculina:** proxy Adult Male Genitalia de XSuprem3X, declarado CC0 en el índice comunitario. No integrado todavía. Antes de usarlo: validar malla, UV, escala, transición con el cuerpo, pesos y morph targets de proporción.
+- **Anatomía genital femenina:** proxy Adult Female Genitalia remapped de MTKnife, declarado CC0. La ficha advierte posibles costuras de color y estiramiento UV. No integrado todavía; requiere revisión de topología, UV y ajuste.
+- **Puntos de deformación:** no crear sliders desconectados. Cada control debe apuntar a morph targets existentes o a huesos auxiliares con pesos validados. Zonas previstas: clavículas, hombros, pecho, abdomen, cintura, caderas, glúteos, muslos y articulaciones.
+- **Movimiento secundario:** pecho y glúteos con respuesta amortiguada y de baja amplitud, ligada al movimiento del torso/pelvis. Depende de un rig y pesos adecuados; no aplicar deformación procedural a ciegas.
+- **Tatuajes:** sistema de decals UV por zonas con posición, escala, giro, espejo, color, opacidad, capas y borrado. Annotated Skin es una referencia de UV, no una colección de tatuajes.
+- **Piercings:** joyería CC0 localizada en MakeHuman Community. Cada pieza necesita anclaje independiente, transformaciones locales y validación de penetración con la piel.
+
+Estos elementos están clasificados en el catálogo de Sword Studio como fuentes/especificaciones pendientes. No deben anunciarse como integrados hasta que los modelos, controles y pruebas estén dentro del editor.
