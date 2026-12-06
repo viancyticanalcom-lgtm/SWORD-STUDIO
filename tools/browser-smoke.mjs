@@ -80,6 +80,24 @@ try {
   await hairSwatches.last().click();
   await page.screenshot({ path: 'artifacts/sword-studio-hair-tint.png', fullPage: true });
 
+  await page.locator('.module[data-title="Rigging"]').click();
+  await page.locator('#toolPanel').waitFor({ state: 'visible' });
+  const rigSummary = await page.locator('#toolPanel .rig-summary').textContent();
+  if (!rigSummary) throw new Error('Rigging panel did not report skeleton inspection.');
+  const detectedBones = Number(rigSummary.match(/(\\d+) huesos/)?.[1] || 0);
+  if (detectedBones > 0 && !(await page.locator('#toolPanel select').count())) {
+    throw new Error('Rigging panel did not expose the bone selector.');
+  }
+  await page.locator('.module[data-title="Animación"]').click();
+  if (!(await page.locator('#toolPanel').isVisible())) throw new Error('Animation panel did not open.');
+  const animationSummary = await page.locator('#toolPanel .rig-summary').textContent();
+  if (!animationSummary) throw new Error('Animation panel did not report imported clips or procedural rig options.');
+  await page.locator('.module[data-title="Escena"]').click();
+  const sceneNames = await page.locator('#toolPanel .scene-card strong').allTextContents();
+  if (!sceneNames.includes('Apartamento moderno') || !sceneNames.includes('Club nocturno')) {
+    throw new Error('Scene panel is missing the apartment or nightclub environment.');
+  }
+
   const wardrobeSelect = page.locator('#humanSectionSelect');
   await wardrobeSelect.selectOption('wardrobe:tops');
   const choices = page.locator('#humanEditorControls .human-choice');
