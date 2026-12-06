@@ -38,6 +38,16 @@ async function readCachedModel(){
   const record=await new Promise((resolve,reject)=>{const request=db.transaction('models','readonly').objectStore('models').get('current');request.onsuccess=()=>resolve(request.result||null);request.onerror=()=>reject(request.error);});
   db.close();return record;
 }
+async function cacheEnvironment(name,blob){
+  const db=await openModelDatabase();
+  await new Promise((resolve,reject)=>{const tx=db.transaction('models','readwrite');tx.objectStore('models').put({name,blob},'environment:'+name);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});
+  db.close();
+}
+async function readCachedEnvironment(name){
+  const db=await openModelDatabase();
+  const record=await new Promise((resolve,reject)=>{const request=db.transaction('models','readonly').objectStore('models').get('environment:'+name);request.onsuccess=()=>resolve(request.result||null);request.onerror=()=>reject(request.error);});
+  db.close();return record?.blob||null;
+}
 async function restoreCachedModel(){
   const asset=projectStore.project.scene.asset;
   if(!asset||asset.format!=='glb')return false;
@@ -340,11 +350,8 @@ function renderScenePanel(){
   toolPanel.replaceChildren();
   const intro=document.createElement('p');intro.className='human-section-note';intro.textContent='ESCENARIOS 3D · FONDOS CC0';toolPanel.append(intro);
   const scenes=[
-    {name:'Dormitorio',detail:'Cama doble, mesitas, armario y lámparas · 24.4k tris · GLB ligero',url:'https://grab3d.com/dl/bedroom/bedroom-light.glb',source:'https://grab3d.com/models/furniture/bedroom/',license:'CC0 1.0'},
-    {name:'Baño',detail:'Bañera, inodoro, lavabo y azulejos · 21.4k tris · GLB ligero',url:'https://grab3d.com/dl/bathroom/bathroom-light.glb',source:'https://grab3d.com/models/furniture/bathroom/',license:'CC0 1.0'},
-    {name:'Sala de estar',detail:'Sofá, mesa, TV, librero y plantas · 23.8k tris · GLB ligero',url:'https://grab3d.com/dl/living-room/living-room-light.glb',source:'https://grab3d.com/models/furniture/living-room/',license:'CC0 1.0'},
-    {name:'Apartamento moderno',detail:'Sala amueblada · LOD ligero · 8k tris',url:'https://tevy.dev/models/apartment-room/v2/lod1.glb',source:'https://tevy.dev/models/apartment-room',license:'CC0 1.0'},
-    {name:'Club nocturno',detail:'Pista LED, cabina DJ, barras, booths y luces · 125k tris',url:'https://cdn.3dassets.dev/assets/34142/v1/model.glb',source:'https://3dassets.dev/packs/nightclub-and-dj-booth',license:'CC0 1.0'}
+    {name:'Kit de interiores: cuarto, sala, baño y cocina',detail:'129 piezas modulares · 70,908 tris · GLB local CC0 1.0',url:'./assets/environments/cozy-home-interiors.glb',file:'cozy-home-interiors.glb',source:'https://3dassets.dev/packs/cozy-home-interiors',license:'CC0 1.0'},
+    {name:'Club nocturno y cabina DJ',detail:'56 modelos modulares · 125,192 tris · GLB local CC0 1.0',url:'./assets/environments/nightclub-and-dj-booth.glb',file:'nightclub-and-dj-booth.glb',source:'https://3dassets.dev/packs/nightclub-and-dj-booth',license:'CC0 1.0'}
   ];
   for(const item of scenes){
     const card=document.createElement('div');card.className='scene-card';
@@ -354,10 +361,18 @@ function renderScenePanel(){
     load.addEventListener('click',async()=>{
       load.disabled=true;load.textContent='Cargando…';
       try{
-        const gltf=await new GLTFLoader().loadAsync(item.url);
+        let bytes;
+        const cached=await readCachedEnvironment(item.file);
+        if(cached)bytes=await cached.arrayBuffer();
+        else{
+          const response=await fetch(item.url,{cache:'force-cache'});
+          if(!response.ok)throw new Error('No se pudo descargar el recurso local ('+response.status+').');
+          const blob=await response.blob();bytes=await blob.arrayBuffer();await cacheEnvironment(item.file,blob);
+        }
+        const gltf=await new GLTFLoader().parseAsync(bytes,'');
         if(environmentRoot){scene.remove(environmentRoot);disposeModel(environmentRoot);}
         environmentRoot=gltf.scene;environmentRoot.name='Fondo · '+item.name;scene.add(environmentRoot);
-        projectStore.project.scene.environment={name:item.name,url:item.url,license:item.license};projectStore.saveLocal();
+        projectStore.project.scene.environment={name:item.name,url:item.url,file:item.file,license:item.license,bundled:true};projectStore.saveLocal();
         if(model)fit(model);say('Escenario cargado: '+item.name);
       }catch(error){console.error(error);say('No se pudo cargar el escenario. Comprueba la conexión.');}
       finally{load.disabled=false;load.textContent='Cargar escenario';}
@@ -414,9 +429,16 @@ assetSearch.addEventListener('input',()=>{if(!catalogHost.hidden)renderAppearanc
 const savedEnvironment=projectStore.project.scene.environment;
 if(projectStore.project.scene.asset?.format==='glb')restoreCachedModel();
 if(savedEnvironment?.url){
-  new GLTFLoader().loadAsync(savedEnvironment.url).then(gltf=>{
-    environmentRoot=gltf.scene;environmentRoot.name='Fondo · '+(savedEnvironment.name||'Escenario guardado');scene.add(environmentRoot);
-  }).catch(error=>console.warn('No se pudo restaurar el escenario guardado.',error));
+  (async()=>{
+    try{
+      let bytes;
+      const cached=savedEnvironment.file?await readCachedEnvironment(savedEnvironment.file):null;
+      if(cached)bytes=await cached.arrayBuffer();
+      else{const response=await fetch(savedEnvironment.url);if(!response.ok)throw new Error('HTTP '+response.status);const blob=await response.blob();bytes=await blob.arrayBuffer();if(savedEnvironment.file)await cacheEnvironment(savedEnvironment.file,blob);}
+      const gltf=await new GLTFLoader().parseAsync(bytes,'');
+      environmentRoot=gltf.scene;environmentRoot.name='Fondo · '+(savedEnvironment.name||'Escenario guardado');scene.add(environmentRoot);
+    }catch(error){console.warn('No se pudo restaurar el escenario guardado.',error);}
+  })();
 }
 document.querySelectorAll('.view-tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.view-tab').forEach(x=>x.classList.toggle('active',x===b));const target=controls.target.clone(),distance=Math.max(controls.getDistance(),3);const v=b.dataset.view;let direction;if(v==='front')direction=new THREE.Vector3(0,0,1);else if(v==='side')direction=new THREE.Vector3(1,0,0);else if(v==='back')direction=new THREE.Vector3(0,0,-1);else if(v==='top')direction=new THREE.Vector3(0,1,0);else if(v==='bottom')direction=new THREE.Vector3(0,-1,0);else direction=new THREE.Vector3(4.2,2.7,5.2).normalize();camera.position.copy(target).add(direction.multiplyScalar(distance));camera.up=(v==='top'||v==='bottom')?new THREE.Vector3(0,0,-1):new THREE.Vector3(0,1,0);controls.update()});
 
