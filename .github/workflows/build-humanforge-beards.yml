@@ -85,5 +85,7 @@ jobs:
             echo "No facial-hair asset changes to commit."
           else
             git commit -m "Add CC0 beard and moustache proxy assets"
+            git fetch origin main
+            git rebase origin/main
             git push
           fi
