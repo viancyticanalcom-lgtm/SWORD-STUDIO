@@ -44,6 +44,14 @@ This register separates usable sources from research candidates. Nothing is cons
 - Useful for: sample rigged characters, testing retargeting, comparing skeleton conventions and later reusable motion clips.
 - Important limitation: these are ready-made character assets, not an editable human-body generator. Import only individual GLBs whose manifest entry confirms CC0 and whose size/rig passes SWORD STUDIO checks.
 
+### three.ws CC0 motion library
+
+- Documentation: https://github.com/nirholas/three.ws/blob/main/docs/animations.md
+- Gallery: https://three.ws/animations
+- The current documentation describes a library of more than 200 CC0 motion clips (about 219 at the time of its latest documented count), sourced from Quaternius Universal Animation Library 2 and Mesh2Motion CC0 packs.
+- Useful for: idle, walk, run, gestures, dance, poses and later timeline/animation presets.
+- Compatibility: the source pipeline retargets clips to its own Avaturn reference rig. SWORD STUDIO uses the HumanForge Mixamo-style skeleton, so clips are promising source material but are **not drop-in compatible until retargeting and joint/axis tests pass**. Keep source and license metadata for every clip.
+
 ## Props, equipment and future scene assets
 
 ### 3DAssets.dev
