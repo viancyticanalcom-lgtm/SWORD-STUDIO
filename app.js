@@ -162,8 +162,13 @@ function renderHumanEditor(){
     if(control.kind==='slider'){
       const valueLabel=document.createElement('output');valueLabel.textContent=Number(control.value(config)).toFixed(2);label.append(valueLabel);group.append(label);
       const input=document.createElement('input');input.type='range';input.className='human-range';input.min=control.min;input.max=control.max;input.step=control.step;input.value=control.value(config);
-      input.addEventListener('input',()=>{valueLabel.textContent=Number(input.value).toFixed(2);});
-      input.addEventListener('change',()=>applyHumanControl(control,Number(input.value)));
+      let previewTimer;
+      input.addEventListener('input',()=>{
+        valueLabel.textContent=Number(input.value).toFixed(2);
+        clearTimeout(previewTimer);
+        previewTimer=setTimeout(()=>applyHumanControl(control,Number(input.value)),90);
+      });
+      input.addEventListener('change',()=>{clearTimeout(previewTimer);applyHumanControl(control,Number(input.value));});
       group.append(input);
     }else if(control.kind==='color'){
       group.append(label);
