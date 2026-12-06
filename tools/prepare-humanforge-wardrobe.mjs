@@ -1,0 +1,429 @@
+import { readFileSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+
+const root = process.argv[2];
+if (!root) throw new Error('Pass the checked-out HumanForge repository path.');
+const file = path.join(root, 'tools/extra-assets.json');
+const data = JSON.parse(readFileSync(file, 'utf8'));
+const items = {
+  "culturalibre_doc_ock_glasses": [
+    "glasses01",
+    "culturalibre",
+    "glasses"
+  ],
+  "ews_3d_glasses": [
+    "glasses01",
+    "EWS",
+    "glasses"
+  ],
+  "frankyaye_glasses_library_male": [
+    "glasses01",
+    "frankyaye",
+    "glasses"
+  ],
+  "kwnet_at_optical_glasses": [
+    "glasses01",
+    "kwnet_at",
+    "glasses"
+  ],
+  "spamrakuen_sagerfrogs_glasses_01": [
+    "glasses01",
+    "spamrakuen",
+    "glasses"
+  ],
+  "spamrakuen_sagerfrogs_glasses_02": [
+    "glasses01",
+    "spamrakuen",
+    "glasses"
+  ],
+  "spamrakuen_sagerfrogs_glasses_03": [
+    "glasses01",
+    "spamrakuen",
+    "glasses"
+  ],
+  "spamrakuen_sagerfrogs_glasses_04": [
+    "glasses01",
+    "spamrakuen",
+    "glasses"
+  ],
+  "spamrakuen_tbm_glasses_frames_01": [
+    "glasses01",
+    "spamrakuen",
+    "glasses"
+  ],
+  "toigo_round_glasses_leopard": [
+    "glasses01",
+    "MargaretToigo",
+    "glasses"
+  ],
+  "aethelraed_unraed_cloche_hat": [
+    "hats01",
+    "Aethelraed_Unraed",
+    "hats"
+  ],
+  "grinsegold_uncle_joshis_hat": [
+    "hats01",
+    "grinsegold",
+    "hats"
+  ],
+  "joepal_xmas_cap": [
+    "hats01",
+    "Joel Palmius",
+    "hats"
+  ],
+  "jujube_bag_on_head": [
+    "hats01",
+    "jujube",
+    "hats"
+  ],
+  "jujube_newsboy_cap": [
+    "hats01",
+    "jujube",
+    "hats"
+  ],
+  "toigo_maga_hat": [
+    "hats01",
+    "MargaretToigo",
+    "hats"
+  ],
+  "culturalibre_hero_heroine_gloves_1": [
+    "gloves01",
+    "culturalibre",
+    "gloves"
+  ],
+  "culturalibre_hero_heroine_gloves_2": [
+    "gloves01",
+    "culturalibre",
+    "gloves"
+  ],
+  "culturalibre_hero_heroine_gloves_3": [
+    "gloves01",
+    "culturalibre",
+    "gloves"
+  ],
+  "culturalibre_hero_heroine_gloves_4": [
+    "gloves01",
+    "culturalibre",
+    "gloves"
+  ],
+  "culturalibre_hero_heroine_gloves_5": [
+    "gloves01",
+    "culturalibre",
+    "gloves"
+  ],
+  "learning_mma_fighting_gloves": [
+    "gloves01",
+    "learning",
+    "gloves"
+  ],
+  "toigo_gloves_long": [
+    "gloves01",
+    "MargaretToigo",
+    "gloves"
+  ],
+  "toigo_gloves_medium": [
+    "gloves01",
+    "MargaretToigo",
+    "gloves"
+  ],
+  "toigo_gloves_short": [
+    "gloves01",
+    "MargaretToigo",
+    "gloves"
+  ],
+  "cortu_cargo_pants": [
+    "pants01",
+    "Cortu",
+    "pants"
+  ],
+  "cortu_jeans_shorts": [
+    "pants01",
+    "Cortu",
+    "pants"
+  ],
+  "toigo_harem_pants": [
+    "pants01",
+    "MargaretToigo",
+    "pants"
+  ],
+  "toigo_wool_pants": [
+    "pants01",
+    "MargaretToigo",
+    "pants"
+  ],
+  "elvs_crude_t_shirt_male": [
+    "shirts01",
+    "Elvaerwyn",
+    "tops"
+  ],
+  "joepal_crude_t_shirt_female": [
+    "shirts01",
+    "Joel Palmius",
+    "tops"
+  ],
+  "namuhekam_male_polo_shirt": [
+    "shirts01",
+    "namuhekam",
+    "tops"
+  ],
+  "skalldyrssuppe_tube_top_funky_colors": [
+    "shirts01",
+    "skalldyrssuppe",
+    "tops"
+  ],
+  "toigo_basic_tucked_t_shirt": [
+    "shirts01",
+    "MargaretToigo",
+    "tops"
+  ],
+  "toigo_bodice_style_top": [
+    "shirts01",
+    "MargaretToigo",
+    "tops"
+  ],
+  "toigo_camisole_top": [
+    "shirts01",
+    "MargaretToigo",
+    "tops"
+  ],
+  "toigo_fisherman_sweater": [
+    "shirts01",
+    "MargaretToigo",
+    "tops"
+  ],
+  "toigo_keyhole_tank_top": [
+    "shirts01",
+    "MargaretToigo",
+    "tops"
+  ],
+  "toigo_turtleneck_halter_top": [
+    "shirts01",
+    "MargaretToigo",
+    "tops"
+  ],
+  "frankyaye_mini_skirt_01": [
+    "skirts01",
+    "frankyaye",
+    "skirts"
+  ],
+  "frankyaye_mini_skirt_02": [
+    "skirts01",
+    "frankyaye",
+    "skirts"
+  ],
+  "toigo_long_full_skirt": [
+    "skirts01",
+    "MargaretToigo",
+    "skirts"
+  ],
+  "toigo_skirt_with_lace_ruffle": [
+    "skirts01",
+    "MargaretToigo",
+    "skirts"
+  ],
+  "toigo_tiered_mini_skirt": [
+    "skirts01",
+    "MargaretToigo",
+    "skirts"
+  ],
+  "toigo_tiered_skirt": [
+    "skirts01",
+    "MargaretToigo",
+    "skirts"
+  ],
+  "aethelraed_flapper_dress": [
+    "dress01",
+    "Aethelraed_Unraed",
+    "dresses"
+  ],
+  "mindfront_kimono": [
+    "dress01",
+    "Mindfront",
+    "dresses"
+  ],
+  "toigo_bodice_dress_with_lace_ruffle_skirt": [
+    "dress01",
+    "MargaretToigo",
+    "dresses"
+  ],
+  "toigo_camisole_dress_with_full_skirt": [
+    "dress01",
+    "MargaretToigo",
+    "dresses"
+  ],
+  "toigo_cut_out_dress": [
+    "dress01",
+    "MargaretToigo",
+    "dresses"
+  ],
+  "toigo_dress_with_tiered_skirt": [
+    "dress01",
+    "MargaretToigo",
+    "dresses"
+  ],
+  "toigo_halter_dress_knee_length": [
+    "dress01",
+    "MargaretToigo",
+    "dresses"
+  ],
+  "toigo_halter_dress_midi": [
+    "dress01",
+    "MargaretToigo",
+    "dresses"
+  ],
+  "toigo_halter_dress_with_fluted_skirt": [
+    "dress01",
+    "MargaretToigo",
+    "dresses"
+  ],
+  "toigo_keyhole_neck_dress": [
+    "dress01",
+    "MargaretToigo",
+    "dresses"
+  ],
+  "toigo_shift_dress": [
+    "dress01",
+    "MargaretToigo",
+    "dresses"
+  ],
+  "toigo_strapless_ruffle_top_dress": [
+    "dress01",
+    "MargaretToigo",
+    "dresses"
+  ],
+  "wdg_mycenaean_tunic": [
+    "dress01",
+    "WDG",
+    "dresses"
+  ],
+  "cortu_floppy_overknee_shoes": [
+    "shoes01",
+    "Cortu",
+    "shoes"
+  ],
+  "cortu_t_bar": [
+    "shoes01",
+    "Cortu",
+    "shoes"
+  ],
+  "culturalibre_hero_boots_1": [
+    "shoes01",
+    "culturalibre",
+    "shoes"
+  ],
+  "culturalibre_hero_boots_2": [
+    "shoes01",
+    "culturalibre",
+    "shoes"
+  ],
+  "culturalibre_hero_boots_3": [
+    "shoes01",
+    "culturalibre",
+    "shoes"
+  ],
+  "culturalibre_hero_boots_4": [
+    "shoes01",
+    "culturalibre",
+    "shoes"
+  ],
+  "culturalibre_hero_boots_5": [
+    "shoes01",
+    "culturalibre",
+    "shoes"
+  ],
+  "culturalibre_heroine_boots_1": [
+    "shoes01",
+    "culturalibre",
+    "shoes"
+  ],
+  "culturalibre_heroine_boots_2": [
+    "shoes01",
+    "culturalibre",
+    "shoes"
+  ],
+  "culturalibre_heroine_boots_3": [
+    "shoes01",
+    "culturalibre",
+    "shoes"
+  ],
+  "culturalibre_heroine_boots_4": [
+    "shoes01",
+    "culturalibre",
+    "shoes"
+  ],
+  "culturalibre_male_boots": [
+    "shoes01",
+    "culturalibre",
+    "shoes"
+  ],
+  "grinsegold_female_pirate_boots": [
+    "shoes01",
+    "grinsegold",
+    "shoes"
+  ],
+  "scailman_gogo_platform_boots": [
+    "shoes01",
+    "scailman",
+    "shoes"
+  ],
+  "scailman_semitransparent_water_boots": [
+    "shoes01",
+    "scailman",
+    "shoes"
+  ],
+  "toigo_ankle_boots_female": [
+    "shoes01",
+    "MargaretToigo",
+    "shoes"
+  ],
+  "toigo_ankle_boots_male": [
+    "shoes01",
+    "MargaretToigo",
+    "shoes"
+  ],
+  "toigo_ballet_flats": [
+    "shoes01",
+    "MargaretToigo",
+    "shoes"
+  ],
+  "toigo_ballet_flats_with_bows": [
+    "shoes01",
+    "MargaretToigo",
+    "shoes"
+  ],
+  "toigo_ballet_flats_with_flowers": [
+    "shoes01",
+    "MargaretToigo",
+    "shoes"
+  ],
+  "toigo_flats": [
+    "shoes01",
+    "MargaretToigo",
+    "shoes"
+  ],
+  "toigo_mj_cloth_shoes": [
+    "shoes01",
+    "MargaretToigo",
+    "shoes"
+  ],
+  "toigo_stiletto_booties": [
+    "shoes01",
+    "MargaretToigo",
+    "shoes"
+  ]
+};
+const sources = {
+  "shirts01": "https://www.makehumancommunity.org/assets/assetpacks/shirts01.html",
+  "pants01": "https://www.makehumancommunity.org/assets/assetpacks/pants01.html",
+  "shoes01": "https://www.makehumancommunity.org/assets/assetpacks/shoes01.html",
+  "hats01": "https://www.makehumancommunity.org/assets/assetpacks/hats01.html",
+  "glasses01": "https://www.makehumancommunity.org/assets/assetpacks/glasses01.html",
+  "gloves01": "https://www.makehumancommunity.org/assets/assetpacks/gloves01.html",
+  "skirts01": "https://www.makehumancommunity.org/assets/assetpacks/skirts01.html",
+  "dress01": "https://www.makehumancommunity.org/assets/assetpacks/dress01.html"
+};
+for (const [id, [pack, author]] of Object.entries(items)) {
+  data.clothes[id] = { pack, author, license: 'CC0-1.0', source: sources[pack] };
+}
+writeFileSync(file, JSON.stringify(data, null, 2) + '\n');
+console.log('Registered ' + Object.keys(items).length + ' selected CC0 wardrobe proxies across eight packs.');
