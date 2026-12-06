@@ -74,6 +74,12 @@ This register separates usable sources from research candidates. Nothing is cons
 - Useful categories for SWORD STUDIO: wearable accessories, props, tools, furniture, environment pieces and scene-building kits. Its Characters & Creatures category may provide supplemental examples, but must not replace the custom human base.
 - Mobile rule: select only small, optimized models and load on demand. Avoid importing entire scene packs into the character editor.
 
+## Gaps that still need original work
+
+- No trustworthy, clearly licensed CC0 UV tattoo collection was confirmed in this search. Do not import random tattoo PNGs as if they were skin-ready. The right route is an original decal/layer system mapped to the body's UVs, with adjustable opacity, placement, rotation and mirroring.
+- The confirmed facial-hair resources are beards and moustaches, not full body-hair maps. Chest, arm, leg, underarm and pubic hair should be separate optional texture/geometry layers; no compatible CC0 pack has been approved yet.
+- The MakeHuman CC0 asset catalog explicitly distinguishes CC0 from CC-BY packs. Do not silently mix the latter into a CC0-only bundle.
+
 ## Acceptance checklist
 
 1. Record exact source URL, author, item ID, license and license evidence.
