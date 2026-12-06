@@ -140,14 +140,34 @@ export class RigAnimationController {
     helperLabel.append(helperToggle, document.createTextNode(' Mostrar esqueleto'));
     this.host.append(helperLabel);
 
+    const group = document.createElement('select');
+    group.className = 'human-select';
+    const groups = [
+      ['all','Todos los huesos',()=>true],
+      ['torso','Columna, pecho y pelvis',n=>/(spine|chest|hips|pelvis|torso)/i.test(n)],
+      ['arms','Brazos y manos',n=>/(arm|shoulder|elbow|wrist|hand|finger)/i.test(n)],
+      ['legs','Piernas y pies',n=>/(thigh|upleg|femur|calf|shin|leg|knee|foot|ankle|toe)/i.test(n)],
+      ['head','Cuello y cabeza',n=>/(neck|head|jaw|eye)/i.test(n)]
+    ];
+    for(const [value,label] of groups){const option=document.createElement('option');option.value=value;option.textContent=label;group.append(option);}
+    this.host.append(group);
     const select = document.createElement('select');
     select.className = 'human-select';
-    for (const bone of this.bones) {
-      const option = document.createElement('option');
-      option.value = bone.uuid;
-      option.textContent = bone.name || 'Hueso sin nombre';
-      select.append(option);
-    }
+    const fillBones=()=>{
+      const filter=groups.find(g=>g[0]===group.value)?.[2]||(()=>true);
+      const available=this.bones.filter(b=>filter(b.name||''));
+      select.replaceChildren();
+      for (const bone of available) {
+        const option = document.createElement('option');
+        option.value = bone.uuid;
+        option.textContent = bone.name || 'Hueso sin nombre';
+        select.append(option);
+      }
+      if(available.length){this.selectedBone=available.find(b=>b.uuid===this.selectedBone?.uuid)||available[0];select.value=this.selectedBone.uuid;this.renderBoneControls();}
+      else{this.selectedBone=null;this.boneControls?.replaceChildren();this.note('Este esqueleto no contiene huesos en esta categoría.');}
+    };
+    group.addEventListener('change',fillBones);
+    fillBones();
     select.value = this.selectedBone?.uuid || this.bones[0].uuid;
     select.addEventListener('change', () => {
       this.selectedBone = this.bones.find(b => b.uuid === select.value) || this.bones[0];
