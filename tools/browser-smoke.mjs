@@ -31,6 +31,25 @@ try {
   const meshCount = Number(await page.locator('#objectCount').textContent());
   if (!meshCount || meshCount < 1) throw new Error('HumanForge loaded without visible mesh objects.');
 
+  const genderSelect = page.locator('#humanGenderSelect');
+  await genderSelect.selectOption('male');
+  await page.waitForFunction(() => (document.querySelector('#toast')?.textContent || '').includes('Tipo de cuerpo actualizado'), null, { timeout: 30000 });
+  await genderSelect.selectOption('female');
+  await page.waitForFunction(() => (document.querySelector('#toast')?.textContent || '').includes('Tipo de cuerpo actualizado'), null, { timeout: 30000 });
+
+  const sectionSelect = page.locator('#humanSectionSelect');
+  await sectionSelect.selectOption('hair');
+  const hairChoices = page.locator('#humanEditorControls .human-choice');
+  await hairChoices.first().waitFor({ state: 'visible' });
+  const hairChoiceCount = await hairChoices.count();
+  if (hairChoiceCount < 19) throw new Error('Expected at least 19 built-in hair styles, found ' + hairChoiceCount);
+  const extraHair = page.locator('#humanEditorControls button[title*="Cortu Shaggy Green Hair"]');
+  const extraHairAvailable = await extraHair.count() > 0;
+  if (extraHairAvailable) {
+    await extraHair.click();
+    await page.waitForFunction(() => [...document.querySelectorAll('#humanEditorControls .human-choice')].some(el => el.title.includes('Cortu Shaggy Green Hair') && el.classList.contains('selected')), null, { timeout: 30000 });
+  }
+
   const wardrobeSelect = page.locator('#humanSectionSelect');
   await wardrobeSelect.selectOption('wardrobe:tops');
   const choices = page.locator('#humanEditorControls .human-choice');
@@ -54,6 +73,8 @@ try {
     status: 'passed',
     humanforge: 'loaded',
     meshCount,
+    hairChoices: hairChoiceCount,
+    extraHairApplied: extraHairAvailable,
     wardrobeTopChoices: choiceCount - 1,
     clearSlot: 'passed',
     failedRequests,
