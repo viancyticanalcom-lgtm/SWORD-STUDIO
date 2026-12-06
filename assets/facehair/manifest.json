@@ -1,0 +1,165 @@
+{
+  "format": "sword-facehair-overlay",
+  "version": 1,
+  "source": "MakeHuman Community bodyparts05",
+  "license": "CC0-1.0",
+  "sourceUrl": "https://www.makehumancommunity.org/assets/assetpacks/bodyparts05.html",
+  "proxies": [
+    {
+      "id": "culturalibre_faun_beard",
+      "kind": "clothes",
+      "file": "facehair/proxies/clothes-culturalibre_faun_beard.glb.gz",
+      "triangles": 10432,
+      "transparent": false,
+      "tintable": false,
+      "zDepth": 50,
+      "scale": [
+        [
+          5399,
+          11998,
+          0.1434
+        ],
+        [
+          791,
+          881,
+          0.24098000000000003
+        ],
+        [
+          962,
+          5320,
+          0.20001000000000002
+        ]
+      ],
+      "texture": "facehair/textures/clothes-culturalibre_faun_beard.webp",
+      "textureSize": 1024,
+      "doubleSided": false,
+      "assetLicense": "CC0-1.0",
+      "assetAuthor": "culturalibre"
+    },
+    {
+      "id": "grinsegold_beard_sigmund_wip",
+      "kind": "clothes",
+      "file": "facehair/proxies/clothes-grinsegold_beard_sigmund_wip.glb.gz",
+      "triangles": 878,
+      "transparent": true,
+      "tintable": false,
+      "zDepth": 50,
+      "scale": [
+        [
+          5399,
+          11998,
+          0.1434
+        ],
+        [
+          791,
+          881,
+          0.24098000000000003
+        ],
+        [
+          962,
+          5320,
+          0.20001000000000002
+        ]
+      ],
+      "texture": "facehair/textures/clothes-grinsegold_beard_sigmund_wip.webp",
+      "normalTexture": "facehair/textures/clothes-grinsegold_beard_sigmund_wip_n.webp",
+      "textureSize": 1024,
+      "doubleSided": true,
+      "assetLicense": "CC0-1.0",
+      "assetAuthor": "grinsegold"
+    },
+    {
+      "id": "rehmanpolanski_beard_viking",
+      "kind": "clothes",
+      "file": "facehair/proxies/clothes-rehmanpolanski_beard_viking.glb.gz",
+      "triangles": 5682,
+      "transparent": true,
+      "tintable": false,
+      "zDepth": 50,
+      "scale": [
+        [
+          5399,
+          11998,
+          0.1434
+        ],
+        [
+          791,
+          881,
+          0.24098000000000003
+        ],
+        [
+          962,
+          5320,
+          0.20001000000000002
+        ]
+      ],
+      "texture": "facehair/textures/clothes-rehmanpolanski_beard_viking.webp",
+      "textureSize": 1024,
+      "doubleSided": true,
+      "assetLicense": "CC0-1.0",
+      "assetAuthor": "RehmanPolanski"
+    },
+    {
+      "id": "rehmanpolanski_moustache_viking",
+      "kind": "clothes",
+      "file": "facehair/proxies/clothes-rehmanpolanski_moustache_viking.glb.gz",
+      "triangles": 1364,
+      "transparent": true,
+      "tintable": false,
+      "zDepth": 50,
+      "scale": [
+        [
+          5399,
+          11998,
+          0.1434
+        ],
+        [
+          791,
+          881,
+          0.24098000000000003
+        ],
+        [
+          962,
+          5320,
+          0.20001000000000002
+        ]
+      ],
+      "texture": "facehair/textures/clothes-rehmanpolanski_moustache_viking.webp",
+      "textureSize": 1024,
+      "doubleSided": true,
+      "assetLicense": "CC0-1.0",
+      "assetAuthor": "RehmanPolanski"
+    },
+    {
+      "id": "wdg_scruffy_beard",
+      "kind": "clothes",
+      "file": "facehair/proxies/clothes-wdg_scruffy_beard.glb.gz",
+      "triangles": 2760,
+      "transparent": false,
+      "tintable": false,
+      "zDepth": 50,
+      "scale": [
+        [
+          5399,
+          11998,
+          0.1434
+        ],
+        [
+          791,
+          881,
+          0.24098000000000003
+        ],
+        [
+          962,
+          5320,
+          0.20001000000000002
+        ]
+      ],
+      "texture": "facehair/textures/clothes-wdg_scruffy_beard.webp",
+      "textureSize": 1024,
+      "doubleSided": false,
+      "assetLicense": "CC0-1.0",
+      "assetAuthor": "WDG"
+    }
+  ]
+}
