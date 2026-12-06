@@ -45,7 +45,7 @@ async function restoreCachedModel(){
     const record=await readCachedModel();
     if(!record?.blob||record.name!==asset.name)return false;
     const gltf=await new GLTFLoader().parseAsync(await record.blob.arrayBuffer(),'');
-    add(gltf.scene,record.name.replace(/\\.[^.]+$/,''),{name:record.name,size:record.blob.size},gltf.animations||[]);
+    add(gltf.scene,record.name.replace(/\.[^.]+$/,''),{name:record.name,size:record.blob.size},gltf.animations||[]);
     say('GLB restaurado desde el almacenamiento local. Puedes seguir editándolo.');
     return true;
   }catch(error){console.warn('No se pudo restaurar el GLB local.',error);return false;}
