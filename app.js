@@ -368,8 +368,12 @@ function renderScenePanel(){
   toolPanel.replaceChildren();
   const intro=document.createElement('p');intro.className='human-section-note';intro.textContent='ESCENARIOS 3D · FONDOS CC0';toolPanel.append(intro);
   const scenes=[
-    {name:'Kit de interiores: cuarto, sala, baño y cocina',detail:'129 piezas modulares · 70,908 tris · GLB local CC0 1.0',url:'./assets/environments/cozy-home-interiors.glb',file:'cozy-home-interiors.glb',source:'https://3dassets.dev/packs/cozy-home-interiors',license:'CC0 1.0'},
-    {name:'Club nocturno y cabina DJ',detail:'56 modelos modulares · 125,192 tris · GLB local CC0 1.0',url:'./assets/environments/nightclub-and-dj-booth.glb',file:'nightclub-and-dj-booth.glb',source:'https://3dassets.dev/packs/nightclub-and-dj-booth',license:'CC0 1.0'}
+    {name:'Dormitorio',detail:'Habitación completa · 24,449 tris · GLB ligero CC0',url:'./assets/environments/bedroom.glb',file:'bedroom.glb',source:'https://grab3d.com/models/furniture/bedroom/',license:'CC0 1.0'},
+    {name:'Baño',detail:'Bañera, inodoro, lavabo y espejo · 21,419 tris · GLB ligero CC0',url:'./assets/environments/bathroom.glb',file:'bathroom.glb',source:'https://grab3d.com/models/furniture/bathroom/',license:'CC0 1.0'},
+    {name:'Sala de estar',detail:'Sofá, TV, librero y decoración · 23,815 tris · GLB ligero CC0',url:'./assets/environments/living-room.glb',file:'living-room.glb',source:'https://grab3d.com/models/furniture/living-room/',license:'CC0 1.0'},
+    {name:'Cocina',detail:'Cocina retro completa · 24,288 tris · GLB ligero CC0',url:'./assets/environments/kitchen.glb',file:'kitchen.glb',source:'https://grab3d.com/models/furniture/kitchen/',license:'CC0 1.0'},
+    {name:'Dormitorio juvenil',detail:'Cama alta, escritorio, guitarra y decoración · 25,698 tris · GLB ligero CC0',url:'./assets/environments/teen-bedroom.glb',file:'teen-bedroom.glb',source:'https://grab3d.com/models/furniture/teen-bedroom/',license:'CC0 1.0'},
+    {name:'Club nocturno y cabina DJ',detail:'56 modelos modulares · 125,192 tris · GLB CC0',url:'./assets/environments/nightclub-and-dj-booth.glb',file:'nightclub-and-dj-booth.glb',source:'https://3dassets.dev/packs/nightclub-and-dj-booth',license:'CC0 1.0'}
   ];
   for(const item of scenes){
     const card=document.createElement('div');card.className='scene-card';
