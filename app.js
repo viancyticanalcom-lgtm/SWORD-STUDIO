@@ -83,7 +83,8 @@ function renderHumanEditor(){
     const option=document.createElement('option');option.value=section.id;option.textContent=sectionNames[section.id]||section.label;return option;
   });
   const facialHair=humanSession.getFacialHair();
-  const wardrobe=humanSession.getWardrobe();
+  const bodyType=config.gender>=.5?'male':'female';
+  const wardrobe=humanSession.getWardrobe().filter(item=>item.fit==='unisex'||item.fit===bodyType);
   if(facialHair.length){const option=document.createElement('option');option.value='facialHair';option.textContent=sectionNames.facialHair;sectionOptions.push(option);}
   const wardrobeCategories=[...new Set(wardrobe.map(item=>item.category))];
   for(const category of wardrobeCategories){const option=document.createElement('option');option.value='wardrobe:'+category;option.textContent=sectionNames[category]||wardrobe.find(item=>item.category===category)?.categoryLabel||category;sectionOptions.push(option);}
