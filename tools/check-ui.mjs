@@ -52,3 +52,31 @@ if (existsSync(overlayPath)) {
   process.exit(1);
 }
 
+
+const wardrobePath = 'assets/wardrobe/manifest.json';
+if (existsSync(wardrobePath)) {
+  const wardrobe = JSON.parse(readFileSync(wardrobePath, 'utf8'));
+  const wardrobeIds = wardrobe.proxies.map(proxy => proxy.id);
+  const categories = new Set(['tops', 'pants', 'skirts', 'dresses', 'shoes', 'hats', 'glasses', 'gloves']);
+  const wardrobeErrors = [];
+  if (wardrobe.license !== 'CC0-1.0') wardrobeErrors.push('wardrobe license must be CC0-1.0');
+  if (wardrobeIds.length !== 81) wardrobeErrors.push('expected 81 wardrobe proxies, found ' + wardrobeIds.length);
+  if (new Set(wardrobeIds).size !== wardrobeIds.length) wardrobeErrors.push('duplicate wardrobe IDs');
+  for (const proxy of wardrobe.proxies) {
+    if (!categories.has(proxy.category)) wardrobeErrors.push('unknown category for ' + proxy.id);
+    for (const key of ['file', 'texture', 'normalTexture', 'preview']) {
+      if (proxy[key] && !existsSync('assets/wardrobe/' + (proxy[key].startsWith('wardrobe/') ? proxy[key].slice(9) : proxy[key]))) {
+        wardrobeErrors.push('missing ' + key + ' for ' + proxy.id + ': ' + proxy[key]);
+      }
+    }
+    if (proxy.assetLicense !== 'CC0-1.0') wardrobeErrors.push('unverified license for ' + proxy.id);
+  }
+  if (!humanBase.includes('getWardrobe') || !app.includes("humanSection.startsWith('wardrobe:')")) {
+    wardrobeErrors.push('wardrobe overlay is not connected to the character editor');
+  }
+  if (wardrobeErrors.length) {
+    console.error('Wardrobe asset check failed:', wardrobeErrors.join('; '));
+    process.exit(1);
+  }
+  console.log('Wardrobe check passed: ' + wardrobeIds.length + ' CC0 modular items and all referenced files present.');
+}
