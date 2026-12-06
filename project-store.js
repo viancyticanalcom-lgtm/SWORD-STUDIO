@@ -9,6 +9,7 @@ function createEmptyProject() {
     updatedAt: new Date().toISOString(),
     characters: [],
     character: { morphs: {} },
+    modelState: null,
     scene: { asset: null, camera: { position: [4.2, 2.7, 5.2], target: [0, 1, 0] } },
     notes: []
   };
@@ -38,6 +39,12 @@ export class ProjectStore {
 
   setRigPose(pose) {
     this.project.character = { ...(this.project.character || {}), rigPose: structuredClone(pose || {}) };
+    this.touch();
+    this.saveLocal();
+  }
+
+  setModelState(state) {
+    this.project.modelState = state ? structuredClone(state) : null;
     this.touch();
     this.saveLocal();
   }
