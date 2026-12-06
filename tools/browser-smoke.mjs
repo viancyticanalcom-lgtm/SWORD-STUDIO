@@ -85,12 +85,14 @@ try {
   const rigSummary = await page.locator('#toolPanel .rig-summary').textContent();
   if (!rigSummary) throw new Error('Rigging panel did not report skeleton inspection.');
   const detectedBones = Number(rigSummary.match(/(\d+) huesos/)?.[1] || 0);
+  const boneNames = await page.locator('#toolPanel select option').allTextContents();
   if (detectedBones > 0 && !(await page.locator('#toolPanel select').count())) {
     throw new Error('Rigging panel did not expose the bone selector.');
   }
   await page.locator('.module[data-title="Animación"]').click();
   if (!(await page.locator('#toolPanel').isVisible())) throw new Error('Animation panel did not open.');
   const animationSummary = await page.locator('#toolPanel .rig-summary').textContent();
+  const animationChoices = await page.locator('#toolPanel select option').allTextContents();
   if (!animationSummary) throw new Error('Animation panel did not report imported clips or procedural rig options.');
   await page.locator('.module[data-title="Escena"]').click();
   const sceneNames = await page.locator('#toolPanel .scene-card strong').allTextContents();
@@ -162,8 +164,10 @@ try {
     mobileWidth,
     mobileInspector: 'passed',
     detectedBones,
+    boneNames,
     rigSummary,
     animationSummary,
+    animationChoices,
     sceneNames,
     loadedScene: 'nightclub passed',
     failedRequests,
