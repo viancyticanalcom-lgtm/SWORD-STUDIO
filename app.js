@@ -235,11 +235,11 @@ function renderScenePanel(){
   toolPanel.replaceChildren();
   const intro=document.createElement('p');intro.className='human-section-note';intro.textContent='ESCENARIOS 3D · FONDOS CC0';toolPanel.append(intro);
   const scenes=[
-    {name:'Dormitorio',detail:'Cama doble, mesitas, armario y lámparas · 24.4k tris · GLB ligero',url:'https://grab3d.com/dl/bedroom/bedroom-light.glb',license:'CC0 1.0'},
-    {name:'Baño',detail:'Bañera, inodoro, lavabo y azulejos · 21.4k tris · GLB ligero',url:'https://grab3d.com/dl/bathroom/bathroom-light.glb',license:'CC0 1.0'},
-    {name:'Sala de estar',detail:'Sofá, mesa, TV, librero y plantas · 23.8k tris · GLB ligero',url:'https://grab3d.com/dl/living-room/living-room-light.glb',license:'CC0 1.0'},
-    {name:'Apartamento moderno',detail:'Sala amueblada · LOD ligero · 8k tris',url:'https://tevy.dev/models/apartment-room/v2/lod1.glb',license:'CC0 1.0'},
-    {name:'Club nocturno',detail:'Pista LED, cabina DJ, barras, booths y luces · 125k tris',url:'https://cdn.3dassets.dev/assets/34142/v1/model.glb',license:'CC0 1.0'}
+    {name:'Dormitorio',detail:'Cama doble, mesitas, armario y lámparas · 24.4k tris · GLB ligero',url:'https://grab3d.com/dl/bedroom/bedroom-light.glb',source:'https://grab3d.com/models/furniture/bedroom/',license:'CC0 1.0'},
+    {name:'Baño',detail:'Bañera, inodoro, lavabo y azulejos · 21.4k tris · GLB ligero',url:'https://grab3d.com/dl/bathroom/bathroom-light.glb',source:'https://grab3d.com/models/furniture/bathroom/',license:'CC0 1.0'},
+    {name:'Sala de estar',detail:'Sofá, mesa, TV, librero y plantas · 23.8k tris · GLB ligero',url:'https://grab3d.com/dl/living-room/living-room-light.glb',source:'https://grab3d.com/models/furniture/living-room/',license:'CC0 1.0'},
+    {name:'Apartamento moderno',detail:'Sala amueblada · LOD ligero · 8k tris',url:'https://tevy.dev/models/apartment-room/v2/lod1.glb',source:'https://tevy.dev/models/apartment-room',license:'CC0 1.0'},
+    {name:'Club nocturno',detail:'Pista LED, cabina DJ, barras, booths y luces · 125k tris',url:'https://cdn.3dassets.dev/assets/34142/v1/model.glb',source:'https://3dassets.dev/packs/nightclub-and-dj-booth',license:'CC0 1.0'}
   ];
   for(const item of scenes){
     const card=document.createElement('div');card.className='scene-card';
@@ -257,9 +257,37 @@ function renderScenePanel(){
       }catch(error){console.error(error);say('No se pudo cargar el escenario. Comprueba la conexión.');}
       finally{load.disabled=false;load.textContent='Cargar escenario';}
     });
-    card.append(strong,desc,load);toolPanel.append(card);
+    const source=document.createElement('a');source.href=item.source;source.target='_blank';source.rel='noopener';source.textContent='Ver / descargar fuente';
+    card.append(strong,desc,load,source);toolPanel.append(card);
   }
-  const more=document.createElement('p');more.className='editor-empty-note';more.textContent='Más habitaciones disponibles: dormitorio, baño, sala, cocina, cafetería, biblioteca, estudio y lavandería.';
+  const localButton=document.createElement('button');localButton.type='button';localButton.className='rig-button';localButton.textContent='Importar escenario GLB desde el dispositivo';
+  localButton.addEventListener('click',()=>document.querySelector('#environmentInput').click());toolPanel.append(localButton);
+  const localInput=document.querySelector('#environmentInput');
+  localInput.onchange=async event=>{
+    const file=[...(event.target.files||[])].find(item=>/\\.(glb|gltf)$/i.test(item.name));
+    if(!file)return;
+    try{
+      let loaded;
+      if(file.name.toLowerCase().endsWith('.glb')){
+        loaded=await new GLTFLoader().parseAsync(await file.arrayBuffer(),'');
+      }else{
+        const doc=JSON.parse(await file.text());
+        const buffers=[...(event.target.files||[])].filter(item=>item!==file);
+        const byName=new Map(buffers.map(item=>[item.name.toLowerCase(),item]));
+        for(const entry of [...(doc.buffers||[]),...(doc.images||[])])if(entry.uri&&!entry.uri.startsWith('data:')){
+          const part=byName.get(decodeURIComponent(entry.uri.split('/').pop()).toLowerCase());
+          if(part)entry.uri=URL.createObjectURL(part);
+        }
+        loaded=await new GLTFLoader().parseAsync(JSON.stringify(doc),'');
+      }
+      if(environmentRoot){scene.remove(environmentRoot);disposeModel(environmentRoot);}
+      environmentRoot=loaded.scene;environmentRoot.name='Fondo · '+file.name;scene.add(environmentRoot);
+      projectStore.project.scene.environment={name:file.name,license:'Importación local',local:true};projectStore.saveLocal();
+      if(model)fit(model);say('Escenario local cargado: '+file.name);
+    }catch(error){console.error(error);say('No se pudo importar ese escenario GLB.');}
+    finally{localInput.value='';}
+  };
+  const more=document.createElement('p');more.className='editor-empty-note';more.textContent='Si la descarga directa no se abre desde el editor, descarga el GLB en tu dispositivo y usa Importar escenario GLB. Más habitaciones: dormitorio, baño, sala, cocina, cafetería, biblioteca, estudio y lavandería.';
   const link=document.createElement('a');link.href='https://vinish.dev/free-3d-models/isometric-rooms';link.target='_blank';link.rel='noopener';link.textContent='Explorar 12 habitaciones GLB · CC BY 4.0';
   toolPanel.append(more,link);
   const remove=document.createElement('button');remove.type='button';remove.className='rig-button';remove.textContent='Quitar escenario';remove.addEventListener('click',()=>{if(environmentRoot){scene.remove(environmentRoot);disposeModel(environmentRoot);environmentRoot=null;projectStore.project.scene.environment=null;projectStore.saveLocal();say('Escenario retirado.');}});toolPanel.append(remove);
