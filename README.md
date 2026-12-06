@@ -14,6 +14,7 @@ SWORD STUDIO is a browser-based modular 3D character creation and animation work
 - Wardrobe overlays load selected mesh/texture resources on demand; thumbnails use lazy loading. Full overlay is approximately 26.9 MB, not fetched as one bundle.
 - Wardrobe slot rules now normalize the actual HumanForge clothing list as well as overlays: a modular top or bottom removes a conflicting full outfit, pants and skirts replace one another, dresses replace upper/lower pieces, and shoes/accessories remain independent. Clearing a slot only clears that slot.
 - Hair colour pass: hair colour textures are neutralized to grayscale before the selected tint is applied, preventing the source texture hue from leaving mismatched coloured sections.
+- New-character initialization: the HumanForge casual outfit and shoes are no longer silently restored when the clothing list is empty. The model starts with only explicitly selected layers; removable female underwear is added when its proxy assets are available.
 - Nail polish controls: a separate saved polish colour is applied to selected nail meshes.
 - Runtime morph-target editor for imported models that already contain morph targets.
 - Browser-local project save and portable .sword.json manifests. Model geometry remains a separate file and must be re-imported after opening a manifest.
