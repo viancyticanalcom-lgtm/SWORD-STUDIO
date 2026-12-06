@@ -119,3 +119,5 @@
   .module{min-height:42px;padding:0 10px}
   .top-actions .top-btn{min-height:32px}
 }
+
+#viewport canvas{touch-action:none;user-select:none;-webkit-user-select:none}
