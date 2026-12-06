@@ -1,4 +1,4 @@
-name: Build CC0 facial-hair and modular wardrobe assets (robust material paths)
+name: Build CC0 facial-hair and modular wardrobe assets (nested material fix)
 
 on:
   push:
