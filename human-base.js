@@ -2,6 +2,7 @@ import { HumanAvatar, loadHumanPackage } from 'https://esm.sh/gh/abdulrehman043/
 import { createHumanEditor } from 'https://esm.sh/gh/abdulrehman043/humanforge@b629cbc9106f0565c909c4fa15cd91e5c98b38cf/src/human/editor.ts?external=three';
 
 export const HUMAN_ASSET_BASE = 'https://cdn.jsdelivr.net/gh/abdulrehman043/humanforge@b629cbc9106f0565c909c4fa15cd91e5c98b38cf/assets/human';
+export const HAIR_ASSET_BASE = 'https://cdn.jsdelivr.net/gh/viancyticanalcom-lgtm/SWORD-STUDIO@main/assets/hair';
 export const FACEHAIR_ASSET_BASE = 'https://cdn.jsdelivr.net/gh/viancyticanalcom-lgtm/SWORD-STUDIO@main/assets/facehair';
 export const WARDROBE_ASSET_BASE = 'https://cdn.jsdelivr.net/gh/viancyticanalcom-lgtm/SWORD-STUDIO@main/assets/wardrobe';
 
@@ -26,8 +27,10 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
   });
   const faceHairIds = new Set();
   const wardrobeIds = new Set();
+  const hairIds = new Set();
   const overlayRoutes = [
     { base: FACEHAIR_ASSET_BASE, prefix: 'facehair/', ids: faceHairIds, label: 'facial-hair' },
+    { base: HAIR_ASSET_BASE, prefix: 'hair/', ids: hairIds, label: 'hair' },
     { base: WARDROBE_ASSET_BASE, prefix: 'wardrobe/', ids: wardrobeIds, label: 'wardrobe' },
   ];
   for (const route of overlayRoutes) {
@@ -102,12 +105,23 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     belly: 'Abdomen', buttocks: 'Glúteos', tone: 'Tono de piel', color: 'Color',
     style: 'Estilo', lashes: 'Pestañas', none: 'Ninguno',
   };
-  const makeEditor = (bodyType) => createHumanEditor(editorPackage, {
-    gender: bodyType,
-    detailRange: 0.8,
-    sections: ['body', 'face', 'skin', 'eyes', 'brows', 'nose', 'mouth', 'ears', 'hair', 'outfit', 'shoes', 'hat', 'headwear'],
-    labels,
-  });
+  const makeEditor = (bodyType) => {
+    const editor = createHumanEditor(editorPackage, {
+      gender: bodyType,
+      detailRange: 0.8,
+      sections: ['body', 'face', 'skin', 'eyes', 'brows', 'nose', 'mouth', 'ears', 'hair', 'outfit', 'shoes', 'hat', 'headwear'],
+      labels,
+    });
+    const hairStyle = editor.sections.find(section => section.id === 'hair')?.controls.find(control => control.id === 'style');
+    for (const option of hairStyle?.options || []) {
+      const proxy = pkg.manifest.proxies.find(item => item.kind === 'hair' && item.id === option.id && hairIds.has(item.id));
+      if (proxy?.preview) {
+        const relative = proxy.preview.startsWith('hair/') ? proxy.preview.slice(5) : proxy.preview;
+        option.preview = `${HAIR_ASSET_BASE}/${relative}`;
+      }
+    }
+    return editor;
+  };
   const normalize = (nextConfig, activeEditor) => {
     const selected = (nextConfig.clothes || []).filter(id => overlayIds.has(id));
     const normalized = activeEditor.normalize(nextConfig);
