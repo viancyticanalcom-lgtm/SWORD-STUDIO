@@ -3,6 +3,9 @@ import { createHumanEditor } from 'https://esm.sh/gh/abdulrehman043/humanforge@b
 
 export const HUMAN_ASSET_BASE = 'https://cdn.jsdelivr.net/gh/abdulrehman043/humanforge@b629cbc9106f0565c909c4fa15cd91e5c98b38cf/assets/human';
 export const FACEHAIR_ASSET_BASE = 'https://cdn.jsdelivr.net/gh/viancyticanalcom-lgtm/SWORD-STUDIO@main/assets/facehair';
+export const WARDROBE_ASSET_BASE = 'https://cdn.jsdelivr.net/gh/viancyticanalcom-lgtm/SWORD-STUDIO@main/assets/wardrobe';
+
+const WARDROBE_CATEGORY_LABELS = { tops:'Camisetas y tops', pants:'Pantalones', skirts:'Faldas', dresses:'Vestidos', shoes:'Zapatos y botas', hats:'Sombreros', glasses:'Gafas', gloves:'Guantes' };
 
 const FACEHAIR_LABELS = {
   culturalibre_faun_beard: 'Barba fauno',
@@ -21,43 +24,53 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
       return response.arrayBuffer();
     },
   });
-  let faceHairIds = new Set();
-  try {
-    const response = await fetch(`${FACEHAIR_ASSET_BASE}/manifest.json`, { cache: 'force-cache' });
-    if (response.ok) {
+  const faceHairIds = new Set();
+  const wardrobeIds = new Set();
+  const overlayRoutes = [
+    { base: FACEHAIR_ASSET_BASE, prefix: 'facehair/', ids: faceHairIds, label: 'facial-hair' },
+    { base: WARDROBE_ASSET_BASE, prefix: 'wardrobe/', ids: wardrobeIds, label: 'wardrobe' },
+  ];
+  for (const route of overlayRoutes) {
+    try {
+      const response = await fetch(`${route.base}/manifest.json`, { cache: 'force-cache' });
+      if (!response.ok) continue;
       const overlay = await response.json();
       const proxies = Array.isArray(overlay.proxies) ? overlay.proxies : [];
-      faceHairIds = new Set(proxies.map(proxy => proxy.id));
+      for (const proxy of proxies) route.ids.add(proxy.id);
       pkg.manifest.proxies.push(...proxies);
-      const originalFetchBinary = pkg.fetchBinary.bind(pkg);
-      pkg.fetchBinary = (url) => {
-        const marker = '/facehair/';
-        if (url.includes(marker)) return originalFetchBinary(`${FACEHAIR_ASSET_BASE}/${url.split(marker).pop()}`);
-        return originalFetchBinary(url);
-      };
-      const originalGetTexture = pkg.getTexture.bind(pkg);
-      pkg.getTexture = (key, tier, nativeSize) => {
-        if (!key.startsWith('facehair/')) return originalGetTexture(key, tier, nativeSize);
-        const relative = key.slice('facehair/'.length);
-        const url = `${FACEHAIR_ASSET_BASE}/${relative}.webp`;
-        let texture = pkg.textureCache.get(url);
-        if (!texture) {
-          texture = pkg.loadTexture(url, nativeSize).then(tex => {
-            tex.colorSpace = key.endsWith('_n') ? '' : 'srgb';
-            tex.flipY = false;
-            tex.needsUpdate = true;
-            return tex;
-          });
-          pkg.textureCache.set(url, texture);
-          texture.catch(() => pkg.textureCache.delete(url));
-        }
-        return texture;
-      };
+    } catch (error) {
+      console.warn(`SWORD STUDIO: optional ${route.label} pack not available yet.`, error);
     }
-  } catch (error) {
-    console.warn('SWORD STUDIO: optional facial-hair pack not available yet.', error);
   }
-  const editorPackage = { ...pkg, manifest: { ...pkg.manifest, proxies: pkg.manifest.proxies.filter(proxy => !faceHairIds.has(proxy.id)) } };
+  const originalFetchBinary = pkg.fetchBinary.bind(pkg);
+  pkg.fetchBinary = (url) => {
+    for (const route of overlayRoutes) {
+      const marker = `/${route.prefix}`;
+      if (url.includes(marker)) return originalFetchBinary(`${route.base}/${url.split(marker).pop()}`);
+    }
+    return originalFetchBinary(url);
+  };
+  const originalGetTexture = pkg.getTexture.bind(pkg);
+  pkg.getTexture = (key, tier, nativeSize) => {
+    const route = overlayRoutes.find(item => key.startsWith(item.prefix));
+    if (!route) return originalGetTexture(key, tier, nativeSize);
+    const relative = key.slice(route.prefix.length);
+    const url = `${route.base}/${relative}.webp`;
+    let texture = pkg.textureCache.get(url);
+    if (!texture) {
+      texture = pkg.loadTexture(url, nativeSize).then(tex => {
+        tex.colorSpace = key.endsWith('_n') ? '' : 'srgb';
+        tex.flipY = false;
+        tex.needsUpdate = true;
+        return tex;
+      });
+      pkg.textureCache.set(url, texture);
+      texture.catch(() => pkg.textureCache.delete(url));
+    }
+    return texture;
+  };
+  const overlayIds = new Set([...faceHairIds, ...wardrobeIds]);
+  const editorPackage = { ...pkg, manifest: { ...pkg.manifest, proxies: pkg.manifest.proxies.filter(proxy => !overlayIds.has(proxy.id)) } };
   const avatar = new HumanAvatar(pkg);
   avatar.textureSize = '512';
   avatar.anisotropy = 1;
@@ -96,9 +109,9 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     labels,
   });
   const normalize = (nextConfig, activeEditor) => {
-    const selected = (nextConfig.clothes || []).filter(id => faceHairIds.has(id)).slice(0, 1);
+    const selected = (nextConfig.clothes || []).filter(id => overlayIds.has(id));
     const normalized = activeEditor.normalize(nextConfig);
-    normalized.clothes = [...normalized.clothes.filter(id => !faceHairIds.has(id)), ...selected];
+    normalized.clothes = [...normalized.clothes.filter(id => !overlayIds.has(id)), ...selected];
     return normalized;
   };
   let editor = makeEditor(gender);
@@ -121,6 +134,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     pkg,
     manifest: pkg.manifest,
     getFacialHair: () => pkg.manifest.proxies.filter(proxy => faceHairIds.has(proxy.id)).map(proxy => ({ ...proxy, label: FACEHAIR_LABELS[proxy.id] || proxy.id, preview: proxy.preview ? `${FACEHAIR_ASSET_BASE}/${(proxy.preview.startsWith('facehair/') ? proxy.preview.slice(9) : proxy.preview)}` : null })),
+    getWardrobe: () => pkg.manifest.proxies.filter(proxy => wardrobeIds.has(proxy.id)).map(proxy => ({ ...proxy, categoryLabel: WARDROBE_CATEGORY_LABELS[proxy.category] || 'Accesorios', label: proxy.label || proxy.id, preview: proxy.preview ? `${WARDROBE_ASSET_BASE}/${(proxy.preview.startsWith('wardrobe/') ? proxy.preview.slice(9) : proxy.preview)}` : null })),
     getEditor: () => editor,
     getConfig: () => config,
     setGender,
