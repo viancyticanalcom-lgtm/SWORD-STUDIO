@@ -330,6 +330,7 @@ const metadata = {
     "MargaretToigo"
   ]
 };
+const fitFor = id => /^female_|_female(?:_|$)/i.test(id) ? 'female' : /^male_|_male(?:_|$)/i.test(id) ? 'male' : 'unisex';
 const categories = {
   "culturalibre_doc_ock_glasses": "glasses",
   "ews_3d_glasses": "glasses",
@@ -430,7 +431,7 @@ const copyAsset = relative => {
 };
 const labelFor = id => id.replace(/[_-]+/g, ' ').replace(/\b[a-z]/g, letter => letter.toUpperCase());
 const proxies = selected.map(proxy => {
-  const item = { ...proxy, category: categories[proxy.id], label: labelFor(proxy.id), assetLicense: 'CC0-1.0', assetAuthor: metadata[proxy.id][1], assetPack: metadata[proxy.id][0] };
+  const item = { ...proxy, category: categories[proxy.id], label: labelFor(proxy.id), assetLicense: 'CC0-1.0', assetAuthor: metadata[proxy.id][1], assetPack: metadata[proxy.id][0], assetFit: fitFor(proxy.id) };
   for (const key of ['file', 'texture', 'normalTexture', 'preview']) {
     if (!item[key]) continue;
     copyAsset(item[key]);
