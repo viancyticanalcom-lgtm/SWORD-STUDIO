@@ -42,7 +42,7 @@ try {
   const hairChoices = page.locator('#humanEditorControls .human-choice');
   await hairChoices.first().waitFor({ state: 'visible' });
   const hairChoiceCount = await hairChoices.count();
-  if (hairChoiceCount < 19) throw new Error('Expected at least 19 built-in hair styles, found ' + hairChoiceCount);
+  if (hairChoiceCount < 16) throw new Error('Expected at least 16 gender-compatible built-in hair styles, found ' + hairChoiceCount);
   const extraHair = page.locator('#humanEditorControls button[title*="Cortu Shaggy Green Hair"]');
   const extraHairAvailable = await extraHair.count() > 0;
   if (extraHairAvailable) {
