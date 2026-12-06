@@ -14,3 +14,41 @@ if (missing.length || missingImports.length) {
   process.exit(1);
 }
 console.log('UI consistency check passed: ' + selectors.length + ' selectors and ' + imports.length + ' local imports resolved.');
+
+const humanBase = readFileSync('human-base.js', 'utf8');
+const overlayPath = 'assets/facehair/manifest.json';
+if (existsSync(overlayPath)) {
+  const overlay = JSON.parse(readFileSync(overlayPath, 'utf8'));
+  const ids = overlay.proxies.map(proxy => proxy.id);
+  const expected = [
+    'culturalibre_faun_beard',
+    'grinsegold_beard_sigmund_wip',
+    'rehmanpolanski_beard_viking',
+    'rehmanpolanski_moustache_viking',
+    'wdg_scruffy_beard',
+  ];
+  const missingAssets = [];
+  if (overlay.license !== 'CC0-1.0') missingAssets.push('overlay license must be CC0-1.0');
+  if (new Set(ids).size !== ids.length) missingAssets.push('duplicate facial-hair IDs');
+  for (const id of expected) if (!ids.includes(id)) missingAssets.push('missing proxy ' + id);
+  for (const proxy of overlay.proxies) {
+    for (const key of ['file', 'texture', 'preview']) {
+      if (proxy[key] && !existsSync('assets/facehair/' + proxy[key].replace(/^facehair\\//, ''))) {
+        missingAssets.push('missing ' + key + ' for ' + proxy.id + ': ' + proxy[key]);
+      }
+    }
+    if (proxy.assetLicense !== 'CC0-1.0') missingAssets.push('unverified license for ' + proxy.id);
+  }
+  if (!humanBase.includes('getFacialHair') || !app.includes("humanSection==='facialHair'")) {
+    missingAssets.push('facial-hair overlay is not connected to the character editor');
+  }
+  if (missingAssets.length) {
+    console.error('Facial-hair asset check failed:', missingAssets.join('; '));
+    process.exit(1);
+  }
+  console.log('Facial-hair check passed: ' + ids.length + ' CC0 proxies and all referenced files present.');
+} else {
+  console.error('Facial-hair manifest is missing.');
+  process.exit(1);
+}
+
