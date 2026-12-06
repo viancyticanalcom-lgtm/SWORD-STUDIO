@@ -97,10 +97,10 @@ try {
   if (!['Dormitorio','Baño','Sala de estar','Apartamento moderno','Club nocturno'].every(name => sceneNames.includes(name))) {
     throw new Error('Scene panel is missing one or more environment choices: ' + sceneNames.join(', '));
   }
-  await page.locator('#toolPanel .scene-card').first().locator('button').click();
+  await page.locator('#toolPanel .scene-card').nth(4).locator('button').click();
   await page.waitForFunction(() => (document.querySelector('#toast')?.textContent || '').includes('Escenario cargado'), null, { timeout: 60000 });
   const loadedScene = await page.locator('#toast').textContent();
-  if (!loadedScene.includes('Dormitorio')) throw new Error('Bedroom environment did not load: ' + loadedScene);
+  if (!loadedScene.includes('Club nocturno')) throw new Error('Nightclub environment did not load: ' + loadedScene);
   await page.locator('#toolPanel button').filter({ hasText: 'Quitar escenario' }).click();
 
   const wardrobeSelect = page.locator('#humanSectionSelect');
@@ -165,7 +165,7 @@ try {
     rigSummary,
     animationSummary,
     sceneNames,
-    loadedScene: 'passed',
+    loadedScene: 'nightclub passed',
     failedRequests,
   }, null, 2));
 } finally {
