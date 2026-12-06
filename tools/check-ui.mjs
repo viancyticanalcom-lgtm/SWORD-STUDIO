@@ -80,3 +80,33 @@ if (existsSync(wardrobePath)) {
   }
   console.log('Wardrobe check passed: ' + wardrobeIds.length + ' CC0 modular items and all referenced files present.');
 }
+
+
+const hairPath = 'assets/hair/manifest.json';
+if (existsSync(hairPath)) {
+  const hair = JSON.parse(readFileSync(hairPath, 'utf8'));
+  const hairIds = hair.proxies.map(proxy => proxy.id);
+  const hairErrors = [];
+  if (hair.license !== 'CC0-1.0') hairErrors.push('hair overlay license must be CC0-1.0');
+  if (hairIds.length !== 15) hairErrors.push('expected 15 additional CC0 hairstyles, found ' + hairIds.length);
+  if (new Set(hairIds).size !== hairIds.length) hairErrors.push('duplicate hairstyle IDs');
+  for (const proxy of hair.proxies) {
+    if (proxy.kind !== 'hair') hairErrors.push('wrong proxy kind for ' + proxy.id);
+    for (const key of ['file', 'texture', 'normalTexture', 'preview']) {
+      if (proxy[key] && !existsSync('assets/hair/' + (proxy[key].startsWith('hair/') ? proxy[key].slice(5) : proxy[key]))) {
+        hairErrors.push('missing ' + key + ' for ' + proxy.id + ': ' + proxy[key]);
+      }
+    }
+    if (proxy.assetLicense !== 'CC0-1.0') hairErrors.push('unverified license for ' + proxy.id);
+  }
+  if (!humanBase.includes('HAIR_ASSET_BASE') || !humanBase.includes('hairIds')) {
+    hairErrors.push('hairstyle overlay is not connected to the character editor');
+  }
+  if (hairErrors.length) {
+    console.error('Hairstyle check failed:', hairErrors.join('; '));
+    process.exit(1);
+  }
+  console.log('Hairstyle check passed: ' + hairIds.length + ' additional CC0 styles and all referenced files present.');
+} else {
+  console.log('Hairstyle overlay check pending: the CC0 hair build workflow has not committed its output yet.');
+}
