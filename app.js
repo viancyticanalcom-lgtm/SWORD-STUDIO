@@ -168,8 +168,26 @@ async function importFiles(selection){
       if(missing.length)throw new Error('Faltan archivos asociados al glTF: '+[...new Set(missing)].join(', ')+'. Selecciona el .gltf junto con sus archivos .bin y texturas.');
       const gltf=await new Promise((resolve,reject)=>new GLTFLoader().parse(JSON.stringify(documentData),'',resolve,reject));obj=gltf.scene;animations=gltf.animations||[];
     }
-    humanSession=null;renderHumanEditor();
-    add(obj,main.name.replace(/\.[^.]+$/,''),main,animations);try{await cacheOriginalModel(main)}catch(cacheError){console.warn('No se pudo guardar copia local del GLB.',cacheError)}if(window.innerWidth<=650)document.querySelector('#inspector').classList.add('mobile-open');
+    const importedName=main.name.replace(/\.[^.]+$/,'');
+    const embeddedConfig=obj.userData?.swordStudio?.humanConfig||obj.userData?.swordStudioHumanConfig||null;
+    const localConfig=projectStore.project.character?.humanConfig||null;
+    const canRestoreNative=!!embeddedConfig||(!embeddedConfig&&/sword[-_ ]?studio[-_ ]?model/i.test(main.name)&&!!localConfig);
+    if(canRestoreNative){
+      const config=embeddedConfig||localConfig;
+      const gender=config.gender>=.5?'male':'female';
+      humanSession=await loadHumanBase({gender,config});
+      obj=humanSession.root;
+      obj.userData.swordStudio={version:1,humanConfig:humanSession.getConfig()};
+      say('Personaje Sword Studio reconocido. Se restauró el editor de cuerpo y vestuario.');
+    }else{
+      humanSession=null;
+      renderHumanEditor();
+      humanEditorHost.innerHTML='<p class="editor-empty-note">Este GLB es un modelo externo. Sus morph targets y huesos pueden editarse en sus paneles correspondientes. Las prendas del catálogo HumanForge todavía necesitan adaptación de su cuerpo y esqueleto antes de poder vestirse sobre este modelo.</p>';
+    }
+    add(obj,importedName,main,animations);
+    if(humanSession){projectStore.setHumanConfig(humanSession.getConfig());renderHumanEditor();}
+    try{await cacheOriginalModel(main)}catch(cacheError){console.warn('No se pudo guardar copia local del GLB.',cacheError)}
+    if(window.innerWidth<=650)document.querySelector('#inspector').classList.add('mobile-open');
   }catch(error){console.error(error);say(error.message||'No se pudo abrir el modelo.');}
   finally{for(const url of urls)URL.revokeObjectURL(url);}
 }
@@ -329,7 +347,7 @@ document.querySelector('#saveProjectBtn').onclick=()=>{if(projectStore.saveLocal
 document.querySelector('#openProjectBtn').onclick=()=>document.querySelector('#projectInput').click();
 document.querySelector('#downloadProjectBtn').onclick=()=>{projectStore.download();say('Archivo de proyecto descargado. Los modelos 3D se conservan como archivos externos.');};
 document.querySelector('#projectInput').onchange=async e=>{const file=e.target.files?.[0];if(!file)return;try{const data=JSON.parse(await file.text());projectStore.importDocument(data);const restored=await restoreCachedModel();say(restored?'Proyecto y GLB restaurados.':'Proyecto abierto. Si el modelo no está en este navegador, usa Abrir GLB / modelo.');}catch(err){say(err.message||'No se pudo abrir el proyecto.');}e.target.value='';};document.querySelector('#fileInput').onchange=e=>{if(e.target.files.length)importFiles(e.target.files);e.target.value=''};
-document.querySelector('#exportBtn').onclick=()=>{if(!model){say('No hay ningún modelo para exportar.');return}new GLTFExporter().parse(model,result=>{const blob=new Blob([result],{type:'model/gltf-binary'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='sword-studio-model.glb';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);say('Exportación GLB iniciada.')},e=>{console.error(e);say('Error al exportar.')},{binary:true})};
+document.querySelector('#exportBtn').onclick=()=>{if(!model){say('No hay ningún modelo para exportar.');return}if(humanSession)model.userData.swordStudio={version:1,humanConfig:humanSession.getConfig()};new GLTFExporter().parse(model,result=>{const blob=new Blob([result],{type:'model/gltf-binary'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='sword-studio-model.glb';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);say(humanSession?'GLB exportado con datos de edición de cuerpo y vestuario.':'Exportación GLB iniciada.')},e=>{console.error(e);say('Error al exportar.')},{binary:true})};
 document.querySelector('#gridToggle').onclick=e=>{grid.visible=!grid.visible;axes.visible=grid.visible;e.currentTarget.classList.toggle('active',grid.visible)};
 document.querySelector('#homeView').onclick=()=>{camera.up.set(0,1,0);camera.position.set(4.2,2.7,5.2);controls.target.set(0,1,0);controls.update()};
 document.querySelector('#fullscreenBtn').onclick=()=>{if(!document.fullscreenElement)host.requestFullscreen?.();else document.exitFullscreen?.()};
