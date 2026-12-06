@@ -86,27 +86,27 @@ const items = {
     "MargaretToigo",
     "hats"
   ],
-  "culturalibre_hero_heroine_gloves_1": [
+  "culturalibre_hero-heroine_gloves_1": [
     "gloves01",
     "culturalibre",
     "gloves"
   ],
-  "culturalibre_hero_heroine_gloves_2": [
+  "culturalibre_hero-heroine_gloves_2": [
     "gloves01",
     "culturalibre",
     "gloves"
   ],
-  "culturalibre_hero_heroine_gloves_3": [
+  "culturalibre_hero-heroine_gloves_3": [
     "gloves01",
     "culturalibre",
     "gloves"
   ],
-  "culturalibre_hero_heroine_gloves_4": [
+  "culturalibre_hero-heroine_gloves_4": [
     "gloves01",
     "culturalibre",
     "gloves"
   ],
-  "culturalibre_hero_heroine_gloves_5": [
+  "culturalibre_hero-heroine_gloves_5": [
     "gloves01",
     "culturalibre",
     "gloves"
@@ -151,12 +151,12 @@ const items = {
     "MargaretToigo",
     "pants"
   ],
-  "elvs_crude_t_shirt_male": [
+  "elvs_crude_t-shirt_male": [
     "shirts01",
     "Elvaerwyn",
     "tops"
   ],
-  "joepal_crude_t_shirt_female": [
+  "joepal_crude_t-shirt_female": [
     "shirts01",
     "Joel Palmius",
     "tops"
@@ -171,12 +171,12 @@ const items = {
     "skalldyrssuppe",
     "tops"
   ],
-  "toigo_basic_tucked_t_shirt": [
+  "toigo_basic_tucked_t-shirt": [
     "shirts01",
     "MargaretToigo",
     "tops"
   ],
-  "toigo_bodice_style_top": [
+  "toigo_bodice-style_top": [
     "shirts01",
     "MargaretToigo",
     "tops"
@@ -301,7 +301,7 @@ const items = {
     "Cortu",
     "shoes"
   ],
-  "cortu_t_bar": [
+  "cortu_t-bar": [
     "shoes01",
     "Cortu",
     "shoes"
