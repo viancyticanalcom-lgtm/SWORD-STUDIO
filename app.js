@@ -121,6 +121,17 @@ function renderHumanEditor(){
       grid.append(button);
     }
     humanEditorHost.append(grid);
+    if(category==='nails'){
+      const polishLabel=document.createElement('p');polishLabel.className='human-section-note';polishLabel.textContent='Color del esmalte';humanEditorHost.append(polishLabel);
+      const polish=document.createElement('div');polish.className='human-swatches';
+      const currentColor=current.nailsColor||'#e9bfc0';
+      for(const color of ['#f4f0e9','#e9bfc0','#d87587','#a92e55','#7b2341','#6f4c8e','#304f85','#171719','#c8a35b']){
+        const swatch=document.createElement('button');swatch.type='button';swatch.className='human-swatch'+(currentColor===color?' selected':'');swatch.style.background=color;swatch.title=color;swatch.setAttribute('aria-label','Esmalte '+color);
+        swatch.addEventListener('click',()=>{humanSession.setConfig({...humanSession.getConfig(),nailsColor:color}).then(config=>{projectStore.setHumanConfig(config);renderHumanEditor();}).catch(error=>{console.error(error);say('No se pudo cambiar el esmalte.');});});
+        polish.append(swatch);
+      }
+      humanEditorHost.append(polish);
+    }
     return;
   }
   if(humanSection==='facialHair'){
