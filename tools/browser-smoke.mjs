@@ -30,14 +30,40 @@ try {
 
   const meshCount = Number(await page.locator('#objectCount').textContent());
   if (!meshCount || meshCount < 1) throw new Error('HumanForge loaded without visible mesh objects.');
+  await page.screenshot({ path: 'artifacts/sword-studio-initial.png', fullPage: true });
 
+  const sectionSelect = page.locator('#humanSectionSelect');
   const genderSelect = page.locator('#humanGenderSelect');
+  await sectionSelect.selectOption('outfit');
+  const initialOutfitTitles = await page.locator('#humanEditorControls .human-choice.selected').evaluateAll(items => items.map(item => item.title));
+  if (initialOutfitTitles.some(title => !/^Sin /i.test(title))) {
+    throw new Error('A full outfit is still equipped on the new character: ' + initialOutfitTitles.join(', '));
+  }
+  await sectionSelect.selectOption('shoes');
+  const initialShoeTitles = await page.locator('#humanEditorControls .human-choice.selected').evaluateAll(items => items.map(item => item.title));
+  if (initialShoeTitles.some(title => !/^Sin /i.test(title))) {
+    throw new Error('Shoes are still equipped on the new character: ' + initialShoeTitles.join(', '));
+  }
+  const initialSections = await sectionSelect.locator('option').evaluateAll(items => items.map(item => item.value));
+  if (initialSections.includes('wardrobe:underwearTop') && initialSections.includes('wardrobe:underwearBottom')) {
+    await sectionSelect.selectOption('wardrobe:underwearTop');
+    const underwearTopTitles = await page.locator('#humanEditorControls .human-choice.selected').evaluateAll(items => items.map(item => item.title));
+    if (!underwearTopTitles.some(title => title.includes('Top interior básico'))) {
+      throw new Error('Female base model did not start with the removable underwear top.');
+    }
+    await sectionSelect.selectOption('wardrobe:underwearBottom');
+    const underwearBottomTitles = await page.locator('#humanEditorControls .human-choice.selected').evaluateAll(items => items.map(item => item.title));
+    if (!underwearBottomTitles.some(title => title.includes('Braguita básica'))) {
+      throw new Error('Female base model did not start with the removable underwear bottom.');
+    }
+  } else {
+    console.log('Underwear overlay is not installed in this build yet; skipping underwear-default assertion.');
+  }
   await genderSelect.selectOption('male');
   await page.waitForFunction(() => (document.querySelector('#toast')?.textContent || '').includes('Tipo de cuerpo actualizado'), null, { timeout: 30000 });
   await genderSelect.selectOption('female');
   await page.waitForFunction(() => (document.querySelector('#toast')?.textContent || '').includes('Tipo de cuerpo actualizado'), null, { timeout: 30000 });
 
-  const sectionSelect = page.locator('#humanSectionSelect');
   await sectionSelect.selectOption('hair');
   const hairChoices = page.locator('#humanEditorControls .human-choice');
   await hairChoices.first().waitFor({ state: 'visible' });
@@ -101,6 +127,8 @@ try {
     hairChoices: hairChoiceCount,
     extraHairApplied: extraHairAvailable,
     wardrobeTopChoices: choiceCount - 1,
+    initialOutfit: 'clear',
+    initialShoes: 'clear',
     femaleWardrobeFilter: 'passed',
     maleWardrobeFilter: 'passed',
     clearSlot: 'passed',
