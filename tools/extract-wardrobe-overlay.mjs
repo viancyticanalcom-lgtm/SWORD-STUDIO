@@ -447,7 +447,18 @@ const copyAsset = relative => {
   copyFileSync(from, to);
   copied.add(relative);
 };
-const labelFor = id => id.replace(/[_-]+/g, ' ').replace(/\b[a-z]/g, letter => letter.toUpperCase());
+const labels = {
+  wolgade_female_panties_01: 'Braguita básica',
+  wolgade_female_top_01: 'Top interior básico',
+  grinsegold_fingernails_female_natural: 'Uñas naturales',
+  mindfront_nails_01_short: 'Uñas cortas',
+  mindfront_nails_02_medium: 'Uñas medianas',
+  mindfront_nails_03_long: 'Uñas largas',
+  mindfront_nails_toes_01: 'Uñas de los pies',
+  toigo_long_fingernails_blue_butterfly: 'Uñas largas con mariposa',
+  wolgade_female_fingernails: 'Uñas femeninas',
+};
+const labelFor = id => labels[id] || id.replace(/[_-]+/g, ' ').replace(/\b[a-z]/g, letter => letter.toUpperCase());
 const proxies = selected.map(proxy => {
   const item = { ...proxy, category: categories[proxy.id], label: labelFor(proxy.id), assetLicense: 'CC0-1.0', assetAuthor: metadata[proxy.id][1], assetPack: metadata[proxy.id][0], assetFit: fitFor(proxy.id) };
   for (const key of ['file', 'texture', 'normalTexture', 'preview']) {
