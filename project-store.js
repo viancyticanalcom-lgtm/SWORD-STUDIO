@@ -27,11 +27,13 @@ export class ProjectStore {
   setCharacterState(morphs) {
     this.project.character = { ...(this.project.character || {}), morphs: { ...morphs } };
     this.touch();
+    this.saveLocal();
   }
 
   setHumanConfig(config) {
     this.project.character = { ...(this.project.character || {}), humanConfig: structuredClone(config) };
     this.touch();
+    this.saveLocal();
   }
 
   setSceneAsset(file) {
@@ -45,6 +47,7 @@ export class ProjectStore {
       importedAt: new Date().toISOString()
     } : null;
     this.touch();
+    this.saveLocal();
   }
 
   touch() {
