@@ -1,0 +1,52 @@
+name: Bundle CC0 environment scenes
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/import-environments.yml'
+permissions:
+  contents: write
+jobs:
+  download-environments:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Download CC0 GLB scene packs
+        run: |
+          set -euo pipefail
+          mkdir -p assets/environments
+          curl -fL --retry 3 --retry-delay 2 'https://cdn.3dassets.dev/assets/17236/v1/model.glb' -o assets/environments/cozy-home-interiors.glb
+          curl -fL --retry 3 --retry-delay 2 'https://cdn.3dassets.dev/assets/34142/v1/model.glb' -o assets/environments/nightclub-and-dj-booth.glb
+          python - <<'PY'
+          from pathlib import Path
+          import struct
+          for path in Path('assets/environments').glob('*.glb'):
+              data = path.read_bytes()
+              if len(data) < 20 or data[:4] != b'glTF' or struct.unpack('<I', data[4:8])[0] != 2:
+                  raise SystemExit(f'Invalid GLB: {path}')
+              if struct.unpack('<I', data[8:12])[0] != len(data):
+                  raise SystemExit(f'GLB length mismatch: {path}')
+              print(f'OK {path}: {len(data):,} bytes')
+          PY
+      - name: Record licences and sources
+        run: |
+          cat > assets/environments/ASSET-LICENSES.md <<'EOF'
+          # Sword Studio environment assets
+
+          All bundled files in this directory are CC0 1.0 Universal.
+
+          | File | Pack | Source | Licence | Notes |
+          |---|---|---|---|---|
+          | cozy-home-interiors.glb | Cozy Home Interiors | https://3dassets.dev/packs/cozy-home-interiors | CC0 1.0 | 129 modular interior models; bedroom, living, kitchen and bathroom pieces; 70,908 triangles total |
+          | nightclub-and-dj-booth.glb | Nightclub and DJ Booth | https://3dassets.dev/packs/nightclub-and-dj-booth | CC0 1.0 | 56 modular club models; 125,192 triangles total |
+
+          These are bundled starter scenes from the authors' official CDN. CC0 permits modification and redistribution without attribution. Keep this file with the assets.
+          EOF
+      - name: Commit bundled environment resources
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: 'Add bundled CC0 bedroom, living, bathroom and nightclub environments'
+          branch: main
+          file_pattern: 'assets/environments/*.glb assets/environments/ASSET-LICENSES.md'
