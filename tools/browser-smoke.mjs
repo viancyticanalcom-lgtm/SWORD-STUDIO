@@ -75,6 +75,10 @@ try {
     await extraHair.click();
     await page.waitForFunction(() => [...document.querySelectorAll('#humanEditorControls .human-choice')].some(el => el.title.includes('Cortu Shaggy Green Hair') && el.classList.contains('selected')), null, { timeout: 30000 });
   }
+  const hairSwatches = page.locator('#humanEditorControls .human-swatch');
+  if (await hairSwatches.count() < 4) throw new Error('Hair colour palette is missing.');
+  await hairSwatches.last().click();
+  await page.screenshot({ path: 'artifacts/sword-studio-hair-tint.png', fullPage: true });
 
   const wardrobeSelect = page.locator('#humanSectionSelect');
   await wardrobeSelect.selectOption('wardrobe:tops');
