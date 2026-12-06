@@ -19,6 +19,7 @@ const ids = [
   'o4saken_long01',
   'sonntag78_blond_with_headband',
   'toigo_curled_under_bob_with_bangs',
+  'toigo_inverted_bob',
 ];
 const authors = {
   cortu_shaggy_green_hair: 'Cortu',
@@ -36,6 +37,7 @@ const authors = {
   o4saken_long01: 'punkduck',
   sonntag78_blond_with_headband: 'sonntag78',
   toigo_curled_under_bob_with_bangs: 'MargaretToigo',
+  toigo_inverted_bob: 'MargaretToigo',
 };
 const manifest = JSON.parse(readFileSync(path.join(builtAssets, 'manifest.json'), 'utf8'));
 const selected = manifest.proxies.filter(proxy => proxy.kind === 'hair' && ids.includes(proxy.id));
