@@ -4,6 +4,332 @@ import path from 'node:path';
 const [builtAssets, output] = process.argv.slice(2);
 if (!builtAssets || !output) throw new Error('Usage: node tools/extract-wardrobe-overlay.mjs <built-assets> <output>');
 const manifest = JSON.parse(readFileSync(path.join(builtAssets, 'manifest.json'), 'utf8'));
+const metadata = {
+  "culturalibre_doc_ock_glasses": [
+    "glasses01",
+    "culturalibre"
+  ],
+  "ews_3d_glasses": [
+    "glasses01",
+    "EWS"
+  ],
+  "frankyaye_glasses_library_male": [
+    "glasses01",
+    "frankyaye"
+  ],
+  "kwnet_at_optical_glasses": [
+    "glasses01",
+    "kwnet_at"
+  ],
+  "spamrakuen_sagerfrogs_glasses_01": [
+    "glasses01",
+    "spamrakuen"
+  ],
+  "spamrakuen_sagerfrogs_glasses_02": [
+    "glasses01",
+    "spamrakuen"
+  ],
+  "spamrakuen_sagerfrogs_glasses_03": [
+    "glasses01",
+    "spamrakuen"
+  ],
+  "spamrakuen_sagerfrogs_glasses_04": [
+    "glasses01",
+    "spamrakuen"
+  ],
+  "spamrakuen_tbm_glasses_frames_01": [
+    "glasses01",
+    "spamrakuen"
+  ],
+  "toigo_round_glasses_leopard": [
+    "glasses01",
+    "MargaretToigo"
+  ],
+  "aethelraed_unraed_cloche_hat": [
+    "hats01",
+    "Aethelraed_Unraed"
+  ],
+  "grinsegold_uncle_joshis_hat": [
+    "hats01",
+    "grinsegold"
+  ],
+  "joepal_xmas_cap": [
+    "hats01",
+    "Joel Palmius"
+  ],
+  "jujube_bag_on_head": [
+    "hats01",
+    "jujube"
+  ],
+  "jujube_newsboy_cap": [
+    "hats01",
+    "jujube"
+  ],
+  "toigo_maga_hat": [
+    "hats01",
+    "MargaretToigo"
+  ],
+  "culturalibre_hero-heroine_gloves_1": [
+    "gloves01",
+    "culturalibre"
+  ],
+  "culturalibre_hero-heroine_gloves_2": [
+    "gloves01",
+    "culturalibre"
+  ],
+  "culturalibre_hero-heroine_gloves_3": [
+    "gloves01",
+    "culturalibre"
+  ],
+  "culturalibre_hero-heroine_gloves_4": [
+    "gloves01",
+    "culturalibre"
+  ],
+  "culturalibre_hero-heroine_gloves_5": [
+    "gloves01",
+    "culturalibre"
+  ],
+  "learning_mma_fighting_gloves": [
+    "gloves01",
+    "learning"
+  ],
+  "toigo_gloves_long": [
+    "gloves01",
+    "MargaretToigo"
+  ],
+  "toigo_gloves_medium": [
+    "gloves01",
+    "MargaretToigo"
+  ],
+  "toigo_gloves_short": [
+    "gloves01",
+    "MargaretToigo"
+  ],
+  "cortu_cargo_pants": [
+    "pants01",
+    "Cortu"
+  ],
+  "cortu_jeans_shorts": [
+    "pants01",
+    "Cortu"
+  ],
+  "toigo_harem_pants": [
+    "pants01",
+    "MargaretToigo"
+  ],
+  "toigo_wool_pants": [
+    "pants01",
+    "MargaretToigo"
+  ],
+  "elvs_crude_t-shirt_male": [
+    "shirts01",
+    "Elvaerwyn"
+  ],
+  "joepal_crude_t-shirt_female": [
+    "shirts01",
+    "Joel Palmius"
+  ],
+  "namuhekam_male_polo_shirt": [
+    "shirts01",
+    "namuhekam"
+  ],
+  "skalldyrssuppe_tube_top_funky_colors": [
+    "shirts01",
+    "skalldyrssuppe"
+  ],
+  "toigo_basic_tucked_t-shirt": [
+    "shirts01",
+    "MargaretToigo"
+  ],
+  "toigo_bodice-style_top": [
+    "shirts01",
+    "MargaretToigo"
+  ],
+  "toigo_camisole_top": [
+    "shirts01",
+    "MargaretToigo"
+  ],
+  "toigo_fisherman_sweater": [
+    "shirts01",
+    "MargaretToigo"
+  ],
+  "toigo_keyhole_tank_top": [
+    "shirts01",
+    "MargaretToigo"
+  ],
+  "toigo_turtleneck_halter_top": [
+    "shirts01",
+    "MargaretToigo"
+  ],
+  "frankyaye_mini_skirt_01": [
+    "skirts01",
+    "frankyaye"
+  ],
+  "frankyaye_mini_skirt_02": [
+    "skirts01",
+    "frankyaye"
+  ],
+  "toigo_long_full_skirt": [
+    "skirts01",
+    "MargaretToigo"
+  ],
+  "toigo_skirt_with_lace_ruffle": [
+    "skirts01",
+    "MargaretToigo"
+  ],
+  "toigo_tiered_mini_skirt": [
+    "skirts01",
+    "MargaretToigo"
+  ],
+  "toigo_tiered_skirt": [
+    "skirts01",
+    "MargaretToigo"
+  ],
+  "aethelraed_flapper_dress": [
+    "dress01",
+    "Aethelraed_Unraed"
+  ],
+  "mindfront_kimono": [
+    "dress01",
+    "Mindfront"
+  ],
+  "toigo_bodice_dress_with_lace_ruffle_skirt": [
+    "dress01",
+    "MargaretToigo"
+  ],
+  "toigo_camisole_dress_with_full_skirt": [
+    "dress01",
+    "MargaretToigo"
+  ],
+  "toigo_cut_out_dress": [
+    "dress01",
+    "MargaretToigo"
+  ],
+  "toigo_dress_with_tiered_skirt": [
+    "dress01",
+    "MargaretToigo"
+  ],
+  "toigo_halter_dress_knee_length": [
+    "dress01",
+    "MargaretToigo"
+  ],
+  "toigo_halter_dress_midi": [
+    "dress01",
+    "MargaretToigo"
+  ],
+  "toigo_halter_dress_with_fluted_skirt": [
+    "dress01",
+    "MargaretToigo"
+  ],
+  "toigo_keyhole_neck_dress": [
+    "dress01",
+    "MargaretToigo"
+  ],
+  "toigo_shift_dress": [
+    "dress01",
+    "MargaretToigo"
+  ],
+  "toigo_strapless_ruffle_top_dress": [
+    "dress01",
+    "MargaretToigo"
+  ],
+  "wdg_mycenaean_tunic": [
+    "dress01",
+    "WDG"
+  ],
+  "cortu_floppy_overknee_shoes": [
+    "shoes01",
+    "Cortu"
+  ],
+  "cortu_t-bar": [
+    "shoes01",
+    "Cortu"
+  ],
+  "culturalibre_hero_boots_1": [
+    "shoes01",
+    "culturalibre"
+  ],
+  "culturalibre_hero_boots_2": [
+    "shoes01",
+    "culturalibre"
+  ],
+  "culturalibre_hero_boots_3": [
+    "shoes01",
+    "culturalibre"
+  ],
+  "culturalibre_hero_boots_4": [
+    "shoes01",
+    "culturalibre"
+  ],
+  "culturalibre_hero_boots_5": [
+    "shoes01",
+    "culturalibre"
+  ],
+  "culturalibre_heroine_boots_1": [
+    "shoes01",
+    "culturalibre"
+  ],
+  "culturalibre_heroine_boots_2": [
+    "shoes01",
+    "culturalibre"
+  ],
+  "culturalibre_heroine_boots_3": [
+    "shoes01",
+    "culturalibre"
+  ],
+  "culturalibre_heroine_boots_4": [
+    "shoes01",
+    "culturalibre"
+  ],
+  "culturalibre_male_boots": [
+    "shoes01",
+    "culturalibre"
+  ],
+  "grinsegold_female_pirate_boots": [
+    "shoes01",
+    "grinsegold"
+  ],
+  "scailman_gogo_platform_boots": [
+    "shoes01",
+    "scailman"
+  ],
+  "scailman_semitransparent_water_boots": [
+    "shoes01",
+    "scailman"
+  ],
+  "toigo_ankle_boots_female": [
+    "shoes01",
+    "MargaretToigo"
+  ],
+  "toigo_ankle_boots_male": [
+    "shoes01",
+    "MargaretToigo"
+  ],
+  "toigo_ballet_flats": [
+    "shoes01",
+    "MargaretToigo"
+  ],
+  "toigo_ballet_flats_with_bows": [
+    "shoes01",
+    "MargaretToigo"
+  ],
+  "toigo_ballet_flats_with_flowers": [
+    "shoes01",
+    "MargaretToigo"
+  ],
+  "toigo_flats": [
+    "shoes01",
+    "MargaretToigo"
+  ],
+  "toigo_mj_cloth_shoes": [
+    "shoes01",
+    "MargaretToigo"
+  ],
+  "toigo_stiletto_booties": [
+    "shoes01",
+    "MargaretToigo"
+  ]
+};
 const categories = {
   "culturalibre_doc_ock_glasses": "glasses",
   "ews_3d_glasses": "glasses",
@@ -104,7 +430,7 @@ const copyAsset = relative => {
 };
 const labelFor = id => id.replace(/[_-]+/g, ' ').replace(/\b[a-z]/g, letter => letter.toUpperCase());
 const proxies = selected.map(proxy => {
-  const item = { ...proxy, category: categories[proxy.id], label: labelFor(proxy.id), assetLicense: 'CC0-1.0' };
+  const item = { ...proxy, category: categories[proxy.id], label: labelFor(proxy.id), assetLicense: 'CC0-1.0', assetAuthor: metadata[proxy.id][1], assetPack: metadata[proxy.id][0] };
   for (const key of ['file', 'texture', 'normalTexture', 'preview']) {
     if (!item[key]) continue;
     copyAsset(item[key]);
