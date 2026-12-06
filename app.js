@@ -235,6 +235,9 @@ function renderScenePanel(){
   toolPanel.replaceChildren();
   const intro=document.createElement('p');intro.className='human-section-note';intro.textContent='ESCENARIOS 3D · FONDOS CC0';toolPanel.append(intro);
   const scenes=[
+    {name:'Dormitorio',detail:'Cama doble, mesitas, armario y lámparas · 24.4k tris · GLB ligero',url:'https://grab3d.com/dl/bedroom/bedroom-light.glb',license:'CC0 1.0'},
+    {name:'Baño',detail:'Bañera, inodoro, lavabo y azulejos · 21.4k tris · GLB ligero',url:'https://grab3d.com/dl/bathroom/bathroom-light.glb',license:'CC0 1.0'},
+    {name:'Sala de estar',detail:'Sofá, mesa, TV, librero y plantas · 23.8k tris · GLB ligero',url:'https://grab3d.com/dl/living-room/living-room-light.glb',license:'CC0 1.0'},
     {name:'Apartamento moderno',detail:'Sala amueblada · LOD ligero · 8k tris',url:'https://tevy.dev/models/apartment-room/v2/lod1.glb',license:'CC0 1.0'},
     {name:'Club nocturno',detail:'Pista LED, cabina DJ, barras, booths y luces · 125k tris',url:'https://cdn.3dassets.dev/assets/34142/v1/model.glb',license:'CC0 1.0'}
   ];
