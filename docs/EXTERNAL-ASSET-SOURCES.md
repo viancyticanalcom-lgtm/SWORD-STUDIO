@@ -78,6 +78,24 @@ This register separates usable sources from research candidates. Nothing is cons
 - Useful features: shared male/female morphable body, rig and skin weights, face/body morphs, skin, eyes, brows, lashes, hair and outfit proxies.
 - Integration status: the runtime and manifests are connected in SWORD STUDIO source. A real browser smoke test is being added to verify actual load and wardrobe application. Do not call the garment fit visually approved until that test passes and a human checks screenshots.
 
+
+### Anime and semi-realistic face resources
+
+- **Mint Anime Head Base Mesh**: https://mint.gg/free-3d-models/anime-head-base-mesh
+  - Published as a CC0 1.0 GLB, approximately 19,452 triangles and 1.1 MB.
+  - It is a bald head-and-neck base with stylized eye sockets and facial features, not a complete rigged character. Treat it as a sculpting/shape reference and test topology, UVs, eye placement, neck seam and facial deformation before considering integration.
+- **Broadside anime VRM collection**: https://broadside2037.com/free-3d-anime-characters
+  - The publisher advertises 1,754 anime/stylized humanoids in VRM 0.x, a shared humanoid rig, around 10,400 triangles, 17 facial expressions and spring bones for hair/clothes. The page states CC0 for characters specifically marked CC0.
+  - This is a source claim, not blanket approval of every item. Verify the individual character's CC0 label and preserve its source record. VRM is not currently accepted by SWORD STUDIO's file picker; conversion to GLB/glTF (for example through a validated VRM-to-glTF pipeline) is required. Expressions and spring-bone behavior must be checked after conversion.
+- **Official VRoid CC0 samples**: https://vroid.pixiv.help/hc/en-us/articles/4402614652569-Do-VRoid-Studio-s-sample-models-come-with-conditions-of-use
+  - VRoid explicitly lists HairSample_Male, HairSample_Female and β Ver AvatarSample_1–4 as CC0. Other sample models may have different conditions, so do not treat the whole sample library as CC0.
+  - These are complete editable models/hair samples, not a modular face-only pack. Their facial expressions can be edited and are retained as VRM expressions on export: https://vroid.pixiv.help/hc/en-us/articles/4408150140825-How-to-use-the-Expression-Editor
+- **Anime-realism implementation direction**:
+  - Keep the existing human base and provide a separate face-style preset family: Human, Semi-realistic, Anime-realistic. Style controls should adjust eye proportions, eyelid shape, nose bridge/tip, mouth, cheek/jaw silhouette and skin shading without replacing the whole body.
+  - Use a face mesh with compatible topology and dedicated morph targets where possible. Eye geometry, iris/pupil layers, eyelids, brows and lashes should remain separate editable components.
+  - A complete VRM/GLB character is a reference or optional imported preset, not proof that its head can be detached cleanly. Check skeleton, blend shapes, UVs, material count, texture sizes and neck seam before extracting anything.
+  - Current SWORD STUDIO import accepts GLB, glTF and OBJ; VRM is not directly supported. Do not label these resources as integrated until a real model is downloaded, converted if needed, loaded in the browser and tested on both body bases.
+
 ## Rigged characters and animation references
 
 ### three.ws Character Library
