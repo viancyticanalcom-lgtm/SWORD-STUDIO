@@ -79,6 +79,26 @@ This register separates usable sources from research candidates. Nothing is cons
 - Integration status: the runtime and manifests are connected in SWORD STUDIO source. A real browser smoke test is being added to verify actual load and wardrobe application. Do not call the garment fit visually approved until that test passes and a human checks screenshots.
 
 
+
+### External CC0 wearable accessory kits and garter
+
+- **FreeGameUI Casual Wear collection**: https://3d.freegameui.net/en/models/scene/casual-wear
+  - The catalog lists 25 CC0 models, downloadable as FBX package or GLB. Relevant individual kits include an **Accessory Thigh Belt Garter Kit** (listed at 6.3 MB), belt, anklet, armband, armlet, bracelet, choker, eyewear, eyepatch, gloves, goggles, hair ornament, hat, handbag, nail tips, pendant, ring, suspenders, wristwatch and room shoes.
+  - The garter entry is a promising independent mesh, but fit, topology, UV, actual GLB availability and license metadata must be checked on the downloaded asset before it is accepted. It is not yet integrated.
+- **FreeGameUI Formal Wear collection**: https://3d.freegameui.net/en/models/scene/formal-wear
+  - The catalog lists 18 CC0 models, including tiara/crown, monocle, choker, earrings, eyewear, gloves, handbag, hat, nail tips, pendant, tie, suspenders, ring, wristwatch and room shoes.
+  - Keep these under wearable accessories/formal accessories, not the clothing-body slots. Verify per-model format and size.
+- **Mint jewelry and accessory GLBs**: https://mint.gg/free-3d-models/collection/jewelry-and-accessories
+  - Ten individual GLBs published as CC0 1.0, approximately 18.7k–19.8k triangles each. Listed examples include aviator sunglasses, bow tie, leather belt, engagement ring, bracelet, hoop earring and pearl necklace.
+  - Suitable for accessory prototypes; check scale, pivot and attachment points. Not integrated yet.
+
+### Additional anime character pack with native GLB
+
+- **Cyber-Fantasy Avatar Pack #1**: https://sdesharches.itch.io/cyber-fantasy-avatar-pack-1
+  - The pack page advertises four CC0 humanoid avatars in both VRM and Godot-ready GLB, 15 facial expressions, humanoid skeletons and SpringBones. Individual models range from about 27.6k to 38.2k triangles and 129–162 bones; the full ZIP is listed at 55 MB.
+  - Unlike VRM-only libraries, its GLB files are candidates for the current SWORD STUDIO import path without an intermediate VRM conversion. Still test blend-shape retention, skeleton mapping, spring-bone loss, materials, texture memory and mobile frame time. Prefer extracting one character at a time rather than bundling the 55 MB archive.
+  - License is stated by the pack publisher as CC0; retain the source and inspect the included license/readme before redistribution.
+
 ### Anime and semi-realistic face resources
 
 - **Mint Anime Head Base Mesh**: https://mint.gg/free-3d-models/anime-head-base-mesh
