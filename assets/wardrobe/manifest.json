@@ -5,6 +5,673 @@
   "license": "CC0-1.0",
   "proxies": [
     {
+      "id": "grinsegold_fingernails_female_natural",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-grinsegold_fingernails_female_natural.glb.gz",
+      "triangles": 1088,
+      "transparent": false,
+      "tintable": false,
+      "zDepth": 50,
+      "scale": [
+        [
+          5399,
+          11998,
+          0.1398
+        ],
+        [
+          791,
+          881,
+          0.22048
+        ],
+        [
+          962,
+          5320,
+          0.18461000000000002
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-grinsegold_fingernails_female_natural.webp",
+      "textureSize": 1024,
+      "doubleSided": false,
+      "preview": "wardrobe/previews/clothes-grinsegold_fingernails_female_natural.webp",
+      "category": "nails",
+      "label": "Uñas naturales",
+      "assetLicense": "CC0-1.0",
+      "assetAuthor": "grinsegold",
+      "assetPack": "bodyparts04",
+      "assetFit": "female"
+    },
+    {
+      "id": "mindfront_nails_01_short",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-mindfront_nails_01_short.glb.gz",
+      "triangles": 776,
+      "transparent": false,
+      "tintable": false,
+      "zDepth": 31,
+      "scale": [
+        [
+          8938,
+          10548,
+          0.044180000000000004
+        ],
+        [
+          9881,
+          10318,
+          0.00445
+        ],
+        [
+          9864,
+          10267,
+          0.06023
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-mindfront_nails_01_short.webp",
+      "normalTexture": "wardrobe/textures/clothes-mindfront_nails_01_short_n.webp",
+      "textureSize": 1024,
+      "doubleSided": true,
+      "preview": "wardrobe/previews/clothes-mindfront_nails_01_short.webp",
+      "category": "nails",
+      "label": "Uñas cortas",
+      "assetLicense": "CC0-1.0",
+      "assetAuthor": "Mindfront",
+      "assetPack": "bodyparts04",
+      "assetFit": "unisex"
+    },
+    {
+      "id": "mindfront_nails_02_medium",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-mindfront_nails_02_medium.glb.gz",
+      "triangles": 776,
+      "transparent": false,
+      "tintable": false,
+      "zDepth": 31,
+      "scale": [
+        [
+          8938,
+          10548,
+          0.044180000000000004
+        ],
+        [
+          9881,
+          10318,
+          0.00445
+        ],
+        [
+          9864,
+          10267,
+          0.06023
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-mindfront_nails_02_medium.webp",
+      "normalTexture": "wardrobe/textures/clothes-mindfront_nails_02_medium_n.webp",
+      "textureSize": 1024,
+      "doubleSided": true,
+      "preview": "wardrobe/previews/clothes-mindfront_nails_02_medium.webp",
+      "category": "nails",
+      "label": "Uñas medianas",
+      "assetLicense": "CC0-1.0",
+      "assetAuthor": "Mindfront",
+      "assetPack": "bodyparts04",
+      "assetFit": "unisex"
+    },
+    {
+      "id": "mindfront_nails_03_long",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-mindfront_nails_03_long.glb.gz",
+      "triangles": 1024,
+      "transparent": false,
+      "tintable": false,
+      "zDepth": 31,
+      "scale": [
+        [
+          8938,
+          10548,
+          0.044180000000000004
+        ],
+        [
+          9881,
+          10318,
+          0.00445
+        ],
+        [
+          9864,
+          10267,
+          0.06023
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-mindfront_nails_03_long.webp",
+      "normalTexture": "wardrobe/textures/clothes-mindfront_nails_03_long_n.webp",
+      "textureSize": 1024,
+      "doubleSided": true,
+      "preview": "wardrobe/previews/clothes-mindfront_nails_03_long.webp",
+      "category": "nails",
+      "label": "Uñas largas",
+      "assetLicense": "CC0-1.0",
+      "assetAuthor": "Mindfront",
+      "assetPack": "bodyparts04",
+      "assetFit": "unisex"
+    },
+    {
+      "id": "mindfront_nails_toes_01",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-mindfront_nails_toes_01.glb.gz",
+      "triangles": 1208,
+      "transparent": false,
+      "tintable": false,
+      "zDepth": 31,
+      "scale": [
+        [
+          12839,
+          12860,
+          0.06905
+        ],
+        [
+          12828,
+          12888,
+          0.06035000000000001
+        ],
+        [
+          11609,
+          12442,
+          0.23750000000000002
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-mindfront_nails_toes_01.webp",
+      "normalTexture": "wardrobe/textures/clothes-mindfront_nails_toes_01_n.webp",
+      "textureSize": 1024,
+      "doubleSided": true,
+      "preview": "wardrobe/previews/clothes-mindfront_nails_toes_01.webp",
+      "category": "nails",
+      "label": "Uñas de los pies",
+      "assetLicense": "CC0-1.0",
+      "assetAuthor": "Mindfront",
+      "assetPack": "bodyparts04",
+      "assetFit": "unisex"
+    },
+    {
+      "id": "toigo_long_fingernails_blue_butterfly",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-toigo_long_fingernails_blue_butterfly.glb.gz",
+      "triangles": 2000,
+      "transparent": false,
+      "tintable": false,
+      "zDepth": 50,
+      "scale": [
+        [
+          5399,
+          11998,
+          0.148
+        ],
+        [
+          791,
+          881,
+          0.23298000000000002
+        ],
+        [
+          962,
+          5320,
+          0.19221
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-toigo_long_fingernails_blue_butterfly.webp",
+      "textureSize": 1024,
+      "doubleSided": false,
+      "preview": "wardrobe/previews/clothes-toigo_long_fingernails_blue_butterfly.webp",
+      "category": "nails",
+      "label": "Uñas largas con mariposa",
+      "assetLicense": "CC0-1.0",
+      "assetAuthor": "MargaretToigo",
+      "assetPack": "bodyparts04",
+      "assetFit": "unisex"
+    },
+    {
+      "id": "wolgade_female_fingernails",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-wolgade_female_fingernails.glb.gz",
+      "triangles": 184,
+      "transparent": false,
+      "tintable": false,
+      "zDepth": 50,
+      "deleteVerts": [
+        [
+          2068,
+          2079
+        ],
+        [
+          2260,
+          2271
+        ],
+        [
+          2452,
+          2463
+        ],
+        [
+          2644,
+          2655
+        ],
+        [
+          2766,
+          2777
+        ],
+        [
+          2822,
+          2824
+        ],
+        [
+          2861,
+          2863
+        ],
+        [
+          2900,
+          2902
+        ],
+        [
+          2939,
+          2941
+        ],
+        [
+          2978,
+          2980
+        ],
+        [
+          3017,
+          3019
+        ],
+        [
+          3056,
+          3058
+        ],
+        [
+          3095,
+          3097
+        ],
+        [
+          8736,
+          8747
+        ],
+        [
+          8928,
+          8939
+        ],
+        [
+          9120,
+          9131
+        ],
+        [
+          9312,
+          9323
+        ],
+        [
+          9434,
+          9445
+        ],
+        [
+          9490,
+          9492
+        ],
+        [
+          9529,
+          9531
+        ],
+        [
+          9568,
+          9570
+        ],
+        [
+          9607,
+          9609
+        ],
+        [
+          9646,
+          9648
+        ],
+        [
+          9685,
+          9687
+        ],
+        [
+          9724,
+          9726
+        ],
+        [
+          9763,
+          9765
+        ]
+      ],
+      "scale": [
+        [
+          5399,
+          11998,
+          0.1398
+        ],
+        [
+          791,
+          881,
+          0.22048
+        ],
+        [
+          962,
+          5320,
+          0.18461000000000002
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-wolgade_female_fingernails.webp",
+      "normalTexture": "wardrobe/textures/clothes-wolgade_female_fingernails_n.webp",
+      "textureSize": 1024,
+      "doubleSided": false,
+      "preview": "wardrobe/previews/clothes-wolgade_female_fingernails.webp",
+      "category": "nails",
+      "label": "Uñas femeninas",
+      "assetLicense": "CC0-1.0",
+      "assetAuthor": "wolgade",
+      "assetPack": "bodyparts04",
+      "assetFit": "female"
+    },
+    {
+      "id": "wolgade_female_panties_01",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-wolgade_female_panties_01.glb.gz",
+      "triangles": 1518,
+      "transparent": false,
+      "tintable": false,
+      "zDepth": 39,
+      "deleteVerts": [
+        [
+          4202,
+          4203
+        ],
+        [
+          4205,
+          4205
+        ],
+        [
+          4214,
+          4215
+        ],
+        [
+          4222,
+          4223
+        ],
+        [
+          4231,
+          4232
+        ],
+        [
+          4240,
+          4241
+        ],
+        [
+          4250,
+          4250
+        ],
+        [
+          4329,
+          4329
+        ],
+        [
+          4331,
+          4331
+        ],
+        [
+          4335,
+          4335
+        ],
+        [
+          4341,
+          4341
+        ],
+        [
+          4347,
+          4347
+        ],
+        [
+          4359,
+          4360
+        ],
+        [
+          10840,
+          10841
+        ],
+        [
+          10851,
+          10851
+        ],
+        [
+          10858,
+          10858
+        ],
+        [
+          10866,
+          10866
+        ],
+        [
+          10874,
+          10874
+        ],
+        [
+          10958,
+          10958
+        ],
+        [
+          10983,
+          10984
+        ]
+      ],
+      "scale": [
+        [
+          3924,
+          10589,
+          0.27434
+        ],
+        [
+          1524,
+          4370,
+          0.57623
+        ],
+        [
+          1892,
+          3946,
+          0.17223
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-wolgade_female_panties_01.webp",
+      "textureSize": 1024,
+      "doubleSided": false,
+      "preview": "wardrobe/previews/clothes-wolgade_female_panties_01.webp",
+      "category": "underwearBottom",
+      "label": "Braguita básica",
+      "assetLicense": "CC0-1.0",
+      "assetAuthor": "wolgade",
+      "assetPack": "underwear01",
+      "assetFit": "female"
+    },
+    {
+      "id": "wolgade_female_top_01",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-wolgade_female_top_01.glb.gz",
+      "triangles": 2156,
+      "transparent": false,
+      "tintable": false,
+      "zDepth": 39,
+      "deleteVerts": [
+        [
+          1574,
+          1576
+        ],
+        [
+          1580,
+          1582
+        ],
+        [
+          1586,
+          1588
+        ],
+        [
+          1592,
+          1594
+        ],
+        [
+          1598,
+          1600
+        ],
+        [
+          1762,
+          1841
+        ],
+        [
+          1847,
+          1853
+        ],
+        [
+          1863,
+          1869
+        ],
+        [
+          1874,
+          1889
+        ],
+        [
+          1893,
+          1893
+        ],
+        [
+          1897,
+          1897
+        ],
+        [
+          3777,
+          3780
+        ],
+        [
+          3840,
+          3843
+        ],
+        [
+          3927,
+          3932
+        ],
+        [
+          3938,
+          3972
+        ],
+        [
+          3975,
+          3978
+        ],
+        [
+          4066,
+          4066
+        ],
+        [
+          4068,
+          4068
+        ],
+        [
+          4082,
+          4082
+        ],
+        [
+          4088,
+          4088
+        ],
+        [
+          8252,
+          8254
+        ],
+        [
+          8258,
+          8260
+        ],
+        [
+          8264,
+          8266
+        ],
+        [
+          8270,
+          8272
+        ],
+        [
+          8434,
+          8513
+        ],
+        [
+          8519,
+          8525
+        ],
+        [
+          8535,
+          8541
+        ],
+        [
+          8546,
+          8561
+        ],
+        [
+          8565,
+          8565
+        ],
+        [
+          10444,
+          10446
+        ],
+        [
+          10506,
+          10508
+        ],
+        [
+          10592,
+          10596
+        ],
+        [
+          10602,
+          10634
+        ],
+        [
+          10636,
+          10639
+        ],
+        [
+          10721,
+          10721
+        ],
+        [
+          10723,
+          10723
+        ],
+        [
+          10734,
+          10734
+        ]
+      ],
+      "scale": [
+        [
+          3924,
+          10589,
+          0.27434
+        ],
+        [
+          1524,
+          4370,
+          0.57623
+        ],
+        [
+          1892,
+          3946,
+          0.17223
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-wolgade_female_top_01.webp",
+      "textureSize": 1024,
+      "doubleSided": false,
+      "preview": "wardrobe/previews/clothes-wolgade_female_top_01.webp",
+      "category": "underwearTop",
+      "label": "Top interior básico",
+      "assetLicense": "CC0-1.0",
+      "assetAuthor": "wolgade",
+      "assetPack": "underwear01",
+      "assetFit": "female"
+    },
+    {
       "id": "elvs_crude_t-shirt_male",
       "kind": "clothes",
       "file": "wardrobe/proxies/clothes-elvs_crude_t-shirt_male.glb.gz",
@@ -547,7 +1214,8 @@
       "label": "Elvs Crude T Shirt Male",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "Elvaerwyn",
-      "assetPack": "shirts01"
+      "assetPack": "shirts01",
+      "assetFit": "male"
     },
     {
       "id": "joepal_crude_t-shirt_female",
@@ -808,7 +1476,8 @@
       "label": "Joepal Crude T Shirt Female",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "Joel Palmius",
-      "assetPack": "shirts01"
+      "assetPack": "shirts01",
+      "assetFit": "female"
     },
     {
       "id": "namuhekam_male_polo_shirt",
@@ -843,7 +1512,8 @@
       "label": "Namuhekam Male Polo Shirt",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "namuhekam",
-      "assetPack": "shirts01"
+      "assetPack": "shirts01",
+      "assetFit": "male"
     },
     {
       "id": "skalldyrssuppe_tube_top_funky_colors",
@@ -878,7 +1548,8 @@
       "label": "Skalldyrssuppe Tube Top Funky Colors",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "skalldyrssuppe",
-      "assetPack": "shirts01"
+      "assetPack": "shirts01",
+      "assetFit": "unisex"
     },
     {
       "id": "toigo_basic_tucked_t-shirt",
@@ -913,7 +1584,8 @@
       "label": "Toigo Basic Tucked T Shirt",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "MargaretToigo",
-      "assetPack": "shirts01"
+      "assetPack": "shirts01",
+      "assetFit": "unisex"
     },
     {
       "id": "toigo_bodice-style_top",
@@ -1051,7 +1723,8 @@
       "label": "Toigo Bodice Style Top",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "MargaretToigo",
-      "assetPack": "shirts01"
+      "assetPack": "shirts01",
+      "assetFit": "unisex"
     },
     {
       "id": "toigo_camisole_top",
@@ -1284,7 +1957,8 @@
       "label": "Toigo Camisole Top",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "MargaretToigo",
-      "assetPack": "shirts01"
+      "assetPack": "shirts01",
+      "assetFit": "unisex"
     },
     {
       "id": "toigo_fisherman_sweater",
@@ -1319,7 +1993,8 @@
       "label": "Toigo Fisherman Sweater",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "MargaretToigo",
-      "assetPack": "shirts01"
+      "assetPack": "shirts01",
+      "assetFit": "unisex"
     },
     {
       "id": "toigo_keyhole_tank_top",
@@ -1540,7 +2215,8 @@
       "label": "Toigo Keyhole Tank Top",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "MargaretToigo",
-      "assetPack": "shirts01"
+      "assetPack": "shirts01",
+      "assetFit": "unisex"
     },
     {
       "id": "toigo_turtleneck_halter_top",
@@ -1993,7 +2669,8 @@
       "label": "Toigo Turtleneck Halter Top",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "MargaretToigo",
-      "assetPack": "shirts01"
+      "assetPack": "shirts01",
+      "assetFit": "unisex"
     },
     {
       "id": "cortu_cargo_pants",
@@ -2029,7 +2706,8 @@
       "label": "Cortu Cargo Pants",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "Cortu",
-      "assetPack": "pants01"
+      "assetPack": "pants01",
+      "assetFit": "unisex"
     },
     {
       "id": "cortu_jeans_shorts",
@@ -2171,7 +2849,8 @@
       "label": "Cortu Jeans Shorts",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "Cortu",
-      "assetPack": "pants01"
+      "assetPack": "pants01",
+      "assetFit": "unisex"
     },
     {
       "id": "toigo_harem_pants",
@@ -2284,7 +2963,8 @@
       "label": "Toigo Harem Pants",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "MargaretToigo",
-      "assetPack": "pants01"
+      "assetPack": "pants01",
+      "assetFit": "unisex"
     },
     {
       "id": "toigo_wool_pants",
@@ -2319,7 +2999,8 @@
       "label": "Toigo Wool Pants",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "MargaretToigo",
-      "assetPack": "pants01"
+      "assetPack": "pants01",
+      "assetFit": "unisex"
     },
     {
       "id": "cortu_floppy_overknee_shoes",
@@ -2417,7 +3098,8 @@
       "label": "Cortu Floppy Overknee Shoes",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "Cortu",
-      "assetPack": "shoes01"
+      "assetPack": "shoes01",
+      "assetFit": "unisex"
     },
     {
       "id": "cortu_t-bar",
@@ -2655,7 +3337,8 @@
       "label": "Cortu T Bar",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "Cortu",
-      "assetPack": "shoes01"
+      "assetPack": "shoes01",
+      "assetFit": "unisex"
     },
     {
       "id": "culturalibre_hero_boots_1",
@@ -2752,7 +3435,8 @@
       "label": "Culturalibre Hero Boots 1",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "culturalibre",
-      "assetPack": "shoes01"
+      "assetPack": "shoes01",
+      "assetFit": "unisex"
     },
     {
       "id": "culturalibre_hero_boots_2",
@@ -2849,7 +3533,8 @@
       "label": "Culturalibre Hero Boots 2",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "culturalibre",
-      "assetPack": "shoes01"
+      "assetPack": "shoes01",
+      "assetFit": "unisex"
     },
     {
       "id": "culturalibre_hero_boots_3",
@@ -2946,7 +3631,8 @@
       "label": "Culturalibre Hero Boots 3",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "culturalibre",
-      "assetPack": "shoes01"
+      "assetPack": "shoes01",
+      "assetFit": "unisex"
     },
     {
       "id": "culturalibre_hero_boots_4",
@@ -3043,7 +3729,8 @@
       "label": "Culturalibre Hero Boots 4",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "culturalibre",
-      "assetPack": "shoes01"
+      "assetPack": "shoes01",
+      "assetFit": "unisex"
     },
     {
       "id": "culturalibre_hero_boots_5",
@@ -3140,7 +3827,8 @@
       "label": "Culturalibre Hero Boots 5",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "culturalibre",
-      "assetPack": "shoes01"
+      "assetPack": "shoes01",
+      "assetFit": "unisex"
     },
     {
       "id": "culturalibre_heroine_boots_1",
@@ -3237,7 +3925,8 @@
       "label": "Culturalibre Heroine Boots 1",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "culturalibre",
-      "assetPack": "shoes01"
+      "assetPack": "shoes01",
+      "assetFit": "unisex"
     },
     {
       "id": "culturalibre_heroine_boots_2",
@@ -3334,7 +4023,8 @@
       "label": "Culturalibre Heroine Boots 2",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "culturalibre",
-      "assetPack": "shoes01"
+      "assetPack": "shoes01",
+      "assetFit": "unisex"
     },
     {
       "id": "culturalibre_heroine_boots_3",
@@ -3431,7 +4121,8 @@
       "label": "Culturalibre Heroine Boots 3",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "culturalibre",
-      "assetPack": "shoes01"
+      "assetPack": "shoes01",
+      "assetFit": "unisex"
     },
     {
       "id": "culturalibre_heroine_boots_4",
@@ -3527,7 +4218,8 @@
       "label": "Culturalibre Heroine Boots 4",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "culturalibre",
-      "assetPack": "shoes01"
+      "assetPack": "shoes01",
+      "assetFit": "unisex"
     },
     {
       "id": "culturalibre_male_boots",
@@ -3624,7 +4316,8 @@
       "label": "Culturalibre Male Boots",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "culturalibre",
-      "assetPack": "shoes01"
+      "assetPack": "shoes01",
+      "assetFit": "male"
     },
     {
       "id": "grinsegold_female_pirate_boots",
@@ -3713,7 +4406,8 @@
       "label": "Grinsegold Female Pirate Boots",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "grinsegold",
-      "assetPack": "shoes01"
+      "assetPack": "shoes01",
+      "assetFit": "female"
     },
     {
       "id": "scailman_gogo_platform_boots",
@@ -3854,7 +4548,8 @@
       "label": "Scailman Gogo Platform Boots",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "scailman",
-      "assetPack": "shoes01"
+      "assetPack": "shoes01",
+      "assetFit": "unisex"
     },
     {
       "id": "scailman_semitransparent_water_boots",
@@ -3889,7 +4584,8 @@
       "label": "Scailman Semitransparent Water Boots",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "scailman",
-      "assetPack": "shoes01"
+      "assetPack": "shoes01",
+      "assetFit": "unisex"
     },
     {
       "id": "toigo_ankle_boots_female",
@@ -4003,7 +4699,8 @@
       "label": "Toigo Ankle Boots Female",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "MargaretToigo",
-      "assetPack": "shoes01"
+      "assetPack": "shoes01",
+      "assetFit": "female"
     },
     {
       "id": "toigo_ankle_boots_male",
@@ -4101,7 +4798,8 @@
       "label": "Toigo Ankle Boots Male",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "MargaretToigo",
-      "assetPack": "shoes01"
+      "assetPack": "shoes01",
+      "assetFit": "male"
     },
     {
       "id": "toigo_ballet_flats",
@@ -4363,7 +5061,8 @@
       "label": "Toigo Ballet Flats",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "MargaretToigo",
-      "assetPack": "shoes01"
+      "assetPack": "shoes01",
+      "assetFit": "unisex"
     },
     {
       "id": "toigo_ballet_flats_with_bows",
@@ -4625,7 +5324,8 @@
       "label": "Toigo Ballet Flats With Bows",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "MargaretToigo",
-      "assetPack": "shoes01"
+      "assetPack": "shoes01",
+      "assetFit": "unisex"
     },
     {
       "id": "toigo_ballet_flats_with_flowers",
@@ -4887,7 +5587,8 @@
       "label": "Toigo Ballet Flats With Flowers",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "MargaretToigo",
-      "assetPack": "shoes01"
+      "assetPack": "shoes01",
+      "assetFit": "unisex"
     },
     {
       "id": "toigo_flats",
@@ -4922,7 +5623,8 @@
       "label": "Toigo Flats",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "MargaretToigo",
-      "assetPack": "shoes01"
+      "assetPack": "shoes01",
+      "assetFit": "unisex"
     },
     {
       "id": "toigo_mj_cloth_shoes",
@@ -5592,7 +6294,8 @@
       "label": "Toigo Mj Cloth Shoes",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "MargaretToigo",
-      "assetPack": "shoes01"
+      "assetPack": "shoes01",
+      "assetFit": "unisex"
     },
     {
       "id": "toigo_stiletto_booties",
@@ -5706,7 +6409,8 @@
       "label": "Toigo Stiletto Booties",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "MargaretToigo",
-      "assetPack": "shoes01"
+      "assetPack": "shoes01",
+      "assetFit": "unisex"
     },
     {
       "id": "aethelraed_unraed_cloche_hat",
@@ -6223,7 +6927,8 @@
       "label": "Aethelraed Unraed Cloche Hat",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "Aethelraed_Unraed",
-      "assetPack": "hats01"
+      "assetPack": "hats01",
+      "assetFit": "unisex"
     },
     {
       "id": "grinsegold_uncle_joshis_hat",
@@ -6258,7 +6963,8 @@
       "label": "Grinsegold Uncle Joshis Hat",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "grinsegold",
-      "assetPack": "hats01"
+      "assetPack": "hats01",
+      "assetFit": "unisex"
     },
     {
       "id": "joepal_xmas_cap",
@@ -6539,7 +7245,8 @@
       "label": "Joepal Xmas Cap",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "Joel Palmius",
-      "assetPack": "hats01"
+      "assetPack": "hats01",
+      "assetFit": "unisex"
     },
     {
       "id": "jujube_bag_on_head",
@@ -6574,7 +7281,8 @@
       "label": "Jujube Bag On Head",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "jujube",
-      "assetPack": "hats01"
+      "assetPack": "hats01",
+      "assetFit": "unisex"
     },
     {
       "id": "jujube_newsboy_cap",
@@ -6610,7 +7318,8 @@
       "label": "Jujube Newsboy Cap",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "jujube",
-      "assetPack": "hats01"
+      "assetPack": "hats01",
+      "assetFit": "unisex"
     },
     {
       "id": "toigo_maga_hat",
@@ -6645,7 +7354,8 @@
       "label": "Toigo Maga Hat",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "MargaretToigo",
-      "assetPack": "hats01"
+      "assetPack": "hats01",
+      "assetFit": "unisex"
     },
     {
       "id": "culturalibre_doc_ock_glasses",
@@ -6680,7 +7390,8 @@
       "label": "Culturalibre Doc Ock Glasses",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "culturalibre",
-      "assetPack": "glasses01"
+      "assetPack": "glasses01",
+      "assetFit": "unisex"
     },
     {
       "id": "ews_3d_glasses",
@@ -6715,7 +7426,8 @@
       "label": "Ews 3d Glasses",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "EWS",
-      "assetPack": "glasses01"
+      "assetPack": "glasses01",
+      "assetFit": "unisex"
     },
     {
       "id": "frankyaye_glasses_library_male",
@@ -6750,7 +7462,8 @@
       "label": "Frankyaye Glasses Library Male",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "frankyaye",
-      "assetPack": "glasses01"
+      "assetPack": "glasses01",
+      "assetFit": "male"
     },
     {
       "id": "kwnet_at_optical_glasses",
@@ -6785,7 +7498,8 @@
       "label": "Kwnet At Optical Glasses",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "kwnet_at",
-      "assetPack": "glasses01"
+      "assetPack": "glasses01",
+      "assetFit": "unisex"
     },
     {
       "id": "spamrakuen_sagerfrogs_glasses_01",
@@ -6820,7 +7534,8 @@
       "label": "Spamrakuen Sagerfrogs Glasses 01",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "spamrakuen",
-      "assetPack": "glasses01"
+      "assetPack": "glasses01",
+      "assetFit": "unisex"
     },
     {
       "id": "spamrakuen_sagerfrogs_glasses_02",
@@ -6855,7 +7570,8 @@
       "label": "Spamrakuen Sagerfrogs Glasses 02",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "spamrakuen",
-      "assetPack": "glasses01"
+      "assetPack": "glasses01",
+      "assetFit": "unisex"
     },
     {
       "id": "spamrakuen_sagerfrogs_glasses_03",
@@ -6890,7 +7606,8 @@
       "label": "Spamrakuen Sagerfrogs Glasses 03",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "spamrakuen",
-      "assetPack": "glasses01"
+      "assetPack": "glasses01",
+      "assetFit": "unisex"
     },
     {
       "id": "spamrakuen_sagerfrogs_glasses_04",
@@ -6925,7 +7642,8 @@
       "label": "Spamrakuen Sagerfrogs Glasses 04",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "spamrakuen",
-      "assetPack": "glasses01"
+      "assetPack": "glasses01",
+      "assetFit": "unisex"
     },
     {
       "id": "spamrakuen_tbm_glasses_frames_01",
@@ -6960,7 +7678,8 @@
       "label": "Spamrakuen Tbm Glasses Frames 01",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "spamrakuen",
-      "assetPack": "glasses01"
+      "assetPack": "glasses01",
+      "assetFit": "unisex"
     },
     {
       "id": "toigo_round_glasses_leopard",
@@ -6995,7 +7714,8 @@
       "label": "Toigo Round Glasses Leopard",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "MargaretToigo",
-      "assetPack": "glasses01"
+      "assetPack": "glasses01",
+      "assetFit": "unisex"
     },
     {
       "id": "culturalibre_hero-heroine_gloves_1",
@@ -7104,7 +7824,8 @@
       "label": "Culturalibre Hero Heroine Gloves 1",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "culturalibre",
-      "assetPack": "gloves01"
+      "assetPack": "gloves01",
+      "assetFit": "unisex"
     },
     {
       "id": "culturalibre_hero-heroine_gloves_2",
@@ -7221,7 +7942,8 @@
       "label": "Culturalibre Hero Heroine Gloves 2",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "culturalibre",
-      "assetPack": "gloves01"
+      "assetPack": "gloves01",
+      "assetFit": "unisex"
     },
     {
       "id": "culturalibre_hero-heroine_gloves_3",
@@ -7330,7 +8052,8 @@
       "label": "Culturalibre Hero Heroine Gloves 3",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "culturalibre",
-      "assetPack": "gloves01"
+      "assetPack": "gloves01",
+      "assetFit": "unisex"
     },
     {
       "id": "culturalibre_hero-heroine_gloves_4",
@@ -7423,7 +8146,8 @@
       "label": "Culturalibre Hero Heroine Gloves 4",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "culturalibre",
-      "assetPack": "gloves01"
+      "assetPack": "gloves01",
+      "assetFit": "unisex"
     },
     {
       "id": "culturalibre_hero-heroine_gloves_5",
@@ -7532,7 +8256,8 @@
       "label": "Culturalibre Hero Heroine Gloves 5",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "culturalibre",
-      "assetPack": "gloves01"
+      "assetPack": "gloves01",
+      "assetFit": "unisex"
     },
     {
       "id": "learning_mma_fighting_gloves",
@@ -7567,7 +8292,8 @@
       "label": "Learning Mma Fighting Gloves",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "learning",
-      "assetPack": "gloves01"
+      "assetPack": "gloves01",
+      "assetFit": "unisex"
     },
     {
       "id": "toigo_gloves_long",
@@ -7708,7 +8434,8 @@
       "label": "Toigo Gloves Long",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "MargaretToigo",
-      "assetPack": "gloves01"
+      "assetPack": "gloves01",
+      "assetFit": "unisex"
     },
     {
       "id": "toigo_gloves_medium",
@@ -7817,7 +8544,8 @@
       "label": "Toigo Gloves Medium",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "MargaretToigo",
-      "assetPack": "gloves01"
+      "assetPack": "gloves01",
+      "assetFit": "unisex"
     },
     {
       "id": "toigo_gloves_short",
@@ -7918,7 +8646,8 @@
       "label": "Toigo Gloves Short",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "MargaretToigo",
-      "assetPack": "gloves01"
+      "assetPack": "gloves01",
+      "assetFit": "unisex"
     },
     {
       "id": "frankyaye_mini_skirt_01",
@@ -7953,7 +8682,8 @@
       "label": "Frankyaye Mini Skirt 01",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "frankyaye",
-      "assetPack": "skirts01"
+      "assetPack": "skirts01",
+      "assetFit": "unisex"
     },
     {
       "id": "frankyaye_mini_skirt_02",
@@ -7988,7 +8718,8 @@
       "label": "Frankyaye Mini Skirt 02",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "frankyaye",
-      "assetPack": "skirts01"
+      "assetPack": "skirts01",
+      "assetFit": "unisex"
     },
     {
       "id": "toigo_long_full_skirt",
@@ -8101,7 +8832,8 @@
       "label": "Toigo Long Full Skirt",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "MargaretToigo",
-      "assetPack": "skirts01"
+      "assetPack": "skirts01",
+      "assetFit": "unisex"
     },
     {
       "id": "toigo_skirt_with_lace_ruffle",
@@ -8182,7 +8914,8 @@
       "label": "Toigo Skirt With Lace Ruffle",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "MargaretToigo",
-      "assetPack": "skirts01"
+      "assetPack": "skirts01",
+      "assetFit": "unisex"
     },
     {
       "id": "toigo_tiered_mini_skirt",
@@ -8218,7 +8951,8 @@
       "label": "Toigo Tiered Mini Skirt",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "MargaretToigo",
-      "assetPack": "skirts01"
+      "assetPack": "skirts01",
+      "assetFit": "unisex"
     },
     {
       "id": "toigo_tiered_skirt",
@@ -8331,7 +9065,8 @@
       "label": "Toigo Tiered Skirt",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "MargaretToigo",
-      "assetPack": "skirts01"
+      "assetPack": "skirts01",
+      "assetFit": "unisex"
     },
     {
       "id": "aethelraed_flapper_dress",
@@ -9164,7 +9899,8 @@
       "label": "Aethelraed Flapper Dress",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "Aethelraed_Unraed",
-      "assetPack": "dress01"
+      "assetPack": "dress01",
+      "assetFit": "unisex"
     },
     {
       "id": "mindfront_kimono",
@@ -9422,7 +10158,8 @@
       "label": "Mindfront Kimono",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "Mindfront",
-      "assetPack": "dress01"
+      "assetPack": "dress01",
+      "assetFit": "unisex"
     },
     {
       "id": "toigo_bodice_dress_with_lace_ruffle_skirt",
@@ -9531,7 +10268,8 @@
       "label": "Toigo Bodice Dress With Lace Ruffle Skirt",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "MargaretToigo",
-      "assetPack": "dress01"
+      "assetPack": "dress01",
+      "assetFit": "unisex"
     },
     {
       "id": "toigo_camisole_dress_with_full_skirt",
@@ -9784,7 +10522,8 @@
       "label": "Toigo Camisole Dress With Full Skirt",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "MargaretToigo",
-      "assetPack": "dress01"
+      "assetPack": "dress01",
+      "assetFit": "unisex"
     },
     {
       "id": "toigo_cut_out_dress",
@@ -10253,7 +10992,8 @@
       "label": "Toigo Cut Out Dress",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "MargaretToigo",
-      "assetPack": "dress01"
+      "assetPack": "dress01",
+      "assetFit": "unisex"
     },
     {
       "id": "toigo_dress_with_tiered_skirt",
@@ -10718,7 +11458,8 @@
       "label": "Toigo Dress With Tiered Skirt",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "MargaretToigo",
-      "assetPack": "dress01"
+      "assetPack": "dress01",
+      "assetFit": "unisex"
     },
     {
       "id": "toigo_halter_dress_knee_length",
@@ -10883,7 +11624,8 @@
       "label": "Toigo Halter Dress Knee Length",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "MargaretToigo",
-      "assetPack": "dress01"
+      "assetPack": "dress01",
+      "assetFit": "unisex"
     },
     {
       "id": "toigo_halter_dress_midi",
@@ -11056,7 +11798,8 @@
       "label": "Toigo Halter Dress Midi",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "MargaretToigo",
-      "assetPack": "dress01"
+      "assetPack": "dress01",
+      "assetFit": "unisex"
     },
     {
       "id": "toigo_halter_dress_with_fluted_skirt",
@@ -11253,7 +11996,8 @@
       "label": "Toigo Halter Dress With Fluted Skirt",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "MargaretToigo",
-      "assetPack": "dress01"
+      "assetPack": "dress01",
+      "assetFit": "unisex"
     },
     {
       "id": "toigo_keyhole_neck_dress",
@@ -11466,7 +12210,8 @@
       "label": "Toigo Keyhole Neck Dress",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "MargaretToigo",
-      "assetPack": "dress01"
+      "assetPack": "dress01",
+      "assetFit": "unisex"
     },
     {
       "id": "toigo_shift_dress",
@@ -11687,7 +12432,8 @@
       "label": "Toigo Shift Dress",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "MargaretToigo",
-      "assetPack": "dress01"
+      "assetPack": "dress01",
+      "assetFit": "unisex"
     },
     {
       "id": "toigo_strapless_ruffle_top_dress",
@@ -11848,7 +12594,8 @@
       "label": "Toigo Strapless Ruffle Top Dress",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "MargaretToigo",
-      "assetPack": "dress01"
+      "assetPack": "dress01",
+      "assetFit": "unisex"
     },
     {
       "id": "wdg_mycenaean_tunic",
@@ -12017,7 +12764,8 @@
       "label": "Wdg Mycenaean Tunic",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "WDG",
-      "assetPack": "dress01"
+      "assetPack": "dress01",
+      "assetFit": "unisex"
     }
   ]
 }

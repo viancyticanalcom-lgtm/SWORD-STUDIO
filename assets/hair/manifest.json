@@ -1,0 +1,656 @@
+{
+  "format": "sword-hair-overlay",
+  "version": 1,
+  "source": "MakeHuman Community Hair 01",
+  "sourceUrl": "https://www.makehumancommunity.org/assets/assetpacks/hair01.html",
+  "license": "CC0-1.0",
+  "proxies": [
+    {
+      "id": "cortu_shaggy_green_hair",
+      "kind": "hair",
+      "file": "hair/proxies/hair-cortu_shaggy_green_hair.glb.gz",
+      "triangles": 1284,
+      "transparent": true,
+      "tintable": true,
+      "zDepth": 50,
+      "scale": [
+        [
+          5399,
+          11998,
+          0.1398
+        ],
+        [
+          791,
+          881,
+          0.22028
+        ],
+        [
+          962,
+          5320,
+          0.18441000000000002
+        ]
+      ],
+      "texture": "hair/textures/hair-cortu_shaggy_green_hair.webp",
+      "normalTexture": "hair/textures/hair-cortu_shaggy_green_hair_n.webp",
+      "textureSize": 1024,
+      "doubleSided": true,
+      "preview": "hair/previews/hair-cortu_shaggy_green_hair.webp",
+      "assetLicense": "CC0-1.0",
+      "assetAuthor": "Cortu",
+      "assetPack": "hair01"
+    },
+    {
+      "id": "cortu_short_messy_hair",
+      "kind": "hair",
+      "file": "hair/proxies/hair-cortu_short_messy_hair.glb.gz",
+      "triangles": 1092,
+      "transparent": true,
+      "tintable": true,
+      "zDepth": 50,
+      "scale": [
+        [
+          5399,
+          11998,
+          0.1398
+        ],
+        [
+          791,
+          881,
+          0.22028
+        ],
+        [
+          962,
+          5320,
+          0.18441000000000002
+        ]
+      ],
+      "texture": "hair/textures/hair-cortu_short_messy_hair.webp",
+      "textureSize": 1024,
+      "doubleSided": true,
+      "preview": "hair/previews/hair-cortu_short_messy_hair.webp",
+      "assetLicense": "CC0-1.0",
+      "assetAuthor": "Cortu",
+      "assetPack": "hair01"
+    },
+    {
+      "id": "cortu_strawberry_cloud_hair",
+      "kind": "hair",
+      "file": "hair/proxies/hair-cortu_strawberry_cloud_hair.glb.gz",
+      "triangles": 576,
+      "transparent": true,
+      "tintable": true,
+      "zDepth": 50,
+      "scale": [
+        [
+          5399,
+          11998,
+          0.1398
+        ],
+        [
+          791,
+          881,
+          0.22028
+        ],
+        [
+          962,
+          5320,
+          0.18441000000000002
+        ]
+      ],
+      "texture": "hair/textures/hair-cortu_strawberry_cloud_hair.webp",
+      "normalTexture": "hair/textures/hair-cortu_strawberry_cloud_hair_n.webp",
+      "textureSize": 1024,
+      "doubleSided": true,
+      "preview": "hair/previews/hair-cortu_strawberry_cloud_hair.webp",
+      "assetLicense": "CC0-1.0",
+      "assetAuthor": "Cortu",
+      "assetPack": "hair01"
+    },
+    {
+      "id": "culturalibre_hair_05",
+      "kind": "hair",
+      "file": "hair/proxies/hair-culturalibre_hair_05.glb.gz",
+      "triangles": 4948,
+      "transparent": true,
+      "tintable": true,
+      "zDepth": 50,
+      "deleteVerts": [
+        [
+          861,
+          862
+        ],
+        [
+          878,
+          883
+        ],
+        [
+          967,
+          972
+        ],
+        [
+          1021,
+          1021
+        ],
+        [
+          1024,
+          1025
+        ],
+        [
+          1029,
+          1029
+        ],
+        [
+          1041,
+          1041
+        ],
+        [
+          1049,
+          1050
+        ],
+        [
+          1052,
+          1052
+        ],
+        [
+          5368,
+          5368
+        ],
+        [
+          5370,
+          5371
+        ],
+        [
+          5373,
+          5374
+        ],
+        [
+          5379,
+          5379
+        ],
+        [
+          5381,
+          5382
+        ],
+        [
+          7566,
+          7567
+        ],
+        [
+          7583,
+          7585
+        ],
+        [
+          7664,
+          7668
+        ],
+        [
+          7713,
+          7713
+        ],
+        [
+          7716,
+          7717
+        ],
+        [
+          7721,
+          7721
+        ],
+        [
+          7733,
+          7733
+        ],
+        [
+          7741,
+          7742
+        ],
+        [
+          7744,
+          7744
+        ],
+        [
+          11971,
+          11972
+        ],
+        [
+          11974,
+          11975
+        ],
+        [
+          11981,
+          11982
+        ],
+        [
+          14567,
+          14568
+        ],
+        [
+          14570,
+          14573
+        ]
+      ],
+      "scale": [
+        [
+          5399,
+          11998,
+          0.1434
+        ],
+        [
+          791,
+          881,
+          0.24098000000000003
+        ],
+        [
+          962,
+          5320,
+          0.20001000000000002
+        ]
+      ],
+      "texture": "hair/textures/hair-culturalibre_hair_05.webp",
+      "textureSize": 1024,
+      "doubleSided": true,
+      "preview": "hair/previews/hair-culturalibre_hair_05.webp",
+      "assetLicense": "CC0-1.0",
+      "assetAuthor": "culturalibre",
+      "assetPack": "hair01"
+    },
+    {
+      "id": "culturalibre_hair_06",
+      "kind": "hair",
+      "file": "hair/proxies/hair-culturalibre_hair_06.glb.gz",
+      "triangles": 14688,
+      "transparent": true,
+      "tintable": true,
+      "zDepth": 50,
+      "scale": [
+        [
+          5399,
+          11998,
+          0.1398
+        ],
+        [
+          791,
+          881,
+          0.22028
+        ],
+        [
+          962,
+          5320,
+          0.18441000000000002
+        ]
+      ],
+      "texture": "hair/textures/hair-culturalibre_hair_06.webp",
+      "textureSize": 1024,
+      "doubleSided": true,
+      "preview": "hair/previews/hair-culturalibre_hair_06.webp",
+      "assetLicense": "CC0-1.0",
+      "assetAuthor": "culturalibre",
+      "assetPack": "hair01"
+    },
+    {
+      "id": "elvs_double_mh_braid",
+      "kind": "hair",
+      "file": "hair/proxies/hair-elvs_double_mh_braid.glb.gz",
+      "triangles": 9866,
+      "transparent": true,
+      "tintable": true,
+      "zDepth": 50,
+      "scale": [
+        [
+          5399,
+          11998,
+          0.1398
+        ],
+        [
+          791,
+          881,
+          0.22028
+        ],
+        [
+          962,
+          5320,
+          0.18441000000000002
+        ]
+      ],
+      "texture": "hair/textures/hair-elvs_double_mh_braid.webp",
+      "textureSize": 1024,
+      "doubleSided": true,
+      "preview": "hair/previews/hair-elvs_double_mh_braid.webp",
+      "assetLicense": "CC0-1.0",
+      "assetAuthor": "Elvaerwyn",
+      "assetPack": "hair01"
+    },
+    {
+      "id": "elvs_french_braid_variation",
+      "kind": "hair",
+      "file": "hair/proxies/hair-elvs_french_braid_variation.glb.gz",
+      "triangles": 8152,
+      "transparent": true,
+      "tintable": true,
+      "zDepth": 50,
+      "scale": [
+        [
+          5399,
+          11998,
+          0.1398
+        ],
+        [
+          791,
+          881,
+          0.22028
+        ],
+        [
+          962,
+          5320,
+          0.18441000000000002
+        ]
+      ],
+      "texture": "hair/textures/hair-elvs_french_braid_variation.webp",
+      "textureSize": 1024,
+      "doubleSided": true,
+      "preview": "hair/previews/hair-elvs_french_braid_variation.webp",
+      "assetLicense": "CC0-1.0",
+      "assetAuthor": "Elvaerwyn",
+      "assetPack": "hair01"
+    },
+    {
+      "id": "elvs_reverse_french_braid_bun",
+      "kind": "hair",
+      "file": "hair/proxies/hair-elvs_reverse_french_braid_bun.glb.gz",
+      "triangles": 7622,
+      "transparent": true,
+      "tintable": true,
+      "zDepth": 50,
+      "scale": [
+        [
+          5399,
+          11998,
+          0.1398
+        ],
+        [
+          791,
+          881,
+          0.22028
+        ],
+        [
+          962,
+          5320,
+          0.18441000000000002
+        ]
+      ],
+      "texture": "hair/textures/hair-elvs_reverse_french_braid_bun.webp",
+      "textureSize": 1024,
+      "doubleSided": true,
+      "preview": "hair/previews/hair-elvs_reverse_french_braid_bun.webp",
+      "assetLicense": "CC0-1.0",
+      "assetAuthor": "Elvaerwyn",
+      "assetPack": "hair01"
+    },
+    {
+      "id": "elvs_unkempt_french_braid",
+      "kind": "hair",
+      "file": "hair/proxies/hair-elvs_unkempt_french_braid.glb.gz",
+      "triangles": 8200,
+      "transparent": true,
+      "tintable": true,
+      "zDepth": 50,
+      "scale": [
+        [
+          5399,
+          11998,
+          0.1398
+        ],
+        [
+          791,
+          881,
+          0.22028
+        ],
+        [
+          962,
+          5320,
+          0.18441000000000002
+        ]
+      ],
+      "texture": "hair/textures/hair-elvs_unkempt_french_braid.webp",
+      "textureSize": 1024,
+      "doubleSided": true,
+      "preview": "hair/previews/hair-elvs_unkempt_french_braid.webp",
+      "assetLicense": "CC0-1.0",
+      "assetAuthor": "Elvaerwyn",
+      "assetPack": "hair01"
+    },
+    {
+      "id": "faydaen_hair_1",
+      "kind": "hair",
+      "file": "hair/proxies/hair-faydaen_hair_1.glb.gz",
+      "triangles": 836,
+      "transparent": true,
+      "tintable": true,
+      "zDepth": 50,
+      "scale": [
+        [
+          3924,
+          10589,
+          0.29301
+        ],
+        [
+          1524,
+          4370,
+          0.5724
+        ],
+        [
+          1892,
+          3946,
+          0.18311
+        ]
+      ],
+      "texture": "hair/textures/hair-faydaen_hair_1.webp",
+      "textureSize": 1024,
+      "doubleSided": true,
+      "preview": "hair/previews/hair-faydaen_hair_1.webp",
+      "assetLicense": "CC0-1.0",
+      "assetAuthor": "Faydaen",
+      "assetPack": "hair01"
+    },
+    {
+      "id": "learning_anime_hair",
+      "kind": "hair",
+      "file": "hair/proxies/hair-learning_anime_hair.glb.gz",
+      "triangles": 91392,
+      "transparent": true,
+      "tintable": true,
+      "zDepth": 50,
+      "scale": [
+        [
+          5399,
+          11998,
+          0.148
+        ],
+        [
+          791,
+          881,
+          0.23298000000000002
+        ],
+        [
+          962,
+          5320,
+          0.19221
+        ]
+      ],
+      "texture": "hair/textures/hair-learning_anime_hair.webp",
+      "textureSize": 1024,
+      "doubleSided": true,
+      "preview": "hair/previews/hair-learning_anime_hair.webp",
+      "assetLicense": "CC0-1.0",
+      "assetAuthor": "learning",
+      "assetPack": "hair01"
+    },
+    {
+      "id": "littleright_bobcut_hair",
+      "kind": "hair",
+      "file": "hair/proxies/hair-littleright_bobcut_hair.glb.gz",
+      "triangles": 2692,
+      "transparent": true,
+      "tintable": true,
+      "zDepth": 50,
+      "scale": [
+        [
+          5399,
+          11998,
+          0.148
+        ],
+        [
+          791,
+          881,
+          0.23298000000000002
+        ],
+        [
+          962,
+          5320,
+          0.19221
+        ]
+      ],
+      "texture": "hair/textures/hair-littleright_bobcut_hair.webp",
+      "textureSize": 1024,
+      "doubleSided": true,
+      "preview": "hair/previews/hair-littleright_bobcut_hair.webp",
+      "assetLicense": "CC0-1.0",
+      "assetAuthor": "littleright",
+      "assetPack": "hair01"
+    },
+    {
+      "id": "o4saken_long01",
+      "kind": "hair",
+      "file": "hair/proxies/hair-o4saken_long01.glb.gz",
+      "triangles": 13268,
+      "transparent": true,
+      "tintable": true,
+      "zDepth": 50,
+      "scale": [
+        [
+          5399,
+          11998,
+          0.1398
+        ],
+        [
+          791,
+          881,
+          0.22028
+        ],
+        [
+          962,
+          5320,
+          0.18441000000000002
+        ]
+      ],
+      "texture": "hair/textures/hair-o4saken_long01.webp",
+      "normalTexture": "hair/textures/hair-o4saken_long01_n.webp",
+      "textureSize": 1024,
+      "doubleSided": true,
+      "preview": "hair/previews/hair-o4saken_long01.webp",
+      "assetLicense": "CC0-1.0",
+      "assetAuthor": "punkduck",
+      "assetPack": "hair01"
+    },
+    {
+      "id": "sonntag78_blond_with_headband",
+      "kind": "hair",
+      "file": "hair/proxies/hair-sonntag78_blond_with_headband.glb.gz",
+      "triangles": 2054,
+      "transparent": true,
+      "tintable": true,
+      "zDepth": 50,
+      "scale": [
+        [
+          5399,
+          11998,
+          0.1394
+        ],
+        [
+          791,
+          881,
+          0.21678000000000003
+        ],
+        [
+          962,
+          5320,
+          0.18581000000000003
+        ]
+      ],
+      "texture": "hair/textures/hair-sonntag78_blond_with_headband.webp",
+      "textureSize": 1024,
+      "doubleSided": true,
+      "preview": "hair/previews/hair-sonntag78_blond_with_headband.webp",
+      "assetLicense": "CC0-1.0",
+      "assetAuthor": "sonntag78",
+      "assetPack": "hair01"
+    },
+    {
+      "id": "toigo_curled_under_bob_with_bangs",
+      "kind": "hair",
+      "file": "hair/proxies/hair-toigo_curled_under_bob_with_bangs.glb.gz",
+      "triangles": 4976,
+      "transparent": true,
+      "tintable": true,
+      "zDepth": 50,
+      "scale": [
+        [
+          5399,
+          11998,
+          0.1398
+        ],
+        [
+          791,
+          881,
+          0.22028
+        ],
+        [
+          962,
+          5320,
+          0.18441000000000002
+        ]
+      ],
+      "texture": "hair/textures/hair-toigo_curled_under_bob_with_bangs.webp",
+      "normalTexture": "hair/textures/hair-toigo_curled_under_bob_with_bangs_n.webp",
+      "textureSize": 1024,
+      "doubleSided": true,
+      "preview": "hair/previews/hair-toigo_curled_under_bob_with_bangs.webp",
+      "assetLicense": "CC0-1.0",
+      "assetAuthor": "MargaretToigo",
+      "assetPack": "hair01"
+    },
+    {
+      "id": "toigo_inverted_bob",
+      "kind": "hair",
+      "file": "hair/proxies/hair-toigo_inverted_bob.glb.gz",
+      "triangles": 2856,
+      "transparent": true,
+      "tintable": true,
+      "zDepth": 50,
+      "scale": [
+        [
+          5399,
+          11998,
+          0.1398
+        ],
+        [
+          791,
+          881,
+          0.22028
+        ],
+        [
+          962,
+          5320,
+          0.18441000000000002
+        ]
+      ],
+      "texture": "hair/textures/hair-toigo_inverted_bob.webp",
+      "normalTexture": "hair/textures/hair-toigo_inverted_bob_n.webp",
+      "textureSize": 1024,
+      "doubleSided": true,
+      "preview": "hair/previews/hair-toigo_inverted_bob.webp",
+      "assetLicense": "CC0-1.0",
+      "assetAuthor": "MargaretToigo",
+      "assetPack": "hair01"
+    }
+  ]
+}
