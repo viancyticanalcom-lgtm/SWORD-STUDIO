@@ -108,10 +108,10 @@ try {
   await page.locator('.module[data-title="Escena"]').click();
   const sceneNames = await page.locator('#toolPanel .scene-card strong').allTextContents();
   if (!(await page.locator('#toolPanel button').filter({hasText:'Importar escenario GLB desde el dispositivo'}).count())) throw new Error('Local GLB scene import control is missing.');
-  if (!['Dormitorio','Baño','Sala de estar','Apartamento moderno','Club nocturno'].every(name => sceneNames.includes(name))) {
+  if (!['Dormitorio','Baño','Sala de estar','Cocina','Dormitorio juvenil','Club nocturno y cabina DJ'].every(name => sceneNames.includes(name))) {
     throw new Error('Scene panel is missing one or more environment choices: ' + sceneNames.join(', '));
   }
-  await page.locator('#toolPanel .scene-card').nth(4).locator('button').click();
+  await page.locator('#toolPanel .scene-card').nth(5).locator('button').click();
   await page.waitForFunction(() => (document.querySelector('#toast')?.textContent || '').includes('Escenario cargado'), null, { timeout: 60000 });
   const loadedScene = await page.locator('#toast').textContent();
   if (!loadedScene.includes('Club nocturno')) throw new Error('Nightclub environment did not load: ' + loadedScene);
@@ -131,6 +131,15 @@ try {
   await femaleTop.click();
   await page.waitForFunction(() => [...document.querySelectorAll('#humanEditorControls .human-choice')].some(item => item.title.includes('Joepal Crude') && item.classList.contains('selected')), null, { timeout: 20000 });
   await page.screenshot({ path: 'artifacts/sword-studio-browser.png', fullPage: true });
+  const exported = page.waitForEvent('download');
+  await page.locator('#exportBtn').click();
+  const download = await exported;
+  const exportedPath = await download.path();
+  if (!exportedPath) throw new Error('Could not retrieve exported Sword Studio GLB for round-trip test.');
+  await page.locator('#fileInput').setInputFiles(exportedPath);
+  await page.waitForFunction(() => (document.querySelector('#toast')?.textContent || '').includes('Personaje Sword Studio reconocido'), null, { timeout: 60000 });
+  if (await page.locator('#humanGenderSelect').isDisabled()) throw new Error('Reimported Sword Studio GLB did not restore body/wardrobe editing.');
+  if (await page.locator('#humanSectionSelect').isDisabled()) throw new Error('Reimported Sword Studio GLB did not restore wardrobe categories.');
   await page.locator('#humanEditorControls .human-choice').first().click();
   await page.waitForFunction(() => document.querySelector('#humanEditorControls .human-choice')?.classList.contains('selected'), null, { timeout: 20000 });
   const selectedCount = await page.locator('#humanEditorControls .human-choice.selected').count();
