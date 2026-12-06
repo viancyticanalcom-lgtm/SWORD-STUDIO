@@ -1,0 +1,66 @@
+name: Refresh facial-hair preview thumbnails
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/refresh-facehair-previews.yml'
+      - 'tools/prepare-humanforge-facehair-preview.mjs'
+      - 'tools/extract-facehair-previews.mjs'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  previews:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout SWORD STUDIO
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Checkout pinned HumanForge preview renderer
+        run: |
+          git clone --filter=blob:none https://github.com/abdulrehman043/humanforge.git /tmp/humanforge
+          git -C /tmp/humanforge checkout b629cbc9106f0565c909c4fa15cd91e5c98b38cf
+
+      - name: Install preview renderer dependencies
+        working-directory: /tmp/humanforge
+        run: npm ci --legacy-peer-deps
+
+      - name: Add SWORD facial-hair proxies to preview scene
+        run: node tools/prepare-humanforge-facehair-preview.mjs /tmp/humanforge
+
+      - name: Render five head previews
+        working-directory: /tmp/humanforge
+        run: |
+          CHROME_PATH="$(command -v google-chrome || command -v chromium || true)"
+          if [ -z "$CHROME_PATH" ]; then
+            echo "Chrome is required to render facial-hair thumbnails."
+            exit 1
+          fi
+          CHROME_PATH="$CHROME_PATH" npm run build:previews -- facehair
+
+      - name: Copy thumbnails into the compact overlay
+        run: node tools/extract-facehair-previews.mjs /tmp/humanforge/assets/human assets/facehair
+
+      - name: Commit preview thumbnails
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/facehair
+          if git diff --cached --quiet; then
+            echo "No facial-hair preview changes."
+          else
+            git commit -m "Add face previews for CC0 facial-hair assets"
+            git fetch origin main
+            git rebase -X theirs origin/main
+            git push
+          fi
