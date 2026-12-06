@@ -24,7 +24,7 @@ function disposeModel(root){root.traverse(o=>{if(o.geometry)o.geometry.dispose()
 function add(root,name,file){if(model){scene.remove(model);disposeModel(model)}model=root;model.name=name;scene.add(model);characterEditor.attach(model,projectStore.project.character?.morphs||{});fit(model);projectStore.setSceneAsset({name:file?.name||name,format:file?.name?.split('.').pop()?.toLowerCase()||'unknown',size:file?.size||0});stats();say('Modelo cargado en la escena.');}
 async function importFiles(selection){
   const files=[...selection];
-  const main=files.find(file=>/\\.(glb|gltf|obj)$/i.test(file.name));
+  const main=files.find(file=>/\.(glb|gltf|obj)$/i.test(file.name));
   if(!main){say('Selecciona un archivo GLB, glTF u OBJ.');return}
   const ext=main.name.split('.').pop().toLowerCase(),urls=[];
   try{
@@ -52,7 +52,7 @@ async function importFiles(selection){
       obj=await new Promise((resolve,reject)=>new GLTFLoader().parse(JSON.stringify(documentData),'',gltf=>resolve(gltf.scene),reject));
     }
     humanSession=null;renderHumanEditor();
-    add(obj,main.name.replace(/\\.[^.]+$/,''),main);
+    add(obj,main.name.replace(/\.[^.]+$/,''),main);
   }catch(error){console.error(error);say(error.message||'No se pudo abrir el modelo.');}
   finally{for(const url of urls)URL.revokeObjectURL(url);}
 }
