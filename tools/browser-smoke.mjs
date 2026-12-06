@@ -94,13 +94,13 @@ try {
   if (!animationSummary) throw new Error('Animation panel did not report imported clips or procedural rig options.');
   await page.locator('.module[data-title="Escena"]').click();
   const sceneNames = await page.locator('#toolPanel .scene-card strong').allTextContents();
-  if (!sceneNames.includes('Apartamento moderno') || !sceneNames.includes('Club nocturno')) {
-    throw new Error('Scene panel is missing the apartment or nightclub environment.');
+  if (!['Dormitorio','Baño','Sala de estar','Apartamento moderno','Club nocturno'].every(name => sceneNames.includes(name))) {
+    throw new Error('Scene panel is missing one or more environment choices: ' + sceneNames.join(', '));
   }
   await page.locator('#toolPanel .scene-card').first().locator('button').click();
   await page.waitForFunction(() => (document.querySelector('#toast')?.textContent || '').includes('Escenario cargado'), null, { timeout: 60000 });
   const loadedScene = await page.locator('#toast').textContent();
-  if (!loadedScene.includes('Apartamento moderno')) throw new Error('Apartment environment did not load: ' + loadedScene);
+  if (!loadedScene.includes('Dormitorio')) throw new Error('Bedroom environment did not load: ' + loadedScene);
   await page.locator('#toolPanel button').filter({ hasText: 'Quitar escenario' }).click();
 
   const wardrobeSelect = page.locator('#humanSectionSelect');
