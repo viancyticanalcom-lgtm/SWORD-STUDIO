@@ -276,6 +276,12 @@ document.querySelectorAll('.module').forEach(b=>b.onclick=()=>{
   else hideCatalog();
 });
 assetSearch.addEventListener('input',()=>{if(!catalogHost.hidden)renderAppearanceCatalog(catalogHost,assetSearch.value,catalogMode)});
+const savedEnvironment=projectStore.project.scene.environment;
+if(savedEnvironment?.url){
+  new GLTFLoader().loadAsync(savedEnvironment.url).then(gltf=>{
+    environmentRoot=gltf.scene;environmentRoot.name='Fondo · '+(savedEnvironment.name||'Escenario guardado');scene.add(environmentRoot);
+  }).catch(error=>console.warn('No se pudo restaurar el escenario guardado.',error));
+}
 document.querySelectorAll('.view-tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.view-tab').forEach(x=>x.classList.toggle('active',x===b));const v=b.dataset.view;if(v==='front')camera.position.set(0,1,8);else if(v==='side')camera.position.set(8,1,0);else camera.position.set(4.2,2.7,5.2);controls.update()});
 
 const clock=new THREE.Clock();
