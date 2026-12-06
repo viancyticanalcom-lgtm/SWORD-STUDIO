@@ -70,6 +70,8 @@ if (existsSync(wardrobePath)) {
       }
     }
     if (proxy.assetLicense !== 'CC0-1.0') wardrobeErrors.push('unverified license for ' + proxy.id);
+    const expectedFit = /^female_|_female(?:_|$)/i.test(proxy.id) ? 'female' : /^male_|_male(?:_|$)/i.test(proxy.id) ? 'male' : 'unisex';
+    if (proxy.assetFit !== expectedFit) wardrobeErrors.push('incorrect body compatibility for ' + proxy.id);
   }
   if (!humanBase.includes('getWardrobe') || !app.includes("humanSection.startsWith('wardrobe:')")) {
     wardrobeErrors.push('wardrobe overlay is not connected to the character editor');
