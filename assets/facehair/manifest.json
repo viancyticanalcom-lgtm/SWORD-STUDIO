@@ -33,6 +33,7 @@
       "texture": "facehair/textures/clothes-culturalibre_faun_beard.webp",
       "textureSize": 1024,
       "doubleSided": false,
+      "preview": "facehair/previews/clothes-culturalibre_faun_beard.webp",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "culturalibre",
       "preview": "facehair/previews/clothes-culturalibre_faun_beard.webp"
@@ -66,6 +67,7 @@
       "normalTexture": "facehair/textures/clothes-grinsegold_beard_sigmund_wip_n.webp",
       "textureSize": 1024,
       "doubleSided": true,
+      "preview": "facehair/previews/clothes-grinsegold_beard_sigmund_wip.webp",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "grinsegold",
       "preview": "facehair/previews/clothes-grinsegold_beard_sigmund_wip.webp"
@@ -98,6 +100,7 @@
       "texture": "facehair/textures/clothes-rehmanpolanski_beard_viking.webp",
       "textureSize": 1024,
       "doubleSided": true,
+      "preview": "facehair/previews/clothes-rehmanpolanski_beard_viking.webp",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "RehmanPolanski",
       "preview": "facehair/previews/clothes-rehmanpolanski_beard_viking.webp"
@@ -130,6 +133,7 @@
       "texture": "facehair/textures/clothes-rehmanpolanski_moustache_viking.webp",
       "textureSize": 1024,
       "doubleSided": true,
+      "preview": "facehair/previews/clothes-rehmanpolanski_moustache_viking.webp",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "RehmanPolanski",
       "preview": "facehair/previews/clothes-rehmanpolanski_moustache_viking.webp"
@@ -162,6 +166,7 @@
       "texture": "facehair/textures/clothes-wdg_scruffy_beard.webp",
       "textureSize": 1024,
       "doubleSided": false,
+      "preview": "facehair/previews/clothes-wdg_scruffy_beard.webp",
       "assetLicense": "CC0-1.0",
       "assetAuthor": "WDG",
       "preview": "facehair/previews/clothes-wdg_scruffy_beard.webp"
