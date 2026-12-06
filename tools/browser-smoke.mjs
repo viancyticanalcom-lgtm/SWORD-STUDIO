@@ -158,6 +158,9 @@ try {
   if (!(await page.locator('#inspector').evaluate(el => el.classList.contains('mobile-open')))) {
     throw new Error('Mobile inspector drawer did not open.');
   }
+  const viewportRect = await page.locator('#viewport').boundingBox();
+  if (!viewportRect || viewportRect.width < 250 || viewportRect.height < 180) throw new Error('The 3D model viewport is not remaining visible beside the mobile editor.');
+  if (await page.locator('#importedModelSection').isHidden()) throw new Error('Imported-model editing tools disappeared on mobile.');
   await page.screenshot({ path: 'artifacts/sword-studio-mobile.png', fullPage: true });
 
   if (pageErrors.length) throw new Error('Browser JavaScript errors: ' + pageErrors.join(' | '));
