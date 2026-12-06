@@ -436,18 +436,20 @@ builder = builder.replace(
   "import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';",
 );
 const oldMaterial = "  const mhmat = parseMhmat(path.join(dir, opts.mat ?? meta.material ?? ''));";
-const newMaterial = `  const matRef = opts.mat ?? meta.material ?? '';
-  const matPath = path.join(dir, matRef);
-  const matFiles = existsSync(matPath) && statSync(matPath).isFile()
-    ? [matPath]
-    : existsSync(matPath) && statSync(matPath).isDirectory()
-      ? readdirSync(matPath).filter((file) => file.endsWith('.mhmat')).sort().map((file) => path.join(matPath, file))
-      : readdirSync(dir).filter((file) => file.endsWith('.mhmat')).sort().map((file) => path.join(dir, file));
-  const matFile = matFiles.find((file) => path.basename(file, '.mhmat') === id)
-    ?? matFiles.find((file) => path.basename(file) === 'default.mhmat')
-    ?? matFiles[0];
-  if (!matFile) { console.warn(`  skipping ${kind}/${id}: no .mhmat material file`); return null; }
-  const mhmat = parseMhmat(matFile);`;
+const newMaterial = [
+  "  const matRef = opts.mat ?? meta.material ?? '';",
+  "  const matPath = path.join(dir, matRef);",
+  "  const matFiles = existsSync(matPath) && statSync(matPath).isFile()",
+  "    ? [matPath]",
+  "    : existsSync(matPath) && statSync(matPath).isDirectory()",
+  "      ? readdirSync(matPath).filter((file) => file.endsWith('.mhmat')).sort().map((file) => path.join(matPath, file))",
+  "      : readdirSync(dir).filter((file) => file.endsWith('.mhmat')).sort().map((file) => path.join(dir, file));",
+  "  const matFile = matFiles.find((file) => path.basename(file, '.mhmat') === id)",
+  "    ?? matFiles.find((file) => path.basename(file) === 'default.mhmat')",
+  "    ?? matFiles[0];",
+  "  if (!matFile) { console.warn('  skipping ' + kind + '/' + id + ': no .mhmat material file'); return null; }",
+  "  const mhmat = parseMhmat(matFile);",
+].join('\\n');
 if (!builder.includes(oldMaterial)) throw new Error('HumanForge material parser insertion point missing.');
 builder = builder.replace(oldMaterial, newMaterial);
 builder = builder.replace(
