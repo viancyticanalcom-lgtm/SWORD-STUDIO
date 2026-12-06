@@ -97,6 +97,11 @@ try {
   if (!sceneNames.includes('Apartamento moderno') || !sceneNames.includes('Club nocturno')) {
     throw new Error('Scene panel is missing the apartment or nightclub environment.');
   }
+  await page.locator('#toolPanel .scene-card').first().locator('button').click();
+  await page.waitForFunction(() => (document.querySelector('#toast')?.textContent || '').includes('Escenario cargado'), null, { timeout: 60000 });
+  const loadedScene = await page.locator('#toast').textContent();
+  if (!loadedScene.includes('Apartamento moderno')) throw new Error('Apartment environment did not load: ' + loadedScene);
+  await page.locator('#toolPanel button').filter({ hasText: 'Quitar escenario' }).click();
 
   const wardrobeSelect = page.locator('#humanSectionSelect');
   await wardrobeSelect.selectOption('wardrobe:tops');
@@ -156,6 +161,11 @@ try {
     clearSlot: 'passed',
     mobileWidth,
     mobileInspector: 'passed',
+    detectedBones,
+    rigSummary,
+    animationSummary,
+    sceneNames,
+    loadedScene: 'passed',
     failedRequests,
   }, null, 2));
 } finally {
