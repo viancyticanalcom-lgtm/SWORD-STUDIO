@@ -16,15 +16,15 @@ SWORD STUDIO is a browser-based modular 3D character creation and animation work
 - Runtime morph-target editor for imported models that already contain morph targets.
 - Browser-local project save and portable .sword.json manifests. Model geometry remains a separate file and must be re-imported after opening a manifest.
 - Mobile-oriented render defaults and selective asset loading for limited data and memory.
-- GitHub Actions source validation plus a Playwright browser smoke test that attempts to load the HumanForge body, count real meshes, apply a wardrobe item and clear its slot. The browser workflow uploads a screenshot artifact when available.
+- GitHub Actions source validation plus a Playwright/Chromium browser smoke test. It loads the HumanForge body, checks mesh count, switches male/female body types, filters gender-specific clothing, applies and clears a top, and checks the 390px mobile layout and inspector drawer. Desktop and mobile screenshots are uploaded as short-lived CI evidence.
 
 ## Verification status
 
 The 81 wardrobe assets and five facial-hair assets are committed, with static checks for licenses, unique IDs and referenced files. JavaScript syntax and UI selector checks are handled by the validation workflow.
 
-The Playwright browser test has just been added. Until its GitHub Actions run completes successfully, do not treat the HumanForge runtime, garment rendering, visual fit or CDN loading as browser-verified. A passing automated test will verify that the runtime loads and that a top can be selected and cleared; it will not replace visual review of garment clipping and fit on both body types.
+Chromium browser smoke test passed on GitHub Actions: HumanForge loaded 10 mesh objects with no failed requests; the female editor exposed 16 compatible built-in hairstyles and eight compatible tops; male/female switching and clothing filters passed; a top could be applied and cleared; the 390px mobile layout had no horizontal overflow and its inspector drawer opened. This verifies runtime loading and core selection behavior, not the visual quality of every garment or fit across all body morphs. Visual review of clipping, textures and fit is still required.
 
-The final male/female anatomical bases are not complete. HumanForge is the interim morphable base, not a claim that complete external anatomy has been solved. Body hair, UV-following tattoos, full rigging/animation tools, undo/redo and final visual quality checks remain future work. The morph editor only changes morph targets already present in imported models.
+The final male/female anatomical bases are not complete. HumanForge is the interim morphable base, not a claim that complete external anatomy has been solved. Sixteen additional CC0 hairstyles from MakeHuman Hair 01 are being prepared as a selective overlay; they are not counted as integrated until the asset build and browser test pass. Jewelry01, Underwear01 and Underwear04 CC0 packs are documented for a later independent-layer pass. Body hair, UV-following tattoos, full rigging/animation tools, undo/redo and final visual quality checks remain future work. The morph editor only changes morph targets already present in imported models.
 
 ## Free asset sources
 
