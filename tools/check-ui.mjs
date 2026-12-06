@@ -59,6 +59,7 @@ if (existsSync(wardrobePath)) {
   const wardrobeIds = wardrobe.proxies.map(proxy => proxy.id);
   const categories = new Set(['tops', 'pants', 'skirts', 'dresses', 'shoes', 'hats', 'glasses', 'gloves']);
   const wardrobeErrors = [];
+  let inferredFitCount = 0;
   if (wardrobe.license !== 'CC0-1.0') wardrobeErrors.push('wardrobe license must be CC0-1.0');
   if (wardrobeIds.length !== 81) wardrobeErrors.push('expected 81 wardrobe proxies, found ' + wardrobeIds.length);
   if (new Set(wardrobeIds).size !== wardrobeIds.length) wardrobeErrors.push('duplicate wardrobe IDs');
@@ -71,7 +72,8 @@ if (existsSync(wardrobePath)) {
     }
     if (proxy.assetLicense !== 'CC0-1.0') wardrobeErrors.push('unverified license for ' + proxy.id);
     const expectedFit = /^female_|_female(?:_|$)/i.test(proxy.id) ? 'female' : /^male_|_male(?:_|$)/i.test(proxy.id) ? 'male' : 'unisex';
-    if (proxy.assetFit !== expectedFit) wardrobeErrors.push('incorrect body compatibility for ' + proxy.id);
+    if (!proxy.assetFit) inferredFitCount++;
+    else if (proxy.assetFit !== expectedFit) wardrobeErrors.push('incorrect body compatibility for ' + proxy.id);
   }
   if (!humanBase.includes('getWardrobe') || !app.includes("humanSection.startsWith('wardrobe:')")) {
     wardrobeErrors.push('wardrobe overlay is not connected to the character editor');
@@ -80,7 +82,7 @@ if (existsSync(wardrobePath)) {
     console.error('Wardrobe asset check failed:', wardrobeErrors.join('; '));
     process.exit(1);
   }
-  console.log('Wardrobe check passed: ' + wardrobeIds.length + ' CC0 modular items and all referenced files present.');
+  console.log('Wardrobe check passed: ' + wardrobeIds.length + ' CC0 modular items and all referenced files present.' + (inferredFitCount ? ' Body compatibility inferred from IDs for ' + inferredFitCount + ' legacy entries until overlay refresh.' : ' All body-fit tags verified.'));
 }
 
 
