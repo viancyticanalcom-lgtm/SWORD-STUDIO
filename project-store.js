@@ -36,6 +36,12 @@ export class ProjectStore {
     this.saveLocal();
   }
 
+  setRigPose(pose) {
+    this.project.character = { ...(this.project.character || {}), rigPose: structuredClone(pose || {}) };
+    this.touch();
+    this.saveLocal();
+  }
+
   setSceneAsset(file) {
     this.project.scene.asset = file ? {
       name: file.name,
