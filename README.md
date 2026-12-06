@@ -11,7 +11,7 @@ SWORD STUDIO is a browser-based modular 3D character creation and animation work
 - HumanForge 3D character runtime connected in code through a pinned ESM source build: MakeHuman-derived CC0 body, compressed shape/morph data, skeleton and proxy-fitting pipeline.
 - Dedicated character editor with male/female body presets, body and face sliders, skin and eye choices, hair and brow styles/colors, lashes, outfits, shoes and headwear. Choices use HumanForge's actual preview thumbnails when available.
 - Hair, clothes and face proxies are loaded with their fitting references, texture maps and body-surface hiding rules; assets are requested on demand instead of copying the complete library into this repository.
-- Five additional CC0 beard/moustache proxies from MakeHuman Community Bodyparts 05 are hosted as a compact SWORD overlay and appear in a dedicated facial-hair editor category.
+- Five additional CC0 beard/moustache proxies from MakeHuman Community Bodyparts 05 are hosted as a compact SWORD overlay, with their own preview thumbnails in a dedicated facial-hair editor category.
 - Mobile-friendly quality defaults: 512 px textures, anisotropy 1 and normal maps disabled. Higher texture tiers can be exposed later for stronger devices.
 - Correct mesh/unique-geometry statistics, resource cleanup when replacing a model, and safer download URL handling.
 - Browser-local project save and portable `.sword.json` project manifests (model geometry remains a separate file and must be re-imported after opening a manifest).
