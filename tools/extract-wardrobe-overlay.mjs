@@ -102,8 +102,9 @@ const copyAsset = relative => {
   copyFileSync(from, to);
   copied.add(relative);
 };
+const labelFor = id => id.replace(/[_-]+/g, ' ').replace(/\b[a-z]/g, letter => letter.toUpperCase());
 const proxies = selected.map(proxy => {
-  const item = { ...proxy, category: categories[proxy.id], assetLicense: 'CC0-1.0' };
+  const item = { ...proxy, category: categories[proxy.id], label: labelFor(proxy.id), assetLicense: 'CC0-1.0' };
   for (const key of ['file', 'texture', 'normalTexture', 'preview']) {
     if (!item[key]) continue;
     copyAsset(item[key]);
