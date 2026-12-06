@@ -427,3 +427,36 @@ for (const [id, [pack, author]] of Object.entries(items)) {
 }
 writeFileSync(file, JSON.stringify(data, null, 2) + '\n');
 console.log('Registered ' + Object.keys(items).length + ' selected CC0 wardrobe proxies across eight packs.');
+
+
+const builderPath = path.join(root, 'tools/build-human.ts');
+let builder = readFileSync(builderPath, 'utf8');
+builder = builder.replace(
+  "import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';",
+  "import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';",
+);
+const oldMaterial = "  const mhmat = parseMhmat(path.join(dir, opts.mat ?? meta.material ?? ''));";
+const newMaterial = `  const matRef = opts.mat ?? meta.material ?? '';
+  const matPath = path.join(dir, matRef);
+  const matFiles = existsSync(matPath) && statSync(matPath).isFile()
+    ? [matPath]
+    : existsSync(matPath) && statSync(matPath).isDirectory()
+      ? readdirSync(matPath).filter((file) => file.endsWith('.mhmat')).sort().map((file) => path.join(matPath, file))
+      : readdirSync(dir).filter((file) => file.endsWith('.mhmat')).sort().map((file) => path.join(dir, file));
+  const matFile = matFiles.find((file) => path.basename(file, '.mhmat') === id)
+    ?? matFiles.find((file) => path.basename(file) === 'default.mhmat')
+    ?? matFiles[0];
+  if (!matFile) { console.warn(`  skipping ${kind}/${id}: no .mhmat material file`); return null; }
+  const mhmat = parseMhmat(matFile);`;
+if (!builder.includes(oldMaterial)) throw new Error('HumanForge material parser insertion point missing.');
+builder = builder.replace(oldMaterial, newMaterial);
+builder = builder.replace(
+  "const diffuse = mhmat.diffuseTexture && path.join(path.dirname(path.join(dir, opts.mat ?? meta.material ?? '')), mhmat.diffuseTexture);",
+  "const diffuse = mhmat.diffuseTexture && path.join(path.dirname(matFile), mhmat.diffuseTexture);",
+);
+builder = builder.replace(
+  "const normalMap = mhmat.normalmapTexture && path.join(dir, mhmat.normalmapTexture);",
+  "const normalMap = mhmat.normalmapTexture && path.join(path.dirname(matFile), mhmat.normalmapTexture);",
+);
+writeFileSync(builderPath, builder);
+console.log('Patched HumanForge material path resolution for nested pack folders.');
