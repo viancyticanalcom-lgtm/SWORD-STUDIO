@@ -17,7 +17,11 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p assets/environments
-          curl -fL --retry 3 --retry-delay 2 'https://cdn.3dassets.dev/assets/17236/v1/model.glb' -o assets/environments/cozy-home-interiors.glb
+          curl -fL --retry 3 --retry-delay 2 'https://grab3d.com/dl/bedroom/bedroom-light.glb' -o assets/environments/bedroom.glb
+          curl -fL --retry 3 --retry-delay 2 'https://grab3d.com/dl/bathroom/bathroom-light.glb' -o assets/environments/bathroom.glb
+          curl -fL --retry 3 --retry-delay 2 'https://grab3d.com/dl/living-room/living-room-light.glb' -o assets/environments/living-room.glb
+          curl -fL --retry 3 --retry-delay 2 'https://grab3d.com/dl/kitchen/kitchen-light.glb' -o assets/environments/kitchen.glb
+          curl -fL --retry 3 --retry-delay 2 'https://grab3d.com/dl/teen-bedroom/teen-bedroom-light.glb' -o assets/environments/teen-bedroom.glb
           curl -fL --retry 3 --retry-delay 2 'https://cdn.3dassets.dev/assets/34142/v1/model.glb' -o assets/environments/nightclub-and-dj-booth.glb
           python - <<'PY'
           from pathlib import Path
@@ -39,7 +43,11 @@ jobs:
 
           | File | Pack | Source | Licence | Notes |
           |---|---|---|---|---|
-          | cozy-home-interiors.glb | Cozy Home Interiors | https://3dassets.dev/packs/cozy-home-interiors | CC0 1.0 | 129 modular interior models; bedroom, living, kitchen and bathroom pieces; 70,908 triangles total |
+          | bedroom.glb | Bedroom | https://grab3d.com/models/furniture/bedroom/ | CC0 1.0 | 24,449 triangles, light GLB |
+          | bathroom.glb | Bathroom | https://grab3d.com/models/furniture/bathroom/ | CC0 1.0 | 21,419 triangles, light GLB |
+          | living-room.glb | Living Room | https://grab3d.com/models/furniture/living-room/ | CC0 1.0 | 23,815 triangles, light GLB |
+          | kitchen.glb | Kitchen | https://grab3d.com/models/furniture/kitchen/ | CC0 1.0 | 24,288 triangles, light GLB |
+          | teen-bedroom.glb | Teen Bedroom | https://grab3d.com/models/furniture/teen-bedroom/ | CC0 1.0 | 25,698 triangles, light GLB |
           | nightclub-and-dj-booth.glb | Nightclub and DJ Booth | https://3dassets.dev/packs/nightclub-and-dj-booth | CC0 1.0 | 56 modular club models; 125,192 triangles total |
 
           These are bundled starter scenes from the authors' official CDN. CC0 permits modification and redistribution without attribution. Keep this file with the assets.
