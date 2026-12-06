@@ -66,6 +66,13 @@ This register separates usable sources from research candidates. Nothing is cons
 
 ## Props, equipment and future scene assets
 
+### three.ws CC0 object library
+
+- Documentation: https://github.com/nirholas/three.ws/blob/main/docs/object-library.md
+- The published library describes several hundred ready-to-use CC0 GLB props, including furniture, lighting, electronics, containers, tools and decor.
+- Each item carries its own source/license metadata. The catalog includes Poly Haven and Kenney CC0 objects plus NVIDIA SimReady CC-BY assets, so check each entry rather than assuming every item is CC0.
+- Useful for: later environment/cinematic scene-building and studio props; not a replacement for wearable character assets.
+
 ### 3DAssets.dev
 
 - Website: https://3dassets.dev/
@@ -79,6 +86,14 @@ This register separates usable sources from research candidates. Nothing is cons
 - No trustworthy, clearly licensed CC0 UV tattoo collection was confirmed in this search. Do not import random tattoo PNGs as if they were skin-ready. The right route is an original decal/layer system mapped to the body's UVs, with adjustable opacity, placement, rotation and mirroring.
 - The confirmed facial-hair resources are beards and moustaches, not full body-hair maps. Chest, arm, leg, underarm and pubic hair should be separate optional texture/geometry layers; no compatible CC0 pack has been approved yet.
 - The MakeHuman CC0 asset catalog explicitly distinguishes CC0 from CC-BY packs. Do not silently mix the latter into a CC0-only bundle.
+
+### Mesh2Motion browser animation library
+
+- Website: https://mesh2motion.org/
+- Free, open source and browser-based; the site describes more than 170 animations and support for GLB, glTF, DAE and FBX import/export.
+- It provides pre-rigged human animation workflows and says its source models/animations are CC0.
+- Useful for: testing the future animation module and studying retarget/export workflows without a paid account.
+- Compatibility: HumanForge uses a Mixamo-style skeleton; Mesh2Motion rigs and clips must be retargeted and tested before they can be used directly in SWORD STUDIO.
 
 ## Acceptance checklist
 
