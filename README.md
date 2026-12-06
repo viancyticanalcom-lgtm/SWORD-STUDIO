@@ -12,6 +12,7 @@ SWORD STUDIO is a browser-based modular 3D character creation and animation work
 - Dedicated character editor with male/female body presets, body and face sliders, skin and eye choices, hair and brow styles/colors, lashes, outfits, shoes and headwear. Choices use HumanForge's actual preview thumbnails when available.
 - Hair, clothes and face proxies are loaded with their fitting references, texture maps and body-surface hiding rules; assets are requested on demand instead of copying the complete library into this repository.
 - Five additional CC0 beard/moustache proxies from MakeHuman Community Bodyparts 05 are hosted as a compact SWORD overlay, with their own preview thumbnails in a dedicated facial-hair editor category.
+- Modular wardrobe controls are wired for independent tops, trousers, skirts, dresses, shoes, hats, glasses and gloves. The 81-item CC0 wardrobe overlay is being compiled and will only be counted as integrated once its generated proxy files and manifest are committed.
 - Mobile-friendly quality defaults: 512 px textures, anisotropy 1 and normal maps disabled. Higher texture tiers can be exposed later for stronger devices.
 - Correct mesh/unique-geometry statistics, resource cleanup when replacing a model, and safer download URL handling.
 - Browser-local project save and portable `.sword.json` project manifests (model geometry remains a separate file and must be re-imported after opening a manifest).
@@ -22,7 +23,7 @@ SWORD STUDIO is a browser-based modular 3D character creation and animation work
 
 ## Important status
 
-A complete final male/female anatomical solution is not included yet; the current HumanForge body uses its gender morph system and serves as the working base. The HumanForge runtime, shape data, skeleton and fitting-aware appearance proxies are wired to a new SWORD character editor. Five CC0 beard/moustache meshes and their textures have also been built and committed as a compact optional overlay. The editor's controls and asset-loading flow are implemented in source, but the browser runtime, CDN module transformation and final visual fit have not yet been verified in a live browser. Current HumanForge wardrobe controls expose one main outfit plus shoes and headwear; separate tops, bottoms and layered garment slots still need development. Additional beard styles, body hair and tattoos remain future integrations. Do not treat a successful source check as visual QA.
+A complete final male/female anatomical solution is not included yet; the current HumanForge body uses its gender morph system and serves as the working base. The HumanForge runtime, shape data, skeleton and fitting-aware appearance proxies are wired to a new SWORD character editor. Five CC0 beard/moustache meshes and their textures have also been built and committed as a compact optional overlay. The editor's controls and asset-loading flow are implemented in source, but the browser runtime, CDN module transformation and final visual fit have not yet been verified in a live browser. The SWORD editor now has independent wardrobe slots and conflict rules so tops can combine with trousers or skirts, dresses replace those layers, and shoes/accessories remain independent. The corresponding 81-item CC0 proxy overlay is still in the build pipeline and is not yet available in the app. Facial hair is integrated; body hair and UV-following tattoo decals remain future asset integrations. Do not treat a successful source check as visual QA.
 
 ## Appearance asset research
 
@@ -32,7 +33,7 @@ The HumanForge runtime and asset delivery details are documented in [docs/HUMANF
 
 1. Verify the HumanForge runtime and visual quality in a live browser, then refine the male/female base presets.
 2. Expand body proportions, face controls, skin and appearance options.
-3. Extend the modular wardrobe, additional facial/body hair, tattoos and accessories.
+3. Finish and visually verify the 81-item modular wardrobe overlay, then extend the library with additional hair and accessories.
 4. Add optional grooming layers such as body hair and UV-following tattoo decals.
 5. Skeletons, skin weights, IK/FK and pose tools.
 6. Timeline, keyframes, motion library, cameras and cinematic scenes.
