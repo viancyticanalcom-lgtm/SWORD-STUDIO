@@ -55,8 +55,10 @@ async function restoreCachedModel(){
     const record=await readCachedModel();
     if(!record?.blob||record.name!==asset.name)return false;
     const gltf=await new GLTFLoader().parseAsync(await record.blob.arrayBuffer(),'');
-    add(gltf.scene,record.name.replace(/\.[^.]+$/,''),{name:record.name,size:record.blob.size},gltf.animations||[]);
-    say('GLB restaurado desde el almacenamiento local. Puedes seguir editándolo.');
+    const root=await recoverCharacterEditor(gltf.scene,record.name);
+    add(root,record.name.replace(/\.[^.]+$/,''),{name:record.name,size:record.blob.size},gltf.animations||[]);
+    if(humanSession)renderHumanEditor();
+    say(humanSession?'GLB y herramientas de cuerpo/vestuario restaurados.':'GLB restaurado.');
     return true;
   }catch(error){console.warn('No se pudo restaurar el GLB local.',error);return false;}
 }
@@ -139,6 +141,25 @@ function stats(){let meshes=0;const geometries=new Set();if(model)model.traverse
 function fit(root){const b=new THREE.Box3().setFromObject(root),s=b.getSize(new THREE.Vector3()),c=b.getCenter(new THREE.Vector3()),d=Math.max(s.x,s.y,s.z);controls.target.copy(c);camera.position.copy(c).add(new THREE.Vector3(d*1.5,d*.85,d*1.8));camera.near=Math.max(d/1000,.001);camera.far=d*100;camera.updateProjectionMatrix();controls.update()}
 function disposeModel(root){root.traverse(o=>{if(o.geometry)o.geometry.dispose();const mats=Array.isArray(o.material)?o.material:[o.material];for(const mat of mats){if(!mat)continue;for(const value of Object.values(mat)){if(value?.isTexture)value.dispose()}mat.dispose()}})}
 function add(root,name,file,animations=[]){if(model){scene.remove(model);disposeModel(model)}model=root;model.name=name;scene.add(model);const saved=projectStore.project.modelState?.assetName===name?projectStore.project.modelState:null;if(saved)applyModelState(saved);characterEditor.attach(model,projectStore.project.character?.morphs||{});rigTools.attach(model,animations,projectStore.project.character?.rigPose||{});fit(model);projectStore.setSceneAsset({name:file?.name||name,format:file?.name?.split('.').pop()?.toLowerCase()||'unknown',size:file?.size||0});renderImportedModelEditor();stats();say('Modelo cargado y listo para editar. Rig: '+rigTools.summary().bones+' huesos; clips: '+animations.length+'.');}
+async function recoverCharacterEditor(root,fileName){
+  const embeddedConfig=root.userData?.swordStudio?.humanConfig||root.userData?.swordStudioHumanConfig||null;
+  const localConfig=projectStore.project.character?.humanConfig||null;
+  const canRestore=!!embeddedConfig||(!embeddedConfig&&/sword[-_ ]?studio[-_ ]?model/i.test(fileName)&&!!localConfig);
+  if(canRestore){
+    const config=embeddedConfig||localConfig;
+    humanSession=await loadHumanBase({gender:config.gender>=.5?'male':'female',config});
+    const editableRoot=humanSession.root;
+    editableRoot.userData.swordStudio={version:1,humanConfig:humanSession.getConfig()};
+    projectStore.setHumanConfig(humanSession.getConfig());
+    renderHumanEditor();
+    say('Personaje Sword Studio reconocido. Se restauró el editor de cuerpo y vestuario.');
+    return editableRoot;
+  }
+  humanSession=null;
+  renderHumanEditor();
+  humanEditorHost.innerHTML='<p class="editor-empty-note">Este GLB es un modelo externo. Sus morph targets y huesos pueden editarse en sus paneles correspondientes. Las prendas del catálogo HumanForge todavía necesitan adaptación de su cuerpo y esqueleto antes de poder vestirse sobre este modelo.</p>';
+  return root;
+}
 async function importFiles(selection){
   const files=[...selection];
   const main=files.find(file=>/\.(glb|gltf|obj)$/i.test(file.name));
@@ -169,23 +190,9 @@ async function importFiles(selection){
       const gltf=await new Promise((resolve,reject)=>new GLTFLoader().parse(JSON.stringify(documentData),'',resolve,reject));obj=gltf.scene;animations=gltf.animations||[];
     }
     const importedName=main.name.replace(/\.[^.]+$/,'');
-    const embeddedConfig=obj.userData?.swordStudio?.humanConfig||obj.userData?.swordStudioHumanConfig||null;
-    const localConfig=projectStore.project.character?.humanConfig||null;
-    const canRestoreNative=!!embeddedConfig||(!embeddedConfig&&/sword[-_ ]?studio[-_ ]?model/i.test(main.name)&&!!localConfig);
-    if(canRestoreNative){
-      const config=embeddedConfig||localConfig;
-      const gender=config.gender>=.5?'male':'female';
-      humanSession=await loadHumanBase({gender,config});
-      obj=humanSession.root;
-      obj.userData.swordStudio={version:1,humanConfig:humanSession.getConfig()};
-      say('Personaje Sword Studio reconocido. Se restauró el editor de cuerpo y vestuario.');
-    }else{
-      humanSession=null;
-      renderHumanEditor();
-      humanEditorHost.innerHTML='<p class="editor-empty-note">Este GLB es un modelo externo. Sus morph targets y huesos pueden editarse en sus paneles correspondientes. Las prendas del catálogo HumanForge todavía necesitan adaptación de su cuerpo y esqueleto antes de poder vestirse sobre este modelo.</p>';
-    }
+    obj=await recoverCharacterEditor(obj,main.name);
     add(obj,importedName,main,animations);
-    if(humanSession){projectStore.setHumanConfig(humanSession.getConfig());renderHumanEditor();}
+    if(humanSession)renderHumanEditor();
     try{await cacheOriginalModel(main)}catch(cacheError){console.warn('No se pudo guardar copia local del GLB.',cacheError)}
     if(window.innerWidth<=650)document.querySelector('#inspector').classList.add('mobile-open');
   }catch(error){console.error(error);say(error.message||'No se pudo abrir el modelo.');}
