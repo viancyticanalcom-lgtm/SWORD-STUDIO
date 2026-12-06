@@ -35,4 +35,14 @@ jobs:
           cat /tmp/sword-http.log
           exit 1
       - name: Load human base and test wardrobe selection
-        run: node tools/browser-smoke.mjs
+        run: |
+          mkdir -p artifacts
+          node tools/browser-smoke.mjs
+      - name: Upload browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sword-studio-browser-evidence
+          path: artifacts/sword-studio-browser.png
+          if-no-files-found: ignore
+          retention-days: 7
