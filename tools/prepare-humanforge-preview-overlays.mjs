@@ -9,6 +9,8 @@ const oldSlot = "id.startsWith('shoes') ? 'shoes' : /hijab|amira|shayla|scarf|tu
 const newSlot = "/_boots|_shoes|_flats|_booties|_t-bar|^shoes/.test(id) ? 'shoes' : /glasses/.test(id) ? 'headwear' : /hijab|amira|shayla|scarf|turban/.test(id) ? 'headwear' : /hat|fedora|cap|helmet|bag_on_head/.test(id) ? 'hat' : 'outfit'";
 if (!catalog.includes(oldSlot)) throw new Error('Could not find HumanForge clothing slot classifier.');
 catalog = catalog.replace(oldSlot, newSlot);
+if (!catalog.includes("const fit: Fit = id.startsWith('female') ? 'female' : id.startsWith('male') ? 'male' : 'unisex';")) throw new Error('Could not find HumanForge clothing fit classifier.');
+catalog = catalog.replace("const fit: Fit = id.startsWith('female') ? 'female' : id.startsWith('male') ? 'male' : 'unisex';", "const fit: Fit = /^female_|_female(?:_|$)/i.test(id) ? 'female' : /^male_|_male(?:_|$)/i.test(id) ? 'male' : 'unisex';");
 writeFileSync(catalogPath, catalog);
 
 const previewPath = path.join(humanRoot, 'tools/build-previews.mts');
