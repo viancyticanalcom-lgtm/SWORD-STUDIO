@@ -30,6 +30,14 @@ try {
 
   const meshCount = Number(await page.locator('#objectCount').textContent());
   if (!meshCount || meshCount < 1) throw new Error('HumanForge loaded without visible mesh objects.');
+  if (await page.locator('#importedModelSection').isHidden()) throw new Error('Imported model editing inspector did not activate.');
+  if (!(await page.locator('#importedModelEditor select').count())) throw new Error('Imported GLB mesh selector is missing.');
+  if (!(await page.locator('#importedModelEditor input[type="color"]').count())) throw new Error('Imported model material color editor is missing.');
+  if (!(await page.locator('#importedModelEditor input[type="range"]').count())) throw new Error('Imported model transform/material controls are missing.');
+  if (!(await page.locator('#fileInput').getAttribute('accept')).includes('.glb')) throw new Error('GLB import is not enabled.');
+  await page.locator('#autoRotateBtn').click();
+  if (await page.locator('#autoRotateBtn').getAttribute('aria-pressed') !== 'true') throw new Error('Automatic 360-degree orbit did not activate.');
+  await page.locator('#autoRotateBtn').click();
   await page.screenshot({ path: 'artifacts/sword-studio-initial.png', fullPage: true });
 
   const sectionSelect = page.locator('#humanSectionSelect');
