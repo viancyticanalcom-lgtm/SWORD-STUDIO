@@ -158,10 +158,12 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     return editor;
   };
   const normalize = (nextConfig, activeEditor) => {
-    const selected = (nextConfig.clothes || []).filter(id => overlayIds.has(id));
     const normalized = activeEditor.normalize(nextConfig);
-    const allClothes = [...normalized.clothes.filter(id => !overlayIds.has(id)), ...selected];
-    normalized.clothes = normalizeWardrobeSelection(allClothes, pkg.manifest.proxies);
+    // HumanForge restores a casual outfit and shoes when clothes is empty.
+    // Use the explicitly requested list so a new character can genuinely start unclothed
+    // (or in the selected removable underwear) instead of silently restoring those defaults.
+    const requestedClothes = Array.isArray(nextConfig.clothes) ? nextConfig.clothes : normalized.clothes;
+    normalized.clothes = normalizeWardrobeSelection(requestedClothes, pkg.manifest.proxies);
     normalized.nailsColor = nextConfig.nailsColor || '#e9bfc0';
     return normalized;
   };
