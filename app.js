@@ -19,6 +19,37 @@ const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamp
 let model=null,timer,humanSession=null,humanSection='body',environmentRoot=null;const toast=document.querySelector('#toast');
 const toolPanel=document.querySelector('#toolPanel');
 const rigTools=new RigAnimationController(THREE,toolPanel,scene,say,pose=>projectStore.setRigPose(pose));
+const MODEL_DB='sword-studio-assets';
+function openModelDatabase(){
+  return new Promise((resolve,reject)=>{
+    const request=indexedDB.open(MODEL_DB,1);
+    request.onupgradeneeded=()=>{if(!request.result.objectStoreNames.contains('models'))request.result.createObjectStore('models');};
+    request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);
+  });
+}
+async function cacheOriginalModel(file){
+  if(!file?.name?.toLowerCase().endsWith('.glb'))return;
+  const db=await openModelDatabase();
+  await new Promise((resolve,reject)=>{const tx=db.transaction('models','readwrite');tx.objectStore('models').put({name:file.name,blob:file},'current');tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});
+  db.close();
+}
+async function readCachedModel(){
+  const db=await openModelDatabase();
+  const record=await new Promise((resolve,reject)=>{const request=db.transaction('models','readonly').objectStore('models').get('current');request.onsuccess=()=>resolve(request.result||null);request.onerror=()=>reject(request.error);});
+  db.close();return record;
+}
+async function restoreCachedModel(){
+  const asset=projectStore.project.scene.asset;
+  if(!asset||asset.format!=='glb')return false;
+  try{
+    const record=await readCachedModel();
+    if(!record?.blob||record.name!==asset.name)return false;
+    const gltf=await new GLTFLoader().parseAsync(await record.blob.arrayBuffer(),'');
+    add(gltf.scene,record.name.replace(/\\.[^.]+$/,''),{name:record.name,size:record.blob.size},gltf.animations||[]);
+    say('GLB restaurado desde el almacenamiento local. Puedes seguir editándolo.');
+    return true;
+  }catch(error){console.warn('No se pudo restaurar el GLB local.',error);return false;}
+}
 function say(s){toast.textContent=s;toast.classList.add('show');clearTimeout(timer);timer=setTimeout(()=>toast.classList.remove('show'),2400)}
 function resize(){const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)}new ResizeObserver(resize).observe(host);resize();
 const importedSection=document.querySelector('#importedModelSection');
@@ -128,7 +159,7 @@ async function importFiles(selection){
       const gltf=await new Promise((resolve,reject)=>new GLTFLoader().parse(JSON.stringify(documentData),'',resolve,reject));obj=gltf.scene;animations=gltf.animations||[];
     }
     humanSession=null;renderHumanEditor();
-    add(obj,main.name.replace(/\.[^.]+$/,''),main,animations);if(window.innerWidth<=650)document.querySelector('#inspector').classList.add('mobile-open');
+    add(obj,main.name.replace(/\.[^.]+$/,''),main,animations);try{await cacheOriginalModel(main)}catch(cacheError){console.warn('No se pudo guardar copia local del GLB.',cacheError)}if(window.innerWidth<=650)document.querySelector('#inspector').classList.add('mobile-open');
   }catch(error){console.error(error);say(error.message||'No se pudo abrir el modelo.');}
   finally{for(const url of urls)URL.revokeObjectURL(url);}
 }
@@ -287,7 +318,7 @@ document.querySelector('#createCharacterBtn').onclick=async()=>{const button=doc
 document.querySelector('#saveProjectBtn').onclick=()=>{if(projectStore.saveLocal())say('Proyecto guardado en este navegador.');else say('No se pudo guardar. Comprueba el almacenamiento disponible.');};
 document.querySelector('#openProjectBtn').onclick=()=>document.querySelector('#projectInput').click();
 document.querySelector('#downloadProjectBtn').onclick=()=>{projectStore.download();say('Archivo de proyecto descargado. Los modelos 3D se conservan como archivos externos.');};
-document.querySelector('#projectInput').onchange=async e=>{const file=e.target.files?.[0];if(!file)return;try{const data=JSON.parse(await file.text());projectStore.importDocument(data);say('Proyecto abierto. Vuelve a importar su modelo 3D para cargar la geometría.');}catch(err){say(err.message||'No se pudo abrir el proyecto.');}e.target.value='';};document.querySelector('#fileInput').onchange=e=>{if(e.target.files.length)importFiles(e.target.files);e.target.value=''};
+document.querySelector('#projectInput').onchange=async e=>{const file=e.target.files?.[0];if(!file)return;try{const data=JSON.parse(await file.text());projectStore.importDocument(data);const restored=await restoreCachedModel();say(restored?'Proyecto y GLB restaurados.':'Proyecto abierto. Si el modelo no está en este navegador, usa Abrir GLB / modelo.');}catch(err){say(err.message||'No se pudo abrir el proyecto.');}e.target.value='';};document.querySelector('#fileInput').onchange=e=>{if(e.target.files.length)importFiles(e.target.files);e.target.value=''};
 document.querySelector('#exportBtn').onclick=()=>{if(!model){say('No hay ningún modelo para exportar.');return}new GLTFExporter().parse(model,result=>{const blob=new Blob([result],{type:'model/gltf-binary'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='sword-studio-model.glb';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);say('Exportación GLB iniciada.')},e=>{console.error(e);say('Error al exportar.')},{binary:true})};
 document.querySelector('#gridToggle').onclick=e=>{grid.visible=!grid.visible;axes.visible=grid.visible;e.currentTarget.classList.toggle('active',grid.visible)};
 document.querySelector('#homeView').onclick=()=>{camera.position.set(4.2,2.7,5.2);controls.target.set(0,1,0);controls.update()};
@@ -381,6 +412,7 @@ document.querySelectorAll('.module').forEach(b=>b.onclick=()=>{
 });
 assetSearch.addEventListener('input',()=>{if(!catalogHost.hidden)renderAppearanceCatalog(catalogHost,assetSearch.value,catalogMode)});
 const savedEnvironment=projectStore.project.scene.environment;
+if(projectStore.project.scene.asset?.format==='glb')restoreCachedModel();
 if(savedEnvironment?.url){
   new GLTFLoader().loadAsync(savedEnvironment.url).then(gltf=>{
     environmentRoot=gltf.scene;environmentRoot.name='Fondo · '+(savedEnvironment.name||'Escenario guardado');scene.add(environmentRoot);
