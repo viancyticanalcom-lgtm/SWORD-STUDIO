@@ -107,8 +107,14 @@ function renderHumanEditor(){
       if(choice.preview){const image=document.createElement('img');image.src=choice.preview;image.alt='';image.loading='lazy';button.append(image);}
       const caption=document.createElement('span');caption.textContent=choice.label;button.append(caption);
       button.addEventListener('click',()=>{
-        const nextConfig={...humanSession.getConfig(),clothes:humanSession.getConfig().clothes.filter(id=>!items.some(item=>item.id===id))};
-        if(choice.id)nextConfig.clothes.push(choice.id);
+        const currentConfig=humanSession.getConfig();
+        const conflicts={tops:['dresses'],pants:['skirts','dresses'],skirts:['pants','dresses'],dresses:['tops','pants','skirts']};
+        const removeCategories=new Set([category,...(conflicts[category]||[])]);
+        let clothes=currentConfig.clothes.filter(id=>!wardrobe.some(item=>item.id===id&&removeCategories.has(item.category)));
+        if(['tops','pants','skirts','dresses'].includes(category))clothes=clothes.filter(id=>!/^(female|male)_(casualsuit|elegantsuit|sportsuit)/.test(id));
+        if(category==='shoes')clothes=clothes.filter(id=>!/^shoes\\d+$/.test(id));
+        if(choice.id)clothes.push(choice.id);
+        const nextConfig={...currentConfig,clothes};
         humanSession.setConfig(nextConfig).then(config=>{projectStore.setHumanConfig(config);renderHumanEditor();}).catch(error=>{console.error(error);say('No se pudo aplicar esa prenda.');});
       });
       grid.append(button);
