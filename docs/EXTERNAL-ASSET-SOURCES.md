@@ -245,6 +245,21 @@ Estos elementos están clasificados en el catálogo de Sword Studio como fuentes
 El panel **Escena** de Sword Studio permite cargar fondos GLB remotos cuando el servidor ofrece CORS y también importar archivos GLB/glTF descargados al dispositivo. Los escenarios locales se cargan en una capa independiente del personaje; el proyecto guarda la referencia del escenario remoto, mientras que un archivo local debe volver a seleccionarse tras recargar el navegador.
 
 
+## Escenarios 3D integrados y guardados en el repositorio
+
+Los seis GLB siguientes ya están descargados en `assets/environments/`, comprobados como archivos GLB 2.0 y clasificados en `assets/environments/ASSET-LICENSES.md`. El panel Escena los carga desde el propio sitio y los guarda en IndexedDB después de la primera carga.
+
+| Categoría | Recurso | Archivo local | Licencia |
+|---|---|---|---|
+| Dormitorios | Grab3D Bedroom | `assets/environments/bedroom.glb` | CC0 1.0 |
+| Baños | Grab3D Bathroom | `assets/environments/bathroom.glb` | CC0 1.0 |
+| Salas | Grab3D Living Room | `assets/environments/living-room.glb` | CC0 1.0 |
+| Cocinas | Grab3D Kitchen | `assets/environments/kitchen.glb` | CC0 1.0 |
+| Dormitorios juveniles | Grab3D Teen Bedroom | `assets/environments/teen-bedroom.glb` | CC0 1.0 |
+| Clubes nocturnos | 3DAssets Nightclub and DJ Booth | `assets/environments/nightclub-and-dj-booth.glb` | CC0 1.0 |
+
+Las cinco habitaciones Grab3D usan la variante ligera de 1K texturas y entre 21.419 y 25.698 triángulos cada una. El club nocturno es una escena modular de 56 modelos y 125.192 triángulos. Las licencias y enlaces de origen se conservan junto a los binarios.
+
 ## Escenarios 3D y animación
 
 ### Escenarios cargables desde el panel Escena
