@@ -97,7 +97,7 @@ function renderHumanEditor(){
     for(const choice of choices){
       const button=document.createElement('button');button.type='button';
       button.className='human-choice'+((choice.id?current.clothes.includes(choice.id):!current.clothes.some(id=>facialHair.some(item=>item.id===id)))?' selected':'');
-      button.title=choice.label;const caption=document.createElement('span');caption.textContent=choice.label;button.append(caption);
+      button.title=choice.label;if(choice.preview){const image=document.createElement('img');image.src=choice.preview;image.alt='';image.loading='lazy';button.append(image);}const caption=document.createElement('span');caption.textContent=choice.label;button.append(caption);
       button.addEventListener('click',()=>{
         const nextConfig={...humanSession.getConfig(),clothes:humanSession.getConfig().clothes.filter(id=>!facialHair.some(item=>item.id===id))};
         if(choice.id)nextConfig.clothes.push(choice.id);
