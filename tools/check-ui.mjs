@@ -88,7 +88,7 @@ if (existsSync(hairPath)) {
   const hairIds = hair.proxies.map(proxy => proxy.id);
   const hairErrors = [];
   if (hair.license !== 'CC0-1.0') hairErrors.push('hair overlay license must be CC0-1.0');
-  if (hairIds.length !== 15) hairErrors.push('expected 15 additional CC0 hairstyles, found ' + hairIds.length);
+  if (hairIds.length !== 16) hairErrors.push('expected 16 additional CC0 hairstyles, found ' + hairIds.length);
   if (new Set(hairIds).size !== hairIds.length) hairErrors.push('duplicate hairstyle IDs');
   for (const proxy of hair.proxies) {
     if (proxy.kind !== 'hair') hairErrors.push('wrong proxy kind for ' + proxy.id);
