@@ -15,16 +15,89 @@ const camera=new THREE.PerspectiveCamera(42,1,.01,1000);camera.position.set(4.2,
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;host.prepend(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xc9d5df,0x30343a,2));const key=new THREE.DirectionalLight(0xf2f5f7,2.5);key.position.set(4,7,5);scene.add(key);const fill=new THREE.DirectionalLight(0x8ca8bd,1);fill.position.set(-5,3,-4);scene.add(fill);
 const grid=new THREE.GridHelper(12,24,0x485158,0x30373c);scene.add(grid);const axes=new THREE.AxesHelper(.75);axes.position.y=.01;scene.add(axes);
-const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.07;controls.target.set(0,1,0);controls.maxPolarAngle=Math.PI*.495;
+const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.075;controls.rotateSpeed=.85;controls.enableRotate=true;controls.enableZoom=true;controls.enablePan=true;controls.minPolarAngle=0;controls.maxPolarAngle=Math.PI;controls.minDistance=.15;controls.maxDistance=100;controls.target.set(0,1,0);
 let model=null,timer,humanSession=null,humanSection='body',environmentRoot=null;const toast=document.querySelector('#toast');
 const toolPanel=document.querySelector('#toolPanel');
 const rigTools=new RigAnimationController(THREE,toolPanel,scene,say,pose=>projectStore.setRigPose(pose));
 function say(s){toast.textContent=s;toast.classList.add('show');clearTimeout(timer);timer=setTimeout(()=>toast.classList.remove('show'),2400)}
 function resize(){const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)}new ResizeObserver(resize).observe(host);resize();
+const importedSection=document.querySelector('#importedModelSection');
+const importedEditor=document.querySelector('#importedModelEditor');
+let selectedImportedMesh=null;
+function importedMeshes(){const list=[];if(model)model.traverse(o=>{if(o.isMesh)list.push(o)});return list;}
+function saveModelState(){
+  if(!model)return;
+  const meshes=importedMeshes();
+  const materials=meshes.map(mesh=>{
+    const material=Array.isArray(mesh.material)?mesh.material[0]:mesh.material;
+    return {name:mesh.name||'',color:material?.color?.getHexString?.()||null,roughness:material?.roughness??null,metalness:material?.metalness??null};
+  });
+  const state={assetName:model.name,position:model.position.toArray(),rotation:model.rotation.toArray(),scale:model.scale.toArray(),materials};
+  projectStore.project.modelState=state;projectStore.saveLocal();
+}
+function applyModelState(state){
+  if(!model||!state)return;
+  if(Array.isArray(state.position))model.position.fromArray(state.position);
+  if(Array.isArray(state.rotation))model.rotation.fromArray(state.rotation);
+  if(Array.isArray(state.scale))model.scale.fromArray(state.scale);
+  const meshes=importedMeshes();
+  (state.materials||[]).forEach((entry,index)=>{
+    const material=Array.isArray(meshes[index]?.material)?meshes[index].material[0]:meshes[index]?.material;
+    if(!material)return;
+    if(entry.color&&material.color)material.color.set('#'+entry.color);
+    if(entry.roughness!==null&&entry.roughness!==undefined&&'roughness'in material)material.roughness=entry.roughness;
+    if(entry.metalness!==null&&entry.metalness!==undefined&&'metalness'in material)material.metalness=entry.metalness;
+    material.needsUpdate=true;
+  });
+}
+function renderImportedModelEditor(){
+  importedSection.hidden=!model;
+  importedEditor.replaceChildren();
+  if(!model)return;
+  const meshes=importedMeshes();
+  const note=document.createElement('p');note.className='editor-note';note.textContent='Modelo editable · '+meshes.length+' mallas. Los cambios se guardan en este navegador y se incluyen al exportar GLB.';importedEditor.append(note);
+  const meshLabel=document.createElement('label');meshLabel.className='human-field-label';meshLabel.textContent='Malla / material';
+  const select=document.createElement('select');select.className='human-select';
+  meshes.forEach((mesh,index)=>{const option=document.createElement('option');option.value=String(index);option.textContent=(mesh.name||'Malla '+(index+1))+' · '+(mesh.geometry?.attributes?.position?.count||0)+' vértices';select.append(option)});
+  importedEditor.append(meshLabel,select);
+  selectedImportedMesh=meshes[0]||null;
+  const controlsHost=document.createElement('div');importedEditor.append(controlsHost);
+  function renderMaterial(){
+    controlsHost.replaceChildren();
+    selectedImportedMesh=meshes[Number(select.value)]||meshes[0]||null;
+    const material=Array.isArray(selectedImportedMesh?.material)?selectedImportedMesh.material[0]:selectedImportedMesh?.material;
+    if(!material){const p=document.createElement('p');p.className='editor-empty-note';p.textContent='Esta malla no tiene un material editable.';controlsHost.append(p);return}
+    const colorLabel=document.createElement('label');colorLabel.className='human-field-label';colorLabel.textContent='Color del material';
+    const color=document.createElement('input');color.type='color';color.className='material-color';color.value='#'+(material.color?.getHexString?.()||'ffffff');color.addEventListener('input',()=>{if(material.color)material.color.set(color.value);material.needsUpdate=true;saveModelState()});controlsHost.append(colorLabel,color);
+    for(const [key,label] of [['roughness','Rugosidad'],['metalness','Metallicidad']]){
+      if(!(key in material))continue;
+      const wrap=document.createElement('label');wrap.className='human-control';
+      const head=document.createElement('span');head.className='morph-heading';head.textContent=label;
+      const output=document.createElement('output');output.textContent=Number(material[key]).toFixed(2);head.append(output);
+      const input=document.createElement('input');input.type='range';input.min='0';input.max='1';input.step='.01';input.value=String(material[key]);input.addEventListener('input',()=>{material[key]=Number(input.value);output.textContent=Number(input.value).toFixed(2);saveModelState()});
+      wrap.append(head,input);controlsHost.append(wrap);
+    }
+  }
+  select.addEventListener('change',renderMaterial);renderMaterial();
+  const transformTitle=document.createElement('p');transformTitle.className='human-section-note';transformTitle.textContent='Transformación general del modelo';importedEditor.append(transformTitle);
+  for(const [axis,label] of [['x','Horizontal X'],['y','Altura Y'],['z','Profundidad Z']]){
+    const wrap=document.createElement('label');wrap.className='human-control';
+    const head=document.createElement('span');head.className='morph-heading';head.textContent=label;
+    const output=document.createElement('output');output.textContent=model.position[axis].toFixed(2);head.append(output);
+    const input=document.createElement('input');input.type='range';input.min='-3';input.max='3';input.step='.01';input.value=String(model.position[axis]);input.addEventListener('input',()=>{model.position[axis]=Number(input.value);output.textContent=Number(input.value).toFixed(2);saveModelState()});
+    wrap.append(head,input);importedEditor.append(wrap);
+  }
+  const scaleWrap=document.createElement('label');scaleWrap.className='human-control';
+  const scaleHead=document.createElement('span');scaleHead.className='morph-heading';scaleHead.textContent='Escala uniforme';
+  const scaleOutput=document.createElement('output');scaleOutput.textContent=model.scale.x.toFixed(2);scaleHead.append(scaleOutput);
+  const scaleInput=document.createElement('input');scaleInput.type='range';scaleInput.min='.1';scaleInput.max='3';scaleInput.step='.01';scaleInput.value=String(model.scale.x);
+  scaleInput.addEventListener('input',()=>{const value=Number(scaleInput.value);model.scale.setScalar(value);scaleOutput.textContent=value.toFixed(2);saveModelState()});scaleWrap.append(scaleHead,scaleInput);importedEditor.append(scaleWrap);
+  const reset=document.createElement('button');reset.type='button';reset.className='rig-button';reset.textContent='Restablecer transformación';reset.addEventListener('click',()=>{model.position.set(0,0,0);model.rotation.set(0,0,0);model.scale.setScalar(1);renderImportedModelEditor();saveModelState()});importedEditor.append(reset);
+}
 function stats(){let meshes=0;const geometries=new Set();if(model)model.traverse(o=>{if(o.isMesh){meshes++;if(o.geometry)geometries.add(o.geometry)}});document.querySelector('#objectCount').textContent=meshes;document.querySelector('#geometryCount').textContent=geometries.size;document.querySelector('#objectName').textContent=model?(model.name||'Modelo importado'):'Ninguno seleccionado';document.querySelector('#sceneStatus').textContent=model?'MODELO CARGADO':'ESCENA VACÍA';document.querySelector('#viewportHint').hidden=!!model}
 function fit(root){const b=new THREE.Box3().setFromObject(root),s=b.getSize(new THREE.Vector3()),c=b.getCenter(new THREE.Vector3()),d=Math.max(s.x,s.y,s.z);controls.target.copy(c);camera.position.copy(c).add(new THREE.Vector3(d*1.5,d*.85,d*1.8));camera.near=Math.max(d/1000,.001);camera.far=d*100;camera.updateProjectionMatrix();controls.update()}
 function disposeModel(root){root.traverse(o=>{if(o.geometry)o.geometry.dispose();const mats=Array.isArray(o.material)?o.material:[o.material];for(const mat of mats){if(!mat)continue;for(const value of Object.values(mat)){if(value?.isTexture)value.dispose()}mat.dispose()}})}
-function add(root,name,file,animations=[]){if(model){scene.remove(model);disposeModel(model)}model=root;model.name=name;scene.add(model);characterEditor.attach(model,projectStore.project.character?.morphs||{});rigTools.attach(model,animations,projectStore.project.character?.rigPose||{});fit(model);projectStore.setSceneAsset({name:file?.name||name,format:file?.name?.split('.').pop()?.toLowerCase()||'unknown',size:file?.size||0});stats();say('Modelo cargado. Rig: '+rigTools.summary().bones+' huesos; clips: '+animations.length+'.');}
+function add(root,name,file,animations=[]){if(model){scene.remove(model);disposeModel(model)}model=root;model.name=name;scene.add(model);const saved=projectStore.project.modelState?.assetName===name?projectStore.project.modelState:null;if(saved)applyModelState(saved);characterEditor.attach(model,projectStore.project.character?.morphs||{});rigTools.attach(model,animations,projectStore.project.character?.rigPose||{});fit(model);projectStore.setSceneAsset({name:file?.name||name,format:file?.name?.split('.').pop()?.toLowerCase()||'unknown',size:file?.size||0});renderImportedModelEditor();stats();say('Modelo cargado y listo para editar. Rig: '+rigTools.summary().bones+' huesos; clips: '+animations.length+'.');}
 async function importFiles(selection){
   const files=[...selection];
   const main=files.find(file=>/\.(glb|gltf|obj)$/i.test(file.name));
@@ -219,6 +292,7 @@ document.querySelector('#exportBtn').onclick=()=>{if(!model){say('No hay ningún
 document.querySelector('#gridToggle').onclick=e=>{grid.visible=!grid.visible;axes.visible=grid.visible;e.currentTarget.classList.toggle('active',grid.visible)};
 document.querySelector('#homeView').onclick=()=>{camera.position.set(4.2,2.7,5.2);controls.target.set(0,1,0);controls.update()};
 document.querySelector('#fullscreenBtn').onclick=()=>{if(!document.fullscreenElement)host.requestFullscreen?.();else document.exitFullscreen?.()};
+document.querySelector('#autoRotateBtn').onclick=e=>{controls.autoRotate=!controls.autoRotate;e.currentTarget.classList.toggle('active',controls.autoRotate);e.currentTarget.setAttribute('aria-pressed',String(controls.autoRotate));};
 document.querySelector('#collapsePanel').onclick=()=>document.querySelector('#assetPanel').classList.toggle('collapsed');document.querySelector('#collapseInspector').onclick=()=>document.querySelector('#inspector').classList.toggle('collapsed');
 document.querySelector('#menuToggle').onclick=()=>document.querySelector('#assetPanel').classList.toggle('mobile-open');
 document.querySelector('#toggleInspectorMobile').onclick=()=>document.querySelector('#inspector').classList.toggle('mobile-open');
@@ -264,7 +338,7 @@ function renderScenePanel(){
   localButton.addEventListener('click',()=>document.querySelector('#environmentInput').click());toolPanel.append(localButton);
   const localInput=document.querySelector('#environmentInput');
   localInput.onchange=async event=>{
-    const file=[...(event.target.files||[])].find(item=>/\\.(glb|gltf)$/i.test(item.name));
+    const file=[...(event.target.files||[])].find(item=>/\.(glb|gltf)$/i.test(item.name));
     if(!file)return;
     try{
       let loaded;
