@@ -49,6 +49,16 @@ This register separates usable sources from research candidates. Nothing is cons
   - Four listed CC0 sock and leg-warmer styles, about 5 MB
 - Integration note: the existing 81-item overlay remains the verified baseline while the build workflow adds seven nail variants and two female underwear pieces. The new items will only be counted as integrated after the generated proxies, hosted files and browser checks pass. Jewelry and socks remain future additions.
 
+### Optional anatomical genital proxies (research confirmed, not integrated)
+
+- MakeHuman Community's live asset index: https://files.makehumancommunity.org/sites/default/files/assets.json
+- The index contains an **Adult Male Genitalia** proxy by XSuprem3X (asset 735), explicitly marked **CC0**. It exposes an OBJ mesh and a .proxy topology file. This is the strongest male candidate; its compatibility with HumanForge's current base mesh still needs a conversion and deformation test.
+- The index also contains **Adult Female Genitalia remapped** by MTKnife (asset 880), explicitly marked **CC0**, with OBJ and .proxy files. Its own description warns of some UV stretching and colour-boundary seams, so it must be visually checked against the selected skin textures before use.
+- Other older female entries in the same index are marked AGPL, not CC0. Do not bundle those in the CC0 asset pipeline.
+- MakeHuman's support team confirmed in October 2026 that the original male XSuprem3X proxy is still reachable through the JSON index, and that proxies can be adapted through the MakeClothes pipeline. For genital deformation, vertices should use the helper-genitals vertex group; alternatively a fitted clothing-style mesh can use a sub-rig, at the cost of a possible seam.
+- Recommended SWORD STUDIO design: a separate **Anatomía** section with independent visibility toggles for male/female anatomical components, only exposing the component matching the selected body type. Keep it disabled by default, save the selection in the character project, and allow it to be hidden before clothing is applied.
+- Integration gate: confirm the exact source licence header, map the proxy to the HumanForge base topology, preserve skin UV/material compatibility, test morphs and leg/hip poses, and check for seams/clipping. Until those checks pass, these remain researched candidates, not working editor controls.
+
 ### HumanForge
 
 - Repository: https://github.com/abdulrehman043/humanforge
