@@ -1,4 +1,5 @@
 import { chromium } from 'playwright';
+import { mkdirSync } from 'node:fs';
 
 const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage({ viewport: { width: 1440, height: 960 } });
@@ -21,7 +22,7 @@ try {
   await page.waitForFunction(() => {
     const toast = document.querySelector('#toast')?.textContent || '';
     return toast.includes('Personaje listo') || toast.includes('No se pudo cargar');
-  }, { timeout: 120000 });
+  }, null, { timeout: 120000 });
 
   const result = await page.locator('#toast').textContent();
   if (!result?.includes('Personaje listo')) {
@@ -39,6 +40,7 @@ try {
   if (choiceCount < 2) throw new Error('Wardrobe tops category did not expose an item and clear option.');
 
   await choices.nth(1).click();
+  await page.screenshot({ path: 'artifacts/sword-studio-browser.png', fullPage: true });
   await page.locator('#humanEditorControls .human-choice.selected').waitFor({ state: 'visible' });
   await page.locator('#humanEditorControls .human-choice').first().click();
   const selectedCount = await page.locator('#humanEditorControls .human-choice.selected').count();
