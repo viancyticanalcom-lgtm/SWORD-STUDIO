@@ -1,9 +1,10 @@
 export class RigAnimationController {
-  constructor(THREE, host, scene, onStatus = () => {}) {
+  constructor(THREE, host, scene, onStatus = () => {}, onPoseChange = () => {}) {
     this.THREE = THREE;
     this.host = host;
     this.scene = scene;
     this.onStatus = onStatus;
+    this.onPoseChange = onPoseChange;
     this.root = null;
     this.bones = [];
     this.boneMap = new Map();
@@ -19,7 +20,7 @@ export class RigAnimationController {
     this.selectedBone = null;
   }
 
-  attach(root, clips = []) {
+  attach(root, clips = [], savedPose = {}) {
     this.stop();
     if (this.helper) this.scene.remove(this.helper);
     this.root = root;
@@ -44,6 +45,7 @@ export class RigAnimationController {
       this.scene.add(this.helper);
     }
     this.mixer = this.clips.length ? new this.THREE.AnimationMixer(root) : null;
+    this.applyPose(savedPose, false);
     this.selectedBone = this.bones[0] || null;
     this.render(this.mode);
     return this.summary();
@@ -162,6 +164,7 @@ export class RigAnimationController {
       input.addEventListener('input', () => {
         bone.rotation[axis] = THREE_DEG_TO_RAD(Number(input.value));
         output.textContent = input.value + '°';
+        this.onPoseChange(this.exportPose());
       });
       wrap.append(head, output, input);
       this.boneControls.append(wrap);
@@ -245,6 +248,18 @@ export class RigAnimationController {
     this.motionPaused = false;
   }
 
+  exportPose() {
+    return Object.fromEntries(this.bones.map(bone => [bone.name, [bone.rotation.x, bone.rotation.y, bone.rotation.z]]));
+  }
+
+  applyPose(pose = {}, persist = false) {
+    for (const bone of this.bones) {
+      const rotation = pose[bone.name];
+      if (Array.isArray(rotation) && rotation.length === 3) bone.rotation.set(...rotation);
+    }
+    if (persist) this.onPoseChange(this.exportPose());
+  }
+
   resetPose() {
     for (const bone of this.bones) {
       const pose = this.originalPose.get(bone.uuid);
@@ -253,6 +268,7 @@ export class RigAnimationController {
       bone.quaternion.copy(pose.quaternion);
       bone.scale.copy(pose.scale);
     }
+    this.onPoseChange({});
   }
 
   update(delta) {
