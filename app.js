@@ -1,5 +1,6 @@
 import { ProjectStore } from './project-store.js';
 import { CharacterEditor } from './character-editor.js';
+import { RigAnimationController } from './rig-animation.js';
 import { loadHumanBase } from './human-base.js';
 import { renderAppearanceCatalog } from './appearance-library.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
@@ -15,23 +16,25 @@ const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.se
 scene.add(new THREE.HemisphereLight(0xc9d5df,0x30343a,2));const key=new THREE.DirectionalLight(0xf2f5f7,2.5);key.position.set(4,7,5);scene.add(key);const fill=new THREE.DirectionalLight(0x8ca8bd,1);fill.position.set(-5,3,-4);scene.add(fill);
 const grid=new THREE.GridHelper(12,24,0x485158,0x30373c);scene.add(grid);const axes=new THREE.AxesHelper(.75);axes.position.y=.01;scene.add(axes);
 const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.07;controls.target.set(0,1,0);controls.maxPolarAngle=Math.PI*.495;
-let model=null,timer,humanSession=null,humanSection='body';const toast=document.querySelector('#toast');
+let model=null,timer,humanSession=null,humanSection='body',environmentRoot=null;const toast=document.querySelector('#toast');
+const toolPanel=document.querySelector('#toolPanel');
+const rigTools=new RigAnimationController(THREE,toolPanel,scene,say);
 function say(s){toast.textContent=s;toast.classList.add('show');clearTimeout(timer);timer=setTimeout(()=>toast.classList.remove('show'),2400)}
 function resize(){const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)}new ResizeObserver(resize).observe(host);resize();
 function stats(){let meshes=0;const geometries=new Set();if(model)model.traverse(o=>{if(o.isMesh){meshes++;if(o.geometry)geometries.add(o.geometry)}});document.querySelector('#objectCount').textContent=meshes;document.querySelector('#geometryCount').textContent=geometries.size;document.querySelector('#objectName').textContent=model?(model.name||'Modelo importado'):'Ninguno seleccionado';document.querySelector('#sceneStatus').textContent=model?'MODELO CARGADO':'ESCENA VACÍA';document.querySelector('#viewportHint').hidden=!!model}
 function fit(root){const b=new THREE.Box3().setFromObject(root),s=b.getSize(new THREE.Vector3()),c=b.getCenter(new THREE.Vector3()),d=Math.max(s.x,s.y,s.z);controls.target.copy(c);camera.position.copy(c).add(new THREE.Vector3(d*1.5,d*.85,d*1.8));camera.near=Math.max(d/1000,.001);camera.far=d*100;camera.updateProjectionMatrix();controls.update()}
 function disposeModel(root){root.traverse(o=>{if(o.geometry)o.geometry.dispose();const mats=Array.isArray(o.material)?o.material:[o.material];for(const mat of mats){if(!mat)continue;for(const value of Object.values(mat)){if(value?.isTexture)value.dispose()}mat.dispose()}})}
-function add(root,name,file){if(model){scene.remove(model);disposeModel(model)}model=root;model.name=name;scene.add(model);characterEditor.attach(model,projectStore.project.character?.morphs||{});fit(model);projectStore.setSceneAsset({name:file?.name||name,format:file?.name?.split('.').pop()?.toLowerCase()||'unknown',size:file?.size||0});stats();say('Modelo cargado en la escena.');}
+function add(root,name,file,animations=[]){if(model){scene.remove(model);disposeModel(model)}model=root;model.name=name;scene.add(model);characterEditor.attach(model,projectStore.project.character?.morphs||{});rigTools.attach(model,animations);fit(model);projectStore.setSceneAsset({name:file?.name||name,format:file?.name?.split('.').pop()?.toLowerCase()||'unknown',size:file?.size||0});stats();say('Modelo cargado. Rig: '+rigTools.summary().bones+' huesos; clips: '+animations.length+'.');}
 async function importFiles(selection){
   const files=[...selection];
   const main=files.find(file=>/\.(glb|gltf|obj)$/i.test(file.name));
   if(!main){say('Selecciona un archivo GLB, glTF u OBJ.');return}
   const ext=main.name.split('.').pop().toLowerCase(),urls=[];
   try{
-    let obj;
+    let obj,animations=[];
     if(ext==='glb'){
       const url=URL.createObjectURL(main);urls.push(url);
-      obj=(await new GLTFLoader().loadAsync(url)).scene;
+      const gltf=await new GLTFLoader().loadAsync(url);obj=gltf.scene;animations=gltf.animations||[];
     }else if(ext==='obj'){
       const url=URL.createObjectURL(main);urls.push(url);
       obj=await new OBJLoader().loadAsync(url);
@@ -49,10 +52,10 @@ async function importFiles(selection){
       for(const item of documentData.buffers||[])if(item.uri)item.uri=replaceUri(item.uri);
       for(const item of documentData.images||[])if(item.uri)item.uri=replaceUri(item.uri);
       if(missing.length)throw new Error('Faltan archivos asociados al glTF: '+[...new Set(missing)].join(', ')+'. Selecciona el .gltf junto con sus archivos .bin y texturas.');
-      obj=await new Promise((resolve,reject)=>new GLTFLoader().parse(JSON.stringify(documentData),'',gltf=>resolve(gltf.scene),reject));
+      const gltf=await new Promise((resolve,reject)=>new GLTFLoader().parse(JSON.stringify(documentData),'',resolve,reject));obj=gltf.scene;animations=gltf.animations||[];
     }
     humanSession=null;renderHumanEditor();
-    add(obj,main.name.replace(/\.[^.]+$/,''),main);
+    add(obj,main.name.replace(/\.[^.]+$/,''),main,animations);
   }catch(error){console.error(error);say(error.message||'No se pudo abrir el modelo.');}
   finally{for(const url of urls)URL.revokeObjectURL(url);}
 }
@@ -223,8 +226,54 @@ const catalogHost=document.querySelector('#appearanceCatalog'),emptyLibrary=docu
 let catalogMode='all';
 function showCatalog(mode){catalogMode=mode;catalogHost.hidden=false;emptyLibrary.hidden=true;renderAppearanceCatalog(catalogHost,assetSearch.value,mode);}
 function hideCatalog(){catalogHost.hidden=true;emptyLibrary.hidden=false;}
-document.querySelectorAll('.module').forEach(b=>b.onclick=()=>{document.querySelectorAll('.module').forEach(x=>x.classList.toggle('active',x===b));document.querySelector('#panelTitle').textContent=b.dataset.title;if(b.dataset.title==='Personalización')showCatalog('personal');else if(b.dataset.title==='Vestuario')showCatalog('wardrobe');else hideCatalog();if(['Rigging','Animación','Escena'].includes(b.dataset.title))say('Este módulo está en desarrollo. No muestra herramientas simuladas.');else say('Módulo seleccionado: '+b.dataset.title)});
+function showToolPanel(mode){
+  catalogHost.hidden=true;emptyLibrary.hidden=true;toolPanel.hidden=false;
+  if(mode==='rig'||mode==='animation')rigTools.render(mode);
+  else renderScenePanel();
+}
+function renderScenePanel(){
+  toolPanel.replaceChildren();
+  const intro=document.createElement('p');intro.className='human-section-note';intro.textContent='ESCENARIOS 3D · FONDOS CC0';toolPanel.append(intro);
+  const scenes=[
+    {name:'Apartamento moderno',detail:'Sala amueblada · LOD ligero · 8k tris',url:'https://tevy.dev/models/apartment-room/v2/lod1.glb',license:'CC0 1.0'},
+    {name:'Club nocturno',detail:'Pista LED, cabina DJ, barras, booths y luces · 125k tris',url:'https://cdn.3dassets.dev/assets/34142/v1/model.glb',license:'CC0 1.0'}
+  ];
+  for(const item of scenes){
+    const card=document.createElement('div');card.className='scene-card';
+    const strong=document.createElement('strong');strong.textContent=item.name;
+    const desc=document.createElement('p');desc.textContent=item.detail+' · '+item.license;
+    const load=document.createElement('button');load.type='button';load.className='rig-button';load.textContent='Cargar escenario';
+    load.addEventListener('click',async()=>{
+      load.disabled=true;load.textContent='Cargando…';
+      try{
+        const gltf=await new GLTFLoader().loadAsync(item.url);
+        if(environmentRoot){scene.remove(environmentRoot);disposeModel(environmentRoot);}
+        environmentRoot=gltf.scene;environmentRoot.name='Fondo · '+item.name;scene.add(environmentRoot);
+        projectStore.project.scene.environment={name:item.name,url:item.url,license:item.license};projectStore.saveLocal();
+        if(model)fit(model);say('Escenario cargado: '+item.name);
+      }catch(error){console.error(error);say('No se pudo cargar el escenario. Comprueba la conexión.');}
+      finally{load.disabled=false;load.textContent='Cargar escenario';}
+    });
+    card.append(strong,desc,load);toolPanel.append(card);
+  }
+  const more=document.createElement('p');more.className='editor-empty-note';more.textContent='Más habitaciones disponibles: dormitorio, baño, sala, cocina, cafetería, biblioteca, estudio y lavandería.';
+  const link=document.createElement('a');link.href='https://vinish.dev/free-3d-models/isometric-rooms';link.target='_blank';link.rel='noopener';link.textContent='Explorar 12 habitaciones GLB · CC BY 4.0';
+  toolPanel.append(more,link);
+  const remove=document.createElement('button');remove.type='button';remove.className='rig-button';remove.textContent='Quitar escenario';remove.addEventListener('click',()=>{if(environmentRoot){scene.remove(environmentRoot);disposeModel(environmentRoot);environmentRoot=null;projectStore.project.scene.environment=null;projectStore.saveLocal();say('Escenario retirado.');}});toolPanel.append(remove);
+}
+document.querySelectorAll('.module').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.module').forEach(x=>x.classList.toggle('active',x===b));
+  const title=b.dataset.title;document.querySelector('#panelTitle').textContent=title;
+  toolPanel.hidden=true;catalogHost.hidden=true;emptyLibrary.hidden=false;
+  if(title==='Personalización')showCatalog('personal');
+  else if(title==='Vestuario')showCatalog('wardrobe');
+  else if(title==='Rigging')showToolPanel('rig');
+  else if(title==='Animación')showToolPanel('animation');
+  else if(title==='Escena')showToolPanel('scene');
+  else hideCatalog();
+});
 assetSearch.addEventListener('input',()=>{if(!catalogHost.hidden)renderAppearanceCatalog(catalogHost,assetSearch.value,catalogMode)});
 document.querySelectorAll('.view-tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.view-tab').forEach(x=>x.classList.toggle('active',x===b));const v=b.dataset.view;if(v==='front')camera.position.set(0,1,8);else if(v==='side')camera.position.set(8,1,0);else camera.position.set(4.2,2.7,5.2);controls.update()});
 
-function loop(){requestAnimationFrame(loop);controls.update();renderer.render(scene,camera)}loop();stats();
+const clock=new THREE.Clock();
+function loop(){requestAnimationFrame(loop);const delta=Math.min(clock.getDelta(),.05);controls.update();rigTools.update(delta);renderer.render(scene,camera)}loop();stats();
