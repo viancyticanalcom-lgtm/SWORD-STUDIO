@@ -5,6 +5,15 @@ const [builtAssets, output] = process.argv.slice(2);
 if (!builtAssets || !output) throw new Error('Usage: node tools/extract-wardrobe-overlay.mjs <built-assets> <output>');
 const manifest = JSON.parse(readFileSync(path.join(builtAssets, 'manifest.json'), 'utf8'));
 const metadata = {
+  "grinsegold_fingernails_female_natural": ["bodyparts04", "grinsegold"],
+  "mindfront_nails_01_short": ["bodyparts04", "Mindfront"],
+  "mindfront_nails_02_medium": ["bodyparts04", "Mindfront"],
+  "mindfront_nails_03_long": ["bodyparts04", "Mindfront"],
+  "mindfront_nails_toes_01": ["bodyparts04", "Mindfront"],
+  "toigo_long_fingernails_blue_butterfly": ["bodyparts04", "MargaretToigo"],
+  "wolgade_female_fingernails": ["bodyparts04", "wolgade"],
+  "wolgade_female_panties_01": ["underwear01", "wolgade"],
+  "wolgade_female_top_01": ["underwear01", "wolgade"],
   "culturalibre_doc_ock_glasses": [
     "glasses01",
     "culturalibre"
@@ -332,6 +341,15 @@ const metadata = {
 };
 const fitFor = id => /^female_|_female(?:_|$)/i.test(id) ? 'female' : /^male_|_male(?:_|$)/i.test(id) ? 'male' : 'unisex';
 const categories = {
+  "grinsegold_fingernails_female_natural": "nails",
+  "mindfront_nails_01_short": "nails",
+  "mindfront_nails_02_medium": "nails",
+  "mindfront_nails_03_long": "nails",
+  "mindfront_nails_toes_01": "nails",
+  "toigo_long_fingernails_blue_butterfly": "nails",
+  "wolgade_female_fingernails": "nails",
+  "wolgade_female_panties_01": "underwearBottom",
+  "wolgade_female_top_01": "underwearTop",
   "culturalibre_doc_ock_glasses": "glasses",
   "ews_3d_glasses": "glasses",
   "frankyaye_glasses_library_male": "glasses",
