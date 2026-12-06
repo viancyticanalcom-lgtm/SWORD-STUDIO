@@ -1,4 +1,4 @@
-name: Bundle CC0 environment scenes
+name: Bundle CC0 room and nightlife scenes
 on:
   workflow_dispatch:
   push:
