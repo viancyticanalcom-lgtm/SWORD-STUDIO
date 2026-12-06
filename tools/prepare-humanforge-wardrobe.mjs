@@ -454,11 +454,11 @@ if (!builder.includes(oldMaterial)) throw new Error('HumanForge material parser 
 builder = builder.replace(oldMaterial, newMaterial);
 builder = builder.replace(
   "const diffuse = mhmat.diffuseTexture && path.join(path.dirname(path.join(dir, opts.mat ?? meta.material ?? '')), mhmat.diffuseTexture);",
-  "const diffuse = mhmat.diffuseTexture && path.join(path.dirname(matFile), mhmat.diffuseTexture);",
+  "const diffuse = mhmat.diffuseTexture && [path.join(path.dirname(matFile), mhmat.diffuseTexture), path.join(dir, mhmat.diffuseTexture)].find(existsSync);",
 );
 builder = builder.replace(
   "const normalMap = mhmat.normalmapTexture && path.join(dir, mhmat.normalmapTexture);",
-  "const normalMap = mhmat.normalmapTexture && path.join(path.dirname(matFile), mhmat.normalmapTexture);",
+  "const normalMap = mhmat.normalmapTexture && [path.join(dir, mhmat.normalmapTexture), path.join(path.dirname(matFile), mhmat.normalmapTexture)].find(existsSync);",
 );
 writeFileSync(builderPath, builder);
 console.log('Patched HumanForge material path resolution for nested pack folders.');
