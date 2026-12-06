@@ -1,4 +1,5 @@
 import { readFileSync, existsSync } from 'node:fs';
+import { normalizeWardrobeSelection } from '../wardrobe-rules.js';
 
 const html = readFileSync('index.html', 'utf8');
 const app = readFileSync('app.js', 'utf8');
@@ -57,11 +58,11 @@ const wardrobePath = 'assets/wardrobe/manifest.json';
 if (existsSync(wardrobePath)) {
   const wardrobe = JSON.parse(readFileSync(wardrobePath, 'utf8'));
   const wardrobeIds = wardrobe.proxies.map(proxy => proxy.id);
-  const categories = new Set(['tops', 'pants', 'skirts', 'dresses', 'shoes', 'hats', 'glasses', 'gloves']);
+  const categories = new Set(['tops', 'pants', 'skirts', 'dresses', 'shoes', 'hats', 'glasses', 'gloves', 'underwearTop', 'underwearBottom', 'nails']);
   const wardrobeErrors = [];
   let inferredFitCount = 0;
   if (wardrobe.license !== 'CC0-1.0') wardrobeErrors.push('wardrobe license must be CC0-1.0');
-  if (wardrobeIds.length !== 81) wardrobeErrors.push('expected 81 wardrobe proxies, found ' + wardrobeIds.length);
+  if (![81, 90].includes(wardrobeIds.length)) wardrobeErrors.push('expected 81 legacy or 90 expanded wardrobe proxies, found ' + wardrobeIds.length);
   if (new Set(wardrobeIds).size !== wardrobeIds.length) wardrobeErrors.push('duplicate wardrobe IDs');
   for (const proxy of wardrobe.proxies) {
     if (!categories.has(proxy.category)) wardrobeErrors.push('unknown category for ' + proxy.id);
@@ -114,3 +115,30 @@ if (existsSync(hairPath)) {
 } else {
   console.log('Hairstyle overlay check pending: the CC0 hair build workflow has not committed its output yet.');
 }
+
+const wardrobeTestProxies = [
+  { id: 'female_casualsuit01' },
+  { id: 'shirt01', category: 'tops' },
+  { id: 'pants01', category: 'pants' },
+  { id: 'skirt01', category: 'skirts' },
+  { id: 'dress01', category: 'dresses' },
+  { id: 'shoes01', category: 'shoes' },
+  { id: 'nails01', category: 'nails' },
+];
+const outfitThenTop = normalizeWardrobeSelection(['female_casualsuit01', 'shirt01'], wardrobeTestProxies);
+if (outfitThenTop.includes('female_casualsuit01') || !outfitThenTop.includes('shirt01')) {
+  throw new Error('Wardrobe slot rule failed: modular top must replace a built-in full outfit.');
+}
+const bottomSwap = normalizeWardrobeSelection(['pants01', 'skirt01'], wardrobeTestProxies);
+if (bottomSwap.length !== 1 || bottomSwap[0] !== 'skirt01') {
+  throw new Error('Wardrobe slot rule failed: pants and skirts must be mutually exclusive.');
+}
+const dressSwap = normalizeWardrobeSelection(['shirt01', 'skirt01', 'dress01'], wardrobeTestProxies);
+if (dressSwap.length !== 1 || dressSwap[0] !== 'dress01') {
+  throw new Error('Wardrobe slot rule failed: a full dress must replace upper and lower garments.');
+}
+const independentSlots = normalizeWardrobeSelection(['shirt01', 'pants01', 'shoes01', 'nails01'], wardrobeTestProxies);
+if (independentSlots.length !== 4) {
+  throw new Error('Wardrobe slot rule failed: independent accessories must remain equipped.');
+}
+console.log('Wardrobe slot rules passed: full outfit replacement, top/bottom exclusivity and independent accessories.');
