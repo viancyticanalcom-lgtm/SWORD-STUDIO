@@ -57,7 +57,7 @@ try {
   const choiceCount = await choices.count();
   if (choiceCount < 2) throw new Error('Wardrobe tops category did not expose an item and clear option.');
   const femaleTitles = await choices.evaluateAll(items => items.slice(1).map(item => item.title));
-  if (femaleTitles.some(title => /\\bMale\\b/i.test(title))) throw new Error('Male-only tops are visible on the female body.');
+  if (femaleTitles.some(title => /\bMale\b/i.test(title))) throw new Error('Male-only tops are visible on the female body.');
   if (!femaleTitles.some(title => /Female/i.test(title))) throw new Error('Female wardrobe item is missing from the female body catalog.');
   const femaleTop = page.locator('#humanEditorControls button[title*="Joepal Crude"]');
   if (!(await femaleTop.count())) throw new Error('Expected female CC0 top was not found.');
