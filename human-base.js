@@ -120,7 +120,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     avatar,
     pkg,
     manifest: pkg.manifest,
-    getFacialHair: () => pkg.manifest.proxies.filter(proxy => faceHairIds.has(proxy.id)).map(proxy => ({ ...proxy, label: FACEHAIR_LABELS[proxy.id] || proxy.id })),
+    getFacialHair: () => pkg.manifest.proxies.filter(proxy => faceHairIds.has(proxy.id)).map(proxy => ({ ...proxy, label: FACEHAIR_LABELS[proxy.id] || proxy.id, preview: proxy.preview ? `${FACEHAIR_ASSET_BASE}/${proxy.preview.replace(/^facehair\\//, '')}` : null })),
     getEditor: () => editor,
     getConfig: () => config,
     setGender,
