@@ -148,3 +148,47 @@ This register separates usable sources from research candidates. Nothing is cons
 - No Mixamo character redistribution; three.ws documentation explicitly excludes Mixamo-sourced standalone downloads.
 - No unverified tattoo sheets or body-hair textures. Build those as UV-following layers or accept only assets with clear CC0/CC-BY provenance.
 - No claims that a source catalog equals assets already installed in SWORD STUDIO.
+
+
+## External sources beyond MakeHuman
+
+### Quaternius: modular humanoid outfits and base characters
+
+- Modular Character Outfits - Fantasy: https://quaternius.com/packs/modularcharacteroutfitsfantasy.html
+  - Official page lists 12 outfits, 62 separate modular parts, three texture variants, humanoid rig, FBX/OBJ/Blend/glTF and CC0.
+  - Standard download is 280 MB. Do not bundle the full archive in SWORD STUDIO. Select only the useful pieces and optimize them.
+  - Compatibility: the pack targets Quaternius Universal Base Characters. The rig is humanoid, but that does not make its garments automatically fit HumanForge bodies. Retarget bones, remap weights, fit the mesh, check clipping across body morphs and poses, then export compact GLB pieces.
+- Universal Base Characters: https://quaternius.com/packs/universalbasecharacters.html
+  - Six optimized male/female humanoid bases across three proportions, humanoid rig, 20 hairstyles, FBX/OBJ/Blend/glTF, CC0 and approximately 13k triangles per base.
+  - Use as a rig/retarget and hairstyle reference or optional source of convertible pieces. Do not replace the current consolidated male/female base models without explicit visual and anatomy comparison.
+
+### Open museum fashion collection
+
+- MyGen3D Open Collection, fashion: https://mygen3d.com/hs_collection.php?cat=fashion
+  - 24 CC0 fashion/accessory models sourced from museum open-access collections and Poly Haven, including two-piece skirts, shirtwaist blouses, one-piece dresses, aprons and hats.
+  - These are historical display meshes, not skinned garments ready for a human avatar. Treat them as pattern/shape references or retopology candidates; verify the originating record and rights metadata for each selected item.
+
+### PBR fabric and surface libraries
+
+- ambientCG: https://ambientcg.com/list?type=Material
+  - Its official license page states all downloadable assets are CC0: https://docs.ambientcg.com/license/
+  - Useful cloth, denim, cotton, satin and leather surface materials. Apply to existing fitted garments rather than adding loose props. Use 1K/2K maps, compressed textures and lazy loading for mobile.
+- Poly Haven models and materials: https://polyhaven.com/models and https://polyhaven.com/textures
+  - All assets are CC0 according to its official license page: https://polyhaven.com/license
+  - Strong source for fabric/leather material maps and accessory props; most models are not fitted garments.
+
+### Sketchfab downloadable models
+
+- Search: https://sketchfab.com/3d-models?features=downloadable&q=clothing
+- Downloadable models are available under multiple Creative Commons licenses. Filter each result individually: accept CC0 or compatible CC-BY only; reject NC, ND, and unclear rights. CC-BY must preserve creator name, source link and license information in the app's credits.
+- Sketchfab Download API documentation says model downloads require user authentication and downloaded formats include glTF/GLB. This makes it a manual research/source route, not a silent unauthenticated bulk-import source: https://sketchfab.com/developers/download-api
+- No Sketchfab model is approved or integrated merely by appearing in search results.
+
+## External asset acceptance checklist
+
+1. Record the original asset page, creator, exact license and required attribution.
+2. Confirm downloadable source files and inspect geometry, UVs, textures, scale, axes and skeleton.
+3. For clothing, fit to both SWORD STUDIO body bases; transfer/remap weights and test body-shape changes, walking poses and garment removal.
+4. For accessories, define stable attachment points and collision/visibility rules.
+5. Reduce polygons and texture sizes, compress textures, split optional pieces and lazy-load previews/assets.
+6. Only then mark an item as integrated. Catalog entries marked as sources/candidates are not installed assets.
