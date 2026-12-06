@@ -25,6 +25,7 @@ const assets = {
   o4saken_long01: ['punkduck', 1471],
   sonntag78_blond_with_headband: ['sonntag78', 207],
   toigo_curled_under_bob_with_bangs: ['MargaretToigo', 1689],
+  toigo_inverted_bob: ['MargaretToigo', 1673],
 };
 data.hair ??= {};
 for (const [id, [author, node]] of Object.entries(assets)) {
