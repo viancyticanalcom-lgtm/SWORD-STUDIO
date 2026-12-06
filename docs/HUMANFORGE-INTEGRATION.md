@@ -43,6 +43,36 @@ Included IDs: `culturalibre_faun_beard`, `grinsegold_beard_sigmund_wip`, `rehman
 
 Source: https://www.makehumancommunity.org/assets/assetpacks/bodyparts05.html
 
+## Modular CC0 wardrobe overlay in progress
+
+SWORD's editor and runtime now support separate wardrobe categories so compatible layers can be combined without forcing the user into one complete outfit. The selected asset set contains 81 CC0 MakeHuman Community proxies:
+
+| SWORD category | Count | Source pack |
+|---|---:|---|
+| Tops | 10 | Shirts 01 (23 MB) |
+| Trousers | 4 | Pants 01 (20 MB) |
+| Skirts | 6 | Skirts 01 (28 MB) |
+| Dresses | 13 | Dress 01 (44 MB) |
+| Shoes and boots | 23 | Shoes 01 (79 MB) |
+| Hats | 6 | Hats 01 (6 MB) |
+| Glasses | 10 | Glasses 01 (5 MB) |
+| Gloves | 9 | Gloves 01 (3 MB) |
+| **Total** | **81** | **Eight CC0 packs** |
+
+The build pipeline converts these MakeHuman clothes into HumanForge fitting-aware proxies, with texture maps and preview thumbnails where the headless renderer is available. The runtime keeps these files in a separate SWORD overlay and fetches each mesh/texture only when the user selects it. The wardrobe editor preserves independent categories, prevents mutually exclusive combinations (for example trousers + skirt or dress + separate top), and leaves shoes and accessories independent.
+
+Official pack records:
+- https://www.makehumancommunity.org/assets/assetpacks/shirts01.html
+- https://www.makehumancommunity.org/assets/assetpacks/pants01.html
+- https://www.makehumancommunity.org/assets/assetpacks/skirts01.html
+- https://www.makehumancommunity.org/assets/assetpacks/dress01.html
+- https://www.makehumancommunity.org/assets/assetpacks/shoes01.html
+- https://www.makehumancommunity.org/assets/assetpacks/hats01.html
+- https://www.makehumancommunity.org/assets/assetpacks/glasses01.html
+- https://www.makehumancommunity.org/assets/assetpacks/gloves01.html
+
+**Status:** the editor controls and automated build are in place, but the wardrobe overlay is not counted as integrated until the generated proxy files and manifest are committed and the asset validation passes.
+
 ## Current limits
 
 - The current source editor offers one main outfit slot, plus shoes and headwear. Independent tops, bottoms and arbitrary clothing layers still need a separate SWORD wardrobe system.
