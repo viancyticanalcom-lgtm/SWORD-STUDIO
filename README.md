@@ -11,6 +11,7 @@ SWORD STUDIO is a browser-based modular 3D character creation and animation work
 - HumanForge 3D character runtime connected in code through a pinned ESM source build: MakeHuman-derived CC0 body, compressed shape/morph data, skeleton and proxy-fitting pipeline.
 - Dedicated character editor with male/female body presets, body and face sliders, skin and eye choices, hair and brow styles/colors, lashes, outfits, shoes and headwear. Choices use HumanForge's actual preview thumbnails when available.
 - Hair, clothes and face proxies are loaded with their fitting references, texture maps and body-surface hiding rules; assets are requested on demand instead of copying the complete library into this repository.
+- Five additional CC0 beard/moustache proxies from MakeHuman Community Bodyparts 05 are hosted as a compact SWORD overlay and appear in a dedicated facial-hair editor category.
 - Mobile-friendly quality defaults: 512 px textures, anisotropy 1 and normal maps disabled. Higher texture tiers can be exposed later for stronger devices.
 - Correct mesh/unique-geometry statistics, resource cleanup when replacing a model, and safer download URL handling.
 - Browser-local project save and portable `.sword.json` project manifests (model geometry remains a separate file and must be re-imported after opening a manifest).
@@ -21,7 +22,7 @@ SWORD STUDIO is a browser-based modular 3D character creation and animation work
 
 ## Important status
 
-A complete final male/female anatomical solution is not included yet; the current HumanForge body uses its gender morph system and serves as the working base. The HumanForge runtime, shape data, skeleton and fitting-aware appearance proxies are wired to a new SWORD character editor. The editor's controls and asset-loading flow are implemented in source, but the browser runtime, CDN module transformation and final visual fit have not yet been verified in a live browser. Current HumanForge wardrobe controls expose one main outfit plus shoes and headwear; separate tops, bottoms and layered garment slots still need development. Facial hair, body hair and tattoos are also not yet integrated. Do not treat a successful source check as visual QA.
+A complete final male/female anatomical solution is not included yet; the current HumanForge body uses its gender morph system and serves as the working base. The HumanForge runtime, shape data, skeleton and fitting-aware appearance proxies are wired to a new SWORD character editor. Five CC0 beard/moustache meshes and their textures have also been built and committed as a compact optional overlay. The editor's controls and asset-loading flow are implemented in source, but the browser runtime, CDN module transformation and final visual fit have not yet been verified in a live browser. Current HumanForge wardrobe controls expose one main outfit plus shoes and headwear; separate tops, bottoms and layered garment slots still need development. Additional beard styles, body hair and tattoos remain future integrations. Do not treat a successful source check as visual QA.
 
 ## Appearance asset research
 
