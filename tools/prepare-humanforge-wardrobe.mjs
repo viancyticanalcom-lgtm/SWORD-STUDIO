@@ -452,6 +452,8 @@ const items = {
   ]
 };
 const sources = {
+  "bodyparts04": "https://www.makehumancommunity.org/assets/assetpacks/bodyparts04.html",
+  "underwear01": "https://www.makehumancommunity.org/assets/assetpacks/underwear01.html",
   "shirts01": "https://www.makehumancommunity.org/assets/assetpacks/shirts01.html",
   "pants01": "https://www.makehumancommunity.org/assets/assetpacks/pants01.html",
   "shoes01": "https://www.makehumancommunity.org/assets/assetpacks/shoes01.html",
