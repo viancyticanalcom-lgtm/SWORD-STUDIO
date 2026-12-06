@@ -1,5 +1,4 @@
 import { chromium } from 'playwright';
-import { mkdirSync } from 'node:fs';
 
 const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage({ viewport: { width: 1440, height: 960 } });
@@ -40,9 +39,13 @@ try {
   if (choiceCount < 2) throw new Error('Wardrobe tops category did not expose an item and clear option.');
 
   await choices.nth(1).click();
+  await page.waitForFunction(() => {
+    const items = [...document.querySelectorAll('#humanEditorControls .human-choice')];
+    return items[1]?.classList.contains('selected');
+  }, null, { timeout: 20000 });
   await page.screenshot({ path: 'artifacts/sword-studio-browser.png', fullPage: true });
-  await page.locator('#humanEditorControls .human-choice.selected').waitFor({ state: 'visible' });
   await page.locator('#humanEditorControls .human-choice').first().click();
+  await page.waitForFunction(() => document.querySelector('#humanEditorControls .human-choice')?.classList.contains('selected'), null, { timeout: 20000 });
   const selectedCount = await page.locator('#humanEditorControls .human-choice.selected').count();
   if (selectedCount !== 1) throw new Error('Clearing the tops slot did not leave exactly one selected clear option.');
 
