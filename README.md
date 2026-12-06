@@ -26,14 +26,14 @@ A complete final male/female anatomical solution is not included yet; the curren
 
 ## Appearance asset research
 
-The HumanForge runtime and asset delivery details are documented in [docs/HUMANFORGE-INTEGRATION.md](docs/HUMANFORGE-INTEGRATION.md). The expanded asset research and acceptance rules are documented in [docs/APPEARANCE-ASSET-PLAN.md](docs/APPEARANCE-ASSET-PLAN.md). It covers hair, beards, wardrobe, accessories, skin materials, optional body hair for both body types, tattoo decals, licensing and fitting requirements. The app now exposes a searchable resource catalog in Personalización and Vestuario. HumanForge is the current asset source: SDK code is MIT and the human asset package is declared CC0. SWORD loads the body, shape data, textures and selected proxies remotely on demand; it does not bundle the full 26 MB package. The integration uses a pinned HumanForge source revision and its CC0 asset package. Facial/body hair, tattoos and additional external assets remain future integrations.
+The HumanForge runtime and asset delivery details are documented in [docs/HUMANFORGE-INTEGRATION.md](docs/HUMANFORGE-INTEGRATION.md). The expanded asset research and acceptance rules are documented in [docs/APPEARANCE-ASSET-PLAN.md](docs/APPEARANCE-ASSET-PLAN.md). It covers hair, beards, wardrobe, accessories, skin materials, optional body hair for both body types, tattoo decals, licensing and fitting requirements. The app now exposes a searchable resource catalog in Personalización and Vestuario. HumanForge is the current asset source: SDK code is MIT and the human asset package is declared CC0. SWORD loads the body, shape data, textures and selected proxies remotely on demand; it does not bundle the full 26 MB package. The integration uses a pinned HumanForge source revision and its CC0 asset package. Additional beard styles, body hair, tattoos and other external assets remain future integrations.
 
 ## Roadmap
 
 1. Verify the HumanForge runtime and visual quality in a live browser, then refine the male/female base presets.
 2. Expand body proportions, face controls, skin and appearance options.
-3. Extend modular wardrobe, facial/body hair, tattoos and accessories.
-4. Optional grooming layers: facial hair, body hair and UV-following tattoo decals.
+3. Extend the modular wardrobe, additional facial/body hair, tattoos and accessories.
+4. Add optional grooming layers such as body hair and UV-following tattoo decals.
 5. Skeletons, skin weights, IK/FK and pose tools.
 6. Timeline, keyframes, motion library, cameras and cinematic scenes.
 7. Performance tiers and testing on lower-memory Android devices.
@@ -48,4 +48,4 @@ Import: GLB, glTF, OBJ. Export: GLB. FBX, native character editing, rigging and 
 
 ## License
 
-Application source: MIT. Third-party libraries retain their own licenses. Character assets will be separately documented before bundling.
+Application source: MIT. Third-party libraries retain their own licenses. Character assets and their licenses are documented separately in the integration records.
