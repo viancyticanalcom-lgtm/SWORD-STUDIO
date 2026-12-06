@@ -128,7 +128,7 @@ async function importFiles(selection){
       const gltf=await new Promise((resolve,reject)=>new GLTFLoader().parse(JSON.stringify(documentData),'',resolve,reject));obj=gltf.scene;animations=gltf.animations||[];
     }
     humanSession=null;renderHumanEditor();
-    add(obj,main.name.replace(/\.[^.]+$/,''),main,animations);
+    add(obj,main.name.replace(/\.[^.]+$/,''),main,animations);if(window.innerWidth<=650)document.querySelector('#inspector').classList.add('mobile-open');
   }catch(error){console.error(error);say(error.message||'No se pudo abrir el modelo.');}
   finally{for(const url of urls)URL.revokeObjectURL(url);}
 }
