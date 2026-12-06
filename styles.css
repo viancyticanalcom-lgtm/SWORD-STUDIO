@@ -78,3 +78,44 @@
 @media(max-width:650px){.tool-panel{padding-bottom:30px}.rig-actions{grid-template-columns:1fr 1fr}.rig-button{min-height:38px}}
 
 .scene-card>a{color:#c8d6de;font-size:9px;text-decoration:underline;padding:2px 0}
+
+/* Imported-model editing and persistent mobile viewport */
+.material-color{width:100%;height:34px;padding:3px;background:#151a1d;border:1px solid #3b464d;border-radius:4px}
+.imported-model-section{max-height:58%;overflow:auto}
+.imported-model-section[hidden]{display:none}
+.inspector{overflow-y:auto;min-height:0}
+.inspector-section{scroll-margin-top:12px}
+.top-actions .top-btn,.module,.tool-btn,.rig-button{min-height:36px}
+.module{padding-left:15px;padding-right:15px}
+.viewport-toolbar{gap:8px}
+.view-tabs{display:flex;gap:3px;overflow-x:auto;scrollbar-width:none}
+.view-tabs::-webkit-scrollbar{display:none}
+.view-tab{white-space:nowrap}
+@media(min-width:901px){
+  .asset-panel{width:258px}
+  .inspector{width:270px}
+}
+@media(max-width:900px) and (min-width:651px){
+  .asset-panel{width:215px}
+  .inspector{width:220px;padding:14px 11px}
+  .module-nav{padding-left:215px}
+}
+@media(max-width:650px){
+  .workspace{position:relative;overflow:hidden}
+  .left-rail{width:36px}
+  .viewport-area{width:calc(100% - 36px);min-width:0}
+  .asset-panel{left:36px;width:min(310px,calc(100vw - 54px));top:0;bottom:0;max-height:100%;padding:14px 12px 10px}
+  #inspector.mobile-open{display:block;position:absolute;z-index:8;right:0;left:36px;top:auto;bottom:0;width:calc(100vw - 36px);height:min(58dvh,560px);max-height:calc(100% - 18px);overflow:auto;padding:12px 13px 24px;background:rgba(23,27,30,.97);backdrop-filter:blur(12px);border-top:1px solid #56636a;border-left:1px solid #303a40;box-shadow:0 -10px 32px #000a}
+  #inspector.mobile-open .inspector-empty{display:none}
+  #inspector.mobile-open .inspector-head{position:sticky;top:-12px;z-index:2;background:#171b1e;padding:7px 0 10px}
+  .human-editor-section,.character-editor-section,.imported-model-section{max-height:none;overflow:visible}
+  .human-choice-grid{max-height:190px}
+  .tool-panel{max-height:calc(100% - 105px)}
+  .viewport-toolbar{height:42px;padding:0 5px}
+  .view-tab{padding:6px 7px;font-size:9px}
+  .tool-btn{min-width:30px;height:32px}
+  .bottom-strip{height:24px}
+  .module-nav{height:42px;gap:1px}
+  .module{min-height:42px;padding:0 10px}
+  .top-actions .top-btn{min-height:32px}
+}
