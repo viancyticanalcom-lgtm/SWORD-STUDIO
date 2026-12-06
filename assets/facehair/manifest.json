@@ -34,7 +34,8 @@
       "textureSize": 1024,
       "doubleSided": false,
       "assetLicense": "CC0-1.0",
-      "assetAuthor": "culturalibre"
+      "assetAuthor": "culturalibre",
+      "preview": "facehair/previews/clothes-culturalibre_faun_beard.webp"
     },
     {
       "id": "grinsegold_beard_sigmund_wip",
@@ -66,7 +67,8 @@
       "textureSize": 1024,
       "doubleSided": true,
       "assetLicense": "CC0-1.0",
-      "assetAuthor": "grinsegold"
+      "assetAuthor": "grinsegold",
+      "preview": "facehair/previews/clothes-grinsegold_beard_sigmund_wip.webp"
     },
     {
       "id": "rehmanpolanski_beard_viking",
@@ -97,7 +99,8 @@
       "textureSize": 1024,
       "doubleSided": true,
       "assetLicense": "CC0-1.0",
-      "assetAuthor": "RehmanPolanski"
+      "assetAuthor": "RehmanPolanski",
+      "preview": "facehair/previews/clothes-rehmanpolanski_beard_viking.webp"
     },
     {
       "id": "rehmanpolanski_moustache_viking",
@@ -128,7 +131,8 @@
       "textureSize": 1024,
       "doubleSided": true,
       "assetLicense": "CC0-1.0",
-      "assetAuthor": "RehmanPolanski"
+      "assetAuthor": "RehmanPolanski",
+      "preview": "facehair/previews/clothes-rehmanpolanski_moustache_viking.webp"
     },
     {
       "id": "wdg_scruffy_beard",
@@ -159,7 +163,8 @@
       "textureSize": 1024,
       "doubleSided": false,
       "assetLicense": "CC0-1.0",
-      "assetAuthor": "WDG"
+      "assetAuthor": "WDG",
+      "preview": "facehair/previews/clothes-wdg_scruffy_beard.webp"
     }
   ]
 }
