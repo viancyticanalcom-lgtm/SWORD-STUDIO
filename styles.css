@@ -76,3 +76,5 @@
 .scene-card p{font-size:9px;line-height:1.5;color:#9aa7ae;margin:0}
 .tool-panel>a{color:#c8d6de;font-size:10px;text-decoration:underline;padding:4px 0}
 @media(max-width:650px){.tool-panel{padding-bottom:30px}.rig-actions{grid-template-columns:1fr 1fr}.rig-button{min-height:38px}}
+
+.scene-card>a{color:#c8d6de;font-size:9px;text-decoration:underline;padding:2px 0}
