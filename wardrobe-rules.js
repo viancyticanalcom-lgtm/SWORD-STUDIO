@@ -1,7 +1,7 @@
 const BUILTIN_CLOTHING = [
   [/^(female|male)_(casualsuit|elegantsuit|sportsuit|worksuit)/i, 'outfit'],
-  [/^toigo_.*suit/i, 'outfit'],
-  [/^(abaya|jalabiya|dress_|gown)/i, 'dresses'],
+  [/^toigo_.*(suit|dress)/i, 'outfit'],
+  [/(casualsuit|elegantsuit|sportsuit|worksuit|dress|gown|abaya|jalabiya|kimono|tunic)/i, 'outfit'],
   [/^shoes\d+/i, 'shoes'],
   [/^(fedora|hat|cap)/i, 'hats'],
   [/^(hijab|amira)/i, 'headwear'],
