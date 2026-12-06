@@ -71,6 +71,12 @@ try {
   await page.setViewportSize({ width: 390, height: 844 });
   const mobileWidth = await page.evaluate(() => document.documentElement.scrollWidth);
   if (mobileWidth > 390) throw new Error('Mobile layout overflows horizontally: ' + mobileWidth + 'px at 390px viewport.');
+  const headerOverlap = await page.evaluate(() => {
+    const a = document.querySelector('.brand').getBoundingClientRect();
+    const b = document.querySelector('.top-actions').getBoundingClientRect();
+    return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+  });
+  if (headerOverlap) throw new Error('Mobile brand and action strip overlap.');
   await page.locator('#toggleInspectorMobile').click();
   if (!(await page.locator('#inspector').evaluate(el => el.classList.contains('mobile-open')))) {
     throw new Error('Mobile inspector drawer did not open.');
