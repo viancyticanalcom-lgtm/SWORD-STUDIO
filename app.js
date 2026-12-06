@@ -438,9 +438,8 @@ function renderScenePanel(){
     }catch(error){console.error(error);say('No se pudo importar ese escenario GLB.');}
     finally{localInput.value='';}
   };
-  const more=document.createElement('p');more.className='editor-empty-note';more.textContent='Si la descarga directa no se abre desde el editor, descarga el GLB en tu dispositivo y usa Importar escenario GLB. Más habitaciones: dormitorio, baño, sala, cocina, cafetería, biblioteca, estudio y lavandería.';
-  const link=document.createElement('a');link.href='https://vinish.dev/free-3d-models/isometric-rooms';link.target='_blank';link.rel='noopener';link.textContent='Explorar 12 habitaciones GLB · CC BY 4.0';
-  toolPanel.append(more,link);
+  const more=document.createElement('p');more.className='editor-empty-note';more.textContent='6 escenarios CC0 incluidos en los recursos de Sword Studio. Se descargan una vez y quedan guardados en este navegador para reutilizarlos incluso sin conexión.';
+  toolPanel.append(more);
   const remove=document.createElement('button');remove.type='button';remove.className='rig-button';remove.textContent='Quitar escenario';remove.addEventListener('click',()=>{if(environmentRoot){scene.remove(environmentRoot);disposeModel(environmentRoot);environmentRoot=null;projectStore.project.scene.environment=null;projectStore.saveLocal();say('Escenario retirado.');}});toolPanel.append(remove);
 }
 document.querySelectorAll('.module').forEach(b=>b.onclick=()=>{
