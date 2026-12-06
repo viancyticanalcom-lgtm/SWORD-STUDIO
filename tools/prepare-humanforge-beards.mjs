@@ -1,3 +1,4 @@
+// Build metadata for the compact MakeHuman Community bodyparts05 overlay.
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
