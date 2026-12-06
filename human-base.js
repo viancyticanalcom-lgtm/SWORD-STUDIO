@@ -1,4 +1,6 @@
 import { HumanAvatar, loadHumanPackage } from 'https://esm.sh/gh/abdulrehman043/humanforge@b629cbc9106f0565c909c4fa15cd91e5c98b38cf/src/human/runtime.ts?external=three';
+import { CanvasTexture, SRGBColorSpace } from 'three';
+import { normalizeWardrobeSelection } from './wardrobe-rules.js';
 import { createHumanEditor } from 'https://esm.sh/gh/abdulrehman043/humanforge@b629cbc9106f0565c909c4fa15cd91e5c98b38cf/src/human/editor.ts?external=three';
 
 export const HUMAN_ASSET_BASE = 'https://cdn.jsdelivr.net/gh/abdulrehman043/humanforge@b629cbc9106f0565c909c4fa15cd91e5c98b38cf/assets/human';
@@ -8,7 +10,7 @@ export const WARDROBE_ASSET_BASE = 'https://cdn.jsdelivr.net/gh/viancyticanalcom
 
 const fitForId = id => /^female_|_female(?:_|$)/i.test(id) ? 'female' : /^male_|_male(?:_|$)/i.test(id) ? 'male' : 'unisex';
 
-const WARDROBE_CATEGORY_LABELS = { tops:'Camisetas y tops', pants:'Pantalones', skirts:'Faldas', dresses:'Vestidos', shoes:'Zapatos y botas', hats:'Sombreros', glasses:'Gafas', gloves:'Guantes' };
+const WARDROBE_CATEGORY_LABELS = { tops:'Camisetas y tops', pants:'Pantalones', skirts:'Faldas', dresses:'Vestidos', shoes:'Zapatos y botas', hats:'Sombreros', glasses:'Gafas', gloves:'Guantes', underwearTop:'Ropa interior superior', underwearBottom:'Ropa interior inferior', nails:'Uñas' };
 
 const FACEHAIR_LABELS = {
   culturalibre_faun_beard: 'Barba fauno',
@@ -56,23 +58,54 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     return originalFetchBinary(url);
   };
   const originalGetTexture = pkg.getTexture.bind(pkg);
+  const neutralHairCache = new WeakMap();
+  const neutralizeHairTexture = texture => {
+    if (!texture?.image || typeof document === 'undefined') return texture;
+    if (neutralHairCache.has(texture)) return neutralHairCache.get(texture);
+    const source = texture.image;
+    const width = source.width || source.videoWidth || 0;
+    const height = source.height || source.videoHeight || 0;
+    if (!width || !height) return texture;
+    const canvas = document.createElement('canvas');
+    canvas.width = width; canvas.height = height;
+    const context = canvas.getContext('2d', { willReadFrequently: true });
+    if (!context) return texture;
+    context.drawImage(source, 0, 0, width, height);
+    const pixels = context.getImageData(0, 0, width, height);
+    for (let i = 0; i < pixels.data.length; i += 4) {
+      const luminance = Math.round(pixels.data[i] * 0.299 + pixels.data[i + 1] * 0.587 + pixels.data[i + 2] * 0.114);
+      pixels.data[i] = pixels.data[i + 1] = pixels.data[i + 2] = luminance;
+    }
+    context.putImageData(pixels, 0, 0);
+    const neutral = texture.clone();
+    neutral.image = canvas;
+    neutral.colorSpace = SRGBColorSpace;
+    neutral.needsUpdate = true;
+    neutralHairCache.set(texture, neutral);
+    return neutral;
+  };
   pkg.getTexture = (key, tier, nativeSize) => {
     const route = overlayRoutes.find(item => key.startsWith(item.prefix));
-    if (!route) return originalGetTexture(key, tier, nativeSize);
-    const relative = key.slice(route.prefix.length);
-    const url = `${route.base}/${relative}.webp`;
-    let texture = pkg.textureCache.get(url);
-    if (!texture) {
-      texture = pkg.loadTexture(url, nativeSize).then(tex => {
-        tex.colorSpace = key.endsWith('_n') ? '' : 'srgb';
-        tex.flipY = false;
-        tex.needsUpdate = true;
-        return tex;
-      });
-      pkg.textureCache.set(url, texture);
-      texture.catch(() => pkg.textureCache.delete(url));
+    let request;
+    if (!route) request = originalGetTexture(key, tier, nativeSize);
+    else {
+      const relative = key.slice(route.prefix.length);
+      const url = `${route.base}/${relative}.webp`;
+      let texture = pkg.textureCache.get(url);
+      if (!texture) {
+        texture = pkg.loadTexture(url, nativeSize).then(tex => {
+          tex.colorSpace = key.endsWith('_n') ? '' : SRGBColorSpace;
+          tex.flipY = false;
+          tex.needsUpdate = true;
+          return tex;
+        });
+        pkg.textureCache.set(url, texture);
+        texture.catch(() => pkg.textureCache.delete(url));
+      }
+      request = texture;
     }
-    return texture;
+    const isHairTexture = key.startsWith('hair/') || key.startsWith('textures/hair-');
+    return isHairTexture ? request.then(neutralizeHairTexture) : request;
   };
   const overlayIds = new Set([...faceHairIds, ...wardrobeIds]);
   const editorPackage = { ...pkg, manifest: { ...pkg.manifest, proxies: pkg.manifest.proxies.filter(proxy => !overlayIds.has(proxy.id)) } };
@@ -127,16 +160,26 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
   const normalize = (nextConfig, activeEditor) => {
     const selected = (nextConfig.clothes || []).filter(id => overlayIds.has(id));
     const normalized = activeEditor.normalize(nextConfig);
-    normalized.clothes = [...normalized.clothes.filter(id => !overlayIds.has(id)), ...selected];
+    const allClothes = [...normalized.clothes.filter(id => !overlayIds.has(id)), ...selected];
+    normalized.clothes = normalizeWardrobeSelection(allClothes, pkg.manifest.proxies);
     return normalized;
   };
   let editor = makeEditor(gender);
-  let config = normalize(savedConfig || editor.initial, editor);
+  const defaultUnderwear = gender === 'female'
+    ? ['wolgade_female_top_01', 'wolgade_female_panties_01'].filter(id => wardrobeIds.has(id))
+    : [];
+  let config = normalize(savedConfig || { ...editor.initial, clothes: defaultUnderwear }, editor);
   await avatar.setConfig(config);
   const setGender = async (nextGender) => {
     editor = makeEditor(nextGender);
     const compatibleWardrobe = new Set(pkg.manifest.proxies.filter(proxy => wardrobeIds.has(proxy.id) && ((proxy.assetFit || fitForId(proxy.id)) === 'unisex' || (proxy.assetFit || fitForId(proxy.id)) === nextGender)).map(proxy => proxy.id));
-    const compatibleClothes = config.clothes.filter(id => !wardrobeIds.has(id) || compatibleWardrobe.has(id));
+    let compatibleClothes = config.clothes.filter(id => !wardrobeIds.has(id) || compatibleWardrobe.has(id));
+    if (nextGender === 'female') {
+      const hasUnderwearTop = compatibleClothes.some(id => pkg.manifest.proxies.find(p => p.id === id)?.category === 'underwearTop');
+      const hasUnderwearBottom = compatibleClothes.some(id => pkg.manifest.proxies.find(p => p.id === id)?.category === 'underwearBottom');
+      if (!hasUnderwearTop && wardrobeIds.has('wolgade_female_top_01')) compatibleClothes.push('wolgade_female_top_01');
+      if (!hasUnderwearBottom && wardrobeIds.has('wolgade_female_panties_01')) compatibleClothes.push('wolgade_female_panties_01');
+    }
     config = normalize({ ...config, gender: nextGender === 'male' ? 1 : 0, clothes: compatibleClothes }, editor);
     await avatar.setConfig(config);
     return { editor, config };
