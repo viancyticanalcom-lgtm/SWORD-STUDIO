@@ -15,6 +15,16 @@ This register separates usable sources from research candidates. Nothing is cons
 - Compatibility: MakeHuman/MPFB asset formats and proxy-fitting metadata need conversion or HumanForge-compatible loading. The full system archive is 267 MB, so do not download or bundle it wholesale. Select individual assets and convert them into compressed GLB overlays, with lazy previews.
 - Priority: high for more hairstyles, eye/brow/lash choices, skin materials and pose resources.
 
+### Additional MakeHuman Community CC0 expansion
+
+- Hair 01 pack: https://www.makehumancommunity.org/assets/assetpacks/hair01.html
+- The published inventory lists 24 named hair assets in the visible catalog, including shaggy, short messy, straight bangs, braids, buns, bob cuts and long styles. The pack is 217 MB as a whole; select individual proxies and textures only.
+- System assets inventory: https://download.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html
+- It lists CC0 hair such as afro, bob and braid styles, eye colors, 12 eyebrow styles and four eyelash styles. The full archive is 267 MB, so do not pull it wholesale into SWORD STUDIO.
+- Pose packs: https://static.makehumancommunity.org/assets/assetpacks/index.html
+- Poses 01-05 are listed as CC0. The three newer packs (standing, dramatic/fantasy and fighting) were announced with 59 new poses in total. Useful for the future pose library and animation preview, but the source rig and pose format need conversion/retargeting tests.
+- Hair 01 and the system asset pack contain useful additional options, but they are not yet integrated into SWORD STUDIO. The source's CC0 listing is a license lead; still inspect each archive's item headers before conversion.
+
 ### HumanForge
 
 - Repository: https://github.com/abdulrehman043/humanforge
