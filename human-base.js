@@ -1,5 +1,5 @@
 import { HumanAvatar, loadHumanPackage } from 'https://esm.sh/gh/abdulrehman043/humanforge@b629cbc9106f0565c909c4fa15cd91e5c98b38cf/src/human/runtime.ts?external=three';
-import { CanvasTexture, SRGBColorSpace } from 'three';
+import { SRGBColorSpace } from 'three';
 import { normalizeWardrobeSelection } from './wardrobe-rules.js';
 import { createHumanEditor } from 'https://esm.sh/gh/abdulrehman043/humanforge@b629cbc9106f0565c909c4fa15cd91e5c98b38cf/src/human/editor.ts?external=three';
 
@@ -162,6 +162,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     const normalized = activeEditor.normalize(nextConfig);
     const allClothes = [...normalized.clothes.filter(id => !overlayIds.has(id)), ...selected];
     normalized.clothes = normalizeWardrobeSelection(allClothes, pkg.manifest.proxies);
+    normalized.nailsColor = nextConfig.nailsColor || '#e9bfc0';
     return normalized;
   };
   let editor = makeEditor(gender);
@@ -169,7 +170,16 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     ? ['wolgade_female_top_01', 'wolgade_female_panties_01'].filter(id => wardrobeIds.has(id))
     : [];
   let config = normalize(savedConfig || { ...editor.initial, clothes: defaultUnderwear }, editor);
+  const applyNailColor = () => {
+    const color = config.nailsColor || '#e9bfc0';
+    avatar.group.traverse(object => {
+      if (!object.isSkinnedMesh || !/nails/i.test(object.name)) return;
+      const materials = Array.isArray(object.material) ? object.material : [object.material];
+      for (const material of materials) if (material?.color) material.color.set(color);
+    });
+  };
   await avatar.setConfig(config);
+  applyNailColor();
   const setGender = async (nextGender) => {
     editor = makeEditor(nextGender);
     const compatibleWardrobe = new Set(pkg.manifest.proxies.filter(proxy => wardrobeIds.has(proxy.id) && ((proxy.assetFit || fitForId(proxy.id)) === 'unisex' || (proxy.assetFit || fitForId(proxy.id)) === nextGender)).map(proxy => proxy.id));
@@ -182,11 +192,13 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     }
     config = normalize({ ...config, gender: nextGender === 'male' ? 1 : 0, clothes: compatibleClothes }, editor);
     await avatar.setConfig(config);
+    applyNailColor();
     return { editor, config };
   };
   const setConfig = async (nextConfig) => {
     config = normalize(nextConfig, editor);
     await avatar.setConfig(config);
+    applyNailColor();
     return config;
   };
   return {
