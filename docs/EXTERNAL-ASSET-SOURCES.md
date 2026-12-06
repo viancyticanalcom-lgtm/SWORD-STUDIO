@@ -25,6 +25,18 @@ This register separates usable sources from research candidates. Nothing is cons
 - Poses 01-05 are listed as CC0. The three newer packs (standing, dramatic/fantasy and fighting) were announced with 59 new poses in total. Useful for the future pose library and animation preview, but the source rig and pose format need conversion/retargeting tests.
 - Hair 01 and the system asset pack contain useful additional options, but they are not yet integrated into SWORD STUDIO. The source's CC0 listing is a license lead; still inspect each archive's item headers before conversion.
 
+### CC0 jewelry and underwear packs
+
+- Jewelry 01: https://www.makehumancommunity.org/assets/assetpacks/jewelry01.html
+  - 14 listed items: rings, bracelets, piercings, hoop earrings, pearl earrings/necklace, choker and small decorative pieces
+  - The pack is about 10 MB and its listed assets are CC0
+- Underwear 01: https://www.makehumancommunity.org/assets/assetpacks/underwear01.html
+  - 19 listed items, including panties, pantyhose, stockings, fishnet stockings and arm sleeves
+  - The pack is about 57 MB; its listed assets are CC0 and are primarily female underwear
+- Underwear 04: https://www.makehumancommunity.org/assets/assetpacks/underwear04.html
+  - Four listed CC0 sock and leg-warmer styles, about 5 MB
+- Integration note: these are strong candidates, but jewelry and underwear need independent wardrobe slots so selecting them does not replace an outer top, dress or trousers. They are documented for the next modular-layer pass, not yet included in the hosted 81-item wardrobe overlay.
+
 ### HumanForge
 
 - Repository: https://github.com/abdulrehman043/humanforge
