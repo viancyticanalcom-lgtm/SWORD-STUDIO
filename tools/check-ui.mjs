@@ -137,6 +137,10 @@ const dressSwap = normalizeWardrobeSelection(['shirt01', 'skirt01', 'dress01'], 
 if (dressSwap.length !== 1 || dressSwap[0] !== 'dress01') {
   throw new Error('Wardrobe slot rule failed: a full dress must replace upper and lower garments.');
 }
+const builtInDressSwap = normalizeWardrobeSelection(['shirt01', 'toigo_halter_dress_midi'], wardrobeTestProxies);
+if (builtInDressSwap.length !== 1 || builtInDressSwap[0] !== 'toigo_halter_dress_midi') {
+  throw new Error('Wardrobe slot rule failed: a built-in HumanForge dress must replace a modular top.');
+}
 const independentSlots = normalizeWardrobeSelection(['shirt01', 'pants01', 'shoes01', 'nails01'], wardrobeTestProxies);
 if (independentSlots.length !== 4) {
   throw new Error('Wardrobe slot rule failed: independent accessories must remain equipped.');
