@@ -94,8 +94,12 @@ try {
   const animationSummary = await page.locator('#toolPanel .rig-summary').textContent();
   const animationChoices = await page.locator('#toolPanel select option').allTextContents();
   if (!animationSummary) throw new Error('Animation panel did not report imported clips or procedural rig options.');
+  if (!['Respiración suave','Caminata en el sitio','Baile rítmico'].every(name => animationChoices.includes(name))) {
+    throw new Error('Expected procedural cycles were not offered for the 52-bone HumanForge rig: ' + animationChoices.join(', '));
+  }
   await page.locator('.module[data-title="Escena"]').click();
   const sceneNames = await page.locator('#toolPanel .scene-card strong').allTextContents();
+  if (!(await page.locator('#toolPanel button').filter({hasText:'Importar escenario GLB desde el dispositivo'}).count())) throw new Error('Local GLB scene import control is missing.');
   if (!['Dormitorio','Baño','Sala de estar','Apartamento moderno','Club nocturno'].every(name => sceneNames.includes(name))) {
     throw new Error('Scene panel is missing one or more environment choices: ' + sceneNames.join(', '));
   }
