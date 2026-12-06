@@ -49,6 +49,18 @@ This register separates usable sources from research candidates. Nothing is cons
   - Four listed CC0 sock and leg-warmer styles, about 5 MB
 - Integration note: the existing 81-item overlay remains the verified baseline while the build workflow adds seven nail variants and two female underwear pieces. The new items will only be counted as integrated after the generated proxies, hosted files and browser checks pass. Jewelry and socks remain future additions.
 
+### Lingerie, tattoos, clothing removal and secondary motion research
+
+- Underwear 01 is CC0 and includes `punkduck_strappy_lace_thong`, pantyhose and stockings. Source: https://www.makehumancommunity.org/assets/assetpacks/underwear01.html
+- Underwear 02 is CC-BY and includes `punkduck_babydoll`, lace panties, a bow-front bra, bikini and stockings. Source: https://www.makehumancommunity.org/assets/assetpacks/underwear02.html
+- Underwear 03 is CC-BY and includes swimwear, camisoles, a plain bra and one-piece garments. Source: https://www.makehumancommunity.org/assets/assetpacks/underwear03.html
+- Underwear 04 is CC0 and includes four sock/leg-warmer assets. Source: https://www.makehumancommunity.org/assets/assetpacks/underwear04.html
+- No dedicated independent garter mesh with a verified license and compatible fit has been confirmed yet. A custom modular belt plus thigh straps is a practical fallback.
+- Tattoo research: no ready-made CC0 human tattoo set with confirmed UV fit was found in the searched MakeHuman packs. The CC0 Annotated Skin is a UV reference, not a tattoo sheet: https://opengameart.org/content/annotated-skin. Recommended solution is a UV decal layer with zone, scale, rotation, color, opacity, mirror and remove controls; individual tattoo artwork still needs license review.
+- Clothing removal and deformation: the MPFB ClothesService documentation describes barycentric fitting to the body mesh, hiding covered body faces via delete groups/masks, and transferring bone weights to clothing. This is the correct target architecture for clean undressing and animated garments: https://github.com/makehumancommunity/mpfb2/blob/master/docs/services/clothesservice.md
+- Natural secondary motion: Three.js supports skeletal bone tracks and morph-target tracks through its AnimationMixer: https://threejs.org/manual/pages/animation-system.html. For chest and glute motion, add low-amplitude spring-damped secondary controls to a rig with dedicated chest/glute bones or validated morph targets, driven by pelvis/torso acceleration during a walk cycle. Do not add a fake wobble to an unrigged mesh.
+- UI behavior: sliders should update the 3D model while dragging, not only after release. On mobile, the editor should be a bottom drawer so the viewport remains visible above it.
+
 ### Optional anatomical genital proxies (research confirmed, not integrated)
 
 - MakeHuman Community's live asset index: https://files.makehumancommunity.org/sites/default/files/assets.json
