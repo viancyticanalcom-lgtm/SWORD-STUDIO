@@ -84,7 +84,7 @@ try {
   await page.locator('#toolPanel').waitFor({ state: 'visible' });
   const rigSummary = await page.locator('#toolPanel .rig-summary').textContent();
   if (!rigSummary) throw new Error('Rigging panel did not report skeleton inspection.');
-  const detectedBones = Number(rigSummary.match(/(\\d+) huesos/)?.[1] || 0);
+  const detectedBones = Number(rigSummary.match(/(\d+) huesos/)?.[1] || 0);
   if (detectedBones > 0 && !(await page.locator('#toolPanel select').count())) {
     throw new Error('Rigging panel did not expose the bone selector.');
   }
