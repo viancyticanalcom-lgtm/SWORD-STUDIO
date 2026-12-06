@@ -32,8 +32,8 @@ if (existsSync(overlayPath)) {
   if (new Set(ids).size !== ids.length) missingAssets.push('duplicate facial-hair IDs');
   for (const id of expected) if (!ids.includes(id)) missingAssets.push('missing proxy ' + id);
   for (const proxy of overlay.proxies) {
-    for (const key of ['file', 'texture', 'preview']) {
-      if (proxy[key] && !existsSync('assets/facehair/' + proxy[key].replace(/^facehair\\//, ''))) {
+    for (const key of ['file', 'texture', 'normalTexture', 'preview']) {
+      if (proxy[key] && !existsSync('assets/facehair/' + (proxy[key].startsWith('facehair/') ? proxy[key].slice(9) : proxy[key]))) {
         missingAssets.push('missing ' + key + ' for ' + proxy.id + ': ' + proxy[key]);
       }
     }
