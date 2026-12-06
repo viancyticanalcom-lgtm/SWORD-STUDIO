@@ -1,0 +1,58 @@
+import { chromium } from 'playwright';
+
+const browser = await chromium.launch({ headless: true });
+const page = await browser.newPage({ viewport: { width: 1440, height: 960 } });
+const pageErrors = [];
+const failedRequests = [];
+page.on('pageerror', error => pageErrors.push(error.message));
+page.on('requestfailed', request => {
+  const url = request.url();
+  if (!url.includes('fonts.googleapis.com') && !url.includes('fonts.gstatic.com')) {
+    failedRequests.push({ url, error: request.failure()?.errorText || 'request failed' });
+  }
+});
+
+try {
+  const response = await page.goto('http://127.0.0.1:4173', { waitUntil: 'networkidle', timeout: 60000 });
+  if (!response?.ok()) throw new Error(`App returned HTTP ${response?.status()}`);
+  await page.locator('#createCharacterBtn').waitFor({ state: 'visible' });
+  await page.locator('#createCharacterBtn').click();
+
+  await page.waitForFunction(() => {
+    const toast = document.querySelector('#toast')?.textContent || '';
+    return toast.includes('Personaje listo') || toast.includes('No se pudo cargar');
+  }, { timeout: 120000 });
+
+  const result = await page.locator('#toast').textContent();
+  if (!result?.includes('Personaje listo')) {
+    throw new Error('HumanForge runtime did not finish: ' + result);
+  }
+
+  const meshCount = Number(await page.locator('#objectCount').textContent());
+  if (!meshCount || meshCount < 1) throw new Error('HumanForge loaded without visible mesh objects.');
+
+  const wardrobeSelect = page.locator('#humanSectionSelect');
+  await wardrobeSelect.selectOption('wardrobe:tops');
+  const choices = page.locator('#humanEditorControls .human-choice');
+  await choices.first().waitFor({ state: 'visible' });
+  const choiceCount = await choices.count();
+  if (choiceCount < 2) throw new Error('Wardrobe tops category did not expose an item and clear option.');
+
+  await choices.nth(1).click();
+  await page.locator('#humanEditorControls .human-choice.selected').waitFor({ state: 'visible' });
+  await page.locator('#humanEditorControls .human-choice').first().click();
+  const selectedCount = await page.locator('#humanEditorControls .human-choice.selected').count();
+  if (selectedCount !== 1) throw new Error('Clearing the tops slot did not leave exactly one selected clear option.');
+
+  if (pageErrors.length) throw new Error('Browser JavaScript errors: ' + pageErrors.join(' | '));
+  console.log(JSON.stringify({
+    status: 'passed',
+    humanforge: 'loaded',
+    meshCount,
+    wardrobeTopChoices: choiceCount - 1,
+    clearSlot: 'passed',
+    failedRequests,
+  }, null, 2));
+} finally {
+  await browser.close();
+}
