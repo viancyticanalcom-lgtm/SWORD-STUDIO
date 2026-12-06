@@ -274,11 +274,13 @@ function renderScenePanel(){
         const doc=JSON.parse(await file.text());
         const buffers=[...(event.target.files||[])].filter(item=>item!==file);
         const byName=new Map(buffers.map(item=>[item.name.toLowerCase(),item]));
+        const objectUrls=[];
         for(const entry of [...(doc.buffers||[]),...(doc.images||[])])if(entry.uri&&!entry.uri.startsWith('data:')){
           const part=byName.get(decodeURIComponent(entry.uri.split('/').pop()).toLowerCase());
-          if(part)entry.uri=URL.createObjectURL(part);
+          if(part){const objectUrl=URL.createObjectURL(part);objectUrls.push(objectUrl);entry.uri=objectUrl;}
         }
         loaded=await new GLTFLoader().parseAsync(JSON.stringify(doc),'');
+        objectUrls.forEach(URL.revokeObjectURL);
       }
       if(environmentRoot){scene.remove(environmentRoot);disposeModel(environmentRoot);}
       environmentRoot=loaded.scene;environmentRoot.name='Fondo · '+file.name;scene.add(environmentRoot);
