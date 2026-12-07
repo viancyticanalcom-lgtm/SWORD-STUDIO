@@ -77,7 +77,7 @@ export class GenitalAnatomyManager{
   update(config={},visible=true){
     if(this.root){
       this.root.parent?.remove(this.root);
-      this.root.traverse(o=>{if(o.geometry)o.geometry.dispose();});
+      this.root.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){const materials=Array.isArray(o.material)?o.material:[o.material];for(const material of materials)if(material!==this.avatar.body?.material)material.dispose();}});
       this.root=null;
     }
     if(config.enabled===false)return;
@@ -199,7 +199,7 @@ export class GenitalAnatomyManager{
         pivot.add(hairGroup);
       }
       group.userData.swordStudioAnatomyMaterials=[innerMaterial,centerMaterial];
-
+    }
     group.userData.swordStudioSkinMaterial=material.uuid;
     hips.updateMatrixWorld(true);
     const relative=new THREE.Matrix4().copy(hips.matrixWorld).invert().multiply(body.matrixWorld);
