@@ -69,19 +69,25 @@ export class RigAnimationController {
     const options = [];
     if (hasSpine) options.push({ id: 'idle', label: 'Reposo y respiración' });
     if (hasLeg) {
-      options.push({ id: 'walk', label: 'Caminata natural (pasos alternos)' });
-      options.push({ id: 'run', label: 'Carrera suave' });
+      options.push({ id: 'walk', label: 'Caminar · pasos alternos' });
+      options.push({ id: 'run', label: 'Correr' });
       options.push({ id: 'sneak', label: 'Caminar agachado' });
+      options.push({ id: 'sit', label: 'Sentarse y permanecer sentado' });
+      options.push({ id: 'jump', label: 'Saltar' });
     }
-    if (hasLeg && hasArm) options.push({ id: 'march', label: 'Marcha' });
+    if (hasLeg && hasArm) options.push({ id: 'march', label: 'Marchar' });
     if (hasSpine) {
-      options.push({ id: 'turn', label: 'Giro de torso y cabeza' });
+      options.push({ id: 'turn', label: 'Girar el torso' });
       options.push({ id: 'look', label: 'Mirar alrededor' });
+      options.push({ id: 'laugh', label: 'Reír' });
+      options.push({ id: 'talk', label: 'Hablar con gestos' });
     }
     if (hasSpine && hasArm) {
-      options.push({ id: 'dance', label: 'Baile rítmico' });
+      options.push({ id: 'dance', label: 'Baile suave coordinado' });
       options.push({ id: 'wave', label: 'Saludar con la mano' });
-      options.push({ id: 'stretch', label: 'Estiramiento' });
+      options.push({ id: 'stretch', label: 'Estiramiento controlado' });
+      options.push({ id: 'dress', label: 'Gesto de ponerse una prenda' });
+      options.push({ id: 'undress', label: 'Gesto de quitarse una prenda' });
     }
     return options;
   }
@@ -308,65 +314,128 @@ export class RigAnimationController {
   update(delta) {
     if (this.mixer) this.mixer.update(delta);
     if (this.motion === 'none' || this.motionPaused || !this.bones.length) return;
-    this.elapsed += delta * this.speed;
+    this.elapsed += Math.min(Math.max(delta, 0), 0.05) * this.speed;
     const t = this.elapsed;
-    const gait = this.motion === 'run' ? 8.2 : this.motion === 'sneak' ? 2.1 : this.motion === 'march' ? 3.8 : 3.0;
-    const walking = ['walk','run','sneak','march'].includes(this.motion);
-    const phase = t * gait;
-    const side = n => /left|_l\\b|\\.l\\b/.test(n) ? 1 : /right|_r\\b|\\.r\\b/.test(n) ? -1 : 0;
-    const wave = Math.sin(phase);
+    const motion = this.motion;
+    const cadence = motion === 'run' ? 7.2 : motion === 'sneak' ? 2.0 : motion === 'march' ? 3.3 : 2.35;
+    const walking = ['walk','run','sneak','march'].includes(motion);
+    const phase = t * cadence;
+    const sin = Math.sin;
+    const smooth = x => { const v=Math.max(0,Math.min(1,x)); return v*v*(3-2*v); };
+    const sideOf = bone => {
+      const raw = String(bone.name || '');
+      if (/(^|[^a-z])left([^a-z]|$)|left/i.test(raw) || /(^|[._-])L($|[._-])/i.test(raw)) return 1;
+      if (/(^|[^a-z])right([^a-z]|$)|right/i.test(raw) || /(^|[._-])R($|[._-])/i.test(raw)) return -1;
+      const x = bone.position?.x || 0;
+      return Math.abs(x) > 0.025 ? Math.sign(x) : 0;
+    };
     for (const bone of this.bones) {
-      const n = bone.name.toLowerCase().replace(/[^a-z0-9]/g, '');
+      const raw = String(bone.name || '');
+      const n = raw.toLowerCase().replace(/[^a-z0-9]/g, '');
       const base = this.originalPose.get(bone.uuid);
       if (!base) continue;
-      const s = side(n);
-      const leg = /(thigh|upleg|upperleg|femur|calf|shin|lowerleg|leg)/.test(n);
+      const side = sideOf(bone);
+      const s = side || 1;
+      const left = side > 0;
+      const leg = /(thigh|upleg|upperleg|femur|calf|shin|lowerleg|leg|foot|ankle|toe)/.test(n);
       const upperLeg = /(thigh|upleg|upperleg|femur)/.test(n);
       const lowerLeg = /(calf|shin|lowerleg)/.test(n);
       const foot = /(foot|ankle|toe)/.test(n);
       const arm = /(upperarm|arm|forearm|lowerarm|shoulder)/.test(n);
       const forearm = /(forearm|lowerarm)/.test(n);
+      const hand = /(hand|wrist|finger)/.test(n);
       const pelvis = /(hips|pelvis|root)/.test(n);
       const spine = /(spine|chest|torso)/.test(n);
       const head = /(neck|head)/.test(n);
+      const thighPhase = phase + (s < 0 ? Math.PI : 0);
+      const strideWave = sin(thighPhase);
       let x=0,y=0,z=0;
+
       if (walking) {
-        const stride = this.motion==='run' ? .62 : this.motion==='sneak' ? .22 : this.motion==='march' ? .5 : .38;
-        if (upperLeg) x = wave * stride * (s || 1);
-        else if (lowerLeg) x = Math.max(0, Math.sin(phase + (s>0?0:Math.PI))) * (this.motion==='run'?.85:.52);
-        else if (foot) x = -Math.max(0,Math.sin(phase+(s>0?0:Math.PI)))*.16;
+        const stride = motion==='run' ? .38 : motion==='sneak' ? .13 : motion==='march' ? .27 : .22;
+        const kneeLift = Math.max(0, sin(thighPhase + Math.PI * .15));
+        if (upperLeg) x = strideWave * stride;
+        else if (lowerLeg) x = kneeLift * (motion==='run' ? .48 : motion==='sneak' ? .18 : .30);
+        else if (foot) x = -kneeLift * .13 - strideWave * .035;
         if (arm) {
-          x = -wave * (forearm?.08:.19) * (s || -1);
-          z = Math.sin(phase + (s>0?Math.PI:0))*.035;
+          const opposite = -strideWave;
+          x = opposite * (forearm ? .045 : .13);
+          z = side * .018;
         }
-        if (pelvis) { y=Math.abs(wave)*.018; z=Math.sin(phase)*.025; }
-        if (spine) { x=-Math.abs(wave)*.025; z=-Math.sin(phase)*.018; }
-        if (head) z=-Math.sin(phase)*.012;
-      } else if (this.motion==='idle') {
-        if(spine)x=Math.sin(t*1.8)*.018;
-        if(pelvis)y=Math.sin(t*1.8)*.006;
-      } else if (this.motion==='turn' || this.motion==='look') {
-        if(spine)y=Math.sin(t*1.1)*.18;
-        if(head)y=Math.sin(t*1.1+.7)*.28;
-        if(pelvis&&this.motion==='turn')y=Math.sin(t*.55)*.08;
-      } else if (this.motion==='wave') {
-        if(/left|_l/.test(n)&&arm)x=Math.sin(t*4)*.65;
-        if(/left|_l/.test(n)&&forearm)z=Math.sin(t*6)*.45;
-        if(spine)z=-.04;
-      } else if (this.motion==='stretch') {
-        if(arm)x=-.8+Math.sin(t*1.2)*.08;
-        if(spine)x=-.12;
-      } else if (this.motion==='dance') {
-        if(leg&&upperLeg)x=wave*.32*(s||1);
-        if(arm){x=-wave*.35;z=Math.sin(t*2.6+(s>0?0:Math.PI))*.4;}
-        if(pelvis)z=Math.sin(t*2.6)*.12;
-        if(spine)x=Math.sin(t*2.1)*.06;
+        if (hand) x = -strideWave * .025;
+        if (pelvis) {
+          y = Math.abs(sin(phase * 2)) * (motion==='run' ? .008 : .003);
+          z = sin(phase) * .012;
+          x = sin(phase) * .012;
+        }
+        if (spine) { x = -Math.abs(sin(phase * 2)) * .012; z = -sin(phase) * .008; }
+        if (head) z = -sin(phase) * .006;
+      } else if (motion === 'idle') {
+        if (spine) x = sin(t*1.35)*.009;
+        if (pelvis) y = sin(t*1.35)*.0025;
+        if (head) z = sin(t*.7)*.004;
+      } else if (motion === 'turn' || motion === 'look') {
+        if (spine) y = sin(t*.75)*.10;
+        if (head) y = sin(t*.75+.55)*.16;
+        if (pelvis && motion==='turn') y = sin(t*.38)*.035;
+      } else if (motion === 'wave') {
+        if (/left|(^|[._-])l($|[._-])/i.test(raw) && arm) x = -.32 + sin(t*2.4)*.16;
+        if (/left|(^|[._-])l($|[._-])/i.test(raw) && forearm) z = sin(t*3.1)*.18;
+        if (spine) z = -.018;
+      } else if (motion === 'stretch') {
+        const reach = .5 + .5*sin(t*.55 - Math.PI/2);
+        if (arm) { x = -.28 - reach*.28; z = side*.10; }
+        if (forearm) x = -.12 - reach*.12;
+        if (spine) x = -.025 - reach*.045;
+        if (head) x = -.018;
+        if (pelvis) y = .003;
+      } else if (motion === 'dance') {
+        const beat = sin(t*2.0);
+        if (upperLeg) x = sin(thighPhase*.5)*.12;
+        if (lowerLeg) x = Math.max(0,sin(thighPhase*.5))*.10;
+        if (arm) { x = -beat*.14; z = sin(t*2.0+(s<0?Math.PI:0))*.16; }
+        if (pelvis) { z = beat*.035; y = Math.abs(beat)*.003; }
+        if (spine) { x = sin(t*2.0+.4)*.025; z = -beat*.025; }
+        if (head) y = sin(t*1.0)*.025;
+      } else if (motion === 'sit') {
+        if (upperLeg) x = -.95;
+        if (lowerLeg) x = 1.05;
+        if (foot) x = -.12;
+        if (spine) x = .07;
+        if (pelvis) y = -.015;
+        if (arm) x = -.10;
+      } else if (motion === 'jump') {
+        const jump = Math.max(0,sin(t*2.6));
+        if (upperLeg) x = -.20*jump;
+        if (lowerLeg) x = .35*jump;
+        if (foot) x = -.18*jump;
+        if (arm) x = -.45*jump;
+        if (spine) x = -.08*jump;
+        if (pelvis) y = .018*jump;
+      } else if (motion === 'laugh') {
+        if (spine) { x = .045 + Math.max(0,sin(t*3.0))*.035; z = sin(t*1.5)*.018; }
+        if (head) { x = .04 + Math.max(0,sin(t*3.0+.3))*.035; y = sin(t*1.5)*.025; }
+        if (arm) x = -.18;
+        if (forearm) x = -.25;
+        if (pelvis) y = Math.abs(sin(t*3.0))*.003;
+      } else if (motion === 'talk') {
+        if (spine) { x = sin(t*2.1)*.018; y = sin(t*1.05)*.025; }
+        if (head) { x = sin(t*2.1+.4)*.025; y = sin(t*1.05+.5)*.045; }
+        if (arm) { x = -.08 + sin(t*1.7+(s<0?Math.PI:0))*.07; z = side*.045; }
+        if (forearm) x = -.10 + sin(t*1.7+(s<0?Math.PI:0))*.06;
+      } else if (motion === 'dress' || motion === 'undress') {
+        const gesture = sin(t*1.1);
+        if (arm) { x = motion==='dress' ? -.45+gesture*.12 : -.25+gesture*.12; z = side*.22; }
+        if (forearm) x = motion==='dress' ? -.45+gesture*.10 : -.32+gesture*.10;
+        if (hand) x = -.10;
+        if (spine) x = motion==='dress' ? .035 : -.015;
+        if (head) y = sin(t*.55)*.035;
       }
-      const deltaRotation=new this.THREE.Quaternion().setFromEuler(new this.THREE.Euler(x,y,z,'XYZ'));
+
+      const deltaRotation = new this.THREE.Quaternion().setFromEuler(new this.THREE.Euler(x,y,z,'XYZ'));
       bone.quaternion.copy(base.quaternion).multiply(deltaRotation);
     }
-  }
-}
+  }}
 
 const THREE_RAD_TO_DEG = value => value * 180 / Math.PI;
 const THREE_DEG_TO_RAD = value => value * Math.PI / 180;
