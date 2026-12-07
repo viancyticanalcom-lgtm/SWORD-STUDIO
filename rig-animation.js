@@ -395,10 +395,10 @@ export class RigAnimationController {
     intro.textContent='Son servicios externos, no están conectados automáticamente a Sword Studio. Exporta tu personaje como GLB, trabaja allí y vuelve a importar el resultado. Revisa siempre el límite gratuito y conserva una copia del modelo original.';
     section.append(intro);
     const tools=[
-      {name:'3D Valley · Auto-Rig',url:'https://3dvalley.com/tools/fix/auto-rig',detail:'Rigging en la nube con cupo gratuito diario; admite GLB, glTF, OBJ, STL y PLY. No exige cuenta según su página. El archivo se procesa en sus servidores.'},
-      {name:'AnnoMotion · Rig Lab',url:'https://annomotion.studio/ai/rig',detail:'Rigging local en el navegador, sin créditos. Necesita humanoide en T o A; genera idle, caminar, correr y saludo. No crea huesos individuales para los dedos.'},
-      {name:'Mesh2Motion',url:'https://mesh2motion.org/',detail:'Proyecto gratuito y de código abierto, con biblioteca amplia de movimientos y colocación manual de articulaciones. No es un auto-rigger de IA.'},
-      {name:'3D Valley · Biblioteca de animaciones',url:'https://3dvalley.com/tools/fix/animate',detail:'Añade 79 animaciones CC0 en el navegador a un personaje que ya tenga esqueleto; biblioteca gratuita sin límite declarado. La generación de movimientos por texto es de pago.'}
+      {name:'3D Valley · Auto-Rig',url:'https://3dvalley.com/tools/fix/auto-rig',detail:'Rigging en la nube con cupo gratuito diario y sin cuenta; admite GLB, glTF, OBJ, STL y PLY. El archivo se procesa en sus servidores y el sitio indica que no lo conserva. Cuando se agota el cupo toca esperar al reinicio.'},
+      {name:'AnnoMotion · Rig Lab',url:'https://annomotion.studio/ai/rig',detail:'Rigging local en el navegador, sin créditos. Necesita humanoide GLB en T o A; permite recolocar articulaciones y genera idle, caminar, correr y saludo. No crea huesos individuales para los dedos. La página indica uso gratuito personal/evaluación; confirma licencia antes de usar el export en un producto comercial.'},
+      {name:'Mesh2Motion',url:'https://mesh2motion.org/',detail:'Proyecto gratuito y de código abierto (MIT para el código, CC0 para arte y animaciones), importa GLB, glTF, DAE y FBX. Incluye rigs humanos y animales, colocación manual del esqueleto y exportación GLB. No usa IA generativa.'},
+      {name:'3D Valley · Biblioteca de animaciones',url:'https://3dvalley.com/tools/fix/animate',detail:'Añade 79 animaciones gratuitas en el navegador a un personaje que ya tenga esqueleto. No requiere créditos para la biblioteca de movimientos; la generación de movimientos por texto puede tener coste.'}
     ];
     for(const item of tools){
       const card=document.createElement('article');card.className='rig-tool-card';
