@@ -1,4 +1,4 @@
-name: Build CC0 facial-hair and modular wardrobe assets (nested material fix)
+name: Build CC0/CC-BY facial-hair and modular wardrobe assets (nested material fix)
 
 on:
   push:
@@ -59,7 +59,7 @@ jobs:
           fetch_asset makehuman_system_assets/makehuman_system_assets_cc0.zip /tmp/makehuman_system_assets_cc0.zip
           mkdir -p /tmp/mh_assets /tmp/assetpacks
           unzip -q /tmp/makehuman_system_assets_cc0.zip -d /tmp/mh_assets
-          for pack in bodyparts04 bodyparts05 underwear01 shirts01 pants01 shoes01 hats01 glasses01 gloves01 skirts01 dress01 hair01; do
+          for pack in bodyparts04 bodyparts05 underwear01 underwear02 shirts01 pants01 shoes01 hats01 glasses01 gloves01 skirts01 dress01 hair01; do
             fetch_asset "${pack}/${pack}_cc0.zip" "/tmp/${pack}.zip"
             mkdir -p "/tmp/assetpacks/${pack}"
             unzip -q "/tmp/${pack}.zip" -d "/tmp/assetpacks/${pack}"
@@ -79,7 +79,7 @@ jobs:
         working-directory: /tmp/humanforge
         run: |
           EXTRA_ARGS=()
-          for pack in bodyparts04 bodyparts05 underwear01 shirts01 pants01 shoes01 hats01 glasses01 gloves01 skirts01 dress01 hair01; do
+          for pack in bodyparts04 bodyparts05 underwear01 underwear02 shirts01 pants01 shoes01 hats01 glasses01 gloves01 skirts01 dress01 hair01; do
             ASSET_DIR="$(find "/tmp/assetpacks/${pack}" -type d -name clothes -print -quit)"
             if [ -z "$ASSET_DIR" ]; then
               ASSET_DIR="$(find "/tmp/assetpacks/${pack}" -type d -name hair -print -quit)"
@@ -119,7 +119,7 @@ jobs:
           node tools/extract-hair-overlay.mjs /tmp/humanforge/assets/human assets/hair
           node tools/extract-wardrobe-overlay.mjs /tmp/humanforge/assets/human assets/wardrobe
 
-      - name: Commit the compact CC0 overlay
+      - name: Commit the compact CC0/CC-BY overlay
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
