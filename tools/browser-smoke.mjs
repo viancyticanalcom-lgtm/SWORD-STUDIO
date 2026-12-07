@@ -77,6 +77,10 @@ try {
   }
   await genderSelect.selectOption('male');
   await page.waitForFunction(() => (document.querySelector('#toast')?.textContent || '').includes('Tipo de cuerpo actualizado'), null, { timeout: 30000 });
+  await sectionSelect.selectOption('makeup');
+  if (!(await page.locator('#humanEditorControls input[type="color"]').count() >= 5)) throw new Error('Makeup editor is missing the five product color controls.');
+  if (!(await page.locator('#humanEditorControls input[type="range"]').count() >= 1)) throw new Error('Makeup editor is missing its intensity control.');
+  if (!(await page.locator('#humanEditorControls').innerText()).includes('Delineador')) throw new Error('Makeup editor did not render its product groups.');
   await sectionSelect.selectOption('anatomy');
   for (const key of ['position-x','position-y','position-z','rotation-x','rotation-y','rotation-z']) {
     if (!(await page.locator('[data-anatomy-control="'+key+'"]').count())) throw new Error('Missing anatomy transform control: '+key);
