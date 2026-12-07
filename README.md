@@ -16,6 +16,8 @@ SWORD STUDIO is a browser-based modular 3D character creation and animation work
 - Hair colour pass: hair colour textures are neutralized to grayscale before the selected tint is applied, preventing the source texture hue from leaving mismatched coloured sections.
 - New-character initialization: the HumanForge casual outfit and shoes are no longer silently restored when the clothing list is empty. The model starts with only explicitly selected layers; removable female underwear is added when its proxy assets are available.
 - Nail polish controls: a separate saved polish colour is applied to selected nail meshes.
+- Anatomical editor controls: saved local XYZ position offsets and XYZ rotation in degrees, in addition to the existing size controls. The transform is applied relative to the rigged pelvis anchor.
+- **SmartFit first prototype:** a lightweight local geometry pass for equipped wardrobe meshes. It identifies garment meshes by catalog ID, compares their vertices against the body surface and conservatively pushes small penetrations outward while preserving UVs, materials and skin-weight attributes. It reports missing mesh associations rather than guessing.
 - Runtime morph-target editor for imported models that already contain morph targets.
 - Browser-local project save and portable .sword.json manifests. Model geometry remains a separate file and must be re-imported after opening a manifest.
 - Mobile-oriented render defaults and selective asset loading for limited data and memory.
@@ -23,7 +25,7 @@ SWORD STUDIO is a browser-based modular 3D character creation and animation work
 
 ## Verification status
 
-The existing 81 wardrobe assets and five facial-hair assets are committed, with static checks for licenses, unique IDs and referenced files. The build workflow is now preparing seven CC0 nail meshes and two CC0 female underwear pieces from MakeHuman Community; these nine additions will only be counted as integrated after their generated proxies, hosted files and browser tests pass. JavaScript syntax and UI selector checks are handled by the validation workflow.
+The existing 81 wardrobe assets and five facial-hair assets are committed, with static checks for licenses, unique IDs and referenced files. The build workflow is now preparing seven CC0 nail meshes and two CC0 female underwear pieces from MakeHuman Community; these nine additions will only be counted as integrated after their generated proxies, hosted files and browser tests pass. JavaScript syntax and UI selector checks are handled by the validation workflow. Anatomy XYZ controls are covered by the browser smoke test. SmartFit is an initial collision-correction prototype, not yet a full cloth simulator: large openings, missing garment panels, pattern reconstruction and body-shape-driven remeshing remain future stages and require visual validation on each asset.
 
 Chromium browser smoke test passed on GitHub Actions: HumanForge loaded 10 mesh objects with no failed requests; the female editor exposed 16 compatible built-in hairstyles and eight compatible tops; male/female switching and clothing filters passed; a top could be applied and cleared; the 390px mobile layout had no horizontal overflow and its inspector drawer opened. This verifies runtime loading and core selection behavior, not the visual quality of every garment or fit across all body morphs. Visual review of clipping, textures and fit is still required.
 
