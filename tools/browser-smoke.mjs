@@ -90,6 +90,14 @@ try {
   await page.screenshot({ path: 'artifacts/sword-studio-anatomy-male.png', fullPage: true });
   await genderSelect.selectOption('female');
   await page.waitForFunction(() => (document.querySelector('#toast')?.textContent || '').includes('Tipo de cuerpo actualizado'), null, { timeout: 30000 });
+  await sectionSelect.selectOption('anatomy');
+  const curveControl=page.locator('[data-anatomy-control="curve"]');
+  if(!(await curveControl.count()))throw new Error('Female anatomy curvature slider is missing.');
+  await curveControl.evaluate(el=>{el.value='0.012';el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));});
+  await page.waitForFunction(() => {
+    const config=JSON.parse(localStorage.getItem('sword-studio.project.v1')||'{}').character?.humanConfig;
+    return Math.abs((config?.anatomy?.curve||0)-.012)<.0001;
+  }, null, {timeout:10000});
 
   await sectionSelect.selectOption('hair');
   const hairChoices = page.locator('#humanEditorControls .human-choice');
