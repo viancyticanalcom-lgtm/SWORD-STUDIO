@@ -11,7 +11,7 @@ function ellipsoid(material,position,scale,rotationZ=0){
 
 // Reuse the body's own skin atlas around the pelvis instead of painting a guessed
 // flat skin colour onto separate anatomy pieces.
-function pelvisSurface(body){
+function pelvisSurface(body,hips){
   const position=body.geometry.getAttribute('position');
   const uv=body.geometry.getAttribute('uv');
   if(!position||!uv)return null;
@@ -19,9 +19,15 @@ function pelvisSurface(body){
   const box=body.geometry.boundingBox;
   if(!box)return null;
   const dims=box.getSize(new THREE.Vector3());
-  const y=box.min.y+dims.y*.385;
-  const band=Math.max(.025,dims.y*.035);
-  const side=Math.max(.045,dims.x*.22);
+  // HumanForge's Hips bone is built from the actual MakeHuman pelvis landmarks.
+  // Convert its world position back into body-local space, then move slightly
+  // inferiorly to the pubic region. A fraction of total body height put the old
+  // anatomy near the knee on this rig.
+  const pelvisWorld=hips.getWorldPosition(new THREE.Vector3());
+  const pelvisLocal=body.worldToLocal(pelvisWorld);
+  const y=pelvisLocal.y-dims.y*.07;
+  const band=Math.max(.018,dims.y*.018);
+  const side=Math.max(.045,dims.x*.16);
   let front=-Infinity;
   for(let i=0;i<position.count;i++){
     const x=position.getX(i),py=position.getY(i),z=position.getZ(i);
@@ -77,7 +83,10 @@ export class GenitalAnatomyManager{
     const body=this.avatar.body;
     if(!body||!body.geometry)return;
     body.updateMatrixWorld(true);
-    const surface=pelvisSurface(body);
+    const hips=this.avatar.bones?.find(b=>/hips/i.test(b.name))||this.avatar.bones?.find(b=>/pelvis/i.test(b.name));
+    if(!hips)return;
+    hips.updateMatrixWorld(true);
+    const surface=pelvisSurface(body,hips);
     if(!surface)return;
     const scale=Math.max(.65,Math.min(1.5,Number(config.size||1)));
     const width=Math.max(.65,Math.min(1.5,Number(config.width||1)));
@@ -122,16 +131,10 @@ export class GenitalAnatomyManager{
       add(ellipsoid(material,[0,y+.031*scale,z+.026],[.008*width,.009*scale,.008*volume]));
     }
     group.userData.swordStudioSkinMaterial=material.uuid;
-    const hips=this.avatar.bones?.find(b=>/hips/i.test(b.name))||this.avatar.bones?.find(b=>/pelvis/i.test(b.name));
-    if(hips){
-      hips.updateMatrixWorld(true);
-      const relative=new THREE.Matrix4().copy(hips.matrixWorld).invert().multiply(body.matrixWorld);
-      relative.decompose(group.position,group.quaternion,group.scale);
-      hips.add(group);
-    }else{
-      this.avatar.group.add(group);
-      group.position.set(0,0,0);
-    }
+    hips.updateMatrixWorld(true);
+    const relative=new THREE.Matrix4().copy(hips.matrixWorld).invert().multiply(body.matrixWorld);
+    relative.decompose(group.position,group.quaternion,group.scale);
+    hips.add(group);
     this.root=group;
   }
 }
