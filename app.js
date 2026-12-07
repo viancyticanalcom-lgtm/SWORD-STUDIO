@@ -239,7 +239,7 @@ function renderHumanEditor(){
     const category=humanSection.slice(9);
     const items=wardrobe.filter(item=>item.category===category);
     const categoryLabel=items[0]?.categoryLabel||sectionNames[category]||category;
-    const intro=document.createElement('p');intro.className='human-section-note';intro.textContent=categoryLabel+' · recursos CC0';humanEditorHost.append(intro);
+    const intro=document.createElement('p');intro.className='human-section-note';intro.textContent=categoryLabel+' · modelos 3D con licencia y autor en el catálogo';humanEditorHost.append(intro);
     const grid=document.createElement('div');grid.className='human-choice-grid';
     const current=humanSession.getConfig();
     const choices=[{id:null,label:'Sin '+categoryLabel.toLowerCase()},...items];
@@ -251,7 +251,7 @@ function renderHumanEditor(){
       const caption=document.createElement('span');caption.textContent=choice.label;button.append(caption);
       button.addEventListener('click',()=>{
         const currentConfig=humanSession.getConfig();
-        const conflicts={tops:['dresses'],pants:['skirts','dresses'],skirts:['pants','dresses'],dresses:['tops','pants','skirts']};
+        const conflicts={tops:['dresses','outfit'],pants:['skirts','dresses','outfit'],skirts:['pants','dresses','outfit'],dresses:['tops','pants','skirts','outfit'],underwearTop:[],underwearBottom:[]};
         const removeCategories=new Set([category,...(choice.id?(conflicts[category]||[]):[])]);
         let clothes=currentConfig.clothes.filter(id=>!wardrobe.some(item=>item.id===id&&removeCategories.has(item.category)));
         if(choice.id&&['tops','pants','skirts','dresses'].includes(category))clothes=clothes.filter(id=>!/^(female|male)_(casualsuit|elegantsuit|sportsuit)/.test(id));
