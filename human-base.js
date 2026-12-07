@@ -18,6 +18,10 @@ const FACEHAIR_LABELS = {
   rehmanpolanski_beard_viking: 'Barba vikinga trenzada',
   rehmanpolanski_moustache_viking: 'Bigote vikingo',
   wdg_scruffy_beard: 'Barba corta',
+  culturalibre_dal_moustache: 'Bigote Dalí',
+  elvs_scruffy_beard1: 'Barba desaliñada',
+  grinsegold_full_beard: 'Barba completa densa',
+  grinsegold_moustache: 'Bigote clásico',
 };
 
 export async function loadHumanBase({ gender = 'female', config: savedConfig = null } = {}) {
