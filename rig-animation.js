@@ -2,7 +2,7 @@ function canonicalRigBoneName(value) {
   let name=String(value||'').split(/[|/]/).pop().replace(/^.*:/,'').toLowerCase();
   name=name.replace(/mixamorig|armature|skeleton|rig/g,'').replace(/[^a-z0-9]/g,'');
   const side=/(left|_l|l$)/.test(name)?'l':/(right|_r|r$)/.test(name)?'r':'';
-  const digits=(name.match(/\\d+/g)||[]).join('');
+  const digits=(name.match(/\d+/g)||[]).join('');
   let part='';
   if(/hips|pelvis|root/.test(name))part='pelvis';
   else if(/spine/.test(name))part='spine';
@@ -728,7 +728,7 @@ export class RigAnimationController {
       const property=String(sourceTrack.name||'').split('.').pop();
       if(property!=='quaternion')continue;
       rotationTracks++;
-      const bracket=sourceTrack.name.match(/bones\\[([^\\]]+)\\]/);
+      const bracket=sourceTrack.name.match(/bones\[([^\]]+)\]/);
       const raw=bracket?.[1]||sourceTrack.name.slice(0,sourceTrack.name.lastIndexOf('.')).split(/[|/]/).pop();
       const bone=targetByName.get(canonicalRigBoneName(raw));
       if(!bone)continue;
