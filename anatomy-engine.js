@@ -102,7 +102,18 @@ export class GenitalAnatomyManager{
     pivot.name='SWORD-GENITAL-ROTATION-PIVOT';
     pivot.position.set(surface.x,surface.y,surface.z);
     group.add(pivot);
+    const femaleCurve=config.gender==='female'?THREE.MathUtils.clamp(Number(config.curve)||0,-.03,.03):0;
     const add=mesh=>{
+      if(femaleCurve){
+        const vertices=mesh.geometry.getAttribute('position');
+        const centerY=mesh.position.y-surface.y;
+        for(let i=0;i<vertices.count;i++){
+          const along=THREE.MathUtils.clamp((vertices.getY(i)+centerY)/.043,-1.4,1.4);
+          vertices.setZ(i,vertices.getZ(i)+femaleCurve*along*along);
+        }
+        vertices.needsUpdate=true;
+        mesh.geometry.computeVertexNormals();
+      }
       applyPelvisSkinUV(mesh,surface);
       mesh.position.sub(new THREE.Vector3(surface.x,surface.y,surface.z));
       mesh.castShadow=true;
