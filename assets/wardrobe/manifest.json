@@ -672,6 +672,2860 @@
       "assetFit": "female"
     },
     {
+      "id": "elvs_bow_bottom_panty",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-elvs_bow_bottom_panty.glb.gz",
+      "triangles": 3863,
+      "transparent": true,
+      "tintable": false,
+      "zDepth": 47,
+      "scale": [
+        [
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-elvs_bow_bottom_panty.webp",
+      "textureSize": 1024,
+      "doubleSided": true,
+      "preview": "wardrobe/previews/clothes-elvs_bow_bottom_panty.webp",
+      "category": "underwearBottom",
+      "label": "Elvs Bow Bottom Panty",
+      "assetLicense": "CC-BY-4.0",
+      "assetAuthor": "Elvaerwyn",
+      "assetPack": "underwear02",
+      "assetFit": "unisex"
+    },
+    {
+      "id": "elvs_bow_front_bra",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-elvs_bow_front_bra.glb.gz",
+      "triangles": 9116,
+      "transparent": false,
+      "tintable": false,
+      "zDepth": 47,
+      "scale": [
+        [
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-elvs_bow_front_bra.webp",
+      "textureSize": 1024,
+      "doubleSided": true,
+      "preview": "wardrobe/previews/clothes-elvs_bow_front_bra.webp",
+      "category": "underwearTop",
+      "label": "Elvs Bow Front Bra",
+      "assetLicense": "CC-BY-4.0",
+      "assetAuthor": "Elvaerwyn",
+      "assetPack": "underwear02",
+      "assetFit": "unisex"
+    },
+    {
+      "id": "elvs_crude_bootyshorts",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-elvs_crude_bootyshorts.glb.gz",
+      "triangles": 460,
+      "transparent": true,
+      "tintable": false,
+      "zDepth": 47,
+      "scale": [
+        [
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-elvs_crude_bootyshorts.webp",
+      "normalTexture": "wardrobe/textures/clothes-elvs_crude_bootyshorts_n.webp",
+      "textureSize": 1024,
+      "doubleSided": true,
+      "preview": "wardrobe/previews/clothes-elvs_crude_bootyshorts.webp",
+      "category": "underwearBottom",
+      "label": "Elvs Crude Bootyshorts",
+      "assetLicense": "CC-BY-4.0",
+      "assetAuthor": "Elvaerwyn",
+      "assetPack": "underwear02",
+      "assetFit": "unisex"
+    },
+    {
+      "id": "elvs_lace_panty",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-elvs_lace_panty.glb.gz",
+      "triangles": 6496,
+      "transparent": true,
+      "tintable": false,
+      "zDepth": 39,
+      "scale": [
+        [
+          5399,
+          11998,
+          0.137
+        ],
+        [
+          791,
+          881,
+          0.21892999999999999
+        ],
+        [
+          962,
+          5320,
+          0.17938
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-elvs_lace_panty.webp",
+      "normalTexture": "wardrobe/textures/clothes-elvs_lace_panty_n.webp",
+      "textureSize": 1024,
+      "doubleSided": true,
+      "preview": "wardrobe/previews/clothes-elvs_lace_panty.webp",
+      "category": "underwearBottom",
+      "label": "Elvs Lace Panty",
+      "assetLicense": "CC-BY-4.0",
+      "assetAuthor": "Elvaerwyn",
+      "assetPack": "underwear02",
+      "assetFit": "unisex"
+    },
+    {
+      "id": "jaldmic_stockings",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-jaldmic_stockings.glb.gz",
+      "triangles": 2680,
+      "transparent": false,
+      "tintable": false,
+      "zDepth": 50,
+      "scale": [
+        [
+          5399,
+          11998,
+          0.13983
+        ],
+        [
+          791,
+          881,
+          0.2315
+        ],
+        [
+          962,
+          5320,
+          0.19038
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-jaldmic_stockings.webp",
+      "textureSize": 1024,
+      "doubleSided": false,
+      "preview": "wardrobe/previews/clothes-jaldmic_stockings.webp",
+      "category": "stockings",
+      "label": "Jaldmic Stockings",
+      "assetLicense": "CC-BY-4.0",
+      "assetAuthor": "JALdMIC",
+      "assetPack": "underwear02",
+      "assetFit": "unisex"
+    },
+    {
+      "id": "mindfront_bikini_01",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-mindfront_bikini_01.glb.gz",
+      "triangles": 3404,
+      "transparent": false,
+      "tintable": false,
+      "zDepth": 39,
+      "deleteVerts": [
+        [
+          1762,
+          1857
+        ],
+        [
+          1863,
+          1889
+        ],
+        [
+          1892,
+          1893
+        ],
+        [
+          1896,
+          1897
+        ],
+        [
+          3923,
+          3925
+        ],
+        [
+          3935,
+          3935
+        ],
+        [
+          3937,
+          3940
+        ],
+        [
+          3947,
+          3954
+        ],
+        [
+          3961,
+          3964
+        ],
+        [
+          4064,
+          4066
+        ],
+        [
+          4189,
+          4195
+        ],
+        [
+          4198,
+          4242
+        ],
+        [
+          4245,
+          4251
+        ],
+        [
+          4255,
+          4259
+        ],
+        [
+          4264,
+          4267
+        ],
+        [
+          4269,
+          4288
+        ],
+        [
+          4290,
+          4290
+        ],
+        [
+          4317,
+          4335
+        ],
+        [
+          4337,
+          4341
+        ],
+        [
+          4343,
+          4344
+        ],
+        [
+          4347,
+          4347
+        ],
+        [
+          4349,
+          4349
+        ],
+        [
+          4357,
+          4362
+        ],
+        [
+          4364,
+          4367
+        ],
+        [
+          4369,
+          4381
+        ],
+        [
+          4384,
+          4394
+        ],
+        [
+          4400,
+          4400
+        ],
+        [
+          4427,
+          4427
+        ],
+        [
+          6335,
+          6335
+        ],
+        [
+          6390,
+          6390
+        ],
+        [
+          6431,
+          6431
+        ],
+        [
+          8434,
+          8529
+        ],
+        [
+          8535,
+          8561
+        ],
+        [
+          8564,
+          8565
+        ],
+        [
+          10588,
+          10590
+        ],
+        [
+          10599,
+          10599
+        ],
+        [
+          10601,
+          10604
+        ],
+        [
+          10610,
+          10617
+        ],
+        [
+          10623,
+          10626
+        ],
+        [
+          10719,
+          10721
+        ],
+        [
+          10828,
+          10833
+        ],
+        [
+          10836,
+          10875
+        ],
+        [
+          10878,
+          10883
+        ],
+        [
+          10887,
+          10890
+        ],
+        [
+          10895,
+          10897
+        ],
+        [
+          10899,
+          10918
+        ],
+        [
+          10920,
+          10920
+        ],
+        [
+          10947,
+          10961
+        ],
+        [
+          10963,
+          10966
+        ],
+        [
+          10968,
+          10969
+        ],
+        [
+          10973,
+          10973
+        ],
+        [
+          10981,
+          10986
+        ],
+        [
+          10988,
+          10990
+        ],
+        [
+          10992,
+          11000
+        ],
+        [
+          11003,
+          11012
+        ],
+        [
+          11018,
+          11018
+        ],
+        [
+          11045,
+          11045
+        ],
+        [
+          12932,
+          12932
+        ],
+        [
+          12987,
+          12987
+        ]
+      ],
+      "scale": [
+        [
+          13868,
+          14308,
+          0.95666
+        ],
+        [
+          881,
+          13137,
+          1.6005099999999999
+        ],
+        [
+          10854,
+          10981,
+          0.22246000000000002
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-mindfront_bikini_01.webp",
+      "normalTexture": "wardrobe/textures/clothes-mindfront_bikini_01_n.webp",
+      "textureSize": 1024,
+      "doubleSided": false,
+      "preview": "wardrobe/previews/clothes-mindfront_bikini_01.webp",
+      "category": "underwearTop",
+      "label": "Mindfront Bikini 01",
+      "assetLicense": "CC-BY-4.0",
+      "assetAuthor": "Mindfront",
+      "assetPack": "underwear02",
+      "assetFit": "unisex"
+    },
+    {
+      "id": "punkduck_babydoll",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-punkduck_babydoll.glb.gz",
+      "triangles": 2128,
+      "transparent": true,
+      "tintable": false,
+      "zDepth": 50,
+      "scale": [
+        [
+          5399,
+          11998,
+          0.1398
+        ],
+        [
+          791,
+          881,
+          0.22028
+        ],
+        [
+          962,
+          5320,
+          0.18441000000000002
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-punkduck_babydoll.webp",
+      "textureSize": 1024,
+      "doubleSided": true,
+      "preview": "wardrobe/previews/clothes-punkduck_babydoll.webp",
+      "category": "dresses",
+      "label": "Babydoll",
+      "assetLicense": "CC-BY-4.0",
+      "assetAuthor": "punkduck",
+      "assetPack": "underwear02",
+      "assetFit": "unisex"
+    },
+    {
+      "id": "punkduck_bandeau_bikini_bra",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-punkduck_bandeau_bikini_bra.glb.gz",
+      "triangles": 1906,
+      "transparent": false,
+      "tintable": false,
+      "zDepth": 50,
+      "deleteVerts": [
+        [
+          1762,
+          1825
+        ],
+        [
+          1831,
+          1838
+        ],
+        [
+          1847,
+          1854
+        ],
+        [
+          1864,
+          1870
+        ],
+        [
+          1874,
+          1889
+        ],
+        [
+          3937,
+          3937
+        ],
+        [
+          3939,
+          3939
+        ],
+        [
+          3951,
+          3953
+        ],
+        [
+          3962,
+          3963
+        ],
+        [
+          3965,
+          3967
+        ],
+        [
+          3976,
+          3977
+        ],
+        [
+          4065,
+          4066
+        ],
+        [
+          4068,
+          4068
+        ],
+        [
+          8434,
+          8497
+        ],
+        [
+          8503,
+          8510
+        ],
+        [
+          8519,
+          8526
+        ],
+        [
+          8536,
+          8542
+        ],
+        [
+          8546,
+          8561
+        ],
+        [
+          10601,
+          10601
+        ],
+        [
+          10603,
+          10603
+        ],
+        [
+          10614,
+          10616
+        ],
+        [
+          10624,
+          10625
+        ],
+        [
+          10627,
+          10629
+        ],
+        [
+          10637,
+          10638
+        ],
+        [
+          10720,
+          10721
+        ],
+        [
+          10723,
+          10723
+        ]
+      ],
+      "scale": [
+        [
+          5399,
+          11998,
+          0.1398
+        ],
+        [
+          791,
+          881,
+          0.22028
+        ],
+        [
+          962,
+          5320,
+          0.18441000000000002
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-punkduck_bandeau_bikini_bra.webp",
+      "normalTexture": "wardrobe/textures/clothes-punkduck_bandeau_bikini_bra_n.webp",
+      "textureSize": 1024,
+      "doubleSided": true,
+      "preview": "wardrobe/previews/clothes-punkduck_bandeau_bikini_bra.webp",
+      "category": "underwearTop",
+      "label": "Punkduck Bandeau Bikini Bra",
+      "assetLicense": "CC-BY-4.0",
+      "assetAuthor": "punkduck",
+      "assetPack": "underwear02",
+      "assetFit": "unisex"
+    },
+    {
+      "id": "punkduck_bandeau_bikini_slip",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-punkduck_bandeau_bikini_slip.glb.gz",
+      "triangles": 1144,
+      "transparent": false,
+      "tintable": false,
+      "zDepth": 50,
+      "deleteVerts": [
+        [
+          4199,
+          4201
+        ],
+        [
+          4208,
+          4212
+        ],
+        [
+          4217,
+          4220
+        ],
+        [
+          4224,
+          4224
+        ],
+        [
+          4227,
+          4232
+        ],
+        [
+          4237,
+          4241
+        ],
+        [
+          4247,
+          4250
+        ],
+        [
+          4256,
+          4259
+        ],
+        [
+          4265,
+          4267
+        ],
+        [
+          4329,
+          4329
+        ],
+        [
+          4331,
+          4331
+        ],
+        [
+          4335,
+          4335
+        ],
+        [
+          4337,
+          4337
+        ],
+        [
+          4341,
+          4341
+        ],
+        [
+          4343,
+          4343
+        ],
+        [
+          4347,
+          4347
+        ],
+        [
+          4349,
+          4349
+        ],
+        [
+          4359,
+          4362
+        ],
+        [
+          4370,
+          4379
+        ],
+        [
+          6335,
+          6335
+        ],
+        [
+          6390,
+          6390
+        ],
+        [
+          6431,
+          6431
+        ],
+        [
+          10837,
+          10839
+        ],
+        [
+          10845,
+          10849
+        ],
+        [
+          10853,
+          10856
+        ],
+        [
+          10859,
+          10859
+        ],
+        [
+          10862,
+          10866
+        ],
+        [
+          10871,
+          10874
+        ],
+        [
+          10880,
+          10882
+        ],
+        [
+          10888,
+          10890
+        ],
+        [
+          10896,
+          10897
+        ],
+        [
+          10958,
+          10958
+        ],
+        [
+          10963,
+          10963
+        ],
+        [
+          10968,
+          10968
+        ],
+        [
+          10973,
+          10973
+        ],
+        [
+          10983,
+          10986
+        ],
+        [
+          10993,
+          10998
+        ],
+        [
+          12932,
+          12932
+        ],
+        [
+          12987,
+          12987
+        ]
+      ],
+      "scale": [
+        [
+          5399,
+          11998,
+          0.1398
+        ],
+        [
+          791,
+          881,
+          0.22028
+        ],
+        [
+          962,
+          5320,
+          0.18441000000000002
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-punkduck_bandeau_bikini_slip.webp",
+      "normalTexture": "wardrobe/textures/clothes-punkduck_bandeau_bikini_slip_n.webp",
+      "textureSize": 1024,
+      "doubleSided": true,
+      "preview": "wardrobe/previews/clothes-punkduck_bandeau_bikini_slip.webp",
+      "category": "underwearBottom",
+      "label": "Punkduck Bandeau Bikini Slip",
+      "assetLicense": "CC-BY-4.0",
+      "assetAuthor": "punkduck",
+      "assetPack": "underwear02",
+      "assetFit": "unisex"
+    },
+    {
+      "id": "punkduck_bandeau_bra",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-punkduck_bandeau_bra.glb.gz",
+      "triangles": 1410,
+      "transparent": true,
+      "tintable": false,
+      "zDepth": 50,
+      "scale": [
+        [
+          5399,
+          11998,
+          0.1398
+        ],
+        [
+          791,
+          881,
+          0.22028
+        ],
+        [
+          962,
+          5320,
+          0.18441000000000002
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-punkduck_bandeau_bra.webp",
+      "textureSize": 1024,
+      "doubleSided": true,
+      "preview": "wardrobe/previews/clothes-punkduck_bandeau_bra.webp",
+      "category": "underwearTop",
+      "label": "Punkduck Bandeau Bra",
+      "assetLicense": "CC-BY-4.0",
+      "assetAuthor": "punkduck",
+      "assetPack": "underwear02",
+      "assetFit": "unisex"
+    },
+    {
+      "id": "punkduck_bikini02_bra",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-punkduck_bikini02_bra.glb.gz",
+      "triangles": 4024,
+      "transparent": false,
+      "tintable": false,
+      "zDepth": 50,
+      "deleteVerts": [
+        [
+          1762,
+          1825
+        ],
+        [
+          1832,
+          1836
+        ],
+        [
+          1848,
+          1851
+        ],
+        [
+          1865,
+          1867
+        ],
+        [
+          1874,
+          1889
+        ],
+        [
+          8434,
+          8497
+        ],
+        [
+          8504,
+          8508
+        ],
+        [
+          8520,
+          8523
+        ],
+        [
+          8537,
+          8539
+        ],
+        [
+          8546,
+          8561
+        ]
+      ],
+      "scale": [
+        [
+          5399,
+          11998,
+          0.1398
+        ],
+        [
+          791,
+          881,
+          0.22028
+        ],
+        [
+          962,
+          5320,
+          0.18441000000000002
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-punkduck_bikini02_bra.webp",
+      "normalTexture": "wardrobe/textures/clothes-punkduck_bikini02_bra_n.webp",
+      "textureSize": 1024,
+      "doubleSided": true,
+      "preview": "wardrobe/previews/clothes-punkduck_bikini02_bra.webp",
+      "category": "underwearTop",
+      "label": "Punkduck Bikini02 Bra",
+      "assetLicense": "CC-BY-4.0",
+      "assetAuthor": "punkduck",
+      "assetPack": "underwear02",
+      "assetFit": "unisex"
+    },
+    {
+      "id": "punkduck_bikini02_slip",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-punkduck_bikini02_slip.glb.gz",
+      "triangles": 2108,
+      "transparent": false,
+      "tintable": false,
+      "zDepth": 50,
+      "deleteVerts": [
+        [
+          4228,
+          4230
+        ],
+        [
+          4237,
+          4241
+        ],
+        [
+          4246,
+          4250
+        ],
+        [
+          4256,
+          4259
+        ],
+        [
+          4265,
+          4267
+        ],
+        [
+          4329,
+          4329
+        ],
+        [
+          4331,
+          4331
+        ],
+        [
+          4335,
+          4335
+        ],
+        [
+          4337,
+          4337
+        ],
+        [
+          4341,
+          4341
+        ],
+        [
+          4343,
+          4343
+        ],
+        [
+          4347,
+          4347
+        ],
+        [
+          4349,
+          4349
+        ],
+        [
+          4359,
+          4362
+        ],
+        [
+          4370,
+          4381
+        ],
+        [
+          6335,
+          6335
+        ],
+        [
+          6390,
+          6390
+        ],
+        [
+          6431,
+          6431
+        ],
+        [
+          10863,
+          10865
+        ],
+        [
+          10871,
+          10874
+        ],
+        [
+          10879,
+          10882
+        ],
+        [
+          10888,
+          10890
+        ],
+        [
+          10896,
+          10897
+        ],
+        [
+          10958,
+          10958
+        ],
+        [
+          10963,
+          10963
+        ],
+        [
+          10968,
+          10968
+        ],
+        [
+          10973,
+          10973
+        ],
+        [
+          10983,
+          10986
+        ],
+        [
+          10993,
+          11000
+        ],
+        [
+          12932,
+          12932
+        ],
+        [
+          12987,
+          12987
+        ]
+      ],
+      "scale": [
+        [
+          5399,
+          11998,
+          0.1398
+        ],
+        [
+          791,
+          881,
+          0.22028
+        ],
+        [
+          962,
+          5320,
+          0.18441000000000002
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-punkduck_bikini02_slip.webp",
+      "normalTexture": "wardrobe/textures/clothes-punkduck_bikini02_slip_n.webp",
+      "textureSize": 1024,
+      "doubleSided": true,
+      "preview": "wardrobe/previews/clothes-punkduck_bikini02_slip.webp",
+      "category": "underwearBottom",
+      "label": "Punkduck Bikini02 Slip",
+      "assetLicense": "CC-BY-4.0",
+      "assetAuthor": "punkduck",
+      "assetPack": "underwear02",
+      "assetFit": "unisex"
+    },
+    {
+      "id": "punkduck_brazilian_bikini_bra",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-punkduck_brazilian_bikini_bra.glb.gz",
+      "triangles": 4296,
+      "transparent": false,
+      "tintable": false,
+      "zDepth": 50,
+      "deleteVerts": [
+        [
+          1762,
+          1825
+        ],
+        [
+          1832,
+          1836
+        ],
+        [
+          1848,
+          1851
+        ],
+        [
+          1865,
+          1867
+        ],
+        [
+          1874,
+          1887
+        ],
+        [
+          1889,
+          1889
+        ],
+        [
+          8434,
+          8497
+        ],
+        [
+          8504,
+          8508
+        ],
+        [
+          8520,
+          8523
+        ],
+        [
+          8537,
+          8539
+        ],
+        [
+          8546,
+          8559
+        ],
+        [
+          8561,
+          8561
+        ]
+      ],
+      "scale": [
+        [
+          5399,
+          11998,
+          0.1398
+        ],
+        [
+          791,
+          881,
+          0.22028
+        ],
+        [
+          962,
+          5320,
+          0.18441000000000002
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-punkduck_brazilian_bikini_bra.webp",
+      "textureSize": 1024,
+      "doubleSided": true,
+      "preview": "wardrobe/previews/clothes-punkduck_brazilian_bikini_bra.webp",
+      "category": "underwearTop",
+      "label": "Punkduck Brazilian Bikini Bra",
+      "assetLicense": "CC-BY-4.0",
+      "assetAuthor": "punkduck",
+      "assetPack": "underwear02",
+      "assetFit": "unisex"
+    },
+    {
+      "id": "punkduck_brazilian_bikini_slip",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-punkduck_brazilian_bikini_slip.glb.gz",
+      "triangles": 1956,
+      "transparent": false,
+      "tintable": false,
+      "zDepth": 50,
+      "deleteVerts": [
+        [
+          4210,
+          4212
+        ],
+        [
+          4218,
+          4221
+        ],
+        [
+          4227,
+          4232
+        ],
+        [
+          4237,
+          4241
+        ],
+        [
+          4246,
+          4250
+        ],
+        [
+          4256,
+          4259
+        ],
+        [
+          4265,
+          4267
+        ],
+        [
+          4329,
+          4329
+        ],
+        [
+          4331,
+          4332
+        ],
+        [
+          4334,
+          4335
+        ],
+        [
+          4337,
+          4338
+        ],
+        [
+          4340,
+          4341
+        ],
+        [
+          4343,
+          4344
+        ],
+        [
+          4347,
+          4347
+        ],
+        [
+          4349,
+          4349
+        ],
+        [
+          4359,
+          4362
+        ],
+        [
+          4370,
+          4379
+        ],
+        [
+          6335,
+          6335
+        ],
+        [
+          6390,
+          6390
+        ],
+        [
+          6431,
+          6431
+        ],
+        [
+          10847,
+          10849
+        ],
+        [
+          10854,
+          10857
+        ],
+        [
+          10862,
+          10866
+        ],
+        [
+          10871,
+          10874
+        ],
+        [
+          10879,
+          10882
+        ],
+        [
+          10888,
+          10890
+        ],
+        [
+          10896,
+          10897
+        ],
+        [
+          10958,
+          10959
+        ],
+        [
+          10961,
+          10961
+        ],
+        [
+          10963,
+          10964
+        ],
+        [
+          10966,
+          10966
+        ],
+        [
+          10968,
+          10969
+        ],
+        [
+          10973,
+          10973
+        ],
+        [
+          10983,
+          10986
+        ],
+        [
+          10993,
+          10998
+        ],
+        [
+          12932,
+          12932
+        ],
+        [
+          12987,
+          12987
+        ]
+      ],
+      "scale": [
+        [
+          5399,
+          11998,
+          0.1398
+        ],
+        [
+          791,
+          881,
+          0.22028
+        ],
+        [
+          962,
+          5320,
+          0.18441000000000002
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-punkduck_brazilian_bikini_slip.webp",
+      "textureSize": 1024,
+      "doubleSided": true,
+      "preview": "wardrobe/previews/clothes-punkduck_brazilian_bikini_slip.webp",
+      "category": "underwearBottom",
+      "label": "Punkduck Brazilian Bikini Slip",
+      "assetLicense": "CC-BY-4.0",
+      "assetAuthor": "punkduck",
+      "assetPack": "underwear02",
+      "assetFit": "unisex"
+    },
+    {
+      "id": "punkduck_french_lingerie_bra",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-punkduck_french_lingerie_bra.glb.gz",
+      "triangles": 1774,
+      "transparent": true,
+      "tintable": false,
+      "zDepth": 50,
+      "scale": [
+        [
+          5399,
+          11998,
+          0.1398
+        ],
+        [
+          791,
+          881,
+          0.22028
+        ],
+        [
+          962,
+          5320,
+          0.18441000000000002
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-punkduck_french_lingerie_bra.webp",
+      "normalTexture": "wardrobe/textures/clothes-punkduck_french_lingerie_bra_n.webp",
+      "textureSize": 1024,
+      "doubleSided": true,
+      "preview": "wardrobe/previews/clothes-punkduck_french_lingerie_bra.webp",
+      "category": "underwearTop",
+      "label": "Punkduck French Lingerie Bra",
+      "assetLicense": "CC-BY-4.0",
+      "assetAuthor": "punkduck",
+      "assetPack": "underwear02",
+      "assetFit": "unisex"
+    },
+    {
+      "id": "punkduck_french_lingerie_mini_briefs",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-punkduck_french_lingerie_mini_briefs.glb.gz",
+      "triangles": 966,
+      "transparent": true,
+      "tintable": false,
+      "zDepth": 50,
+      "scale": [
+        [
+          5399,
+          11998,
+          0.1398
+        ],
+        [
+          791,
+          881,
+          0.22028
+        ],
+        [
+          962,
+          5320,
+          0.18441000000000002
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-punkduck_french_lingerie_mini_briefs.webp",
+      "normalTexture": "wardrobe/textures/clothes-punkduck_french_lingerie_mini_briefs_n.webp",
+      "textureSize": 1024,
+      "doubleSided": true,
+      "preview": "wardrobe/previews/clothes-punkduck_french_lingerie_mini_briefs.webp",
+      "category": "underwearBottom",
+      "label": "Punkduck French Lingerie Mini Briefs",
+      "assetLicense": "CC-BY-4.0",
+      "assetAuthor": "punkduck",
+      "assetPack": "underwear02",
+      "assetFit": "unisex"
+    },
+    {
+      "id": "punkduck_french_lingerie_stockings",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-punkduck_french_lingerie_stockings.glb.gz",
+      "triangles": 3904,
+      "transparent": false,
+      "tintable": false,
+      "zDepth": 10,
+      "scale": [
+        [
+          5399,
+          11998,
+          0.1398
+        ],
+        [
+          791,
+          881,
+          0.22028
+        ],
+        [
+          962,
+          5320,
+          0.18441000000000002
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-punkduck_french_lingerie_stockings.webp",
+      "textureSize": 1024,
+      "doubleSided": false,
+      "preview": "wardrobe/previews/clothes-punkduck_french_lingerie_stockings.webp",
+      "category": "stockings",
+      "label": "Medias de liguero",
+      "assetLicense": "CC-BY-4.0",
+      "assetAuthor": "punkduck",
+      "assetPack": "underwear02",
+      "assetFit": "unisex"
+    },
+    {
+      "id": "punkduck_french_lingerie_suspender_belt",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-punkduck_french_lingerie_suspender_belt.glb.gz",
+      "triangles": 3324,
+      "transparent": false,
+      "tintable": false,
+      "zDepth": 50,
+      "scale": [
+        [
+          5399,
+          11998,
+          0.1398
+        ],
+        [
+          791,
+          881,
+          0.22028
+        ],
+        [
+          962,
+          5320,
+          0.18441000000000002
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-punkduck_french_lingerie_suspender_belt.webp",
+      "normalTexture": "wardrobe/textures/clothes-punkduck_french_lingerie_suspender_belt_n.webp",
+      "textureSize": 1024,
+      "doubleSided": true,
+      "preview": "wardrobe/previews/clothes-punkduck_french_lingerie_suspender_belt.webp",
+      "category": "garters",
+      "label": "Cinturón de liguero",
+      "assetLicense": "CC-BY-4.0",
+      "assetAuthor": "punkduck",
+      "assetPack": "underwear02",
+      "assetFit": "unisex"
+    },
+    {
+      "id": "punkduck_french_lingerie_thong",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-punkduck_french_lingerie_thong.glb.gz",
+      "triangles": 700,
+      "transparent": true,
+      "tintable": false,
+      "zDepth": 50,
+      "scale": [
+        [
+          5399,
+          11998,
+          0.1398
+        ],
+        [
+          791,
+          881,
+          0.22028
+        ],
+        [
+          962,
+          5320,
+          0.18441000000000002
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-punkduck_french_lingerie_thong.webp",
+      "normalTexture": "wardrobe/textures/clothes-punkduck_french_lingerie_thong_n.webp",
+      "textureSize": 1024,
+      "doubleSided": true,
+      "preview": "wardrobe/previews/clothes-punkduck_french_lingerie_thong.webp",
+      "category": "underwearBottom",
+      "label": "Tanga de encaje",
+      "assetLicense": "CC-BY-4.0",
+      "assetAuthor": "punkduck",
+      "assetPack": "underwear02",
+      "assetFit": "unisex"
+    },
+    {
+      "id": "punkduck_frill_bikini_bottom",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-punkduck_frill_bikini_bottom.glb.gz",
+      "triangles": 1438,
+      "transparent": true,
+      "tintable": false,
+      "zDepth": 50,
+      "deleteVerts": [
+        [
+          4209,
+          4215
+        ],
+        [
+          4217,
+          4224
+        ],
+        [
+          4226,
+          4233
+        ],
+        [
+          4236,
+          4241
+        ],
+        [
+          4246,
+          4250
+        ],
+        [
+          4257,
+          4259
+        ],
+        [
+          4265,
+          4267
+        ],
+        [
+          4279,
+          4280
+        ],
+        [
+          4285,
+          4286
+        ],
+        [
+          4323,
+          4335
+        ],
+        [
+          4337,
+          4338
+        ],
+        [
+          4341,
+          4341
+        ],
+        [
+          4343,
+          4343
+        ],
+        [
+          4347,
+          4347
+        ],
+        [
+          4349,
+          4349
+        ],
+        [
+          4358,
+          4362
+        ],
+        [
+          4370,
+          4381
+        ],
+        [
+          6335,
+          6335
+        ],
+        [
+          6390,
+          6390
+        ],
+        [
+          6431,
+          6431
+        ],
+        [
+          10846,
+          10851
+        ],
+        [
+          10853,
+          10859
+        ],
+        [
+          10861,
+          10867
+        ],
+        [
+          10870,
+          10874
+        ],
+        [
+          10879,
+          10882
+        ],
+        [
+          10889,
+          10890
+        ],
+        [
+          10896,
+          10897
+        ],
+        [
+          10909,
+          10910
+        ],
+        [
+          10915,
+          10916
+        ],
+        [
+          10952,
+          10961
+        ],
+        [
+          10963,
+          10964
+        ],
+        [
+          10968,
+          10968
+        ],
+        [
+          10973,
+          10973
+        ],
+        [
+          10982,
+          10986
+        ],
+        [
+          10993,
+          11000
+        ],
+        [
+          12932,
+          12932
+        ],
+        [
+          12987,
+          12987
+        ]
+      ],
+      "scale": [
+        [
+          5399,
+          11998,
+          0.1398
+        ],
+        [
+          791,
+          881,
+          0.22028
+        ],
+        [
+          962,
+          5320,
+          0.18441000000000002
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-punkduck_frill_bikini_bottom.webp",
+      "normalTexture": "wardrobe/textures/clothes-punkduck_frill_bikini_bottom_n.webp",
+      "textureSize": 1024,
+      "doubleSided": true,
+      "preview": "wardrobe/previews/clothes-punkduck_frill_bikini_bottom.webp",
+      "category": "underwearBottom",
+      "label": "Punkduck Frill Bikini Bottom",
+      "assetLicense": "CC-BY-4.0",
+      "assetAuthor": "punkduck",
+      "assetPack": "underwear02",
+      "assetFit": "unisex"
+    },
+    {
+      "id": "punkduck_frill_bikini_top",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-punkduck_frill_bikini_top.glb.gz",
+      "triangles": 1424,
+      "transparent": true,
+      "tintable": false,
+      "zDepth": 50,
+      "deleteVerts": [
+        [
+          1762,
+          1857
+        ],
+        [
+          1862,
+          1872
+        ],
+        [
+          1874,
+          1889
+        ],
+        [
+          1891,
+          1893
+        ],
+        [
+          1895,
+          1897
+        ],
+        [
+          3937,
+          3937
+        ],
+        [
+          3951,
+          3953
+        ],
+        [
+          3961,
+          3963
+        ],
+        [
+          3965,
+          3967
+        ],
+        [
+          3975,
+          3977
+        ],
+        [
+          3979,
+          3979
+        ],
+        [
+          3981,
+          3981
+        ],
+        [
+          4065,
+          4068
+        ],
+        [
+          4072,
+          4073
+        ],
+        [
+          4082,
+          4082
+        ],
+        [
+          4088,
+          4088
+        ],
+        [
+          4094,
+          4094
+        ],
+        [
+          4098,
+          4098
+        ],
+        [
+          4100,
+          4100
+        ],
+        [
+          8434,
+          8529
+        ],
+        [
+          8534,
+          8544
+        ],
+        [
+          8546,
+          8561
+        ],
+        [
+          8563,
+          8565
+        ],
+        [
+          10601,
+          10601
+        ],
+        [
+          10614,
+          10616
+        ],
+        [
+          10623,
+          10625
+        ],
+        [
+          10627,
+          10629
+        ],
+        [
+          10636,
+          10638
+        ],
+        [
+          10640,
+          10640
+        ],
+        [
+          10642,
+          10642
+        ],
+        [
+          10720,
+          10725
+        ],
+        [
+          10734,
+          10734
+        ],
+        [
+          10744,
+          10744
+        ],
+        [
+          10748,
+          10748
+        ],
+        [
+          10750,
+          10750
+        ]
+      ],
+      "scale": [
+        [
+          5399,
+          11998,
+          0.1398
+        ],
+        [
+          791,
+          881,
+          0.22028
+        ],
+        [
+          962,
+          5320,
+          0.18441000000000002
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-punkduck_frill_bikini_top.webp",
+      "normalTexture": "wardrobe/textures/clothes-punkduck_frill_bikini_top_n.webp",
+      "textureSize": 1024,
+      "doubleSided": true,
+      "preview": "wardrobe/previews/clothes-punkduck_frill_bikini_top.webp",
+      "category": "underwearTop",
+      "label": "Punkduck Frill Bikini Top",
+      "assetLicense": "CC-BY-4.0",
+      "assetAuthor": "punkduck",
+      "assetPack": "underwear02",
+      "assetFit": "unisex"
+    },
+    {
+      "id": "punkduck_sport_bra",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-punkduck_sport_bra.glb.gz",
+      "triangles": 1836,
+      "transparent": false,
+      "tintable": false,
+      "zDepth": 50,
+      "deleteVerts": [
+        [
+          1374,
+          1374
+        ],
+        [
+          1384,
+          1384
+        ],
+        [
+          1394,
+          1394
+        ],
+        [
+          1532,
+          1532
+        ],
+        [
+          1762,
+          1889
+        ],
+        [
+          3951,
+          3953
+        ],
+        [
+          3963,
+          3963
+        ],
+        [
+          3965,
+          3967
+        ],
+        [
+          3977,
+          3977
+        ],
+        [
+          3979,
+          3979
+        ],
+        [
+          4065,
+          4068
+        ],
+        [
+          4072,
+          4073
+        ],
+        [
+          4094,
+          4094
+        ],
+        [
+          4098,
+          4098
+        ],
+        [
+          4100,
+          4100
+        ],
+        [
+          8066,
+          8066
+        ],
+        [
+          8076,
+          8076
+        ],
+        [
+          8086,
+          8086
+        ],
+        [
+          8212,
+          8212
+        ],
+        [
+          8434,
+          8561
+        ],
+        [
+          10614,
+          10616
+        ],
+        [
+          10625,
+          10625
+        ],
+        [
+          10627,
+          10629
+        ],
+        [
+          10638,
+          10638
+        ],
+        [
+          10640,
+          10640
+        ],
+        [
+          10720,
+          10725
+        ],
+        [
+          10744,
+          10744
+        ],
+        [
+          10748,
+          10748
+        ],
+        [
+          10750,
+          10750
+        ]
+      ],
+      "scale": [
+        [
+          5399,
+          11998,
+          0.1398
+        ],
+        [
+          791,
+          881,
+          0.22028
+        ],
+        [
+          962,
+          5320,
+          0.18441000000000002
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-punkduck_sport_bra.webp",
+      "normalTexture": "wardrobe/textures/clothes-punkduck_sport_bra_n.webp",
+      "textureSize": 1024,
+      "doubleSided": true,
+      "preview": "wardrobe/previews/clothes-punkduck_sport_bra.webp",
+      "category": "underwearTop",
+      "label": "Punkduck Sport Bra",
+      "assetLicense": "CC-BY-4.0",
+      "assetAuthor": "punkduck",
+      "assetPack": "underwear02",
+      "assetFit": "unisex"
+    },
+    {
+      "id": "punkduck_sport_briefs",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-punkduck_sport_briefs.glb.gz",
+      "triangles": 756,
+      "transparent": false,
+      "tintable": false,
+      "zDepth": 50,
+      "deleteVerts": [
+        [
+          4199,
+          4205
+        ],
+        [
+          4207,
+          4224
+        ],
+        [
+          4226,
+          4233
+        ],
+        [
+          4236,
+          4241
+        ],
+        [
+          4246,
+          4250
+        ],
+        [
+          4257,
+          4259
+        ],
+        [
+          4265,
+          4267
+        ],
+        [
+          4275,
+          4286
+        ],
+        [
+          4323,
+          4335
+        ],
+        [
+          4337,
+          4338
+        ],
+        [
+          4341,
+          4341
+        ],
+        [
+          4343,
+          4343
+        ],
+        [
+          4347,
+          4347
+        ],
+        [
+          4349,
+          4349
+        ],
+        [
+          4358,
+          4362
+        ],
+        [
+          4370,
+          4381
+        ],
+        [
+          6335,
+          6335
+        ],
+        [
+          6390,
+          6390
+        ],
+        [
+          6431,
+          6431
+        ],
+        [
+          10837,
+          10842
+        ],
+        [
+          10844,
+          10859
+        ],
+        [
+          10861,
+          10867
+        ],
+        [
+          10870,
+          10874
+        ],
+        [
+          10879,
+          10882
+        ],
+        [
+          10889,
+          10890
+        ],
+        [
+          10896,
+          10897
+        ],
+        [
+          10905,
+          10916
+        ],
+        [
+          10952,
+          10961
+        ],
+        [
+          10963,
+          10964
+        ],
+        [
+          10968,
+          10968
+        ],
+        [
+          10973,
+          10973
+        ],
+        [
+          10982,
+          10986
+        ],
+        [
+          10993,
+          11000
+        ],
+        [
+          12932,
+          12932
+        ],
+        [
+          12987,
+          12987
+        ]
+      ],
+      "scale": [
+        [
+          5399,
+          11998,
+          0.1398
+        ],
+        [
+          791,
+          881,
+          0.22028
+        ],
+        [
+          962,
+          5320,
+          0.18441000000000002
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-punkduck_sport_briefs.webp",
+      "normalTexture": "wardrobe/textures/clothes-punkduck_sport_briefs_n.webp",
+      "textureSize": 1024,
+      "doubleSided": false,
+      "preview": "wardrobe/previews/clothes-punkduck_sport_briefs.webp",
+      "category": "underwearBottom",
+      "label": "Punkduck Sport Briefs",
+      "assetLicense": "CC-BY-4.0",
+      "assetAuthor": "punkduck",
+      "assetPack": "underwear02",
+      "assetFit": "unisex"
+    },
+    {
+      "id": "punkduck_string_2",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-punkduck_string_2.glb.gz",
+      "triangles": 506,
+      "transparent": true,
+      "tintable": false,
+      "zDepth": 50,
+      "scale": [
+        [
+          5399,
+          11998,
+          0.1398
+        ],
+        [
+          791,
+          881,
+          0.22028
+        ],
+        [
+          962,
+          5320,
+          0.18441000000000002
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-punkduck_string_2.webp",
+      "textureSize": 1024,
+      "doubleSided": true,
+      "preview": "wardrobe/previews/clothes-punkduck_string_2.webp",
+      "category": "underwearBottom",
+      "label": "Punkduck String 2",
+      "assetLicense": "CC-BY-4.0",
+      "assetAuthor": "punkduck",
+      "assetPack": "underwear02",
+      "assetFit": "unisex"
+    },
+    {
+      "id": "punkduck_string_4",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-punkduck_string_4.glb.gz",
+      "triangles": 1050,
+      "transparent": true,
+      "tintable": false,
+      "zDepth": 50,
+      "scale": [
+        [
+          5399,
+          11998,
+          0.1398
+        ],
+        [
+          791,
+          881,
+          0.22028
+        ],
+        [
+          962,
+          5320,
+          0.18441000000000002
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-punkduck_string_4.webp",
+      "textureSize": 1024,
+      "doubleSided": true,
+      "preview": "wardrobe/previews/clothes-punkduck_string_4.webp",
+      "category": "underwearBottom",
+      "label": "Punkduck String 4",
+      "assetLicense": "CC-BY-4.0",
+      "assetAuthor": "punkduck",
+      "assetPack": "underwear02",
+      "assetFit": "unisex"
+    },
+    {
+      "id": "punkduck_string_5",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-punkduck_string_5.glb.gz",
+      "triangles": 1084,
+      "transparent": true,
+      "tintable": false,
+      "zDepth": 50,
+      "deleteVerts": [
+        [
+          4199,
+          4200
+        ],
+        [
+          4207,
+          4211
+        ],
+        [
+          4216,
+          4220
+        ],
+        [
+          4224,
+          4233
+        ],
+        [
+          4235,
+          4242
+        ],
+        [
+          4246,
+          4250
+        ],
+        [
+          4256,
+          4259
+        ],
+        [
+          4266,
+          4267
+        ],
+        [
+          4276,
+          4276
+        ],
+        [
+          4282,
+          4282
+        ],
+        [
+          4323,
+          4323
+        ],
+        [
+          4329,
+          4329
+        ],
+        [
+          4331,
+          4331
+        ],
+        [
+          4335,
+          4335
+        ],
+        [
+          4337,
+          4337
+        ],
+        [
+          4341,
+          4341
+        ],
+        [
+          4343,
+          4343
+        ],
+        [
+          4347,
+          4347
+        ],
+        [
+          4349,
+          4349
+        ],
+        [
+          4358,
+          4362
+        ],
+        [
+          4370,
+          4379
+        ],
+        [
+          6390,
+          6390
+        ],
+        [
+          6431,
+          6431
+        ],
+        [
+          10837,
+          10838
+        ],
+        [
+          10844,
+          10848
+        ],
+        [
+          10852,
+          10856
+        ],
+        [
+          10859,
+          10867
+        ],
+        [
+          10869,
+          10875
+        ],
+        [
+          10879,
+          10882
+        ],
+        [
+          10888,
+          10890
+        ],
+        [
+          10897,
+          10897
+        ],
+        [
+          10906,
+          10906
+        ],
+        [
+          10912,
+          10912
+        ],
+        [
+          10958,
+          10958
+        ],
+        [
+          10963,
+          10963
+        ],
+        [
+          10968,
+          10968
+        ],
+        [
+          10973,
+          10973
+        ],
+        [
+          10982,
+          10986
+        ],
+        [
+          10993,
+          10998
+        ],
+        [
+          12987,
+          12987
+        ]
+      ],
+      "scale": [
+        [
+          5399,
+          11998,
+          0.1398
+        ],
+        [
+          791,
+          881,
+          0.22028
+        ],
+        [
+          962,
+          5320,
+          0.18441000000000002
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-punkduck_string_5.webp",
+      "textureSize": 1024,
+      "doubleSided": true,
+      "preview": "wardrobe/previews/clothes-punkduck_string_5.webp",
+      "category": "underwearBottom",
+      "label": "Punkduck String 5",
+      "assetLicense": "CC-BY-4.0",
+      "assetAuthor": "punkduck",
+      "assetPack": "underwear02",
+      "assetFit": "unisex"
+    },
+    {
+      "id": "punkduck_teddy_erotic_lingerie",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-punkduck_teddy_erotic_lingerie.glb.gz",
+      "triangles": 3386,
+      "transparent": true,
+      "tintable": false,
+      "zDepth": 50,
+      "deleteVerts": [
+        [
+          1762,
+          1860
+        ],
+        [
+          1864,
+          1889
+        ],
+        [
+          3951,
+          3951
+        ],
+        [
+          3965,
+          3965
+        ],
+        [
+          4038,
+          4038
+        ],
+        [
+          4053,
+          4053
+        ],
+        [
+          4066,
+          4068
+        ],
+        [
+          4072,
+          4073
+        ],
+        [
+          4077,
+          4079
+        ],
+        [
+          4081,
+          4081
+        ],
+        [
+          4083,
+          4087
+        ],
+        [
+          4090,
+          4092
+        ],
+        [
+          4094,
+          4096
+        ],
+        [
+          4098,
+          4101
+        ],
+        [
+          4122,
+          4123
+        ],
+        [
+          4133,
+          4134
+        ],
+        [
+          4155,
+          4157
+        ],
+        [
+          4162,
+          4163
+        ],
+        [
+          4317,
+          4317
+        ],
+        [
+          4319,
+          4323
+        ],
+        [
+          4325,
+          4326
+        ],
+        [
+          4328,
+          4329
+        ],
+        [
+          4331,
+          4331
+        ],
+        [
+          4335,
+          4335
+        ],
+        [
+          4337,
+          4337
+        ],
+        [
+          4341,
+          4341
+        ],
+        [
+          4343,
+          4343
+        ],
+        [
+          4347,
+          4347
+        ],
+        [
+          4349,
+          4349
+        ],
+        [
+          4357,
+          4365
+        ],
+        [
+          4369,
+          4379
+        ],
+        [
+          6335,
+          6335
+        ],
+        [
+          6390,
+          6390
+        ],
+        [
+          6431,
+          6431
+        ],
+        [
+          8434,
+          8532
+        ],
+        [
+          8536,
+          8561
+        ],
+        [
+          10614,
+          10614
+        ],
+        [
+          10627,
+          10627
+        ],
+        [
+          10695,
+          10695
+        ],
+        [
+          10709,
+          10709
+        ],
+        [
+          10721,
+          10725
+        ],
+        [
+          10729,
+          10731
+        ],
+        [
+          10733,
+          10733
+        ],
+        [
+          10735,
+          10739
+        ],
+        [
+          10741,
+          10746
+        ],
+        [
+          10748,
+          10751
+        ],
+        [
+          10765,
+          10766
+        ],
+        [
+          10776,
+          10777
+        ],
+        [
+          10796,
+          10798
+        ],
+        [
+          10803,
+          10804
+        ],
+        [
+          10948,
+          10951
+        ],
+        [
+          10953,
+          10954
+        ],
+        [
+          10956,
+          10956
+        ],
+        [
+          10958,
+          10958
+        ],
+        [
+          10963,
+          10963
+        ],
+        [
+          10968,
+          10968
+        ],
+        [
+          10973,
+          10973
+        ],
+        [
+          10981,
+          10989
+        ],
+        [
+          10992,
+          10998
+        ],
+        [
+          12932,
+          12932
+        ],
+        [
+          12987,
+          12987
+        ]
+      ],
+      "scale": [
+        [
+          5399,
+          11998,
+          0.1398
+        ],
+        [
+          791,
+          881,
+          0.22028
+        ],
+        [
+          962,
+          5320,
+          0.18441000000000002
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-punkduck_teddy_erotic_lingerie.webp",
+      "normalTexture": "wardrobe/textures/clothes-punkduck_teddy_erotic_lingerie_n.webp",
+      "textureSize": 1024,
+      "doubleSided": true,
+      "preview": "wardrobe/previews/clothes-punkduck_teddy_erotic_lingerie.webp",
+      "category": "underwearTop",
+      "label": "Punkduck Teddy Erotic Lingerie",
+      "assetLicense": "CC-BY-4.0",
+      "assetAuthor": "punkduck",
+      "assetPack": "underwear02",
+      "assetFit": "unisex"
+    },
+    {
+      "id": "punkduck_transparent_bra",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-punkduck_transparent_bra.glb.gz",
+      "triangles": 1232,
+      "transparent": true,
+      "tintable": false,
+      "zDepth": 50,
+      "scale": [
+        [
+          5399,
+          11998,
+          0.1398
+        ],
+        [
+          791,
+          881,
+          0.22028
+        ],
+        [
+          962,
+          5320,
+          0.18441000000000002
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-punkduck_transparent_bra.webp",
+      "textureSize": 1024,
+      "doubleSided": true,
+      "preview": "wardrobe/previews/clothes-punkduck_transparent_bra.webp",
+      "category": "underwearTop",
+      "label": "Punkduck Transparent Bra",
+      "assetLicense": "CC-BY-4.0",
+      "assetAuthor": "punkduck",
+      "assetPack": "underwear02",
+      "assetFit": "unisex"
+    },
+    {
       "id": "elvs_crude_t-shirt_male",
       "kind": "clothes",
       "file": "wardrobe/proxies/clothes-elvs_crude_t-shirt_male.glb.gz",
