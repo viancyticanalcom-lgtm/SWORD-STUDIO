@@ -102,7 +102,7 @@ try {
   const animationSummary = await page.locator('#toolPanel .rig-summary').textContent();
   const animationChoices = await page.locator('#toolPanel select option').allTextContents();
   if (!animationSummary) throw new Error('Animation panel did not report imported clips or procedural rig options.');
-  if (!['Respiración suave','Caminata en el sitio','Baile rítmico'].every(name => animationChoices.includes(name))) {
+  if (!['Reposo y respiración','Caminar · pasos alternos','Baile suave coordinado'].every(name => animationChoices.includes(name))) {
     throw new Error('Expected procedural cycles were not offered for the 52-bone HumanForge rig: ' + animationChoices.join(', '));
   }
   await page.locator('.module[data-title="Escena"]').click();
