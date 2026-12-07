@@ -313,7 +313,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     getWardrobe: () => pkg.manifest.proxies.filter(proxy => wardrobeIds.has(proxy.id)).map(proxy => ({ ...proxy, categoryLabel: WARDROBE_CATEGORY_LABELS[proxy.category] || 'Accesorios', label: WARDROBE_LABELS[proxy.id] || proxy.label || proxy.id, fit: proxy.assetFit || fitForId(proxy.id), preview: proxy.preview ? `${WARDROBE_ASSET_BASE}/${(proxy.preview.startsWith('wardrobe/') ? proxy.preview.slice(9) : proxy.preview)}` : null })),
     getEditor: () => editor,
     getConfig: () => config,
-    getMakeupTargetCount: () => { let count=0; avatar.group.traverse(object=>{if(!object.isMesh)return;const materials=Array.isArray(object.material)?object.material:[object.material];for(const material of materials)if(material?.name&&/(lip|labial|mouthcolor|eyeshadow|eye.?shadow|eyeliner|eye.?liner|blush|rouge|lash|eyelash)/i.test(material.name+' '+object.name))count++;});return count; },
+    getMakeupTargetCount: () => { let count=0; const pattern=/(lip|labial|mouthcolor|eyeshadow|eye.?shadow|eyeliner|eye.?liner|blush|rouge|lash|eyelash)/i; avatar.group.traverse(object=>{if(!object.isMesh)return;const materials=Array.isArray(object.material)?object.material:[object.material];for(const material of materials)if(material?.color&&pattern.test(String(material.name||'')+' '+String(object.name||'')))count++;});return count; },
     smartFit: () => smartFitEngine.analyzeAndFit(config.clothes, pkg.manifest.proxies),
     resetSmartFit: () => smartFitEngine.reset(config.clothes),
     setGender,
