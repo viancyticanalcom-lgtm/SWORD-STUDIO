@@ -82,8 +82,7 @@ try {
     if (!(await page.locator('[data-anatomy-control="'+key+'"]').count())) throw new Error('Missing anatomy transform control: '+key);
   }
   const posX=page.locator('[data-anatomy-control="position-x"]');
-  await posX.fill('0.025');
-  await posX.dispatchEvent('change');
+  await posX.evaluate(el=>{el.value='0.025';el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));});
   await page.waitForFunction(() => {
     const config=JSON.parse(localStorage.getItem('sword-studio.project.v1')||'{}').character?.humanConfig;
     return Math.abs((config?.anatomy?.position?.x||0)-.025)<.0001;
