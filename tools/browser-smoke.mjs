@@ -77,6 +77,9 @@ try {
   }
   await genderSelect.selectOption('male');
   await page.waitForFunction(() => (document.querySelector('#toast')?.textContent || '').includes('Tipo de cuerpo actualizado'), null, { timeout: 30000 });
+  await sectionSelect.selectOption('tattoos');
+  if (!(await page.locator('#humanEditorControls select').count() >= 2)) throw new Error('Tattoo editor is missing zone or catalog selectors.');
+  if (!(await page.getByRole('button', { name: 'Aplicar diseño de biblioteca' }).count())) throw new Error('Tattoo catalog apply action is missing.');
   await sectionSelect.selectOption('makeup');
   if (!(await page.locator('#humanEditorControls input[type="color"]').count() >= 5)) throw new Error('Makeup editor is missing the five product color controls.');
   if (!(await page.locator('#humanEditorControls input[type="range"]').count() >= 1)) throw new Error('Makeup editor is missing its intensity control.');
