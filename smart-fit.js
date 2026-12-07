@@ -66,8 +66,13 @@ export class SmartFitEngine {
       const fabricTags=[proxy.fit,proxy.fitType,proxy.fabric,proxy.material,proxy.label,proxy.name].filter(Boolean).join(' ').toLowerCase();
       const materials=Array.isArray(mesh.material)?mesh.material:[mesh.material];
       const hasTransparency=materials.some(material=>material&&(material.alphaMap||Number(material.alphaTest)>0));
-      const lace=hasTransparency||/lace|encaje|openwork|guipure|net|mesh|fishnet|embroider/i.test(id+' '+fabricTags);
-      if(lace){results.push({id,status:'preserved',fit:'intentional-openwork',category,vertices:mesh.geometry.attributes.position.count,corrected:0,penetrating:0});continue;}
+      // Explicit asset metadata wins; alpha-tested/alpha-mapped fabric and lace labels
+      // are intentional openwork, never missing cloth to be filled by SmartFit.
+      const lace=/lace|encaje|openwork|guipure|net|mesh|fishnet|embroider/i;
+      const intentionalOpenwork=mesh.userData?.swordStudioIntentionalOpenwork===true
+        || hasTransparency
+        || lace.test(id+' '+fabricTags+' '+mesh.name);
+      if(intentionalOpenwork){results.push({id,status:'preserved',fit:'intentional-openwork',category,vertices:mesh.geometry.attributes.position.count,corrected:0,penetrating:0});continue;}
       const elastic=/underweartop|underwearbottom|stockings|garters|swimwear|shapewear|leggings/.test(category)
         ||/(lycra|spandex|elastic|stretch|compression|tight|fitted|legging|shapewear|sport.?bra|panty|brief|thong|bikini|stocking|bodycon)/i.test(id+' '+fabricTags);
       const conformDistance=elastic?.055:.012;
