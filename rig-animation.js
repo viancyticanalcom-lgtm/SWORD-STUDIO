@@ -25,11 +25,11 @@ export class RigAnimationController {
   }
 
   setViewport(canvas, camera) {
-    if (this.viewportCanvas) this.viewportCanvas.removeEventListener('pointerdown', this._placementHandler);
+    if (this.viewportCanvas) this.viewportCanvas.removeEventListener('pointerdown', this._placementHandler, true);
     this.viewportCanvas = canvas;
     this.viewportCamera = camera;
     if (this.viewportCanvas && this.placementMode) {
-      this.viewportCanvas.addEventListener('pointerdown', this._placementHandler, { passive: false });
+      this.viewportCanvas.addEventListener('pointerdown', this._placementHandler, { passive: false, capture: true });
     }
   }
 
@@ -39,9 +39,9 @@ export class RigAnimationController {
       this.onStatus('El visor táctil todavía no está disponible.');
       return;
     }
-    this.viewportCanvas.removeEventListener('pointerdown', this._placementHandler);
+    this.viewportCanvas.removeEventListener('pointerdown', this._placementHandler, true);
     if (this.placementMode) {
-      this.viewportCanvas.addEventListener('pointerdown', this._placementHandler, { passive: false });
+      this.viewportCanvas.addEventListener('pointerdown', this._placementHandler, { passive: false, capture: true });
       this.viewportCanvas.style.cursor = 'crosshair';
       this.onStatus('Modo colocar huesos: toca el cuerpo donde quieras crear la siguiente articulación.');
     } else {
@@ -59,7 +59,7 @@ export class RigAnimationController {
     if (!this.placementMode || !this.root || !this.viewportCanvas || !this.viewportCamera) return;
     if (event.button !== undefined && event.button !== 0) return;
     event.preventDefault();
-    event.stopPropagation();
+    event.stopImmediatePropagation();
     const rect = this.viewportCanvas.getBoundingClientRect();
     const pointer = new this.THREE.Vector2(
       ((event.clientX - rect.left) / rect.width) * 2 - 1,
