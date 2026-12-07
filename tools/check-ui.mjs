@@ -57,6 +57,7 @@ if (!rigEngine.includes('handleBoneDragStart') || !rigEngine.includes('handleBon
 if (!rigEngine.includes("schema: 'sword-studio-rig-v1'") || !rigEngine.includes('customBoneDefinitions') || !rigEngine.includes('applyRigTransforms(savedPose.transforms')) throw new Error('Custom rig structure and bone transforms must persist across project reloads.');
 if (!app.includes('rigTools.setViewport(renderer.domElement,camera)')) throw new Error('Rigging controller is not connected to the interactive viewport.');
 if (!tattooEngine.includes('Catálogo deliberadamente vacío') || !app.includes('Catálogo provisional retirado')) throw new Error('Low-quality placeholder tattoo designs must stay removed until licensed high-quality art is integrated.');
+if (!app.includes('getImageData(0,0,64,64)') || !app.includes('pixels[offset]<250')) throw new Error('Tattoo import must reject files without actual alpha transparency.');
 if (!rigEngine.includes('acceptPendingBone') || !rigEngine.includes('pendingBonePoint') || !rigEngine.includes('Punto propuesto')) throw new Error('Rig points must remain previews until the user explicitly approves them.');
 if (!rigEngine.includes('deleteSelectedCustomBone') || !rigEngine.includes('skeleton.bones.splice')) throw new Error('Custom rig points need a delete action that restores parent influence.');
 const placementMethod=rigEngine.slice(rigEngine.indexOf('handleBonePlacement(event)'),rigEngine.indexOf('acceptPendingBone(options'));
