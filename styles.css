@@ -123,3 +123,14 @@
 #viewport canvas{touch-action:none;user-select:none;-webkit-user-select:none}
 
 .tattoo-design-preview{display:block;width:min(100%,220px);height:190px;object-fit:contain;margin:10px auto 16px;padding:12px;background:#e7e3dc;border:1px solid #59636a;border-radius:8px;image-rendering:auto}.rig-button.active{border-color:#aebbc2;background:#303a40;color:#f0f3f4}.rig-axis input[type=range]{min-height:30px;touch-action:pan-y}
+
+
+/* External free rigging and animation resources */
+.rig-external-tools{margin-top:18px;padding-top:14px;border-top:1px solid var(--line,#343a3f)}
+.rig-external-tools>.human-section-note{margin-bottom:8px}
+.rig-external-tools>.editor-note{line-height:1.5}
+.rig-tool-card{margin:10px 0;padding:12px;border:1px solid var(--line,#343a3f);border-radius:10px;background:rgba(255,255,255,.025)}
+.rig-tool-card a{display:inline-block;color:var(--accent,#d7b56d);font-weight:700;text-decoration:none;padding:3px 0}
+.rig-tool-card a:hover{text-decoration:underline}
+.rig-tool-card .editor-note{margin:5px 0 0;line-height:1.45}
+@media(max-width:650px){.rig-tool-card{padding:10px}.rig-external-tools{margin-top:14px}}
