@@ -35,6 +35,7 @@ export class SmartFitEngine {
       if(!grid.has(k))grid.set(k,[]);
       grid.get(k).push(sample);
     }
+    const proxyById = new Map(proxies.map(proxy => [proxy.id, proxy]));
     const meshById = new Map();
     this.avatar.group.traverse(object => {
       if(!object.isMesh || object===body || !object.geometry?.attributes?.position)return;
@@ -49,6 +50,12 @@ export class SmartFitEngine {
     for(const id of clothes) {
       const mesh=meshById.get(id);
       if(!mesh){results.push({id,status:'not-found'});continue;}
+      const proxy=proxyById.get(id)||{};
+      const category=String(proxy.category||'').toLowerCase();
+      const elastic=/underweartop|underwearbottom|stockings|garters|swimwear|shapewear|leggings/.test(category)
+        ||/(lycra|spandex|elastic|tight|legging|shapewear|sport_bra|panty|brief|thong|bikini|stocking)/i.test(id);
+      const conformDistance=elastic?.055:.012;
+      const targetClearance=elastic?.004:clearance;
       if(!this.originals.has(mesh))this.originals.set(mesh,mesh.geometry.clone());
       mesh.geometry=this.originals.get(mesh).clone();
       mesh.updateMatrixWorld(true);
@@ -73,10 +80,20 @@ export class SmartFitEngine {
         // Use the body's outward surface normal, not the vector to the nearest
         // vertex. That vector is often tangential and can push fabric sideways.
         const signedDepth=world.clone().sub(nearest.point).dot(nearest.normal);
-        if(signedDepth<clearance){
+        if(signedDepth<targetClearance){
           penetrating++;
-          const correction=Math.min(clearance-signedDepth,.025);
+          const correction=Math.min(targetClearance-signedDepth,.025);
           world.addScaledVector(nearest.normal,correction);
+          mesh.worldToLocal(world);
+          position.setXYZ(i,world.x,world.y,world.z);
+          corrected++;
+        } else if(elastic && signedDepth<targetClearance+conformDistance){
+          // Elastic fabrics follow the real body silhouette instead of floating as a shell.
+          // The closer the vertex is to the target surface, the stronger the local pull.
+          const gap=signedDepth-targetClearance;
+          const influence=Math.pow(1-gap/conformDistance,2)*.72;
+          const target=nearest.point.clone().addScaledVector(nearest.normal,targetClearance);
+          world.lerp(target,influence);
           mesh.worldToLocal(world);
           position.setXYZ(i,world.x,world.y,world.z);
           corrected++;
@@ -90,7 +107,7 @@ export class SmartFitEngine {
       }
       movedVertices+=corrected;
       penetratingBefore+=penetrating;
-      results.push({id,status:'fitted',vertices:position.count,corrected,penetrating,minDistance:Number.isFinite(minDistance)?minDistance:null});
+      results.push({id,status:'fitted',fit:elastic?'elastic-contour':'collision-clearance',category,vertices:position.count,corrected,penetrating,minDistance:Number.isFinite(minDistance)?minDistance:null});
     }
     return {
       status: results.some(item=>item.status==='fitted')?'completed':'no-meshes',
@@ -99,7 +116,7 @@ export class SmartFitEngine {
       penetratingBefore,
       results,
       message: results.some(item=>item.status==='fitted')
-        ? 'Corrección conservadora de penetraciones completada. Las aberturas intencionales y los huecos grandes requieren revisión manual.'
+        ? 'Ajuste de prendas completado: se corrigieron penetraciones y las telas elásticas cercanas siguen mejor el contorno corporal. Los huecos grandes, costuras y compresión física real todavía requieren una simulación de tela más avanzada.'
         : 'No se pudieron identificar las mallas de las prendas equipadas. Se necesita asociar sus nombres o identificadores del catálogo.'
     };
   }
