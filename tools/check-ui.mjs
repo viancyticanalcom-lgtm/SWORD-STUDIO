@@ -197,3 +197,10 @@ if (independentSlots.length !== 4) {
   throw new Error('Wardrobe slot rule failed: independent accessories must remain equipped.');
 }
 console.log('Wardrobe slot rules passed: full outfit replacement, top/bottom exclusivity and independent accessories.');
+
+const makeupChecks = [];
+if (!humanBase.includes('normalized.makeup') || !humanBase.includes('applyMakeup')) makeupChecks.push('makeup settings must persist and apply to named facial material targets');
+if (!app.includes("humanSection==='makeup'") || !app.includes('Sombra de ojos') || !app.includes('Intensidad general')) makeupChecks.push('makeup editor must expose facial product controls and intensity');
+if (!smartFit.includes('intentional-openwork') || !smartFit.includes('lace=/lace|encaje')) makeupChecks.push('SmartFit must preserve lace/openwork instead of closing intentional holes');
+if (makeupChecks.length) throw new Error('Makeup/lace checks failed: ' + makeupChecks.join('; '));
+console.log('Makeup and lace-preservation checks passed: saved color/intensity controls and openwork protection.');
