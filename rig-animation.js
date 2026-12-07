@@ -1,3 +1,25 @@
+function canonicalRigBoneName(value) {
+  let name=String(value||'').split(/[|/]/).pop().replace(/^.*:/,'').toLowerCase();
+  name=name.replace(/mixamorig|armature|skeleton|rig/g,'').replace(/[^a-z0-9]/g,'');
+  const side=/(left|_l|l$)/.test(name)?'l':/(right|_r|r$)/.test(name)?'r':'';
+  const digits=(name.match(/\\d+/g)||[]).join('');
+  let part='';
+  if(/hips|pelvis|root/.test(name))part='pelvis';
+  else if(/spine/.test(name))part='spine';
+  else if(/chest/.test(name))part='chest';
+  else if(/neck/.test(name))part='neck';
+  else if(/head/.test(name))part='head';
+  else if(/clavicle|shoulder/.test(name))part='shoulder';
+  else if(/upperarm|arm/.test(name))part='upperarm';
+  else if(/forearm|lowerarm/.test(name))part='forearm';
+  else if(/hand/.test(name))part='hand';
+  else if(/upleg|thigh/.test(name))part='thigh';
+  else if(/lowerleg|calf|knee|leg/.test(name))part='calf';
+  else if(/foot|ankle/.test(name))part='foot';
+  else if(/toe/.test(name))part='toe';
+  return part ? part+side+digits : name;
+}
+
 export class RigAnimationController {
   constructor(THREE, host, scene, onStatus = () => {}, onPoseChange = () => {}) {
     this.THREE = THREE;
@@ -694,6 +716,32 @@ export class RigAnimationController {
     stop.addEventListener('click', () => { this.stop(); this.resetPose(); this.onStatus('Animación detenida.'); });
   }
 
+  retargetClip(clip) {
+    const targetByName=new Map();
+    for(const bone of this.bones){
+      const key=canonicalRigBoneName(bone.name);
+      if(key&&!targetByName.has(key))targetByName.set(key,bone);
+    }
+    const tracks=[];
+    let rotationTracks=0,matched=0;
+    for(const sourceTrack of clip.tracks||[]){
+      const property=String(sourceTrack.name||'').split('.').pop();
+      if(property!=='quaternion')continue;
+      rotationTracks++;
+      const bracket=sourceTrack.name.match(/bones\\[([^\\]]+)\\]/);
+      const raw=bracket?.[1]||sourceTrack.name.slice(0,sourceTrack.name.lastIndexOf('.')).split(/[|/]/).pop();
+      const bone=targetByName.get(canonicalRigBoneName(raw));
+      if(!bone)continue;
+      const track=sourceTrack.clone();
+      track.name=bone.name+'.quaternion';
+      tracks.push(track);matched++;
+    }
+    const ratio=rotationTracks?matched/rotationTracks:0;
+    this.lastRetargetSummary={source:rotationTracks,matched,ratio};
+    if(!matched||ratio<.35)return null;
+    return new this.THREE.AnimationClip(clip.name||'Retargeted motion',clip.duration,tracks);
+  }
+
   play(item, loop = true) {
     this.stop();
     this.resetPose();
@@ -701,7 +749,9 @@ export class RigAnimationController {
     this.motionPaused = false;
     if (item.clip) {
       if (!this.mixer) this.mixer = new this.THREE.AnimationMixer(this.root);
-      this.action = this.mixer.clipAction(item.clip);
+      const compatibleClip=this.retargetClip(item.clip);
+      if(!compatibleClip){this.onStatus('Este clip no coincide suficientemente con los huesos del personaje. Importa una animación humanoide compatible.');return;}
+      this.action = this.mixer.clipAction(compatibleClip);
       this.action.reset();
       this.action.setLoop(loop ? this.THREE.LoopRepeat : this.THREE.LoopOnce, loop ? Infinity : 1);
       this.action.clampWhenFinished = !loop;
