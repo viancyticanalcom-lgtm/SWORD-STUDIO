@@ -111,6 +111,13 @@ try {
   await page.locator('#toolPanel').waitFor({ state: 'visible' });
   const rigSummary = await page.locator('#toolPanel .rig-summary').textContent();
   if (!rigSummary) throw new Error('Rigging panel did not report skeleton inspection.');
+  if (!(await page.locator('#toolPanel button').filter({hasText:'Crear hueso / punto de deformación'}).count())) throw new Error('Custom deformation bone controls are missing.');
+  const deformName=page.locator('#toolPanel input[type="text"]').last();
+  await deformName.fill('SmokeDeform');
+  await page.locator('#toolPanel button').filter({hasText:'Crear hueso / punto de deformación'}).click();
+  await page.waitForFunction(() => [...document.querySelectorAll('#toolPanel select option')].some(option=>option.textContent.includes('SmokeDeform')), null, {timeout:10000});
+  const customBoneVisible=await page.locator('#toolPanel select option').evaluateAll(options=>options.some(option=>option.textContent.includes('SmokeDeform')));
+  if(!customBoneVisible)throw new Error('Custom deformation bone was not added to the skeleton.');
   const detectedBones = Number(rigSummary.match(/(\d+) huesos/)?.[1] || 0);
   const boneNames = await page.locator('#toolPanel select option').allTextContents();
   if (detectedBones > 0 && !(await page.locator('#toolPanel select').count())) {
@@ -234,6 +241,7 @@ try {
     mobileWidth,
     mobileInspector: 'passed',
     detectedBones,
+    customBoneVisible,
     boneNames,
     rigSummary,
     animationSummary,
