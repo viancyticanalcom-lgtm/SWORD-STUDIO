@@ -234,7 +234,7 @@ function renderHumanEditor(){
   const wardrobeCategories=[...new Set(wardrobe.map(item=>item.category))];
   for(const category of wardrobeCategories){const option=document.createElement('option');option.value='wardrobe:'+category;option.textContent=sectionNames[category]||wardrobe.find(item=>item.category===category)?.categoryLabel||category;sectionOptions.push(option);}
   humanSectionSelect.replaceChildren(...sectionOptions);
-  humanSection=editor.sections.some(section=>section.id===previous)?previous:(previous==='facialHair'&&facialHair.length?'facialHair':(previous.startsWith('wardrobe:')&&wardrobeCategories.includes(previous.slice(9))?previous:editor.sections[0]?.id||'body'));
+  humanSection=editor.sections.some(section=>section.id===previous)?previous:(previous==='facialHair'&&facialHair.length?'facialHair':(['tattoos','anatomy'].includes(previous)?previous:(previous.startsWith('wardrobe:')&&wardrobeCategories.includes(previous.slice(9))?previous:editor.sections[0]?.id||'body')));
   humanSectionSelect.value=humanSection;
   const section=editor.sections.find(item=>item.id===humanSection);
   humanEditorHost.replaceChildren();
