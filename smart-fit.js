@@ -64,7 +64,9 @@ export class SmartFitEngine {
       const proxy=proxyById.get(id)||{};
       const category=String(proxy.category||'').toLowerCase();
       const fabricTags=[proxy.fit,proxy.fitType,proxy.fabric,proxy.material,proxy.label,proxy.name].filter(Boolean).join(' ').toLowerCase();
-      const lace=/lace|encaje|openwork|guipure|net|mesh|fishnet|embroider/i.test(id+' '+fabricTags);
+      const materials=Array.isArray(mesh.material)?mesh.material:[mesh.material];
+      const hasTransparency=materials.some(material=>material&&(material.alphaMap||Number(material.alphaTest)>0));
+      const lace=hasTransparency||/lace|encaje|openwork|guipure|net|mesh|fishnet|embroider/i.test(id+' '+fabricTags);
       if(lace){results.push({id,status:'preserved',fit:'intentional-openwork',category,vertices:mesh.geometry.attributes.position.count,corrected:0,penetrating:0});continue;}
       const elastic=/underweartop|underwearbottom|stockings|garters|swimwear|shapewear|leggings/.test(category)
         ||/(lycra|spandex|elastic|stretch|compression|tight|fitted|legging|shapewear|sport.?bra|panty|brief|thong|bikini|stocking|bodycon)/i.test(id+' '+fabricTags);
