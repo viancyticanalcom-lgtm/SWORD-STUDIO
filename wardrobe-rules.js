@@ -32,6 +32,7 @@ const CONFLICTS = {
   underwearBottom: ['underwearBottom'],
   stockings: ['stockings'],
   garters: ['garters'],
+  jewelry: [],
 };
 
 export function normalizeWardrobeSelection(ids = [], proxies = []) {
