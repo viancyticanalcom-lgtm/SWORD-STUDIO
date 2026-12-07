@@ -367,7 +367,7 @@ const metadata = {
     "MargaretToigo"
   ]
 };
-const fitFor = id => /^female_|_female(?:_|$)/i.test(id) ? 'female' : /^male_|_male(?:_|$)/i.test(id) ? 'male' : 'unisex';
+const fitFor = id => /^female_|_female(?:_|$)|heroine/i.test(id) ? 'female' : /^male_|_male(?:_|$)|hero\b/i.test(id) ? 'male' : 'unisex';
 const categories = {
   "elvs_bow_bottom_panty": "underwearBottom",
   "elvs_bow_front_bra": "underwearTop",
@@ -487,6 +487,9 @@ const categories = {
   "toigo_flats": "shoes",
   "toigo_mj_cloth_shoes": "shoes",
   "toigo_stiletto_booties": "shoes",
+  "culturalibre_heroine_suit_1": "dresses",
+  "culturalibre_heroine_suit_3": "dresses",
+  "culturalibre_heroine_suit_4": "dresses",
   "culturalibre_hero_gem": "jewelry",
   "culturalibre_heroine_lightning_earrings": "jewelry",
   "ews_hoop_earrings": "jewelry",
