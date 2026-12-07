@@ -121,3 +121,5 @@
 }
 
 #viewport canvas{touch-action:none;user-select:none;-webkit-user-select:none}
+
+.tattoo-design-preview{display:block;width:min(100%,220px);height:190px;object-fit:contain;margin:10px auto 16px;padding:12px;background:#e7e3dc;border:1px solid #59636a;border-radius:8px;image-rendering:auto}.rig-button.active{border-color:#aebbc2;background:#303a40;color:#f0f3f4}.rig-axis input[type=range]{min-height:30px;touch-action:pan-y}
