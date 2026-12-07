@@ -15,22 +15,25 @@ export class SmartFitEngine {
     }
     this.avatar.group.updateMatrixWorld(true);
     body.updateMatrixWorld(true);
-    const bodyPosition = body.geometry.attributes.position;
-    const cellSize = Math.max(.012, Number(options.cellSize) || .025);
-    const clearance = Math.max(.0015, Math.min(.012, Number(options.clearance) || .004));
+    const bodyGeometry = body.geometry;
+    const bodyPosition = bodyGeometry.attributes.position;
+    if (!bodyGeometry.attributes.normal) bodyGeometry.computeVertexNormals();
+    const bodyNormal = bodyGeometry.attributes.normal;
+    const cellSize = Math.max(.008, Number(options.cellSize) || .012);
+    const clearance = Math.max(.002, Math.min(.015, Number(options.clearance) || .006));
     const grid = new Map();
     const key = (x,y,z) => Math.floor(x/cellSize)+','+Math.floor(y/cellSize)+','+Math.floor(z/cellSize);
     const bodyPoint = new THREE.Vector3();
-    const bodyPoints = [];
-    const stride = Math.max(1, Math.ceil(bodyPosition.count / 12000));
+    const bodyNormalMatrix = new THREE.Matrix3().getNormalMatrix(body.matrixWorld);
+    const stride = Math.max(1, Math.ceil(bodyPosition.count / 30000));
     for (let i=0;i<bodyPosition.count;i+=stride) {
       bodyPoint.fromBufferAttribute(bodyPosition,i);
       body.localToWorld(bodyPoint);
-      const point=bodyPoint.clone();
-      bodyPoints.push(point);
-      const k=key(point.x,point.y,point.z);
+      const normal = new THREE.Vector3().fromBufferAttribute(bodyNormal,i).applyMatrix3(bodyNormalMatrix).normalize();
+      const sample={point:bodyPoint.clone(),normal};
+      const k=key(bodyPoint.x,bodyPoint.y,bodyPoint.z);
       if(!grid.has(k))grid.set(k,[]);
-      grid.get(k).push(point);
+      grid.get(k).push(sample);
     }
     const meshById = new Map();
     this.avatar.group.traverse(object => {
@@ -59,20 +62,21 @@ export class SmartFitEngine {
         mesh.localToWorld(world);
         const gx=Math.floor(world.x/cellSize),gy=Math.floor(world.y/cellSize),gz=Math.floor(world.z/cellSize);
         let nearest=null,best=Infinity;
-        for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++)for(let dz=-1;dz<=1;dz++){
+        for(let dx=-2;dx<=2;dx++)for(let dy=-2;dy<=2;dy++)for(let dz=-2;dz<=2;dz++){
           const bucket=grid.get((gx+dx)+','+(gy+dy)+','+(gz+dz));
           if(!bucket)continue;
-          for(const point of bucket){const d=world.distanceToSquared(point);if(d<best){best=d;nearest=point;}}
+          for(const sample of bucket){const d=world.distanceToSquared(sample.point);if(d<best){best=d;nearest=sample;}}
         }
         if(!nearest)continue;
         const distance=Math.sqrt(best);
         minDistance=Math.min(minDistance,distance);
-        if(distance<clearance){
+        // Use the body's outward surface normal, not the vector to the nearest
+        // vertex. That vector is often tangential and can push fabric sideways.
+        const signedDepth=world.clone().sub(nearest.point).dot(nearest.normal);
+        if(signedDepth<clearance){
           penetrating++;
-          const direction=world.clone().sub(nearest);
-          if(direction.lengthSq()<1e-10)direction.set(0,0,1);
-          direction.normalize().multiplyScalar(clearance-distance);
-          world.add(direction);
+          const correction=Math.min(clearance-signedDepth,.025);
+          world.addScaledVector(nearest.normal,correction);
           mesh.worldToLocal(world);
           position.setXYZ(i,world.x,world.y,world.z);
           corrected++;
