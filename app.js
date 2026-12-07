@@ -204,7 +204,7 @@ async function importFiles(selection){
 const humanEditorHost=document.querySelector('#humanEditorControls');
 const humanSectionSelect=document.querySelector('#humanSectionSelect');
 const humanGenderSelect=document.querySelector('#humanGenderSelect');
-const sectionNames={body:'Cuerpo',face:'Rostro',skin:'Piel',eyes:'Ojos',brows:'Cejas',nose:'Nariz',mouth:'Boca',ears:'Orejas',hair:'Cabello',outfit:'Ropa',shoes:'Calzado',hat:'Sombreros',headwear:'Accesorios',facialHair:'Barba y bigote',tops:'Camisetas y tops',pants:'Pantalones',skirts:'Faldas',dresses:'Vestidos',glasses:'Gafas',gloves:'Guantes',hats:'Sombreros',underwearTop:'Ropa interior superior',underwearBottom:'Ropa interior inferior',stockings:'Medias y pantimedias',garters:'Ligas y ligueros',jewelry:'Joyas y piercings',nails:'Uñas',tattoos:'Tatuajes y marcas',anatomy:'Anatomía genital'};
+const sectionNames={body:'Cuerpo',face:'Rostro',skin:'Piel',eyes:'Ojos',brows:'Cejas',nose:'Nariz',mouth:'Boca',ears:'Orejas',hair:'Cabello',outfit:'Ropa',shoes:'Calzado',hat:'Sombreros',headwear:'Accesorios',facialHair:'Barba y bigote',tops:'Camisetas y tops',pants:'Pantalones',skirts:'Faldas',dresses:'Vestidos',glasses:'Gafas',gloves:'Guantes',hats:'Sombreros',underwearTop:'Ropa interior superior',underwearBottom:'Ropa interior inferior',stockings:'Medias y pantimedias',garters:'Ligas y ligueros',jewelry:'Joyas y piercings',nails:'Uñas',tattoos:'Tatuajes y marcas',anatomy:'Anatomía genital',makeup:'Maquillaje'};
 function applyHumanControl(control,value){
   if(!humanSession)return;
   const next=control.apply(humanSession.getConfig(),value);
@@ -232,10 +232,11 @@ function renderHumanEditor(){
   if(facialHair.length){const option=document.createElement('option');option.value='facialHair';option.textContent=sectionNames.facialHair;sectionOptions.push(option);}
   {const option=document.createElement('option');option.value='tattoos';option.textContent=sectionNames.tattoos;sectionOptions.push(option);}
   {const option=document.createElement('option');option.value='anatomy';option.textContent=sectionNames.anatomy;sectionOptions.push(option);}
+  {const option=document.createElement('option');option.value='makeup';option.textContent=sectionNames.makeup;sectionOptions.push(option);}
   const wardrobeCategories=[...new Set(wardrobe.map(item=>item.category))];
   for(const category of wardrobeCategories){const option=document.createElement('option');option.value='wardrobe:'+category;option.textContent=sectionNames[category]||wardrobe.find(item=>item.category===category)?.categoryLabel||category;sectionOptions.push(option);}
   humanSectionSelect.replaceChildren(...sectionOptions);
-  humanSection=editor.sections.some(section=>section.id===previous)?previous:(previous==='facialHair'&&facialHair.length?'facialHair':(['tattoos','anatomy'].includes(previous)?previous:(previous.startsWith('wardrobe:')&&wardrobeCategories.includes(previous.slice(9))?previous:editor.sections[0]?.id||'body')));
+  humanSection=editor.sections.some(section=>section.id===previous)?previous:(previous==='facialHair'&&facialHair.length?'facialHair':(['tattoos','anatomy','makeup'].includes(previous)?previous:(previous.startsWith('wardrobe:')&&wardrobeCategories.includes(previous.slice(9))?previous:editor.sections[0]?.id||'body')));
   humanSectionSelect.value=humanSection;
   const section=editor.sections.find(item=>item.id===humanSection);
   humanEditorHost.replaceChildren();
@@ -312,6 +313,17 @@ function renderHumanEditor(){
       grid.append(button);
     }
     humanEditorHost.append(grid);
+    return;
+  }
+  if(humanSection==='makeup'){
+    const makeup=config.makeup||{enabled:true,lipstick:'#a83e55',eyeshadow:'#76506f',eyeliner:'#25212a',blush:'#c87878',lashes:'#211d20',intensity:.72};
+    const intro=document.createElement('p');intro.className='human-section-note';intro.textContent='Maquillaje por capas · color e intensidad se guardan en el proyecto. Solo se colorean superficies faciales identificadas para cada producto.';humanEditorHost.append(intro);
+    const enabledLabel=document.createElement('label');enabledLabel.className='human-field-label';const enabled=document.createElement('input');enabled.type='checkbox';enabled.checked=makeup.enabled!==false;enabled.addEventListener('change',()=>saveMakeup({enabled:enabled.checked}));enabledLabel.append(enabled,document.createTextNode(' Activar maquillaje'));humanEditorHost.append(enabledLabel);
+    const saveMakeup=patch=>{const current=humanSession.getConfig();humanSession.setConfig({...current,makeup:{...(current.makeup||makeup),...patch}}).then(next=>projectStore.setHumanConfig(next)).catch(error=>{console.error(error);say('No se pudo guardar el maquillaje.');});};
+    const fields=[['lipstick','Labial'],['eyeshadow','Sombra de ojos'],['eyeliner','Delineador'],['blush','Rubor'],['lashes','Pestañas']];
+    for(const [key,labelText] of fields){const row=document.createElement('div');row.className='human-control';const head=document.createElement('div');head.className='human-control-head';const label=document.createElement('span');label.textContent=labelText;head.append(label);const color=document.createElement('input');color.type='color';color.value=makeup[key]||'#805060';color.setAttribute('aria-label',labelText+' color');color.addEventListener('change',()=>saveMakeup({[key]:color.value}));row.append(head,color);humanEditorHost.append(row);}
+    const intensity=document.createElement('div');intensity.className='human-control';const head=document.createElement('div');head.className='human-control-head';const label=document.createElement('span');label.textContent='Intensidad general';const output=document.createElement('output');output.textContent=Math.round((makeup.intensity??.72)*100)+'%';head.append(label,output);const range=document.createElement('input');range.type='range';range.className='human-range';range.min='0';range.max='1';range.step='.01';range.value=String(makeup.intensity??.72);range.addEventListener('input',()=>output.textContent=Math.round(Number(range.value)*100)+'%');range.addEventListener('change',()=>saveMakeup({intensity:Number(range.value)}));intensity.append(head,range);humanEditorHost.append(intensity);
+    const note=document.createElement('p');note.className='editor-note';note.textContent='Compatibilidad del modelo: el tinte se aplica únicamente a materiales o mallas con nombres reconocibles (lip/labial, eyeshadow, eyeliner, blush, lashes). Si el modelo no trae esas superficies separadas, este panel conserva los ajustes pero no inventa maquillaje sobre toda la piel.';humanEditorHost.append(note);
     return;
   }
   if(humanSection==='anatomy'){
