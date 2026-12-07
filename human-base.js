@@ -248,7 +248,8 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     setGender,
     setConfig,
     addTattoo: async (layer) => { const next = { ...config, tattoos: [...(config.tattoos || []), { ...layer, id: layer.id || 'tattoo-' + Date.now() }] }; await setConfig(next); return config.tattoos; },
-    removeTattoo: async (id) => { await setConfig({ ...config, tattoos: (config.tattoos || []).filter(layer => layer.id !== id) }); return config.tattoos; },
+    setTattooLocked: async (id, locked) => { await setConfig({ ...config, tattoos: (config.tattoos || []).map(layer => layer.id === id ? { ...layer, locked: !!locked } : layer) }); return config.tattoos; },
+    removeTattoo: async (id) => { const layer=(config.tattoos||[]).find(item=>item.id===id); if(layer?.locked) return config.tattoos; await setConfig({ ...config, tattoos: (config.tattoos || []).filter(layer => layer.id !== id) }); return config.tattoos; },
     getTattoos: () => config.tattoos || [],
   };
 }
