@@ -8,7 +8,36 @@ const data = JSON.parse(readFileSync(file, 'utf8'));
 data.packs ??= {};
 data.packs.bodyparts04 = { url: 'https://files2.makehumancommunity.org/asset_packs/bodyparts04/bodyparts04_cc0.zip', license: 'CC0-1.0' };
 data.packs.underwear01 = { url: 'https://files2.makehumancommunity.org/asset_packs/underwear01/underwear01_cc0.zip', license: 'CC0-1.0' };
+data.packs.underwear02 = { url: 'https://files2.makehumancommunity.org/asset_packs/underwear02/underwear02_cc_by.zip', license: 'CC-BY-4.0' };
 const items = {
+  "elvs_bow_bottom_panty": ["underwear02", "Elvaerwyn", "underwearBottom"],
+  "elvs_bow_front_bra": ["underwear02", "Elvaerwyn", "underwearTop"],
+  "elvs_crude_bootyshorts": ["underwear02", "Elvaerwyn", "underwearBottom"],
+  "elvs_lace_panty": ["underwear02", "Elvaerwyn", "underwearBottom"],
+  "jaldmic_stockings": ["underwear02", "JALdMIC", "stockings"],
+  "mindfront_bikini_01": ["underwear02", "Mindfront", "underwearTop"],
+  "punkduck_babydoll": ["underwear02", "punkduck", "dresses"],
+  "punkduck_bandeau_bikini_bra": ["underwear02", "punkduck", "underwearTop"],
+  "punkduck_bandeau_bikini_slip": ["underwear02", "punkduck", "underwearBottom"],
+  "punkduck_bandeau_bra": ["underwear02", "punkduck", "underwearTop"],
+  "punkduck_bikini02_bra": ["underwear02", "punkduck", "underwearTop"],
+  "punkduck_bikini02_slip": ["underwear02", "punkduck", "underwearBottom"],
+  "punkduck_brazilian_bikini_bra": ["underwear02", "punkduck", "underwearTop"],
+  "punkduck_brazilian_bikini_slip": ["underwear02", "punkduck", "underwearBottom"],
+  "punkduck_french_lingerie_bra": ["underwear02", "punkduck", "underwearTop"],
+  "punkduck_french_lingerie_mini_briefs": ["underwear02", "punkduck", "underwearBottom"],
+  "punkduck_french_lingerie_stockings": ["underwear02", "punkduck", "stockings"],
+  "punkduck_french_lingerie_suspender_belt": ["underwear02", "punkduck", "garters"],
+  "punkduck_french_lingerie_thong": ["underwear02", "punkduck", "underwearBottom"],
+  "punkduck_frill_bikini_bottom": ["underwear02", "punkduck", "underwearBottom"],
+  "punkduck_frill_bikini_top": ["underwear02", "punkduck", "underwearTop"],
+  "punkduck_sport_bra": ["underwear02", "punkduck", "underwearTop"],
+  "punkduck_sport_briefs": ["underwear02", "punkduck", "underwearBottom"],
+  "punkduck_string_2": ["underwear02", "punkduck", "underwearBottom"],
+  "punkduck_string_4": ["underwear02", "punkduck", "underwearBottom"],
+  "punkduck_string_5": ["underwear02", "punkduck", "underwearBottom"],
+  "punkduck_teddy_erotic_lingerie": ["underwear02", "punkduck", "underwearTop"],
+  "punkduck_transparent_bra": ["underwear02", "punkduck", "underwearTop"],
   "grinsegold_fingernails_female_natural": [
     "bodyparts04",
     "grinsegold"
@@ -454,6 +483,7 @@ const items = {
 const sources = {
   "bodyparts04": "https://www.makehumancommunity.org/assets/assetpacks/bodyparts04.html",
   "underwear01": "https://www.makehumancommunity.org/assets/assetpacks/underwear01.html",
+  "underwear02": "https://www.makehumancommunity.org/assets/assetpacks/underwear02.html",
   "shirts01": "https://www.makehumancommunity.org/assets/assetpacks/shirts01.html",
   "pants01": "https://www.makehumancommunity.org/assets/assetpacks/pants01.html",
   "shoes01": "https://www.makehumancommunity.org/assets/assetpacks/shoes01.html",
@@ -464,7 +494,7 @@ const sources = {
   "dress01": "https://www.makehumancommunity.org/assets/assetpacks/dress01.html"
 };
 for (const [id, [pack, author]] of Object.entries(items)) {
-  data.clothes[id] = { pack, author, license: 'CC0-1.0', source: sources[pack] };
+  data.clothes[id] = { pack, author, license: pack === 'underwear02' ? 'CC-BY-4.0' : 'CC0-1.0', source: sources[pack] };
 }
 writeFileSync(file, JSON.stringify(data, null, 2) + '\n');
 console.log('Registered ' + Object.keys(items).length + ' selected CC0 wardrobe proxies across ten packs.');
