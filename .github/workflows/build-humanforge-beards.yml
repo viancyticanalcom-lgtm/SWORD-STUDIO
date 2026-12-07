@@ -47,7 +47,7 @@ jobs:
           fetch_asset() {
             local path="$1"
             local output="$2"
-            for host in files2.makehumancommunity.org files.makehumancommunity.org; do
+            for host in files.makehumancommunity.org files2.makehumancommunity.org; do
               if curl --retry 2 --retry-all-errors --connect-timeout 15 --max-time 180 --fail --location \
                 "https://${host}/asset_packs/${path}" --output "${output}"; then
                 return 0
