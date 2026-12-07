@@ -38,6 +38,11 @@ export const TATTOO_DESIGNS = {
   )}
 };
 
+// Keep saved projects from earlier builds compatible with the refreshed artwork.
+TATTOO_DESIGNS.rose = { ...TATTOO_DESIGNS.peony, label:'Peonía clásica · renovada' };
+TATTOO_DESIGNS.mandala = { ...TATTOO_DESIGNS.ornamental, label:'Mandala · renovado' };
+TATTOO_DESIGNS.tribal = { ...TATTOO_DESIGNS.serpent, label:'Ornamental · renovado' };
+
 const ZONES = {
   chest:[0,.69,1], abdomen:[0,.52,1], back:[0,.64,-1], neck:[0,.86,1],
   shoulderLeft:[-.22,.76,1], shoulderRight:[.22,.76,1],
