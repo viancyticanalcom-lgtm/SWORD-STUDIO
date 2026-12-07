@@ -378,7 +378,12 @@ const metadata = {
     "MargaretToigo"
   ]
 };
-const fitFor = id => /^female_|_female(?:_|$)|heroine/i.test(id) ? 'female' : /^male_|_male(?:_|$)|hero\b/i.test(id) ? 'male' : 'unisex';
+const fitFor = id => {
+  const pack = metadata[id]?.[0];
+  if (['underwear01','underwear02','underwear03'].includes(pack) || /^female_|_female(?:_|$)|heroine/i.test(id)) return 'female';
+  if (/^male_|_male(?:_|$)|hero\\b/i.test(id)) return 'male';
+  return 'unisex';
+};
 const categories = {
   "elvs_bow_bottom_panty": "underwearBottom",
   "elvs_bow_front_bra": "underwearTop",
