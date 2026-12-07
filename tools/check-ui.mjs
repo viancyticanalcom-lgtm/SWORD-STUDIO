@@ -22,7 +22,7 @@ const tattooChecks = [];
 if (!tattooEngine.includes('morphAttributes.position') || !tattooEngine.includes('body.morphTargetInfluences')) tattooChecks.push('tattoo decals must inherit body morph targets');
 if (!tattooEngine.includes('body.skeleton') || !tattooEngine.includes('skinWeight')) tattooChecks.push('tattoo decals must inherit skinning');
 if (!humanBase.includes('setTattooLocked') || !humanBase.includes('layer?.locked')) tattooChecks.push('tattoo lock must persist and block deletion');
-if (!app.includes('tattoo.locked') || !app.includes('5*1024*1024')) tattooChecks.push('tattoo editor must expose protection and safe upload limits');
+if (!app.includes('tattoo.locked') || !app.includes('8*1024*1024')) tattooChecks.push('tattoo editor must expose protection and safe upload limits');
 if (tattooChecks.length) throw new Error('Tattoo protection check failed: ' + tattooChecks.join('; '));
 console.log('Tattoo protection checks passed: skinning, morphs, lock persistence and upload validation.');
 const anatomy = readFileSync('anatomy-engine.js', 'utf8');
@@ -48,7 +48,7 @@ if (!smartFit.includes('computeVertexNormals') || !smartFit.includes('skinWeight
 console.log('Anatomy and SmartFit checks passed: XYZ transforms, pelvis skin mapping and local garment correction workflow.');
 const rigEngine = readFileSync('rig-animation.js','utf8');
 if (!rigEngine.includes('addDeformationBone') || !rigEngine.includes('skinIndex') || !rigEngine.includes('skinWeight')) throw new Error('Custom deformation bones must add skin influences to nearby vertices.');
-if (!rigEngine.includes('HUESOS Y PUNTOS DE DEFORMACIÓN') || !rigEngine.includes('Crear hueso / punto de deformación')) throw new Error('Rigging panel is missing custom deformation-point controls.');
+if (!rigEngine.includes('HUESOS Y PUNTOS DE DEFORMACIÓN') || !rigEngine.includes('Aprobar punto y crear deformación')) throw new Error('Rigging panel is missing custom deformation-point controls.');
 if (!rigEngine.includes('skeleton.boneInverses.push')) throw new Error('Custom deformation bones must register inverse bind matrices.');
 console.log('Custom rigging checks passed: editable helper bones, vertex influence radius and skin-weight assignment.');
 if (!rigEngine.includes('handleBonePlacement') || !rigEngine.includes('setPlacementMode') || !rigEngine.includes('pointerdown')) throw new Error('Touch rigging must support direct placement on the 3D viewport.');
@@ -56,8 +56,12 @@ if (!rigEngine.includes('POSICIÓN TÁCTIL DEL HUESO') || !rigEngine.includes("i
 if (!rigEngine.includes('handleBoneDragStart') || !rigEngine.includes('handleBoneDragMove') || !rigEngine.includes('SWORD-RIG-TOUCH-HANDLE')) throw new Error('Touch rigging must allow direct finger dragging of selected joints.');
 if (!rigEngine.includes("schema: 'sword-studio-rig-v1'") || !rigEngine.includes('customBoneDefinitions') || !rigEngine.includes('applyRigTransforms(savedPose.transforms')) throw new Error('Custom rig structure and bone transforms must persist across project reloads.');
 if (!app.includes('rigTools.setViewport(renderer.domElement,camera)')) throw new Error('Rigging controller is not connected to the interactive viewport.');
-const tattooDesignCount = (tattooEngine.match(/label:'/g) || []).length;
-if (tattooDesignCount < 8 || !tattooEngine.includes('Peonía fine-line') || !tattooEngine.includes('Dragón oriental')) throw new Error('Tattoo catalog must contain the refined original design set.');
+if (!tattooEngine.includes('Catálogo deliberadamente vacío') || !app.includes('Catálogo provisional retirado')) throw new Error('Low-quality placeholder tattoo designs must stay removed until licensed high-quality art is integrated.');
+if (!rigEngine.includes('acceptPendingBone') || !rigEngine.includes('pendingBonePoint') || !rigEngine.includes('Punto propuesto')) throw new Error('Rig points must remain previews until the user explicitly approves them.');
+if (!rigEngine.includes('deleteSelectedCustomBone') || !rigEngine.includes('skeleton.bones.splice')) throw new Error('Custom rig points need a delete action that restores parent influence.');
+const placementMethod=rigEngine.slice(rigEngine.indexOf('handleBonePlacement(event)'),rigEngine.indexOf('acceptPendingBone(options'));
+if (placementMethod.includes('this.addDeformationBone(')) throw new Error('Touch placement must not deform the mesh before approval.');
+if (!smartFit.includes('elastic-contour') || !smartFit.includes('conformDistance')) throw new Error('SmartFit must provide a dedicated elastic garment contour fit mode.');
 
 
 const overlayPath = 'assets/facehair/manifest.json';
