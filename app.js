@@ -333,9 +333,11 @@ function renderHumanEditor(){
       try{
         let image=null;
         const file=fileInput.files?.[0];
+        if(file && file.size>5*1024*1024) throw new Error('El tatuaje supera el límite de 5 MB.');
         if(file){
           const source=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error);reader.readAsDataURL(file);});
           const bitmap=await createImageBitmap(await (await fetch(source)).blob());
+          if(bitmap.width>4096||bitmap.height>4096) { bitmap.close(); throw new Error('La imagen del tatuaje no puede superar 4096 × 4096 píxeles.'); }
           const canvas=document.createElement('canvas');const factor=Math.min(1,512/Math.max(bitmap.width,bitmap.height));canvas.width=Math.max(1,Math.round(bitmap.width*factor));canvas.height=Math.max(1,Math.round(bitmap.height*factor));
           canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);image=canvas.toDataURL('image/webp',.9);bitmap.close();
         }
@@ -348,7 +350,8 @@ function renderHumanEditor(){
     for(const tattoo of currentTattoos){
       const card=document.createElement('div');card.className='human-choice';
       const caption=document.createElement('span');caption.textContent=(TATTOO_ZONES.find(z=>z.id===tattoo.zone)?.label||tattoo.zone)+' · '+(TATTOO_DESIGNS[tattoo.design]?.label||'Imagen propia');card.append(caption);
-      const remove=document.createElement('button');remove.type='button';remove.className='rig-button';remove.textContent='Quitar';remove.addEventListener('click',async()=>{await humanSession.removeTattoo(tattoo.id);projectStore.setHumanConfig(humanSession.getConfig());renderHumanEditor();});card.append(remove);list.append(card);
+      const protect=document.createElement('button');protect.type='button';protect.className='rig-button';protect.textContent=tattoo.locked?'Desproteger':'Proteger';protect.setAttribute('aria-pressed',tattoo.locked?'true':'false');protect.addEventListener('click',async()=>{await humanSession.setTattooLocked(tattoo.id,!tattoo.locked);projectStore.setHumanConfig(humanSession.getConfig());renderHumanEditor();});card.append(protect);
+      const remove=document.createElement('button');remove.type='button';remove.className='rig-button';remove.textContent=tattoo.locked?'Protegido':'Quitar';remove.disabled=!!tattoo.locked;remove.title=tattoo.locked?'Desprotege este tatuaje para poder quitarlo.':'Quitar tatuaje';remove.addEventListener('click',async()=>{await humanSession.removeTattoo(tattoo.id);projectStore.setHumanConfig(humanSession.getConfig());renderHumanEditor();});card.append(remove);list.append(card);
     }
     humanEditorHost.append(list);
     return;
