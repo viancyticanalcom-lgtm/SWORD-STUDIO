@@ -15,30 +15,41 @@ export class SmartFitEngine {
     }
     this.avatar.group.updateMatrixWorld(true);
     body.updateMatrixWorld(true);
-    const bodyGeometry = body.geometry;
-    const bodyPosition = bodyGeometry.attributes.position;
-    if (!bodyGeometry.attributes.normal) bodyGeometry.computeVertexNormals();
-    const bodyNormal = bodyGeometry.attributes.normal;
     const cellSize = Math.max(.008, Number(options.cellSize) || .012);
     const clearance = Math.max(.002, Math.min(.015, Number(options.clearance) || .006));
     const grid = new Map();
     const key = (x,y,z) => Math.floor(x/cellSize)+','+Math.floor(y/cellSize)+','+Math.floor(z/cellSize);
     const bodyPoint = new THREE.Vector3();
-    const bodyNormalMatrix = new THREE.Matrix3().getNormalMatrix(body.matrixWorld);
-    const stride = Math.max(1, Math.ceil(bodyPosition.count / 30000));
-    for (let i=0;i<bodyPosition.count;i+=stride) {
-      bodyPoint.fromBufferAttribute(bodyPosition,i);
-      body.localToWorld(bodyPoint);
-      const normal = new THREE.Vector3().fromBufferAttribute(bodyNormal,i).applyMatrix3(bodyNormalMatrix).normalize();
-      const sample={point:bodyPoint.clone(),normal};
-      const k=key(bodyPoint.x,bodyPoint.y,bodyPoint.z);
-      if(!grid.has(k))grid.set(k,[]);
-      grid.get(k).push(sample);
+    const fitSurfaces = [body];
+    this.avatar.group.traverse(object => {
+      if (object !== body && object.isMesh && object.userData?.swordStudioIntegratedSkin === true) fitSurfaces.push(object);
+    });
+    let sampledVertices = 0;
+    for (const surface of fitSurfaces) {
+      surface.updateMatrixWorld(true);
+      const geometry = surface.geometry;
+      const position = geometry?.attributes?.position;
+      if (!position) continue;
+      if (!geometry.attributes.normal) geometry.computeVertexNormals();
+      const normals = geometry.attributes.normal;
+      const normalMatrix = new THREE.Matrix3().getNormalMatrix(surface.matrixWorld);
+      const stride = Math.max(1, Math.ceil(position.count / (surface === body ? 30000 : 5000)));
+      for (let i=0;i<position.count;i+=stride) {
+        if (surface.getVertexPosition) surface.getVertexPosition(i, bodyPoint);
+        else bodyPoint.fromBufferAttribute(position,i);
+        surface.localToWorld(bodyPoint);
+        const normal = new THREE.Vector3().fromBufferAttribute(normals,i).applyMatrix3(normalMatrix).normalize();
+        const sample={point:bodyPoint.clone(),normal,source:surface.name||'body'};
+        const k=key(bodyPoint.x,bodyPoint.y,bodyPoint.z);
+        if(!grid.has(k))grid.set(k,[]);
+        grid.get(k).push(sample);
+        sampledVertices++;
+      }
     }
     const proxyById = new Map(proxies.map(proxy => [proxy.id, proxy]));
     const meshById = new Map();
     this.avatar.group.traverse(object => {
-      if(!object.isMesh || object===body || !object.geometry?.attributes?.position)return;
+      if(!object.isMesh || object===body || object.userData?.swordStudioIntegratedSkin===true || !object.geometry?.attributes?.position)return;
       const tags=[object.name,object.userData?.proxyId,object.userData?.assetId,object.userData?.id].filter(Boolean).map(String);
       for(const id of clothes) {
         if(tags.some(tag=>tag===id || tag.toLowerCase().includes(id.toLowerCase()))) meshById.set(id,object);
@@ -115,9 +126,11 @@ export class SmartFitEngine {
       garmentCount:results.filter(item=>item.status==='fitted').length,
       movedVertices,
       penetratingBefore,
+      sampledBodyVertices:sampledVertices,
+      fitSurfaceCount:fitSurfaces.length,
       results,
       message: results.some(item=>item.status==='fitted')
-        ? 'Ajuste de prendas completado: se corrigieron penetraciones y las telas elásticas cercanas siguen mejor el contorno corporal. Los huecos grandes, costuras y compresión física real todavía requieren una simulación de tela más avanzada.'
+        ? 'Ajuste de prendas completado: se corrigieron penetraciones y las telas elásticas cercanas siguen mejor el contorno corporal, incluida la geometría anatómica cubierta cuando está disponible. Los huecos grandes, costuras y compresión física real todavía requieren una simulación de tela más avanzada.'
         : 'No se pudieron identificar las mallas de las prendas equipadas. Se necesita asociar sus nombres o identificadores del catálogo.'
     };
   }
