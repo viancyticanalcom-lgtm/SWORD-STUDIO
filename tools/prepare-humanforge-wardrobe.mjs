@@ -547,7 +547,10 @@ const sources = {
   "jewelry01": "https://static.makehumancommunity.org/assets/assetpacks/jewelry01.html",
   "jewelry02": "https://static.makehumancommunity.org/assets/assetpacks/jewelry02.html"
 };
-for (const [id, [pack, author, license, category]] of Object.entries(items)) {
+const knownCategories = new Set(['glasses', 'hats', 'gloves', 'underwearTop', 'underwearBottom', 'stockings', 'garters', 'tops', 'pants', 'skirts', 'dresses', 'shoes', 'jewelry']);
+for (const [id, [pack, author, third, fourth]] of Object.entries(items)) {
+  const category = fourth || (knownCategories.has(third) ? third : undefined);
+  const license = fourth ? third : (knownCategories.has(third) ? undefined : third);
   data.clothes[id] = { pack, author, license: license || (pack === 'underwear02' || pack === 'jewelry02' ? 'CC-BY-4.0' : 'CC0-1.0'), source: sources[pack], ...(category ? { category } : {}) };
 }
 writeFileSync(file, JSON.stringify(data, null, 2) + '\n');
