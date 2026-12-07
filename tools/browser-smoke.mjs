@@ -67,8 +67,17 @@ try {
   } else {
     console.log('Underwear overlay is not installed in this build yet; skipping underwear-default assertion.');
   }
+  // Inspect the actual anatomy with the lower underwear removed; the default screenshot
+  // keeps the model clothed and cannot prove pelvis placement or skin-texture continuity.
+  if (initialSections.includes('wardrobe:underwearBottom')) {
+    await sectionSelect.selectOption('wardrobe:underwearBottom');
+    await page.locator('#humanEditorControls .human-choice').first().click();
+    await page.waitForFunction(() => [...document.querySelectorAll('#humanEditorControls .human-choice')].some(el => el.classList.contains('selected') && /^(Sin|None)/i.test(el.title)), null, { timeout: 20000 });
+    await page.screenshot({ path: 'artifacts/sword-studio-anatomy-female.png', fullPage: true });
+  }
   await genderSelect.selectOption('male');
   await page.waitForFunction(() => (document.querySelector('#toast')?.textContent || '').includes('Tipo de cuerpo actualizado'), null, { timeout: 30000 });
+  await page.screenshot({ path: 'artifacts/sword-studio-anatomy-male.png', fullPage: true });
   await genderSelect.selectOption('female');
   await page.waitForFunction(() => (document.querySelector('#toast')?.textContent || '').includes('Tipo de cuerpo actualizado'), null, { timeout: 30000 });
 
