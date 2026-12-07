@@ -26,12 +26,12 @@ const newRefs=`    rIdx.set([a, b, c], i * 3); rW.set([wa, wb, wc], i * 3);
     let nx=uy*vz-uz*vy, ny=uz*vx-ux*vz, nz=ux*vy-uy*vx;
     const nl=Math.hypot(nx,ny,nz)||1; nx/=nl; ny/=nl; nz/=nl;
     const sx=wa*ax+wb*P0[b*3]+wc*P0[c*3], sy=wa*ay+wb*P0[b*3+1]+wc*P0[c*3+1], sz=wa*az+wb*P0[b*3+2]+wc*P0[c*3+2];
-    if(nx*sx+ny*sy+nz*sz < 0){nx=-nx;ny=-ny;nz=-nz;}
+    if(nx*(sx-bodyCenterX)+ny*(sy-bodyCenterY)+nz*(sz-bodyCenterZ) < 0){nx=-nx;ny=-ny;nz=-nz;}
     const clearance=kind==='clothes' ? (/bra|underwear|bikini|lingerie|panty|brief|thong|stocking/i.test(id)?0.0025:0.0015) : 0;
     rO.set([
-      ox*UNIT + nx*clearance/s[0],
-      oy*UNIT + ny*clearance/s[1],
-      oz*UNIT + nz*clearance/s[2],
+      ox*UNIT + nx*clearance/proxyScaleFactors[0],
+      oy*UNIT + ny*clearance/proxyScaleFactors[1],
+      oz*UNIT + nz*clearance/proxyScaleFactors[2],
     ], i * 3);`;
 if(!source.includes(oldRefs))throw new Error('Could not locate proxy reference/offset assignment.');
 source=source.replace(oldRefs,newRefs);
