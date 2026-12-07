@@ -126,36 +126,118 @@ export class RigAnimationController {
     if (event.button !== undefined && event.button !== 0) return;
     event.preventDefault();
     event.stopImmediatePropagation();
-    const rect = this.viewportCanvas.getBoundingClientRect();
-    const pointer = new this.THREE.Vector2(
-      ((event.clientX - rect.left) / rect.width) * 2 - 1,
-      -((event.clientY - rect.top) / rect.height) * 2 + 1
-    );
-    const raycaster = new this.THREE.Raycaster();
-    raycaster.setFromCamera(pointer, this.viewportCamera);
+    const raycaster = this.pointerRay(event);
     const targets = [];
     this.root.traverse(object => {
       if (object.isSkinnedMesh && object.visible) targets.push(object);
     });
     const hit = raycaster.intersectObjects(targets, false)[0];
     if (!hit) {
-      this.onStatus('Toca una zona visible del cuerpo para colocar la articulación.');
+      this.onStatus('Toca una zona visible del cuerpo para proponer el punto.');
+      return;
+    }
+    this.root.updateMatrixWorld(true);
+    const local = this.root.worldToLocal(hit.point.clone());
+    this.pendingBonePoint = { x: local.x, y: local.y, z: local.z };
+    if (this.pendingBoneMarker) this.scene.remove(this.pendingBoneMarker);
+    this.pendingBoneMarker = new this.THREE.Mesh(
+      new this.THREE.SphereGeometry(.035, 18, 14),
+      new this.THREE.MeshBasicMaterial({ color: 0xffc857, depthTest: false })
+    );
+    this.pendingBoneMarker.name = 'SWORD-RIG-PENDING-POINT';
+    this.pendingBoneMarker.position.copy(hit.point);
+    this.pendingBoneMarker.renderOrder = 1100;
+    this.scene.add(this.pendingBoneMarker);
+    this.setPlacementMode(false);
+    this.render(this.mode);
+    this.onStatus('Punto propuesto. Todavía no hay deformación: revísalo y pulsa Aprobar punto.');
+  }
+
+  acceptPendingBone(options = {}) {
+    if (!this.pendingBonePoint) {
+      this.onStatus('Primero coloca un punto sobre el modelo.');
       return;
     }
     try {
-      this.root.updateMatrixWorld(true);
-      const local = this.root.worldToLocal(hit.point.clone());
+      const point = this.pendingBonePoint;
       const result = this.addDeformationBone({
-        name: 'Articulacion',
-        x: local.x, y: local.y, z: local.z,
-        radius: 0.16, strength: 0.58
+        name: options.name || 'Articulacion',
+        ...point,
+        radius: options.radius ?? .16,
+        strength: options.strength ?? .58
       });
+      this.pendingBonePoint = null;
+      if (this.pendingBoneMarker) this.scene.remove(this.pendingBoneMarker);
+      this.pendingBoneMarker = null;
       this.render(this.mode);
-      this.setPlacementMode(true);
-      this.onStatus(result.bone + ' colocado · ' + result.vertices + ' vértices vinculados. Puedes seguir tocando el cuerpo para crear la cadena.');
+      this.onStatus(result.bone + ' aprobado y creado. ' + result.vertices + ' vértices vinculados.');
+      return result;
     } catch (error) {
-      this.onStatus(error.message || 'No se pudo colocar el hueso en esa zona.');
+      this.onStatus(error.message || 'No se pudo aprobar el punto.');
+      return null;
     }
+  }
+
+  cancelPendingBone() {
+    this.pendingBonePoint = null;
+    if (this.pendingBoneMarker) this.scene.remove(this.pendingBoneMarker);
+    this.pendingBoneMarker = null;
+    this.render(this.mode);
+    this.onStatus('Punto descartado. No se modificó la deformación.');
+  }
+
+  deleteSelectedCustomBone() {
+    const bone = this.selectedBone;
+    if (!bone || !this.customBoneDefinitions.some(item => item.boneName === bone.name || item.label === bone.name.split('_')[0])) {
+      this.onStatus('Selecciona primero uno de tus puntos de deformación.');
+      return false;
+    }
+    const childBone = bone.children.find(child => child.isBone);
+    if (childBone) {
+      this.onStatus('No se puede borrar este punto mientras tenga huesos hijos. Borra primero los hijos.');
+      return false;
+    }
+    const parent = bone.parent;
+    if (!parent?.isBone) {
+      this.onStatus('No se encontró el hueso padre para restaurar las influencias.');
+      return false;
+    }
+    this.root.traverse(mesh => {
+      if (!mesh.isSkinnedMesh || !mesh.skeleton) return;
+      const index = mesh.skeleton.bones.indexOf(bone);
+      if (index < 0) return;
+      const parentIndex = mesh.skeleton.bones.indexOf(parent);
+      const indices = mesh.geometry?.attributes?.skinIndex;
+      const weights = mesh.geometry?.attributes?.skinWeight;
+      if (indices && weights && parentIndex >= 0) {
+        for (let i = 0; i < indices.count; i++) {
+          for (let slot = 0; slot < 4; slot++) {
+            const value = indices.getComponent(i, slot);
+            if (value === index) indices.setComponent(i, slot, parentIndex);
+            else if (value > index) indices.setComponent(i, slot, value - 1);
+          }
+        }
+        indices.needsUpdate = true;
+      }
+      mesh.skeleton.bones.splice(index, 1);
+      mesh.skeleton.boneInverses.splice(index, 1);
+      mesh.skeleton.update();
+    });
+    if (this.selectedHandle?.parent) this.selectedHandle.parent.remove(this.selectedHandle);
+    parent.remove(bone);
+    this.bones = this.bones.filter(item => item !== bone);
+    this.boneMap.delete(bone.name);
+    this.customBoneDefinitions = this.customBoneDefinitions.filter(item => item.boneName !== bone.name && item.label !== bone.name.split('_')[0]);
+    this.originalPose.delete(bone.uuid);
+    this.selectedBone = parent;
+    if (this.helper) this.scene.remove(this.helper);
+    this.helper = new this.THREE.SkeletonHelper(this.root);
+    this.helper.visible = true;
+    this.scene.add(this.helper);
+    this.onPoseChange(this.exportRigData());
+    this.render(this.mode);
+    this.onStatus('Punto de deformación eliminado. Su influencia volvió al hueso padre.');
+    return true;
   }
 
   attach(root, clips = [], savedPose = {}) {
@@ -352,14 +434,22 @@ export class RigAnimationController {
     const bx=makeField('Posición X',0,-2,2,.01),by=makeField('Posición Y',1,-1,3,.01),bz=makeField('Posición Z',0,-2,2,.01);
     const radius=makeField('Radio de influencia (m)',.18,.015,.8,.005);
     const strength=makeField('Fuerza de influencia',.65,.05,.9,.05);
-    this.button('＋ Crear hueso / punto de deformación',()=>{
+    this.button('＋ Colocar punto tocando el modelo',()=>this.setPlacementMode(!this.placementMode));
+    if (this.pendingBonePoint) {
+      const preview=document.createElement('div');preview.className='rig-summary';
+      preview.textContent='Punto pendiente · X '+this.pendingBonePoint.x.toFixed(3)+' · Y '+this.pendingBonePoint.y.toFixed(3)+' · Z '+this.pendingBonePoint.z.toFixed(3)+' · sin deformación aplicada';
+      this.host.append(preview);
+      this.button('✓ Aprobar punto y crear deformación',()=>this.acceptPendingBone({name:boneName.value,radius:radius.value,strength:strength.value}));
+      this.button('Cancelar punto',()=>this.cancelPendingBone(),'rig-button secondary');
+    }
+    this.button('Crear desde coordenadas manuales',()=>{
       try{
         const result=this.addDeformationBone({name:boneName.value,x:bx.value,y:by.value,z:bz.value,radius:radius.value,strength:strength.value});
-        this.render(this.mode);
-        this.onStatus(result.bone+' creado. '+result.vertices+' vértices vinculados.');
+        this.render(this.mode);this.onStatus(result.bone+' creado desde coordenadas manuales.');
       }catch(error){this.onStatus(error.message||'No se pudo crear el hueso auxiliar.');}
     });
-    const warning=document.createElement('p');warning.className='editor-empty-note';warning.textContent='Consejo: selecciona como padre el hueso más cercano (por ejemplo, pelvis, pecho o muslo). Guarda el personaje exportándolo a GLB para conservar los huesos y pesos añadidos.';this.host.append(warning);
+    this.button('⌫ Borrar punto seleccionado',()=>this.deleteSelectedCustomBone(),'rig-button danger');
+    const warning=document.createElement('p');warning.className='editor-empty-note';warning.textContent='Los puntos táctiles quedan en espera hasta que los apruebes. Solo entonces se asignan pesos y aparece la deformación. Los huesos base no se pueden borrar.';this.host.append(warning);
     this.button('Restaurar pose original', () => { this.stop(); this.resetPose(); this.renderBoneControls(); this.onStatus('Pose original restaurada.'); });
   }
 
@@ -452,6 +542,7 @@ export class RigAnimationController {
     const rootPosition=this.root.worldToLocal(targetWorld.clone());
     this.customBoneDefinitions.push({
       label: clean,
+      boneName: bone.name,
       parentName: parent.name,
       position: [rootPosition.x,rootPosition.y,rootPosition.z],
       radius: radiusValue,
