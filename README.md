@@ -17,7 +17,9 @@ SWORD STUDIO is a browser-based modular 3D character creation and animation work
 - New-character initialization: the HumanForge casual outfit and shoes are no longer silently restored when the clothing list is empty. The model starts with only explicitly selected layers; removable female underwear is added when its proxy assets are available.
 - Nail polish controls: a separate saved polish colour is applied to selected nail meshes.
 - Anatomical editor controls: saved local XYZ position offsets and XYZ rotation in degrees, in addition to the existing size controls. The transform is applied relative to the rigged pelvis anchor.
-- **SmartFit first prototype:** a lightweight local geometry pass for equipped wardrobe meshes. It identifies garment meshes by catalog ID, compares their vertices against the body surface and conservatively pushes small penetrations outward while preserving UVs, materials and skin-weight attributes. It reports missing mesh associations rather than guessing.
+- **SmartFit garment fitting:** analyzes all equipped clothing meshes, corrects penetrations and gives close elastic fabrics a stronger pull toward the body silhouette. Covered anatomy can contribute as a hidden fitting surface. This remains a geometric fitting pass, not a physical cloth solver or true compression simulation.
+- Touch-first custom rigging: place proposed deformation points directly on the model, approve each point before weights are changed, drag approved points, and delete custom points while returning their influence to the parent bone. Imported skeleton bones remain protected.
+- Tattoo layers support imported transparent PNG/WebP artwork, body zones, skinning, morph targets and layer protection. The provisional built-in SVG tattoo designs have been removed; only externally licensed or original high-quality art will be added.
 - Runtime morph-target editor for imported models that already contain morph targets.
 - Browser-local project save and portable .sword.json manifests. Model geometry remains a separate file and must be re-imported after opening a manifest.
 - Mobile-oriented render defaults and selective asset loading for limited data and memory.
@@ -27,9 +29,9 @@ SWORD STUDIO is a browser-based modular 3D character creation and animation work
 
 The existing 81 wardrobe assets and five facial-hair assets are committed, with static checks for licenses, unique IDs and referenced files. The build workflow is now preparing seven CC0 nail meshes and two CC0 female underwear pieces from MakeHuman Community; these nine additions will only be counted as integrated after their generated proxies, hosted files and browser tests pass. JavaScript syntax and UI selector checks are handled by the validation workflow. Anatomy XYZ controls are covered by the browser smoke test. SmartFit is an initial collision-correction prototype, not yet a full cloth simulator: large openings, missing garment panels, pattern reconstruction and body-shape-driven remeshing remain future stages and require visual validation on each asset.
 
-Chromium browser smoke test passed on GitHub Actions: HumanForge loaded 10 mesh objects with no failed requests; the female editor exposed 16 compatible built-in hairstyles and eight compatible tops; male/female switching and clothing filters passed; a top could be applied and cleared; the 390px mobile layout had no horizontal overflow and its inspector drawer opened. This verifies runtime loading and core selection behavior, not the visual quality of every garment or fit across all body morphs. Visual review of clipping, textures and fit is still required.
+A previous Chromium smoke test confirmed HumanForge loading, gender switching, wardrobe filtering and the 390px mobile layout. The current browser suite is being extended to cover touch-point approval/deletion, transparent tattoo import and the revised SmartFit path; those newer checks must pass before the current revision is considered runtime-verified.
 
-The final male/female anatomical bases are not complete. HumanForge is the interim morphable base, not a claim that complete external anatomy has been solved. Sixteen additional CC0 hairstyles from MakeHuman Hair 01 are being prepared as a selective overlay; they are not counted as integrated until the asset build and browser test pass. The selected Underwear 01 pieces are female-only; a compatible male CC0 underwear mesh is still being sourced, so the male default must not be described as dressed in underwear yet. Makeup and lipstick need a compatible UV ink-layer pipeline; MPFB2 documents the source approach, but it is not yet wired into this browser runtime. Jewelry01, socks, body hair, UV-following tattoos, full rigging/animation tools, undo/redo and final visual quality checks remain future work. The morph editor only changes morph targets already present in imported models.
+The final male/female anatomical bases are not complete. HumanForge is the interim morphable base, not a claim that complete external anatomy has been solved. Sixteen additional CC0 hairstyles from MakeHuman Hair 01 are being prepared as a selective overlay; they are not counted as integrated until the asset build and browser test pass. The selected Underwear 01 pieces are female-only; a compatible male CC0 underwear mesh is still being sourced, so the male default must not be described as dressed in underwear yet. Makeup and lipstick need a compatible UV ink-layer pipeline; MPFB2 documents the source approach, but it is not yet wired into this browser runtime. Jewelry01, socks, body hair, a high-quality built-in tattoo library, full cloth simulation, undo/redo and final visual quality checks remain future work. Custom deformation rigging and procedural animation controls are partial implementations, not a complete DCC rigging suite. The morph editor only changes morph targets already present in imported models.
 
 ## Free asset sources
 
@@ -43,8 +45,17 @@ A modern browser with WebGL and ES module support is required. Three.js and Huma
 
 ## Formats
 
-Import: GLB, glTF, OBJ. Export: GLB. FBX import, native character mesh editing, full rigging and animation are not implemented yet.
+Import: GLB, glTF, OBJ. Export: GLB. FBX import and full professional rigging/animation workflows are not implemented yet; the app has partial custom deformation-point editing and procedural animation controls.
 
 ## License
 
 Application source: MIT. Third-party assets retain their original license and attribution metadata. HumanForge source code is MIT and its published human assets are CC0. SWORD STUDIO's hosted wardrobe and facial-hair overlays are CC0.
+
+
+## Development update — 7 December 2026
+
+- New rig points are created only after an explicit approval step. Touch placement itself displays a temporary marker and does not modify skin weights.
+- Custom deformation points can be deleted; their weights are redirected to the parent bone. Original imported bones cannot be deleted.
+- Retired the low-quality placeholder tattoo catalog and purge its design-only entries when a character configuration is normalized. Imported PNG transparency is preserved instead of rasterizing the file into a white-backed preview.
+- SmartFit now uses a separate elastic-contour pass for tight/stretch garments and includes covered anatomy geometry as a hidden fitting surface, so clothing can follow the underlying silhouette without rendering the anatomy through the fabric.
+- Important limitation: this does not yet simulate fabric pressure, breast/glute compression, folds, seams or large pattern gaps. Those require a more advanced garment deformation/cloth solver and visual validation on the actual wardrobe assets.
