@@ -203,7 +203,7 @@ async function importFiles(selection){
 const humanEditorHost=document.querySelector('#humanEditorControls');
 const humanSectionSelect=document.querySelector('#humanSectionSelect');
 const humanGenderSelect=document.querySelector('#humanGenderSelect');
-const sectionNames={body:'Cuerpo',face:'Rostro',skin:'Piel',eyes:'Ojos',brows:'Cejas',nose:'Nariz',mouth:'Boca',ears:'Orejas',hair:'Cabello',outfit:'Ropa',shoes:'Calzado',hat:'Sombreros',headwear:'Accesorios',facialHair:'Barba y bigote',tops:'Camisetas y tops',pants:'Pantalones',skirts:'Faldas',dresses:'Vestidos',glasses:'Gafas',gloves:'Guantes',hats:'Sombreros',underwearTop:'Ropa interior superior',underwearBottom:'Ropa interior inferior',stockings:'Medias y pantimedias',garters:'Ligas y ligueros',jewelry:'Joyas y piercings',nails:'Uñas',tattoos:'Tatuajes y marcas'};
+const sectionNames={body:'Cuerpo',face:'Rostro',skin:'Piel',eyes:'Ojos',brows:'Cejas',nose:'Nariz',mouth:'Boca',ears:'Orejas',hair:'Cabello',outfit:'Ropa',shoes:'Calzado',hat:'Sombreros',headwear:'Accesorios',facialHair:'Barba y bigote',tops:'Camisetas y tops',pants:'Pantalones',skirts:'Faldas',dresses:'Vestidos',glasses:'Gafas',gloves:'Guantes',hats:'Sombreros',underwearTop:'Ropa interior superior',underwearBottom:'Ropa interior inferior',stockings:'Medias y pantimedias',garters:'Ligas y ligueros',jewelry:'Joyas y piercings',nails:'Uñas',tattoos:'Tatuajes y marcas',anatomy:'Anatomía genital'};
 function applyHumanControl(control,value){
   if(!humanSession)return;
   const next=control.apply(humanSession.getConfig(),value);
@@ -230,6 +230,7 @@ function renderHumanEditor(){
   const wardrobe=humanSession.getWardrobe().filter(item=>item.fit==='unisex'||item.fit===bodyType);
   if(facialHair.length){const option=document.createElement('option');option.value='facialHair';option.textContent=sectionNames.facialHair;sectionOptions.push(option);}
   {const option=document.createElement('option');option.value='tattoos';option.textContent=sectionNames.tattoos;sectionOptions.push(option);}
+  {const option=document.createElement('option');option.value='anatomy';option.textContent=sectionNames.anatomy;sectionOptions.push(option);}
   const wardrobeCategories=[...new Set(wardrobe.map(item=>item.category))];
   for(const category of wardrobeCategories){const option=document.createElement('option');option.value='wardrobe:'+category;option.textContent=sectionNames[category]||wardrobe.find(item=>item.category===category)?.categoryLabel||category;sectionOptions.push(option);}
   humanSectionSelect.replaceChildren(...sectionOptions);
@@ -295,6 +296,22 @@ function renderHumanEditor(){
       grid.append(button);
     }
     humanEditorHost.append(grid);
+    return;
+  }
+  if(humanSection==='anatomy'){
+    const intro=document.createElement('p');intro.className='human-section-note';intro.textContent='Geometría anatómica ajustable. Se oculta automáticamente bajo ropa inferior y vuelve a mostrarse al retirarla.';humanEditorHost.append(intro);
+    const anatomy=config.anatomy||{size:1,width:1,volume:1};
+    const fields=config.gender>=.5?[['size','Longitud',.65,1.5],['width','Grosor',.65,1.5],['volume','Volumen escrotal',.65,1.5]]:[['size','Longitud anatómica',.65,1.5],['width','Anchura',.65,1.5],['volume','Volumen externo',.65,1.5]];
+    for(const [key,labelText,min,max] of fields){
+      const wrap=document.createElement('div');wrap.className='human-control';
+      const head=document.createElement('div');head.className='human-control-head';
+      const label=document.createElement('span');label.textContent=labelText;
+      const output=document.createElement('output');output.textContent=Number(anatomy[key]||1).toFixed(2);head.append(label,output);
+      const input=document.createElement('input');input.type='range';input.className='human-range';input.min=String(min);input.max=String(max);input.step='.01';input.value=String(anatomy[key]||1);
+      input.addEventListener('input',()=>{output.textContent=Number(input.value).toFixed(2);});
+      input.addEventListener('change',()=>{humanSession.setConfig({...humanSession.getConfig(),anatomy:{...(humanSession.getConfig().anatomy||{}),[key]:Number(input.value)}}).then(next=>{projectStore.setHumanConfig(next);}).catch(error=>{console.error(error);say('No se pudo ajustar la anatomía.');});});
+      wrap.append(head,input);humanEditorHost.append(wrap);
+    }
     return;
   }
   if(humanSection==='tattoos'){
