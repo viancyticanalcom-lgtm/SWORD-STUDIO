@@ -11,6 +11,7 @@ on:
       - 'human-base.js'
       - 'tools/extract-facehair-overlay.mjs'
       - 'tools/prepare-humanforge-wardrobe.mjs'
+      - 'tools/patch-humanforge-fit.mjs'
       - 'tools/extract-wardrobe-overlay.mjs'
       - 'tools/prepare-humanforge-preview-overlays.mjs'
   workflow_dispatch:
@@ -76,6 +77,9 @@ jobs:
           node tools/prepare-humanforge-beards.mjs /tmp/humanforge
           node tools/prepare-humanforge-hair.mjs /tmp/humanforge
           node tools/prepare-humanforge-wardrobe.mjs /tmp/humanforge
+
+      - name: Patch HumanForge garment fitting
+        run: node tools/patch-humanforge-fit.mjs /tmp/humanforge
 
       - name: Install HumanForge build dependencies
         working-directory: /tmp/humanforge
