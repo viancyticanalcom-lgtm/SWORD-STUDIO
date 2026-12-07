@@ -17,6 +17,14 @@ if (missing.length || missingImports.length) {
 console.log('UI consistency check passed: ' + selectors.length + ' selectors and ' + imports.length + ' local imports resolved.');
 
 const humanBase = readFileSync('human-base.js', 'utf8');
+const tattooEngine = readFileSync('tattoo-engine.js', 'utf8');
+const tattooChecks = [];
+if (!tattooEngine.includes('morphAttributes.position') || !tattooEngine.includes('body.morphTargetInfluences')) tattooChecks.push('tattoo decals must inherit body morph targets');
+if (!tattooEngine.includes('body.skeleton') || !tattooEngine.includes('skinWeight')) tattooChecks.push('tattoo decals must inherit skinning');
+if (!humanBase.includes('setTattooLocked') || !humanBase.includes('layer?.locked')) tattooChecks.push('tattoo lock must persist and block deletion');
+if (!app.includes('tattoo.locked') || !app.includes('5*1024*1024')) tattooChecks.push('tattoo editor must expose protection and safe upload limits');
+if (tattooChecks.length) throw new Error('Tattoo protection check failed: ' + tattooChecks.join('; '));
+console.log('Tattoo protection checks passed: skinning, morphs, lock persistence and upload validation.');
 const overlayPath = 'assets/facehair/manifest.json';
 if (existsSync(overlayPath)) {
   const overlay = JSON.parse(readFileSync(overlayPath, 'utf8'));
