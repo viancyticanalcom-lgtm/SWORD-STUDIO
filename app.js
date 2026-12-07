@@ -281,7 +281,7 @@ function renderHumanEditor(){
         }catch(error){console.error(error);say('SmartFit no pudo analizar estas prendas.');}
         finally{smartButton.disabled=false;smartButton.textContent='Analizar y corregir penetraciones';}
       });humanEditorHost.append(smartButton);
-      const smartNote=document.createElement('p');smartNote.className='editor-note';smartNote.textContent='Analiza todas las prendas equipadas. En tejidos elásticos y ajustados acerca la malla al contorno corporal; en tejidos rígidos solo corrige penetraciones. No simula todavía presión física real, costuras ni reconstrucción de huecos grandes.';humanEditorHost.append(smartNote);
+      const smartNote=document.createElement('p');smartNote.className='editor-note';smartNote.textContent='Analiza las prendas equipadas. Los tejidos elásticos siguen el contorno corporal; el encaje y las mallas caladas se conservan sin cerrar sus transparencias. En tejidos rígidos corrige penetraciones. No simula todavía presión física ni reconstruye geometría ausente.';humanEditorHost.append(smartNote);
     }
     if(category==='nails'){
       const polishLabel=document.createElement('p');polishLabel.className='human-section-note';polishLabel.textContent='Color del esmalte';humanEditorHost.append(polishLabel);
