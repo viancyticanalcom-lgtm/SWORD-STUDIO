@@ -64,6 +64,8 @@ export class SmartFitEngine {
       const proxy=proxyById.get(id)||{};
       const category=String(proxy.category||'').toLowerCase();
       const fabricTags=[proxy.fit,proxy.fitType,proxy.fabric,proxy.material,proxy.label,proxy.name].filter(Boolean).join(' ').toLowerCase();
+      const lace=/lace|encaje|openwork|guipure|net|mesh|fishnet|embroider/i.test(id+' '+fabricTags);
+      if(lace){results.push({id,status:'preserved',fit:'intentional-openwork',category,vertices:mesh.geometry.attributes.position.count,corrected:0,penetrating:0});continue;}
       const elastic=/underweartop|underwearbottom|stockings|garters|swimwear|shapewear|leggings/.test(category)
         ||/(lycra|spandex|elastic|stretch|compression|tight|fitted|legging|shapewear|sport.?bra|panty|brief|thong|bikini|stocking|bodycon)/i.test(id+' '+fabricTags);
       const conformDistance=elastic?.055:.012;
@@ -130,7 +132,7 @@ export class SmartFitEngine {
       fitSurfaceCount:fitSurfaces.length,
       results,
       message: results.some(item=>item.status==='fitted')
-        ? 'Ajuste de prendas completado: se corrigieron penetraciones y las telas elásticas cercanas siguen mejor el contorno corporal, incluida la geometría anatómica cubierta cuando está disponible. Los huecos grandes, costuras y compresión física real todavía requieren una simulación de tela más avanzada.'
+        ? 'Ajuste completado: se corrigieron penetraciones y las telas elásticas siguen el contorno corporal. Las prendas identificadas como encaje, malla o tejido calado se conservaron intactas para no cerrar sus transparencias intencionales. Los huecos accidentales grandes y la reconstrucción de geometría requieren un reparador de malla específico.'
         : 'No se pudieron identificar las mallas de las prendas equipadas. Se necesita asociar sus nombres o identificadores del catálogo.'
     };
   }
