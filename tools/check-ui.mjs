@@ -54,6 +54,7 @@ if (!rigEngine.includes('addDeformationBone') || !rigEngine.includes('skinIndex'
 if (!rigEngine.includes('HUESOS Y PUNTOS DE DEFORMACIÓN') || !rigEngine.includes('Aprobar punto y crear deformación')) throw new Error('Rigging panel is missing custom deformation-point controls.');
 if (!rigEngine.includes('skeleton.boneInverses.push')) throw new Error('Custom deformation bones must register inverse bind matrices.');
 console.log('Custom rigging checks passed: editable helper bones, vertex influence radius and skin-weight assignment.');
+if (!rigEngine.includes('renderExternalRigTools') || !rigEngine.includes('3dvalley.com/tools/fix/auto-rig') || !rigEngine.includes('annomotion.studio/ai/rig') || !rigEngine.includes('mesh2motion.org')) throw new Error('Rigging panel must list free external rigging and animation tools with their limitations.');
 if (!rigEngine.includes('handleBonePlacement') || !rigEngine.includes('setPlacementMode') || !rigEngine.includes('pointerdown')) throw new Error('Touch rigging must support direct placement on the 3D viewport.');
 if (!rigEngine.includes('POSICIÓN TÁCTIL DEL HUESO') || !rigEngine.includes("input.type='range'")) throw new Error('Touch rigging must expose tactile bone position controls.');
 if (!rigEngine.includes('handleBoneDragStart') || !rigEngine.includes('handleBoneDragMove') || !rigEngine.includes('SWORD-RIG-TOUCH-HANDLE')) throw new Error('Touch rigging must allow direct finger dragging of selected joints.');
