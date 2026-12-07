@@ -65,7 +65,7 @@ export class SmartFitEngine {
       const category=String(proxy.category||'').toLowerCase();
       const fabricTags=[proxy.fit,proxy.fitType,proxy.fabric,proxy.material,proxy.label,proxy.name].filter(Boolean).join(' ').toLowerCase();
       const materials=Array.isArray(mesh.material)?mesh.material:[mesh.material];
-      const hasTransparency=materials.some(material=>material&&(material.alphaMap||Number(material.alphaTest)>0));
+      const hasTransparency=!!proxy.transparent||materials.some(material=>material&&(material.transparent===true||material.alphaMap||Number(material.alphaTest)>0));
       // Explicit asset metadata wins; alpha-tested/alpha-mapped fabric and lace labels
       // are intentional openwork, never missing cloth to be filled by SmartFit.
       const lace=/lace|encaje|openwork|guipure|net|mesh|fishnet|embroider/i;
