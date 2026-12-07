@@ -339,6 +339,13 @@ function renderHumanEditor(){
     const designLabel=document.createElement('label');designLabel.className='human-field-label';designLabel.textContent='Diseño original';humanEditorHost.append(designLabel);
     const designSelect=document.createElement('select');designSelect.className='human-select';
     for(const [id,design] of Object.entries(TATTOO_DESIGNS)){const option=document.createElement('option');option.value=id;option.textContent=design.label;designSelect.append(option);}humanEditorHost.append(designSelect);
+    const designPreview=document.createElement('img');
+    designPreview.className='tattoo-design-preview';
+    designPreview.alt='Vista previa del diseño de tatuaje';
+    designPreview.loading='lazy';
+    designPreview.src=TATTOO_DESIGNS[designSelect.value]?.url||'';
+    designSelect.addEventListener('change',()=>{designPreview.src=TATTOO_DESIGNS[designSelect.value]?.url||'';});
+    humanEditorHost.append(designPreview);
     const fileLabel=document.createElement('label');fileLabel.className='human-field-label';fileLabel.textContent='O carga tu tatuaje (PNG/WebP)';humanEditorHost.append(fileLabel);
     const fileInput=document.createElement('input');fileInput.type='file';fileInput.accept='image/png,image/webp';fileInput.className='morph-filter';humanEditorHost.append(fileInput);
     const scaleLabel=document.createElement('label');scaleLabel.className='human-field-label';scaleLabel.textContent='Tamaño';humanEditorHost.append(scaleLabel);
