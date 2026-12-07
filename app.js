@@ -322,6 +322,16 @@ function renderHumanEditor(){
     const addAnatomySlider=(key,labelText,value,min,max,step,format,patch)=>{const wrap=document.createElement('div');wrap.className='human-control';const head=document.createElement('div');head.className='human-control-head';const label=document.createElement('span');label.textContent=labelText;const output=document.createElement('output');output.textContent=format(value);head.append(label,output);const input=document.createElement('input');input.type='range';input.className='human-range';input.dataset.anatomyControl=key;input.min=String(min);input.max=String(max);input.step=String(step);input.value=String(value);input.addEventListener('input',()=>{output.textContent=format(Number(input.value));});input.addEventListener('change',()=>saveAnatomy(patch(Number(input.value))));wrap.append(head,input);humanEditorHost.append(wrap);};
     for(const [key,labelText,min,max] of fields)addAnatomySlider(key,labelText,Number(anatomy[key]||1),min,max,.01,v=>v,v=>({[key]:v}));
     if(config.gender<.5){
+      const hairTitle=document.createElement('p');hairTitle.className='human-section-note';hairTitle.textContent='Vello púbico · generado en 3D y unido al anclaje pélvico';humanEditorHost.append(hairTitle);
+      const hairConfig=anatomy.pubicHair||{enabled:true,density:55,length:1,color:'#49352e'};
+      const hairToggle=document.createElement('label');hairToggle.className='human-field-label';
+      const hairCheck=document.createElement('input');hairCheck.type='checkbox';hairCheck.checked=hairConfig.enabled!==false;
+      hairCheck.addEventListener('change',()=>saveAnatomy({pubicHair:{...hairConfig,enabled:hairCheck.checked}}));
+      hairToggle.append(hairCheck,document.createTextNode(' Mostrar vello púbico'));humanEditorHost.append(hairToggle);
+      addAnatomySlider('hair-density','Densidad del vello',Number(hairConfig.density??55),0,100,1,v=>Math.round(v)+'%',v=>({pubicHair:{...hairConfig,density:v}}));
+      addAnatomySlider('hair-length','Longitud del vello',Number(hairConfig.length??1),.35,1.6,.05,v=>v.toFixed(2)+'×',v=>({pubicHair:{...hairConfig,length:v}}));
+      const hairColorLabel=document.createElement('label');hairColorLabel.className='human-field-label';hairColorLabel.textContent='Color del vello';humanEditorHost.append(hairColorLabel);
+      const hairColor=document.createElement('input');hairColor.type='color';hairColor.value=hairConfig.color||'#49352e';hairColor.addEventListener('change',()=>saveAnatomy({pubicHair:{...hairConfig,color:hairColor.value}}));humanEditorHost.append(hairColor);
       const curveTitle=document.createElement('p');curveTitle.className='human-section-note';curveTitle.textContent='Ajuste de curvatura · arquea suavemente la geometría para adaptarla al cuerpo';humanEditorHost.append(curveTitle);
       addAnatomySlider('curve','Arqueo hacia delante / atrás',Number(anatomy.curve||0),-.03,.03,.001,v=>(v*1000).toFixed(0)+' mm',v=>({curve:v}));
     }
