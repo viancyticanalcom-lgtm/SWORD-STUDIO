@@ -354,15 +354,16 @@ function renderHumanEditor(){
         if(file.size>8*1024*1024) throw new Error('El tatuaje supera el límite de 8 MB.');
         const bitmap=await createImageBitmap(file);
         if(bitmap.width>4096||bitmap.height>4096) { bitmap.close(); throw new Error('La imagen no puede superar 4096 × 4096 píxeles.'); }
-        if(file.type==='image/png'){
-          const image=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error);reader.readAsDataURL(file);});
-          bitmap.close();
-          await humanSession.addTattoo({zone:zoneSelect.value,design:null,image,scale:Number(scaleInput.value),rotation:Number(rotateInput.value)});
-        } else {
-          const image=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error);reader.readAsDataURL(file);});
-          bitmap.close();
-          await humanSession.addTattoo({zone:zoneSelect.value,design:null,image,scale:Number(scaleInput.value),rotation:Number(rotateInput.value)});
-        }
+        const alphaCanvas=document.createElement('canvas');alphaCanvas.width=64;alphaCanvas.height=64;
+        const alphaContext=alphaCanvas.getContext('2d',{willReadFrequently:true});
+        alphaContext.clearRect(0,0,64,64);alphaContext.drawImage(bitmap,0,0,64,64);
+        const pixels=alphaContext.getImageData(0,0,64,64).data;
+        let hasTransparentPixels=false;
+        for(let offset=3;offset<pixels.length;offset+=4){if(pixels[offset]<250){hasTransparentPixels=true;break;}}
+        bitmap.close();
+        if(!hasTransparentPixels)throw new Error('El archivo no tiene transparencia alfa. El fondo debe ser transparente para que la piel se vea en los espacios sin tinta.');
+        const image=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error);reader.readAsDataURL(file);});
+        await humanSession.addTattoo({zone:zoneSelect.value,design:null,image,scale:Number(scaleInput.value),rotation:Number(rotateInput.value)});
         projectStore.setHumanConfig(humanSession.getConfig());renderHumanEditor();say('Tatuaje aplicado y guardado en el personaje.');
       }catch(error){console.error(error);say('No se pudo proyectar el tatuaje en esa zona.');}
     });
