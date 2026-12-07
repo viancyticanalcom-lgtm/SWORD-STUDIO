@@ -266,6 +266,21 @@ function renderHumanEditor(){
       grid.append(button);
     }
     humanEditorHost.append(grid);
+    if(items.length && !['shoes','hats','glasses','gloves','headwear','facialHair','nails','jewelry'].includes(category)){
+      const smartTitle=document.createElement('p');smartTitle.className='human-section-note';smartTitle.textContent='SMARTFIT · ajuste geométrico local';humanEditorHost.append(smartTitle);
+      const smartButton=document.createElement('button');smartButton.type='button';smartButton.className='rig-button';smartButton.textContent='Analizar y corregir penetraciones';smartButton.addEventListener('click',()=>{
+        smartButton.disabled=true;smartButton.textContent='Analizando malla…';
+        try{
+          const result=humanSession.smartFit();
+          const report=document.createElement('p');report.className='editor-note';
+          report.textContent=result.message+(result.garmentCount?(' Prendas procesadas: '+result.garmentCount+'. Vértices corregidos: '+result.movedVertices+'.'): '');
+          const old=humanEditorHost.querySelector('[data-smartfit-report]');old?.remove();report.dataset.smartfitReport='true';humanEditorHost.insertBefore(report,smartButton.nextSibling);
+          say(result.status==='completed'?'SmartFit aplicó correcciones geométricas.':result.message);
+        }catch(error){console.error(error);say('SmartFit no pudo analizar estas prendas.');}
+        finally{smartButton.disabled=false;smartButton.textContent='Analizar y corregir penetraciones';}
+      });humanEditorHost.append(smartButton);
+      const smartNote=document.createElement('p');smartNote.className='editor-note';smartNote.textContent='Esta primera versión corrige penetraciones pequeñas y conserva materiales, UV y pesos de rig. Todavía no reconstruye huecos grandes ni cambia el patrón de la prenda.';humanEditorHost.append(smartNote);
+    }
     if(category==='nails'){
       const polishLabel=document.createElement('p');polishLabel.className='human-section-note';polishLabel.textContent='Color del esmalte';humanEditorHost.append(polishLabel);
       const polish=document.createElement('div');polish.className='human-swatches';
