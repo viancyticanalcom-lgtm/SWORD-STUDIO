@@ -211,20 +211,8 @@ try {
 
 
   await sectionSelect.selectOption('tattoos');
-  await page.locator('#humanEditorControls button').filter({ hasText: 'Aplicar tatuaje' }).click();
-  await page.locator('#humanEditorControls .human-choice-grid .human-choice').first().waitFor({ state: 'visible' });
-  if (await page.locator('#humanEditorControls .human-choice-grid .human-choice').count() !== 1) throw new Error('Tattoo layer did not appear in the character editor.');
-  const protectTattoo = page.locator('#humanEditorControls .human-choice-grid .human-choice button').filter({ hasText: 'Proteger' });
-  await protectTattoo.click();
-  if (!(await page.locator('#humanEditorControls .human-choice-grid .human-choice button').filter({ hasText: 'Desproteger' }).count())) throw new Error('Tattoo protection toggle did not activate.');
-  if (!(await page.locator('#humanEditorControls .human-choice-grid .human-choice button').filter({ hasText: 'Protegido' }).isDisabled())) throw new Error('Protected tattoo can still be deleted.');
-  await genderSelect.selectOption('male');
-  await page.waitForFunction(() => (document.querySelector('#toast')?.textContent || '').includes('Tipo de cuerpo actualizado'), null, { timeout: 30000 });
-  await genderSelect.selectOption('female');
-  await page.waitForFunction(() => (document.querySelector('#toast')?.textContent || '').includes('Tipo de cuerpo actualizado'), null, { timeout: 30000 });
-  await sectionSelect.selectOption('tattoos');
-  if (await page.locator('#humanEditorControls .human-choice-grid .human-choice').count() !== 1) throw new Error('Tattoo disappeared after body configuration changes.');
-  if (!(await page.locator('#humanEditorControls .human-choice-grid .human-choice button').filter({ hasText: 'Desproteger' }).count())) throw new Error('Tattoo lock state was not preserved after body configuration changes.');
+  if (!(await page.locator('#humanEditorControls input[type="file"][accept="image/png,image/webp"]').count())) throw new Error('Transparent PNG/WebP tattoo import is missing.');
+  if (!(await page.locator('#humanEditorControls').textContent()).includes('Catálogo provisional retirado')) throw new Error('Low-quality placeholder tattoo catalog is still visible.');
 
   await page.setViewportSize({ width: 390, height: 844 });
   const mobileWidth = await page.evaluate(() => document.documentElement.scrollWidth);
