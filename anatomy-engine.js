@@ -93,14 +93,22 @@ export class GenitalAnatomyManager{
     const width=Math.max(.65,Math.min(1.5,Number(config.width||1)));
     const volume=Math.max(.65,Math.min(1.5,Number(config.volume||1)));
     const material=Array.isArray(body.material)?body.material[0]:body.material;
+    // Keep the transform origin at the anatomical centre, not at the hips bone.
+    // This makes XYZ rotation spin the anatomy in place instead of orbiting it
+    // around the pelvis anchor, which was especially noticeable on the female model.
     const group=new THREE.Group();
     group.name='SWORD-GENITAL-ANATOMY';
+    const pivot=new THREE.Group();
+    pivot.name='SWORD-GENITAL-ROTATION-PIVOT';
+    pivot.position.set(surface.x,surface.y,surface.z);
+    group.add(pivot);
     const add=mesh=>{
       applyPelvisSkinUV(mesh,surface);
+      mesh.position.sub(new THREE.Vector3(surface.x,surface.y,surface.z));
       mesh.castShadow=true;
       mesh.receiveShadow=true;
       mesh.userData.swordStudioIntegratedSkin=true;
-      group.add(mesh);
+      pivot.add(mesh);
     };
     const y=surface.y,z=surface.z;
     if(config.gender==='male'){
@@ -138,9 +146,12 @@ export class GenitalAnatomyManager{
     const offset=config.position||{};
     group.position.add(new THREE.Vector3(Number(offset.x)||0,Number(offset.y)||0,Number(offset.z)||0));
     const rotation=config.rotation||{};
-    group.rotateX(THREE.MathUtils.degToRad(Number(rotation.x)||0));
-    group.rotateY(THREE.MathUtils.degToRad(Number(rotation.y)||0));
-    group.rotateZ(THREE.MathUtils.degToRad(Number(rotation.z)||0));
+    pivot.rotation.order='XYZ';
+    pivot.rotation.set(
+      THREE.MathUtils.degToRad(Number(rotation.x)||0),
+      THREE.MathUtils.degToRad(Number(rotation.y)||0),
+      THREE.MathUtils.degToRad(Number(rotation.z)||0)
+    );
     hips.add(group);
     this.root=group;
   }
