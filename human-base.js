@@ -257,7 +257,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
         const materialName=String(material.name||'');
         const target=targets.find(([key,pattern])=>pattern.test(materialName+' '+meshName));
         if(!target)continue;
-        const color=new THREE.Color(makeup[target[0]]||'#805060');
+        const color=material.color.clone().set(makeup[target[0]]||'#805060');
         material.color.lerp(color,Math.max(0,Math.min(1,Number(makeup.intensity??.72))));
         material.needsUpdate=true;matched++;
       }
