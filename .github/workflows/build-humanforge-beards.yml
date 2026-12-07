@@ -16,6 +16,10 @@ on:
       - 'tools/prepare-humanforge-preview-overlays.mjs'
   workflow_dispatch:
 
+concurrency:
+  group: sword-studio-appearance-assets
+  cancel-in-progress: true
+
 permissions:
   contents: write
 
