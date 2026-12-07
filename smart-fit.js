@@ -52,8 +52,9 @@ export class SmartFitEngine {
       if(!mesh){results.push({id,status:'not-found'});continue;}
       const proxy=proxyById.get(id)||{};
       const category=String(proxy.category||'').toLowerCase();
+      const fabricTags=[proxy.fit,proxy.fitType,proxy.fabric,proxy.material,proxy.label,proxy.name].filter(Boolean).join(' ').toLowerCase();
       const elastic=/underweartop|underwearbottom|stockings|garters|swimwear|shapewear|leggings/.test(category)
-        ||/(lycra|spandex|elastic|tight|legging|shapewear|sport_bra|panty|brief|thong|bikini|stocking)/i.test(id);
+        ||/(lycra|spandex|elastic|stretch|compression|tight|fitted|legging|shapewear|sport.?bra|panty|brief|thong|bikini|stocking|bodycon)/i.test(id+' '+fabricTags);
       const conformDistance=elastic?.055:.012;
       const targetClearance=elastic?.004:clearance;
       if(!this.originals.has(mesh))this.originals.set(mesh,mesh.geometry.clone());
