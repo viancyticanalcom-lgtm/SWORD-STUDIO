@@ -815,7 +815,8 @@
       "assetLicense": "CC-BY-4.0",
       "assetAuthor": "Elvaerwyn",
       "assetPack": "underwear02",
-      "assetFit": "female"
+      "assetFit": "female",
+      "fitType": "openwork"
     },
     {
       "id": "jaldmic_stockings",
@@ -2234,7 +2235,8 @@
       "assetLicense": "CC-BY-4.0",
       "assetAuthor": "punkduck",
       "assetPack": "underwear02",
-      "assetFit": "female"
+      "assetFit": "female",
+      "fitType": "openwork"
     },
     {
       "id": "punkduck_frill_bikini_bottom",
