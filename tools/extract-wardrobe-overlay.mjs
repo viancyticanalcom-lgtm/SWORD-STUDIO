@@ -5,6 +5,34 @@ const [builtAssets, output] = process.argv.slice(2);
 if (!builtAssets || !output) throw new Error('Usage: node tools/extract-wardrobe-overlay.mjs <built-assets> <output>');
 const manifest = JSON.parse(readFileSync(path.join(builtAssets, 'manifest.json'), 'utf8'));
 const metadata = {
+  "elvs_bow_bottom_panty": ["underwear02", "Elvaerwyn", "CC-BY-4.0"],
+  "elvs_bow_front_bra": ["underwear02", "Elvaerwyn", "CC-BY-4.0"],
+  "elvs_crude_bootyshorts": ["underwear02", "Elvaerwyn", "CC-BY-4.0"],
+  "elvs_lace_panty": ["underwear02", "Elvaerwyn", "CC-BY-4.0"],
+  "jaldmic_stockings": ["underwear02", "JALdMIC", "CC-BY-4.0"],
+  "mindfront_bikini_01": ["underwear02", "Mindfront", "CC-BY-4.0"],
+  "punkduck_babydoll": ["underwear02", "punkduck", "CC-BY-4.0"],
+  "punkduck_bandeau_bikini_bra": ["underwear02", "punkduck", "CC-BY-4.0"],
+  "punkduck_bandeau_bikini_slip": ["underwear02", "punkduck", "CC-BY-4.0"],
+  "punkduck_bandeau_bra": ["underwear02", "punkduck", "CC-BY-4.0"],
+  "punkduck_bikini02_bra": ["underwear02", "punkduck", "CC-BY-4.0"],
+  "punkduck_bikini02_slip": ["underwear02", "punkduck", "CC-BY-4.0"],
+  "punkduck_brazilian_bikini_bra": ["underwear02", "punkduck", "CC-BY-4.0"],
+  "punkduck_brazilian_bikini_slip": ["underwear02", "punkduck", "CC-BY-4.0"],
+  "punkduck_french_lingerie_bra": ["underwear02", "punkduck", "CC-BY-4.0"],
+  "punkduck_french_lingerie_mini_briefs": ["underwear02", "punkduck", "CC-BY-4.0"],
+  "punkduck_french_lingerie_stockings": ["underwear02", "punkduck", "CC-BY-4.0"],
+  "punkduck_french_lingerie_suspender_belt": ["underwear02", "punkduck", "CC-BY-4.0"],
+  "punkduck_french_lingerie_thong": ["underwear02", "punkduck", "CC-BY-4.0"],
+  "punkduck_frill_bikini_bottom": ["underwear02", "punkduck", "CC-BY-4.0"],
+  "punkduck_frill_bikini_top": ["underwear02", "punkduck", "CC-BY-4.0"],
+  "punkduck_sport_bra": ["underwear02", "punkduck", "CC-BY-4.0"],
+  "punkduck_sport_briefs": ["underwear02", "punkduck", "CC-BY-4.0"],
+  "punkduck_string_2": ["underwear02", "punkduck", "CC-BY-4.0"],
+  "punkduck_string_4": ["underwear02", "punkduck", "CC-BY-4.0"],
+  "punkduck_string_5": ["underwear02", "punkduck", "CC-BY-4.0"],
+  "punkduck_teddy_erotic_lingerie": ["underwear02", "punkduck", "CC-BY-4.0"],
+  "punkduck_transparent_bra": ["underwear02", "punkduck", "CC-BY-4.0"],
   "grinsegold_fingernails_female_natural": ["bodyparts04", "grinsegold"],
   "mindfront_nails_01_short": ["bodyparts04", "Mindfront"],
   "mindfront_nails_02_medium": ["bodyparts04", "Mindfront"],
@@ -341,6 +369,34 @@ const metadata = {
 };
 const fitFor = id => /^female_|_female(?:_|$)/i.test(id) ? 'female' : /^male_|_male(?:_|$)/i.test(id) ? 'male' : 'unisex';
 const categories = {
+  "elvs_bow_bottom_panty": "underwearBottom",
+  "elvs_bow_front_bra": "underwearTop",
+  "elvs_crude_bootyshorts": "underwearBottom",
+  "elvs_lace_panty": "underwearBottom",
+  "jaldmic_stockings": "stockings",
+  "mindfront_bikini_01": "underwearTop",
+  "punkduck_babydoll": "dresses",
+  "punkduck_bandeau_bikini_bra": "underwearTop",
+  "punkduck_bandeau_bikini_slip": "underwearBottom",
+  "punkduck_bandeau_bra": "underwearTop",
+  "punkduck_bikini02_bra": "underwearTop",
+  "punkduck_bikini02_slip": "underwearBottom",
+  "punkduck_brazilian_bikini_bra": "underwearTop",
+  "punkduck_brazilian_bikini_slip": "underwearBottom",
+  "punkduck_french_lingerie_bra": "underwearTop",
+  "punkduck_french_lingerie_mini_briefs": "underwearBottom",
+  "punkduck_french_lingerie_stockings": "stockings",
+  "punkduck_french_lingerie_suspender_belt": "garters",
+  "punkduck_french_lingerie_thong": "underwearBottom",
+  "punkduck_frill_bikini_bottom": "underwearBottom",
+  "punkduck_frill_bikini_top": "underwearTop",
+  "punkduck_sport_bra": "underwearTop",
+  "punkduck_sport_briefs": "underwearBottom",
+  "punkduck_string_2": "underwearBottom",
+  "punkduck_string_4": "underwearBottom",
+  "punkduck_string_5": "underwearBottom",
+  "punkduck_teddy_erotic_lingerie": "underwearTop",
+  "punkduck_transparent_bra": "underwearTop",
   "grinsegold_fingernails_female_natural": "nails",
   "mindfront_nails_01_short": "nails",
   "mindfront_nails_02_medium": "nails",
@@ -448,6 +504,10 @@ const copyAsset = relative => {
   copied.add(relative);
 };
 const labels = {
+  punkduck_babydoll: 'Babydoll',
+  punkduck_french_lingerie_thong: 'Tanga de encaje',
+  punkduck_french_lingerie_suspender_belt: 'Cinturón de liguero',
+  punkduck_french_lingerie_stockings: 'Medias de liguero',
   wolgade_female_panties_01: 'Braguita básica',
   wolgade_female_top_01: 'Top interior básico',
   grinsegold_fingernails_female_natural: 'Uñas naturales',
@@ -460,7 +520,7 @@ const labels = {
 };
 const labelFor = id => labels[id] || id.replace(/[_-]+/g, ' ').replace(/\b[a-z]/g, letter => letter.toUpperCase());
 const proxies = selected.map(proxy => {
-  const item = { ...proxy, category: categories[proxy.id], label: labelFor(proxy.id), assetLicense: 'CC0-1.0', assetAuthor: metadata[proxy.id][1], assetPack: metadata[proxy.id][0], assetFit: fitFor(proxy.id) };
+  const item = { ...proxy, category: categories[proxy.id], label: labelFor(proxy.id), assetLicense: metadata[proxy.id][2] || 'CC0-1.0', assetAuthor: metadata[proxy.id][1], assetPack: metadata[proxy.id][0], assetFit: fitFor(proxy.id) };
   for (const key of ['file', 'texture', 'normalTexture', 'preview']) {
     if (!item[key]) continue;
     copyAsset(item[key]);
@@ -476,6 +536,5 @@ writeFileSync(path.join(output, 'manifest.json'), JSON.stringify({
   proxies,
 }, null, 2) + '\n');
 writeFileSync(path.join(output, 'LICENSE.txt'),
-  'Selected MakeHuman Community clothing, footwear and accessories. CC0 1.0 Universal. ' +
-  'Individual asset authors and pack sources are recorded in manifest.json.\n');
+  'Selected MakeHuman Community clothing, footwear and accessories. Each item retains its own license and author in manifest.json; CC0 and CC-BY assets are included.\n');
 console.log('Extracted ' + proxies.length + ' CC0 wardrobe proxies and ' + copied.size + ' generated files.');
