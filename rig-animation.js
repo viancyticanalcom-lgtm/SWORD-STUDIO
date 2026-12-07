@@ -183,7 +183,91 @@ export class RigAnimationController {
     this.boneControls = document.createElement('div');
     this.host.append(this.boneControls);
     this.renderBoneControls();
+    const deformationTitle=document.createElement('p');deformationTitle.className='human-section-note';deformationTitle.textContent='HUESOS Y PUNTOS DE DEFORMACIÓN';this.host.append(deformationTitle);
+    const deformationNote=document.createElement('p');deformationNote.className='editor-empty-note';deformationNote.textContent='Crea un hueso auxiliar bajo el hueso seleccionado y asigna influencia suave a los vértices cercanos. Las coordenadas X/Y/Z se miden en el espacio local del personaje.';this.host.append(deformationNote);
+    const makeField=(label,value,min,max,step,type='number')=>{const wrap=document.createElement('label');wrap.className='rig-axis';const title=document.createElement('span');title.textContent=label;const input=document.createElement('input');input.type=type;input.value=String(value);input.min=String(min);input.max=String(max);input.step=String(step);wrap.append(title,input);this.host.append(wrap);return input;};
+    const boneName=makeField('Nombre del hueso','Deform', '', '', 1,'text');
+    const bx=makeField('Posición X',0,-2,2,.01),by=makeField('Posición Y',1,-1,3,.01),bz=makeField('Posición Z',0,-2,2,.01);
+    const radius=makeField('Radio de influencia (m)',.18,.015,.8,.005);
+    const strength=makeField('Fuerza de influencia',.65,.05,.9,.05);
+    this.button('＋ Crear hueso / punto de deformación',()=>{
+      try{
+        const result=this.addDeformationBone({name:boneName.value,x:bx.value,y:by.value,z:bz.value,radius:radius.value,strength:strength.value});
+        this.render(this.mode);
+        this.onStatus(result.bone+' creado. '+result.vertices+' vértices vinculados.');
+      }catch(error){this.onStatus(error.message||'No se pudo crear el hueso auxiliar.');}
+    });
+    const warning=document.createElement('p');warning.className='editor-empty-note';warning.textContent='Consejo: selecciona como padre el hueso más cercano (por ejemplo, pelvis, pecho o muslo). Guarda el personaje exportándolo a GLB para conservar los huesos y pesos añadidos.';this.host.append(warning);
     this.button('Restaurar pose original', () => { this.stop(); this.resetPose(); this.renderBoneControls(); this.onStatus('Pose original restaurada.'); });
+  }
+
+  addDeformationBone({name='DeformBone',x=0,y=1,z=0,radius=.18,strength=.65}={}) {
+    if(!this.root || !this.selectedBone) throw new Error('Selecciona primero un hueso padre.');
+    const THREE=this.THREE;
+    const meshes=[];
+    const skeletons=new Set();
+    this.root.traverse(object=>{
+      if(object.isSkinnedMesh && object.skeleton && object.geometry?.attributes?.skinIndex && object.geometry?.attributes?.skinWeight){
+        meshes.push(object);skeletons.add(object.skeleton);
+      }
+    });
+    if(!meshes.length)throw new Error('No hay mallas con pesos de piel editables.');
+    this.root.updateMatrixWorld(true);
+    const targetWorld=this.root.localToWorld(new THREE.Vector3(Number(x)||0,Number(y)||0,Number(z)||0));
+    const parent=this.selectedBone;
+    parent.updateMatrixWorld(true);
+    const bone=new THREE.Bone();
+    const clean=String(name||'DeformBone').trim().replace(/[^a-zA-Z0-9_-]/g,'_').slice(0,32)||'DeformBone';
+    bone.name=clean+'_'+(this.bones.length+1);
+    bone.position.copy(parent.worldToLocal(targetWorld.clone()));
+    parent.add(bone);
+    this.root.updateMatrixWorld(true);
+    const boneWorld=bone.getWorldPosition(new THREE.Vector3());
+    const radiusValue=Math.max(.015,Math.min(.8,Number(radius)||.18));
+    const strengthValue=Math.max(.05,Math.min(.9,Number(strength)||.65));
+    let changed=0;
+    for(const mesh of meshes){
+      const skeleton=mesh.skeleton;
+      const boneIndex=skeleton.bones.length;
+      skeleton.bones.push(bone);
+      skeleton.boneInverses.push(bone.matrixWorld.clone().invert());
+      const indices=mesh.geometry.attributes.skinIndex;
+      const weights=mesh.geometry.attributes.skinWeight;
+      const position=mesh.geometry.attributes.position;
+      const world=new THREE.Vector3();
+      for(let i=0;i<position.count;i++){
+        world.fromBufferAttribute(position,i);mesh.localToWorld(world);
+        const distance=world.distanceTo(boneWorld);
+        if(distance>=radiusValue)continue;
+        const falloff=1-distance/radiusValue;
+        const influence=Math.min(.85,strengthValue*falloff*falloff);
+        if(influence<.015)continue;
+        const slots=[0,1,2,3];
+        let weakest=slots[0];
+        for(const slot of slots)if(weights.getComponent(i,slot)<weights.getComponent(i,weakest))weakest=slot;
+        const oldWeight=weights.getComponent(i,weakest);
+        if(influence<=oldWeight)continue;
+        let total=0;
+        for(const slot of slots)total+=weights.getComponent(i,slot);
+        const scale=total>0?(total-oldWeight)/(total-oldWeight+influence):0;
+        for(const slot of slots)if(slot!==weakest)weights.setComponent(i,slot,weights.getComponent(i,slot)*scale);
+        indices.setComponent(i,weakest,boneIndex);
+        weights.setComponent(i,weakest,influence);
+        changed++;
+      }
+      indices.needsUpdate=true;weights.needsUpdate=true;
+      skeleton.update();
+    }
+    this.bones.push(bone);
+    this.boneMap.set(bone.name,bone);
+    this.originalPose.set(bone.uuid,{position:bone.position.clone(),quaternion:bone.quaternion.clone(),scale:bone.scale.clone()});
+    if(this.helper)this.scene.remove(this.helper);
+    this.helper=new THREE.SkeletonHelper(this.root);
+    this.helper.visible=true;
+    this.scene.add(this.helper);
+    this.selectedBone=bone;
+    this.onPoseChange(this.exportPose());
+    return {bone:bone.name,vertices:changed,meshes:meshes.length,radius:radiusValue,strength:strengthValue};
   }
 
   renderBoneControls() {
