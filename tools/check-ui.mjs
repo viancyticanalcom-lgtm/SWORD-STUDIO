@@ -29,7 +29,7 @@ if (existsSync(overlayPath)) {
     'wdg_scruffy_beard',
   ];
   const missingAssets = [];
-  if (overlay.license !== 'CC0-1.0') missingAssets.push('overlay license must be CC0-1.0');
+  if (!['CC0-1.0','CC0-1.0 + CC-BY-4.0'].includes(overlay.license)) missingAssets.push('facial-hair overlay license metadata is invalid');
   if (new Set(ids).size !== ids.length) missingAssets.push('duplicate facial-hair IDs');
   for (const id of expected) if (!ids.includes(id)) missingAssets.push('missing proxy ' + id);
   for (const proxy of overlay.proxies) {
@@ -38,7 +38,7 @@ if (existsSync(overlayPath)) {
         missingAssets.push('missing ' + key + ' for ' + proxy.id + ': ' + proxy[key]);
       }
     }
-    if (proxy.assetLicense !== 'CC0-1.0') missingAssets.push('unverified license for ' + proxy.id);
+    if (!['CC0-1.0','CC-BY-4.0'].includes(proxy.assetLicense)) missingAssets.push('unverified license for ' + proxy.id);
   }
   if (!humanBase.includes('getFacialHair') || !app.includes("humanSection==='facialHair'")) {
     missingAssets.push('facial-hair overlay is not connected to the character editor');
@@ -58,11 +58,11 @@ const wardrobePath = 'assets/wardrobe/manifest.json';
 if (existsSync(wardrobePath)) {
   const wardrobe = JSON.parse(readFileSync(wardrobePath, 'utf8'));
   const wardrobeIds = wardrobe.proxies.map(proxy => proxy.id);
-  const categories = new Set(['tops', 'pants', 'skirts', 'dresses', 'shoes', 'hats', 'glasses', 'gloves', 'underwearTop', 'underwearBottom', 'nails']);
+  const categories = new Set(['tops', 'pants', 'skirts', 'dresses', 'shoes', 'hats', 'glasses', 'gloves', 'underwearTop', 'underwearBottom', 'stockings', 'garters', 'jewelry', 'nails']);
   const wardrobeErrors = [];
   let inferredFitCount = 0;
-  if (wardrobe.license !== 'CC0-1.0') wardrobeErrors.push('wardrobe license must be CC0-1.0');
-  if (![81, 90].includes(wardrobeIds.length)) wardrobeErrors.push('expected 81 legacy or 90 expanded wardrobe proxies, found ' + wardrobeIds.length);
+  if (!['CC0-1.0','CC0-1.0 + CC-BY-4.0'].includes(wardrobe.license)) wardrobeErrors.push('wardrobe license metadata is invalid');
+  if (wardrobeIds.length < 118) wardrobeErrors.push('expected at least 118 licensed wardrobe proxies, found ' + wardrobeIds.length);
   if (new Set(wardrobeIds).size !== wardrobeIds.length) wardrobeErrors.push('duplicate wardrobe IDs');
   for (const proxy of wardrobe.proxies) {
     if (!categories.has(proxy.category)) wardrobeErrors.push('unknown category for ' + proxy.id);
@@ -71,8 +71,8 @@ if (existsSync(wardrobePath)) {
         wardrobeErrors.push('missing ' + key + ' for ' + proxy.id + ': ' + proxy[key]);
       }
     }
-    if (proxy.assetLicense !== 'CC0-1.0') wardrobeErrors.push('unverified license for ' + proxy.id);
-    const expectedFit = /^female_|_female(?:_|$)/i.test(proxy.id) ? 'female' : /^male_|_male(?:_|$)/i.test(proxy.id) ? 'male' : 'unisex';
+    if (!['CC0-1.0','CC-BY-4.0'].includes(proxy.assetLicense)) wardrobeErrors.push('unverified license for ' + proxy.id);
+    const expectedFit = ['underwear01','underwear02','underwear03'].includes(proxy.assetPack) || /^female_|_female(?:_|$)|heroine/i.test(proxy.id) ? 'female' : /^male_|_male(?:_|$)|hero\\b/i.test(proxy.id) ? 'male' : 'unisex';
     if (!proxy.assetFit) inferredFitCount++;
     else if (proxy.assetFit !== expectedFit) wardrobeErrors.push('incorrect body compatibility for ' + proxy.id);
   }
@@ -83,7 +83,7 @@ if (existsSync(wardrobePath)) {
     console.error('Wardrobe asset check failed:', wardrobeErrors.join('; '));
     process.exit(1);
   }
-  console.log('Wardrobe check passed: ' + wardrobeIds.length + ' CC0 modular items and all referenced files present.' + (inferredFitCount ? ' Body compatibility inferred from IDs for ' + inferredFitCount + ' legacy entries until overlay refresh.' : ' All body-fit tags verified.'));
+  console.log('Wardrobe check passed: ' + wardrobeIds.length + ' CC0/CC-BY modular items and all referenced files present.' + (inferredFitCount ? ' Body compatibility inferred from IDs for ' + inferredFitCount + ' legacy entries until overlay refresh.' : ' All body-fit tags verified.'));
 }
 
 
