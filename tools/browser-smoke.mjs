@@ -119,7 +119,7 @@ try {
   await page.locator('#toolPanel').waitFor({ state: 'visible' });
   const rigSummary = await page.locator('#toolPanel .rig-summary').textContent();
   if (!rigSummary) throw new Error('Rigging panel did not report skeleton inspection.');
-  if (!(await page.locator('#toolPanel button').filter({hasText:'Crear hueso / punto de deformación'}).count())) throw new Error('Custom deformation bone controls are missing.');
+  if (!(await page.locator('#toolPanel button').filter({hasText:'Colocar punto tocando el modelo'}).count())) throw new Error('Custom deformation bone controls are missing.');
   const deformName=page.locator('#toolPanel input[type="text"]').last();
   await deformName.fill('SmokeDeform');
   const optionsBeforePlacement=await page.locator('#toolPanel select option').count();
@@ -177,7 +177,7 @@ try {
   await femaleTop.click();
   await page.waitForFunction(() => [...document.querySelectorAll('#humanEditorControls .human-choice')].some(item => item.title.includes('Joepal Crude') && item.classList.contains('selected')), null, { timeout: 20000 });
   if (!(await page.locator('#humanEditorControls button').filter({hasText:'Ajustar ropa al cuerpo'}).count())) throw new Error('SmartFit wardrobe action is missing.');
-  await page.locator('#humanEditorControls button').filter({hasText:'Analizar y corregir penetraciones'}).click();
+  await page.locator('#humanEditorControls button').filter({hasText:'Ajustar ropa al cuerpo'}).click();
   const smartFitReport=await page.locator('[data-smartfit-report]').textContent();
   if (!smartFitReport || !/Prendas procesadas: [1-9]\d*/.test(smartFitReport)) throw new Error('SmartFit did not identify and process the selected wardrobe mesh: '+smartFitReport);
   await page.screenshot({ path: 'artifacts/sword-studio-browser.png', fullPage: true });
