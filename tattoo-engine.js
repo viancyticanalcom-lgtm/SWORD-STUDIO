@@ -47,6 +47,11 @@ export class TattooLayerManager {
     const bodyPos=body.geometry.getAttribute('position');
     const bodyIndex=body.geometry.getAttribute('skinIndex');
     const bodyWeight=body.geometry.getAttribute('skinWeight');
+    const cellSize=.04, spatial=new Map();
+    for(let j=0;j<bodyPos.count;j++){
+      const key=[Math.floor(bodyPos.getX(j)/cellSize),Math.floor(bodyPos.getY(j)/cellSize),Math.floor(bodyPos.getZ(j)/cellSize)].join(',');
+      if(!spatial.has(key))spatial.set(key,[]);spatial.get(key).push(j);
+    }
     const inverse=new THREE.Matrix4().copy(body.matrixWorld).invert();
     for(const layer of layers){
       const zone=ZONES[layer.zone];if(!zone)continue;
@@ -66,9 +71,19 @@ export class TattooLayerManager {
       for(let i=0;i<pos.count;i++){
         local.fromBufferAttribute(pos,i).applyMatrix4(inverse);
         let nearest=-1,best=Infinity;
-        for(let j=0;j<bodyPos.count;j++){
-          const dx=bodyPos.getX(j)-local.x,dy=bodyPos.getY(j)-local.y,dz=bodyPos.getZ(j)-local.z;
-          const d=dx*dx+dy*dy+dz*dz;if(d<best){best=d;nearest=j;}
+        const gx=Math.floor(local.x/cellSize),gy=Math.floor(local.y/cellSize),gz=Math.floor(local.z/cellSize);
+        for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++)for(let dz=-1;dz<=1;dz++){
+          const bucket=spatial.get([gx+dx,gy+dy,gz+dz].join(','))||[];
+          for(const j of bucket){
+            const ox=bodyPos.getX(j)-local.x,oy=bodyPos.getY(j)-local.y,oz=bodyPos.getZ(j)-local.z;
+            const d=ox*ox+oy*oy+oz*oz;if(d<best){best=d;nearest=j;}
+          }
+        }
+        if(nearest<0){
+          for(let j=0;j<bodyPos.count;j++){
+            const ox=bodyPos.getX(j)-local.x,oy=bodyPos.getY(j)-local.y,oz=bodyPos.getZ(j)-local.z;
+            const d=ox*ox+oy*oy+oz*oz;if(d<best){best=d;nearest=j;}
+          }
         }
         if(nearest<0)continue;
         for(let k=0;k<4;k++){skinIndices[i*4+k]=bodyIndex.getComponent(nearest,k);skinWeights[i*4+k]=bodyWeight.getComponent(nearest,k);}
