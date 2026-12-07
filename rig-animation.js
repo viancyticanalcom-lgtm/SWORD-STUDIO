@@ -702,7 +702,7 @@ export class RigAnimationController {
     loopLabel.append(loop, document.createTextNode(' Repetir en bucle')); this.host.append(loopLabel);
     const sampleNote = document.createElement('p');
     sampleNote.className = 'editor-empty-note';
-    sampleNote.textContent = 'Prueba externa CC0: personaje MakeHuman/MPFB con rig de 53 huesos y un baile en bucle de 8 segundos. Sirve para probar clips glTF; el retarget al personaje activo aún requiere validación.';
+    sampleNote.textContent = 'Prueba externa CC0: personaje MakeHuman/MPFB con rig de 53 huesos y un baile en bucle de 8 segundos. Sword Studio intenta adaptar los canales de rotación por equivalencia de nombres; si la estructura o la pose de reposo difieren demasiado, el resultado puede requerir ajuste manual.';
     const sampleLink = document.createElement('a');
     sampleLink.href = 'https://www.innerscene.com/tools/library/3d-parts/four-bar-club-phrase-dancing-3d-person-animated-86561105';
     sampleLink.target = '_blank'; sampleLink.rel = 'noopener'; sampleLink.textContent = 'Ver / descargar ejemplo de baile CC0';
