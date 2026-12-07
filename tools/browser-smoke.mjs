@@ -151,6 +151,8 @@ try {
   await page.waitForFunction(() => [...document.querySelectorAll('#humanEditorControls .human-choice')].some(item => item.title.includes('Joepal Crude') && item.classList.contains('selected')), null, { timeout: 20000 });
   if (!(await page.locator('#humanEditorControls button').filter({hasText:'Analizar y corregir penetraciones'}).count())) throw new Error('SmartFit wardrobe action is missing.');
   await page.locator('#humanEditorControls button').filter({hasText:'Analizar y corregir penetraciones'}).click();
+  const smartFitReport=await page.locator('[data-smartfit-report]').textContent();
+  if (!smartFitReport || !smartFitReport.includes('Prendas procesadas: 1')) throw new Error('SmartFit did not identify and process the selected wardrobe mesh: '+smartFitReport);
   await page.screenshot({ path: 'artifacts/sword-studio-browser.png', fullPage: true });
   const exported = page.waitForEvent('download');
   await page.locator('#exportBtn').click();
@@ -223,6 +225,7 @@ try {
     hairChoices: hairChoiceCount,
     extraHairApplied: extraHairAvailable,
     wardrobeTopChoices: choiceCount - 1,
+    smartFitReport,
     initialOutfit: 'clear',
     initialShoes: 'clear',
     femaleWardrobeFilter: 'passed',
