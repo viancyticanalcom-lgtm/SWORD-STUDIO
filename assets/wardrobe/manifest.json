@@ -2,7 +2,7 @@
   "format": "sword-wardrobe-overlay",
   "version": 1,
   "source": "Selected MakeHuman Community CC0 asset packs",
-  "license": "CC0-1.0",
+  "license": "CC0-1.0 + CC-BY-4.0",
   "proxies": [
     {
       "id": "grinsegold_fingernails_female_natural",
@@ -701,11 +701,11 @@
       "doubleSided": true,
       "preview": "wardrobe/previews/clothes-elvs_bow_bottom_panty.webp",
       "category": "underwearBottom",
-      "label": "Elvs Bow Bottom Panty",
+      "label": "Braguita con lazo",
       "assetLicense": "CC-BY-4.0",
       "assetAuthor": "Elvaerwyn",
       "assetPack": "underwear02",
-      "assetFit": "unisex"
+      "assetFit": "female"
     },
     {
       "id": "elvs_bow_front_bra",
@@ -737,11 +737,11 @@
       "doubleSided": true,
       "preview": "wardrobe/previews/clothes-elvs_bow_front_bra.webp",
       "category": "underwearTop",
-      "label": "Elvs Bow Front Bra",
+      "label": "Sujetador con lazo",
       "assetLicense": "CC-BY-4.0",
       "assetAuthor": "Elvaerwyn",
       "assetPack": "underwear02",
-      "assetFit": "unisex"
+      "assetFit": "female"
     },
     {
       "id": "elvs_crude_bootyshorts",
@@ -774,11 +774,11 @@
       "doubleSided": true,
       "preview": "wardrobe/previews/clothes-elvs_crude_bootyshorts.webp",
       "category": "underwearBottom",
-      "label": "Elvs Crude Bootyshorts",
+      "label": "Short ajustado",
       "assetLicense": "CC-BY-4.0",
       "assetAuthor": "Elvaerwyn",
       "assetPack": "underwear02",
-      "assetFit": "unisex"
+      "assetFit": "female"
     },
     {
       "id": "elvs_lace_panty",
@@ -811,11 +811,11 @@
       "doubleSided": true,
       "preview": "wardrobe/previews/clothes-elvs_lace_panty.webp",
       "category": "underwearBottom",
-      "label": "Elvs Lace Panty",
+      "label": "Braguita de encaje",
       "assetLicense": "CC-BY-4.0",
       "assetAuthor": "Elvaerwyn",
       "assetPack": "underwear02",
-      "assetFit": "unisex"
+      "assetFit": "female"
     },
     {
       "id": "jaldmic_stockings",
@@ -847,11 +847,11 @@
       "doubleSided": false,
       "preview": "wardrobe/previews/clothes-jaldmic_stockings.webp",
       "category": "stockings",
-      "label": "Jaldmic Stockings",
+      "label": "Medias largas",
       "assetLicense": "CC-BY-4.0",
       "assetAuthor": "JALdMIC",
       "assetPack": "underwear02",
-      "assetFit": "unisex"
+      "assetFit": "female"
     },
     {
       "id": "mindfront_bikini_01",
@@ -1122,11 +1122,11 @@
       "doubleSided": false,
       "preview": "wardrobe/previews/clothes-mindfront_bikini_01.webp",
       "category": "underwearTop",
-      "label": "Mindfront Bikini 01",
+      "label": "Bikini clásico",
       "assetLicense": "CC-BY-4.0",
       "assetAuthor": "Mindfront",
       "assetPack": "underwear02",
-      "assetFit": "unisex"
+      "assetFit": "female"
     },
     {
       "id": "punkduck_babydoll",
@@ -1162,7 +1162,7 @@
       "assetLicense": "CC-BY-4.0",
       "assetAuthor": "punkduck",
       "assetPack": "underwear02",
-      "assetFit": "unisex"
+      "assetFit": "female"
     },
     {
       "id": "punkduck_bandeau_bikini_bra",
@@ -1301,11 +1301,11 @@
       "doubleSided": true,
       "preview": "wardrobe/previews/clothes-punkduck_bandeau_bikini_bra.webp",
       "category": "underwearTop",
-      "label": "Punkduck Bandeau Bikini Bra",
+      "label": "Sujetador bandeau",
       "assetLicense": "CC-BY-4.0",
       "assetAuthor": "punkduck",
       "assetPack": "underwear02",
-      "assetFit": "unisex"
+      "assetFit": "female"
     },
     {
       "id": "punkduck_bandeau_bikini_slip",
@@ -1496,11 +1496,11 @@
       "doubleSided": true,
       "preview": "wardrobe/previews/clothes-punkduck_bandeau_bikini_slip.webp",
       "category": "underwearBottom",
-      "label": "Punkduck Bandeau Bikini Slip",
+      "label": "Braguita bandeau",
       "assetLicense": "CC-BY-4.0",
       "assetAuthor": "punkduck",
       "assetPack": "underwear02",
-      "assetFit": "unisex"
+      "assetFit": "female"
     },
     {
       "id": "punkduck_bandeau_bra",
@@ -1532,11 +1532,11 @@
       "doubleSided": true,
       "preview": "wardrobe/previews/clothes-punkduck_bandeau_bra.webp",
       "category": "underwearTop",
-      "label": "Punkduck Bandeau Bra",
+      "label": "Sujetador bandeau",
       "assetLicense": "CC-BY-4.0",
       "assetAuthor": "punkduck",
       "assetPack": "underwear02",
-      "assetFit": "unisex"
+      "assetFit": "female"
     },
     {
       "id": "punkduck_bikini02_bra",
@@ -1611,11 +1611,11 @@
       "doubleSided": true,
       "preview": "wardrobe/previews/clothes-punkduck_bikini02_bra.webp",
       "category": "underwearTop",
-      "label": "Punkduck Bikini02 Bra",
+      "label": "Top bikini 02",
       "assetLicense": "CC-BY-4.0",
       "assetAuthor": "punkduck",
       "assetPack": "underwear02",
-      "assetFit": "unisex"
+      "assetFit": "female"
     },
     {
       "id": "punkduck_bikini02_slip",
@@ -1774,11 +1774,11 @@
       "doubleSided": true,
       "preview": "wardrobe/previews/clothes-punkduck_bikini02_slip.webp",
       "category": "underwearBottom",
-      "label": "Punkduck Bikini02 Slip",
+      "label": "Braguita bikini 02",
       "assetLicense": "CC-BY-4.0",
       "assetAuthor": "punkduck",
       "assetPack": "underwear02",
-      "assetFit": "unisex"
+      "assetFit": "female"
     },
     {
       "id": "punkduck_brazilian_bikini_bra",
@@ -1860,11 +1860,11 @@
       "doubleSided": true,
       "preview": "wardrobe/previews/clothes-punkduck_brazilian_bikini_bra.webp",
       "category": "underwearTop",
-      "label": "Punkduck Brazilian Bikini Bra",
+      "label": "Top bikini brasileño",
       "assetLicense": "CC-BY-4.0",
       "assetAuthor": "punkduck",
       "assetPack": "underwear02",
-      "assetFit": "unisex"
+      "assetFit": "female"
     },
     {
       "id": "punkduck_brazilian_bikini_slip",
@@ -2046,11 +2046,11 @@
       "doubleSided": true,
       "preview": "wardrobe/previews/clothes-punkduck_brazilian_bikini_slip.webp",
       "category": "underwearBottom",
-      "label": "Punkduck Brazilian Bikini Slip",
+      "label": "Braguita brasileña",
       "assetLicense": "CC-BY-4.0",
       "assetAuthor": "punkduck",
       "assetPack": "underwear02",
-      "assetFit": "unisex"
+      "assetFit": "female"
     },
     {
       "id": "punkduck_french_lingerie_bra",
@@ -2083,11 +2083,11 @@
       "doubleSided": true,
       "preview": "wardrobe/previews/clothes-punkduck_french_lingerie_bra.webp",
       "category": "underwearTop",
-      "label": "Punkduck French Lingerie Bra",
+      "label": "Sujetador francés",
       "assetLicense": "CC-BY-4.0",
       "assetAuthor": "punkduck",
       "assetPack": "underwear02",
-      "assetFit": "unisex"
+      "assetFit": "female"
     },
     {
       "id": "punkduck_french_lingerie_mini_briefs",
@@ -2120,11 +2120,11 @@
       "doubleSided": true,
       "preview": "wardrobe/previews/clothes-punkduck_french_lingerie_mini_briefs.webp",
       "category": "underwearBottom",
-      "label": "Punkduck French Lingerie Mini Briefs",
+      "label": "Braguita francesa",
       "assetLicense": "CC-BY-4.0",
       "assetAuthor": "punkduck",
       "assetPack": "underwear02",
-      "assetFit": "unisex"
+      "assetFit": "female"
     },
     {
       "id": "punkduck_french_lingerie_stockings",
@@ -2156,11 +2156,11 @@
       "doubleSided": false,
       "preview": "wardrobe/previews/clothes-punkduck_french_lingerie_stockings.webp",
       "category": "stockings",
-      "label": "Medias de liguero",
+      "label": "Medias francesas",
       "assetLicense": "CC-BY-4.0",
       "assetAuthor": "punkduck",
       "assetPack": "underwear02",
-      "assetFit": "unisex"
+      "assetFit": "female"
     },
     {
       "id": "punkduck_french_lingerie_suspender_belt",
@@ -2193,11 +2193,11 @@
       "doubleSided": true,
       "preview": "wardrobe/previews/clothes-punkduck_french_lingerie_suspender_belt.webp",
       "category": "garters",
-      "label": "Cinturón de liguero",
+      "label": "Ligueros franceses",
       "assetLicense": "CC-BY-4.0",
       "assetAuthor": "punkduck",
       "assetPack": "underwear02",
-      "assetFit": "unisex"
+      "assetFit": "female"
     },
     {
       "id": "punkduck_french_lingerie_thong",
@@ -2234,7 +2234,7 @@
       "assetLicense": "CC-BY-4.0",
       "assetAuthor": "punkduck",
       "assetPack": "underwear02",
-      "assetFit": "unisex"
+      "assetFit": "female"
     },
     {
       "id": "punkduck_frill_bikini_bottom",
@@ -2417,11 +2417,11 @@
       "doubleSided": true,
       "preview": "wardrobe/previews/clothes-punkduck_frill_bikini_bottom.webp",
       "category": "underwearBottom",
-      "label": "Punkduck Frill Bikini Bottom",
+      "label": "Braguita con volantes",
       "assetLicense": "CC-BY-4.0",
       "assetAuthor": "punkduck",
       "assetPack": "underwear02",
-      "assetFit": "unisex"
+      "assetFit": "female"
     },
     {
       "id": "punkduck_frill_bikini_top",
@@ -2596,11 +2596,11 @@
       "doubleSided": true,
       "preview": "wardrobe/previews/clothes-punkduck_frill_bikini_top.webp",
       "category": "underwearTop",
-      "label": "Punkduck Frill Bikini Top",
+      "label": "Top con volantes",
       "assetLicense": "CC-BY-4.0",
       "assetAuthor": "punkduck",
       "assetPack": "underwear02",
-      "assetFit": "unisex"
+      "assetFit": "female"
     },
     {
       "id": "punkduck_sport_bra",
@@ -2751,11 +2751,11 @@
       "doubleSided": true,
       "preview": "wardrobe/previews/clothes-punkduck_sport_bra.webp",
       "category": "underwearTop",
-      "label": "Punkduck Sport Bra",
+      "label": "Sujetador deportivo",
       "assetLicense": "CC-BY-4.0",
       "assetAuthor": "punkduck",
       "assetPack": "underwear02",
-      "assetFit": "unisex"
+      "assetFit": "female"
     },
     {
       "id": "punkduck_sport_briefs",
@@ -2930,11 +2930,11 @@
       "doubleSided": false,
       "preview": "wardrobe/previews/clothes-punkduck_sport_briefs.webp",
       "category": "underwearBottom",
-      "label": "Punkduck Sport Briefs",
+      "label": "Braguita deportiva",
       "assetLicense": "CC-BY-4.0",
       "assetAuthor": "punkduck",
       "assetPack": "underwear02",
-      "assetFit": "unisex"
+      "assetFit": "female"
     },
     {
       "id": "punkduck_string_2",
@@ -2966,11 +2966,11 @@
       "doubleSided": true,
       "preview": "wardrobe/previews/clothes-punkduck_string_2.webp",
       "category": "underwearBottom",
-      "label": "Punkduck String 2",
+      "label": "Tanga de tiras",
       "assetLicense": "CC-BY-4.0",
       "assetAuthor": "punkduck",
       "assetPack": "underwear02",
-      "assetFit": "unisex"
+      "assetFit": "female"
     },
     {
       "id": "punkduck_string_4",
@@ -3002,11 +3002,11 @@
       "doubleSided": true,
       "preview": "wardrobe/previews/clothes-punkduck_string_4.webp",
       "category": "underwearBottom",
-      "label": "Punkduck String 4",
+      "label": "Tanga minimalista",
       "assetLicense": "CC-BY-4.0",
       "assetAuthor": "punkduck",
       "assetPack": "underwear02",
-      "assetFit": "unisex"
+      "assetFit": "female"
     },
     {
       "id": "punkduck_string_5",
@@ -3200,11 +3200,11 @@
       "doubleSided": true,
       "preview": "wardrobe/previews/clothes-punkduck_string_5.webp",
       "category": "underwearBottom",
-      "label": "Punkduck String 5",
+      "label": "Tanga fino",
       "assetLicense": "CC-BY-4.0",
       "assetAuthor": "punkduck",
       "assetPack": "underwear02",
-      "assetFit": "unisex"
+      "assetFit": "female"
     },
     {
       "id": "punkduck_teddy_erotic_lingerie",
@@ -3483,11 +3483,11 @@
       "doubleSided": true,
       "preview": "wardrobe/previews/clothes-punkduck_teddy_erotic_lingerie.webp",
       "category": "underwearTop",
-      "label": "Punkduck Teddy Erotic Lingerie",
+      "label": "Body de encaje",
       "assetLicense": "CC-BY-4.0",
       "assetAuthor": "punkduck",
       "assetPack": "underwear02",
-      "assetFit": "unisex"
+      "assetFit": "female"
     },
     {
       "id": "punkduck_transparent_bra",
@@ -3519,11 +3519,11 @@
       "doubleSided": true,
       "preview": "wardrobe/previews/clothes-punkduck_transparent_bra.webp",
       "category": "underwearTop",
-      "label": "Punkduck Transparent Bra",
+      "label": "Sujetador transparente",
       "assetLicense": "CC-BY-4.0",
       "assetAuthor": "punkduck",
       "assetPack": "underwear02",
-      "assetFit": "unisex"
+      "assetFit": "female"
     },
     {
       "id": "elvs_crude_t-shirt_male",
@@ -6780,7 +6780,7 @@
       "assetLicense": "CC0-1.0",
       "assetAuthor": "culturalibre",
       "assetPack": "shoes01",
-      "assetFit": "unisex"
+      "assetFit": "female"
     },
     {
       "id": "culturalibre_heroine_boots_2",
@@ -6878,7 +6878,7 @@
       "assetLicense": "CC0-1.0",
       "assetAuthor": "culturalibre",
       "assetPack": "shoes01",
-      "assetFit": "unisex"
+      "assetFit": "female"
     },
     {
       "id": "culturalibre_heroine_boots_3",
@@ -6976,7 +6976,7 @@
       "assetLicense": "CC0-1.0",
       "assetAuthor": "culturalibre",
       "assetPack": "shoes01",
-      "assetFit": "unisex"
+      "assetFit": "female"
     },
     {
       "id": "culturalibre_heroine_boots_4",
@@ -7073,7 +7073,7 @@
       "assetLicense": "CC0-1.0",
       "assetAuthor": "culturalibre",
       "assetPack": "shoes01",
-      "assetFit": "unisex"
+      "assetFit": "female"
     },
     {
       "id": "culturalibre_male_boots",
@@ -10679,7 +10679,7 @@
       "assetLicense": "CC0-1.0",
       "assetAuthor": "culturalibre",
       "assetPack": "gloves01",
-      "assetFit": "unisex"
+      "assetFit": "female"
     },
     {
       "id": "culturalibre_hero-heroine_gloves_2",
@@ -10797,7 +10797,7 @@
       "assetLicense": "CC0-1.0",
       "assetAuthor": "culturalibre",
       "assetPack": "gloves01",
-      "assetFit": "unisex"
+      "assetFit": "female"
     },
     {
       "id": "culturalibre_hero-heroine_gloves_3",
@@ -10907,7 +10907,7 @@
       "assetLicense": "CC0-1.0",
       "assetAuthor": "culturalibre",
       "assetPack": "gloves01",
-      "assetFit": "unisex"
+      "assetFit": "female"
     },
     {
       "id": "culturalibre_hero-heroine_gloves_4",
@@ -11001,7 +11001,7 @@
       "assetLicense": "CC0-1.0",
       "assetAuthor": "culturalibre",
       "assetPack": "gloves01",
-      "assetFit": "unisex"
+      "assetFit": "female"
     },
     {
       "id": "culturalibre_hero-heroine_gloves_5",
@@ -11111,7 +11111,7 @@
       "assetLicense": "CC0-1.0",
       "assetAuthor": "culturalibre",
       "assetPack": "gloves01",
-      "assetFit": "unisex"
+      "assetFit": "female"
     },
     {
       "id": "learning_mma_fighting_gloves",
