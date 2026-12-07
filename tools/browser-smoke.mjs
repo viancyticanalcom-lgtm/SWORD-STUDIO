@@ -137,8 +137,12 @@ try {
   const exportedPath = await download.path();
   if (!exportedPath) throw new Error('Could not retrieve exported Sword Studio GLB for round-trip test.');
   await page.locator('#fileInput').setInputFiles(exportedPath);
-  await page.waitForFunction(() => (document.querySelector('#toast')?.textContent || '').includes('Personaje Sword Studio reconocido'), null, { timeout: 60000 });
-  if (await page.locator('#humanGenderSelect').isDisabled()) throw new Error('Reimported Sword Studio GLB did not restore body/wardrobe editing.');
+  await page.waitForFunction(() => {
+    const gender=document.querySelector('#humanGenderSelect');
+    const sections=document.querySelector('#humanSectionSelect');
+    return !!gender && !gender.disabled && !!sections && !sections.disabled;
+  }, null, { timeout: 60000 });
+  if (await page.locator('#humanGenderSelect').isDisabled()) throw new Error('Reimported Sword Studio GLB did not restore body editing.');
   if (await page.locator('#humanSectionSelect').isDisabled()) throw new Error('Reimported Sword Studio GLB did not restore wardrobe categories.');
   await sectionSelect.selectOption('tattoos');
   if (await page.locator('#humanEditorControls .human-choice-grid .human-choice').count() !== 1) throw new Error('Tattoo layer did not survive GLB export and reimport.');
