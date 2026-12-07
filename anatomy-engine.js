@@ -25,13 +25,14 @@ function pelvisSurface(body,hips){
   // anatomy near the knee on this rig.
   const pelvisWorld=hips.getWorldPosition(new THREE.Vector3());
   const pelvisLocal=body.worldToLocal(pelvisWorld);
+  const centerX=pelvisLocal.x;
   const y=pelvisLocal.y-dims.y*.07;
   const band=Math.max(.018,dims.y*.018);
   const side=Math.max(.045,dims.x*.16);
   let front=-Infinity;
   for(let i=0;i<position.count;i++){
     const x=position.getX(i),py=position.getY(i),z=position.getZ(i);
-    if(Math.abs(py-y)<=band&&Math.abs(x)<=side)front=Math.max(front,z);
+    if(Math.abs(py-y)<=band&&Math.abs(x-centerX)<=side)front=Math.max(front,z);
   }
   if(!Number.isFinite(front)){
     for(let i=0;i<position.count;i++){
@@ -43,11 +44,11 @@ function pelvisSurface(body,hips){
   const samples=[];
   for(let i=0;i<position.count;i++){
     const x=position.getX(i),py=position.getY(i),z=position.getZ(i);
-    if(Math.abs(py-y)>band*2.4||Math.abs(x)>side*1.5||z<front-depth*1.8||z>front+depth*.25)continue;
+    if(Math.abs(py-y)>band*2.4||Math.abs(x-centerX)>side*1.5||z<front-depth*1.8||z>front+depth*.25)continue;
     samples.push({x,y:py,z,u:uv.getX(i),v:uv.getY(i)});
   }
   if(!samples.length)return null;
-  return {y,z:front+Math.max(.001,dims.z*.002),samples};
+  return {x:centerX,y,z:front+Math.max(.001,dims.z*.002),samples};
 }
 
 // Each generated vertex samples the UV of its nearest real pelvis vertex. This keeps
@@ -116,19 +117,19 @@ export class GenitalAnatomyManager{
       const shaftGeometry=new THREE.LatheGeometry(profile,40);
       shaftGeometry.rotateX(Math.PI/2);
       const shaft=new THREE.Mesh(shaftGeometry,material);
-      shaft.position.set(0,y,z+.001);
+      shaft.position.set(surface.x,y,z+.001);
       add(shaft);
-      add(ellipsoid(material,[0,y,z+length+.001],[shaftRadius*1.28,shaftRadius*1.12,shaftRadius*.9]));
+      add(ellipsoid(material,[surface.x,y,z+length+.001],[shaftRadius*1.28,shaftRadius*1.12,shaftRadius*.9]));
       const testicleSize=.019*volume;
-      add(ellipsoid(material,[-.016*width,y-.031,z+.022],[testicleSize,testicleSize*1.18,testicleSize]));
-      add(ellipsoid(material,[.016*width,y-.031,z+.022],[testicleSize,testicleSize*1.18,testicleSize]));
+      add(ellipsoid(material,[surface.x-.016*width,y-.031,z+.022],[testicleSize,testicleSize*1.18,testicleSize]));
+      add(ellipsoid(material,[surface.x+.016*width,y-.031,z+.022],[testicleSize,testicleSize*1.18,testicleSize]));
     }else{
       const outer=.014*volume,inner=.0065*width;
-      add(ellipsoid(material,[-outer,y-.002,z+.012],[outer,.043*scale,.013*volume],-.12));
-      add(ellipsoid(material,[outer,y-.002,z+.012],[outer,.043*scale,.013*volume],.12));
-      add(ellipsoid(material,[-inner,y-.002,z+.023],[inner,.031*scale,.007*width],-.10));
-      add(ellipsoid(material,[inner,y-.002,z+.023],[inner,.031*scale,.007*width],.10));
-      add(ellipsoid(material,[0,y+.031*scale,z+.026],[.008*width,.009*scale,.008*volume]));
+      add(ellipsoid(material,[surface.x-outer,y-.002,z+.012],[outer,.043*scale,.013*volume],-.12));
+      add(ellipsoid(material,[surface.x+outer,y-.002,z+.012],[outer,.043*scale,.013*volume],.12));
+      add(ellipsoid(material,[surface.x-inner,y-.002,z+.023],[inner,.031*scale,.007*width],-.10));
+      add(ellipsoid(material,[surface.x+inner,y-.002,z+.023],[inner,.031*scale,.007*width],.10));
+      add(ellipsoid(material,[surface.x,y+.031*scale,z+.026],[.008*width,.009*scale,.008*volume]));
     }
     group.userData.swordStudioSkinMaterial=material.uuid;
     hips.updateMatrixWorld(true);
