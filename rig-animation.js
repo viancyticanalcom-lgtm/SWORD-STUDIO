@@ -249,7 +249,7 @@ export class RigAnimationController {
         if(influence<=oldWeight)continue;
         let total=0;
         for(const slot of slots)total+=weights.getComponent(i,slot);
-        const scale=total>0?(total-oldWeight)/(total-oldWeight+influence):0;
+        const remaining=total-oldWeight;const scale=remaining>0?Math.max(0,1-influence)/remaining:0;
         for(const slot of slots)if(slot!==weakest)weights.setComponent(i,slot,weights.getComponent(i,slot)*scale);
         indices.setComponent(i,weakest,boneIndex);
         weights.setComponent(i,weakest,influence);
