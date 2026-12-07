@@ -33,7 +33,11 @@ if (!anatomy.includes('applyPelvisSkinUV(mesh,surface)')) anatomyChecks.push("an
 if (anatomy.includes('matchingSkin(body') || anatomy.includes('skinColor(')) anatomyChecks.push('anatomy must not substitute an approximate flat skin colour');
 if (anatomy.includes('o.material.dispose()')) anatomyChecks.push('anatomy cleanup must not dispose the shared body skin material');
 if (anatomyChecks.length) throw new Error('Anatomy integration check failed: ' + anatomyChecks.join('; '));
-console.log('Anatomy integration checks passed: pelvis placement, shared skin material and body UV mapping.');
+if (!app.includes('position-'+axis) && !app.includes('Desplazamiento X')) anatomyChecks.push('anatomy editor must expose local XYZ position controls');
+if (!app.includes('rotation-'+axis) && !app.includes('Rotación X')) anatomyChecks.push('anatomy editor must expose XYZ rotation controls');
+if (!anatomy.includes('group.position.add(new THREE.Vector3')) anatomyChecks.push('anatomy transform offsets must be applied to the pelvis group');
+if (anatomyChecks.length) throw new Error('Anatomy editor checks failed: ' + anatomyChecks.join('; '));
+console.log('Anatomy integration checks passed: pelvis placement, shared skin material, body UV mapping and XYZ transforms.');
 const overlayPath = 'assets/facehair/manifest.json';
 if (existsSync(overlayPath)) {
   const overlay = JSON.parse(readFileSync(overlayPath, 'utf8'));
