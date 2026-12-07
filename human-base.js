@@ -225,7 +225,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     normalized.clothes = normalizeWardrobeSelection(requestedClothes, pkg.manifest.proxies);
     normalized.nailsColor = nextConfig.nailsColor || '#e9bfc0';
     normalized.makeup = { enabled:true, lipstick:'#a83e55', eyeshadow:'#76506f', eyeliner:'#25212a', blush:'#c87878', lashes:'#211d20', intensity:.72, ...(nextConfig.makeup || normalized.makeup || {}) };
-    normalized.tattoos = (Array.isArray(nextConfig.tattoos) ? nextConfig.tattoos : (Array.isArray(normalized.tattoos) ? normalized.tattoos : [])).filter(layer => !!layer?.image);
+    normalized.tattoos = (Array.isArray(nextConfig.tattoos) ? nextConfig.tattoos : (Array.isArray(normalized.tattoos) ? normalized.tattoos : [])).filter(layer => !!layer?.image || !!layer?.design);
     normalized.anatomy = { size:1, width:1, volume:1, pubicHair:{enabled:true,density:55,length:1,color:'#49352e'}, position:{x:0,y:0,z:0}, rotation:{x:0,y:0,z:0}, ...(nextConfig.anatomy || normalized.anatomy || {}), position:{x:0,y:0,z:0,...(nextConfig.anatomy?.position||normalized.anatomy?.position||{})}, rotation:{x:0,y:0,z:0,...(nextConfig.anatomy?.rotation||normalized.anatomy?.rotation||{})}, gender: nextConfig.gender >= .5 ? 'male' : 'female', skin: nextConfig.skin || normalized.skin || '' };
     return normalized;
   };
