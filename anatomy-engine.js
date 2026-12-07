@@ -79,7 +79,7 @@ export class GenitalAnatomyManager{
     if(this.root){
       this.root.parent?.remove(this.root);
       const bodyMaterials=new Set(Array.isArray(this.avatar.body?.material)?this.avatar.body.material:[this.avatar.body?.material]);
-      this.root.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){const materials=Array.isArray(o.material)?o.material:[o.material];for(const material of materials)if(material&&!bodyMaterials.has(material))material.dispose();}});
+      this.root.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){const materials=Array.isArray(o.material)?o.material:[o.material];for(const material of materials)if(material&&!bodyMaterials.has(material)){material.map?.dispose();material.bumpMap?.dispose();material.dispose();}}});
       this.root=null;
     }
     if(config.enabled===false)return;
@@ -146,8 +146,19 @@ export class GenitalAnatomyManager{
       add(ellipsoid(material,[surface.x+.016*width,y-.031,z+.022],[testicleSize,testicleSize*1.18,testicleSize]));
     }else{
       // Smooth, tapered surface folds replace the old stack of intersecting ellipsoids.
-      const innerMaterial=new THREE.MeshStandardMaterial({color:0xb97878,roughness:.78,metalness:0});
-      const centerMaterial=new THREE.MeshStandardMaterial({color:0x9d6269,roughness:.84,metalness:0});
+      const tissuePixels=new Uint8Array(64*128*4);
+      for(let y=0;y<128;y++)for(let x=0;x<64;x++){
+        const i=(y*64+x)*4;
+        const grain=(Math.sin(x*1.71+y*.63)+Math.cos(y*1.37-x*.29))*3.2+((x*17+y*29)%7-3);
+        tissuePixels[i]=Math.max(0,Math.min(255,157+grain));
+        tissuePixels[i+1]=Math.max(0,Math.min(255,91+grain*.72));
+        tissuePixels[i+2]=Math.max(0,Math.min(255,103+grain*.8));
+        tissuePixels[i+3]=255;
+      }
+      const tissueTexture=new THREE.DataTexture(tissuePixels,64,128,THREE.RGBAFormat);
+      tissueTexture.colorSpace=THREE.SRGBColorSpace;tissueTexture.needsUpdate=true;
+      const innerMaterial=new THREE.MeshStandardMaterial({color:0xffffff,map:tissueTexture,bumpMap:tissueTexture,bumpScale:.00012,roughness:.8,metalness:0});
+      const centerMaterial=new THREE.MeshStandardMaterial({color:0xffffff,map:tissueTexture,bumpMap:tissueTexture,bumpScale:.0001,roughness:.86,metalness:0});
       const makeFold=(side,inner=false)=>{
         const rows=28,cols=10,positions=[],indices=[];
         for(let r=0;r<=rows;r++){
