@@ -518,7 +518,7 @@ export class RigAnimationController {
       input.addEventListener('input', () => {
         bone.rotation[axis] = THREE_DEG_TO_RAD(Number(input.value));
         output.textContent = input.value + '°';
-        this.onPoseChange(this.exportPose());
+        this.onPoseChange(this.exportRigData());
       });
       wrap.append(head, output, input);
       this.boneControls.append(wrap);
@@ -611,7 +611,7 @@ export class RigAnimationController {
       const rotation = pose[bone.name];
       if (Array.isArray(rotation) && rotation.length === 3) bone.rotation.set(...rotation);
     }
-    if (persist) this.onPoseChange(this.exportPose());
+    if (persist) this.onPoseChange(this.exportRigData());
   }
 
   resetPose() {
@@ -622,7 +622,7 @@ export class RigAnimationController {
       bone.quaternion.copy(pose.quaternion);
       bone.scale.copy(pose.scale);
     }
-    this.onPoseChange({});
+    this.onPoseChange(this.exportRigData());
   }
 
   update(delta) {
