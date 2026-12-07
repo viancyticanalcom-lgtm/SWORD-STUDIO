@@ -362,6 +362,7 @@ export class RigAnimationController {
     this.host.append(status);
     if (mode === 'animation') this.renderAnimation(summary);
     else this.renderRigging();
+    this.renderExternalRigTools();
   }
 
   note(message) {
@@ -379,6 +380,33 @@ export class RigAnimationController {
     b.addEventListener('click', action);
     this.host.append(b);
     return b;
+  }
+
+
+  renderExternalRigTools() {
+    const section=document.createElement('section');
+    section.className='rig-external-tools';
+    const heading=document.createElement('p');
+    heading.className='human-section-note';
+    heading.textContent='MÁS HERRAMIENTAS GRATUITAS · RIGGING Y ANIMACIÓN';
+    section.append(heading);
+    const intro=document.createElement('p');
+    intro.className='editor-note';
+    intro.textContent='Son servicios externos, no están conectados automáticamente a Sword Studio. Exporta tu personaje como GLB, trabaja allí y vuelve a importar el resultado. Revisa siempre el límite gratuito y conserva una copia del modelo original.';
+    section.append(intro);
+    const tools=[
+      {name:'3D Valley · Auto-Rig',url:'https://3dvalley.com/tools/fix/auto-rig',detail:'Rigging en la nube con cupo gratuito diario; admite GLB, glTF, OBJ, STL y PLY. No exige cuenta según su página. El archivo se procesa en sus servidores.'},
+      {name:'AnnoMotion · Rig Lab',url:'https://annomotion.studio/ai/rig',detail:'Rigging local en el navegador, sin créditos. Necesita humanoide en T o A; genera idle, caminar, correr y saludo. No crea huesos individuales para los dedos.'},
+      {name:'Mesh2Motion',url:'https://mesh2motion.org/',detail:'Proyecto gratuito y de código abierto, con biblioteca amplia de movimientos y colocación manual de articulaciones. No es un auto-rigger de IA.'},
+      {name:'3D Valley · Biblioteca de animaciones',url:'https://3dvalley.com/tools/fix/animate',detail:'Añade 79 animaciones CC0 en el navegador a un personaje que ya tenga esqueleto; biblioteca gratuita sin límite declarado. La generación de movimientos por texto es de pago.'}
+    ];
+    for(const item of tools){
+      const card=document.createElement('article');card.className='rig-tool-card';
+      const link=document.createElement('a');link.href=item.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent=item.name;
+      const detail=document.createElement('p');detail.className='editor-note';detail.textContent=item.detail;
+      card.append(link,detail);section.append(card);
+    }
+    this.host.append(section);
   }
 
   renderRigging() {
