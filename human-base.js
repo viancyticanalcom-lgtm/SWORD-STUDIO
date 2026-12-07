@@ -3,6 +3,7 @@ import { SRGBColorSpace } from 'three';
 import { TattooLayerManager } from './tattoo-engine.js';
 import { GenitalAnatomyManager } from './anatomy-engine.js';
 import { normalizeWardrobeSelection } from './wardrobe-rules.js';
+import { SmartFitEngine } from './smart-fit.js';
 import { createHumanEditor } from 'https://esm.sh/gh/abdulrehman043/humanforge@b629cbc9106f0565c909c4fa15cd91e5c98b38cf/src/human/editor.ts?external=three';
 
 export const HUMAN_ASSET_BASE = 'https://cdn.jsdelivr.net/gh/abdulrehman043/humanforge@b629cbc9106f0565c909c4fa15cd91e5c98b38cf/assets/human';
@@ -167,6 +168,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
   const avatar = new HumanAvatar(pkg);
   const tattooManager = new TattooLayerManager(avatar);
   const anatomyManager = new GenitalAnatomyManager(avatar);
+  const smartFitEngine = new SmartFitEngine(avatar);
   avatar.textureSize = '512';
   avatar.anisotropy = 1;
   avatar.normalMaps = false;
@@ -284,6 +286,8 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     getWardrobe: () => pkg.manifest.proxies.filter(proxy => wardrobeIds.has(proxy.id)).map(proxy => ({ ...proxy, categoryLabel: WARDROBE_CATEGORY_LABELS[proxy.category] || 'Accesorios', label: WARDROBE_LABELS[proxy.id] || proxy.label || proxy.id, fit: proxy.assetFit || fitForId(proxy.id), preview: proxy.preview ? `${WARDROBE_ASSET_BASE}/${(proxy.preview.startsWith('wardrobe/') ? proxy.preview.slice(9) : proxy.preview)}` : null })),
     getEditor: () => editor,
     getConfig: () => config,
+    smartFit: () => smartFitEngine.analyzeAndFit(config.clothes, pkg.manifest.proxies),
+    resetSmartFit: () => smartFitEngine.reset(config.clothes),
     setGender,
     setConfig,
     addTattoo: async (layer) => { const next = { ...config, tattoos: [...(config.tattoos || []), { ...layer, id: layer.id || 'tattoo-' + Date.now() }] }; await setConfig(next); return config.tattoos; },
