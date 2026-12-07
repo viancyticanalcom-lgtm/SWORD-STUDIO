@@ -207,13 +207,14 @@ export class RigAnimationController {
       const index = mesh.skeleton.bones.indexOf(bone);
       if (index < 0) return;
       const parentIndex = mesh.skeleton.bones.indexOf(parent);
+      const restoredParentIndex = parentIndex > index ? parentIndex - 1 : parentIndex;
       const indices = mesh.geometry?.attributes?.skinIndex;
       const weights = mesh.geometry?.attributes?.skinWeight;
       if (indices && weights && parentIndex >= 0) {
         for (let i = 0; i < indices.count; i++) {
           for (let slot = 0; slot < 4; slot++) {
             const value = indices.getComponent(i, slot);
-            if (value === index) indices.setComponent(i, slot, parentIndex);
+            if (value === index) indices.setComponent(i, slot, restoredParentIndex);
             else if (value > index) indices.setComponent(i, slot, value - 1);
           }
         }
