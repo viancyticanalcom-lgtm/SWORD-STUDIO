@@ -201,7 +201,7 @@ console.log('Wardrobe slot rules passed: full outfit replacement, top/bottom exc
 const makeupChecks = [];
 if (!humanBase.includes('normalized.makeup') || !humanBase.includes('applyMakeup')) makeupChecks.push('makeup settings must persist and apply to named facial material targets');
 if (!app.includes("humanSection==='makeup'") || !app.includes('Sombra de ojos') || !app.includes('Intensidad general')) makeupChecks.push('makeup editor must expose facial product controls and intensity');
-if (!smartFit.includes('intentional-openwork') || !smartFit.includes('const lace=/lace|encaje') || !smartFit.includes('swordStudioIntentionalOpenwork') || !smartFit.includes('hasTransparency')) makeupChecks.push('SmartFit must preserve lace/openwork instead of closing intentional holes');
+if (!smartFit.includes('intentional-openwork') || !smartFit.includes('const lace=/lace|encaje') || !smartFit.includes('swordStudioIntentionalOpenwork') || !smartFit.includes('proxy.transparent') || !smartFit.includes('hasTransparency')) makeupChecks.push('SmartFit must preserve lace/openwork instead of closing intentional holes');
 if (makeupChecks.length) throw new Error('Makeup/lace checks failed: ' + makeupChecks.join('; '));
 console.log('Makeup and lace-preservation checks passed: saved color/intensity controls and openwork protection.');
 
