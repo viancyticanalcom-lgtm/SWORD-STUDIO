@@ -39,14 +39,24 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
   ];
   for (const route of overlayRoutes) {
     try {
-      const response = await fetch(`${route.base}/manifest.json`, { cache: 'force-cache' });
-      if (!response.ok) continue;
-      const overlay = await response.json();
-      const proxies = Array.isArray(overlay.proxies) ? overlay.proxies : [];
+      // Prefer the bundled manifest so CDN hiccups cannot hide entire editor categories.
+      const manifestUrls = ['./assets/' + route.prefix + 'manifest.json', route.base + '/manifest.json'];
+      let overlay = null;
+      let lastError = null;
+      for (const url of manifestUrls) {
+        try {
+          const response = await fetch(url, { cache: 'force-cache' });
+          if (!response.ok) throw new Error('HTTP ' + response.status + ' loading ' + url);
+          const candidate = await response.json();
+          if (Array.isArray(candidate.proxies)) { overlay = candidate; break; }
+        } catch (error) { lastError = error; }
+      }
+      if (!overlay) throw lastError || new Error('Manifest without proxies');
+      const proxies = overlay.proxies;
       for (const proxy of proxies) route.ids.add(proxy.id);
       pkg.manifest.proxies.push(...proxies);
     } catch (error) {
-      console.warn(`SWORD STUDIO: optional ${route.label} pack not available yet.`, error);
+      console.warn('SWORD STUDIO: ' + route.label + ' pack manifest could not be loaded.', error);
     }
   }
   const originalFetchBinary = pkg.fetchBinary.bind(pkg);
