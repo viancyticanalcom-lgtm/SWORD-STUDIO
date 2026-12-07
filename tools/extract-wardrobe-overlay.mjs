@@ -618,9 +618,9 @@ writeFileSync(path.join(output, 'manifest.json'), JSON.stringify({
   format: 'sword-wardrobe-overlay',
   version: 1,
   source: 'Selected MakeHuman Community CC0 and CC-BY asset packs',
-  license: 'CC0-1.0',
+  license: 'CC0-1.0 + CC-BY-4.0',
   proxies,
 }, null, 2) + '\n');
 writeFileSync(path.join(output, 'LICENSE.txt'),
-  'Selected MakeHuman Community clothing, footwear and accessories. Each item retains its own license and author in manifest.json; CC0 and CC-BY assets are included.\n');
+  'Selected MakeHuman Community clothing, footwear, jewelry and accessories. Each item retains its own license and author in manifest.json. Licenses: CC0-1.0 and CC-BY-4.0.\n');
 console.log('Extracted ' + proxies.length + ' licensed wardrobe proxies and ' + copied.size + ' generated files.');
