@@ -37,6 +37,9 @@ if (!app.includes('dataset.anatomyControl=key') || !app.includes('Desplazamiento
 if (!app.includes('Rotación X') || !app.includes('Rotación Y') || !app.includes('Rotación Z')) anatomyChecks.push('anatomy editor must expose XYZ rotation controls');
 if (!anatomy.includes('femaleCurve') || !anatomy.includes('vertices.setZ(i,vertices.getZ(i)+femaleCurve*along*along)')) anatomyChecks.push('female anatomy must support smooth curvature deformation');
 if (!app.includes("addAnatomySlider('curve','Arqueo hacia delante / atrás'")) anatomyChecks.push('female anatomy editor must expose the curvature slider');
+if (!anatomy.includes('makeFold(-1,true)') || !anatomy.includes('innerMaterial')) anatomyChecks.push('female anatomy must use refined layered folds and a dedicated inner-surface material');
+if (!anatomy.includes('SWORD-PUBIC-HAIR') || !anatomy.includes('hairConfig.density') || !app.includes('Densidad del vello') || !app.includes('Mostrar vello púbico')) anatomyChecks.push('female anatomy must expose optional procedural pubic-hair controls');
+if (!anatomy.includes('applyPelvisSkinUV(mesh,surface,{x:surface.x,y:surface.y,z:surface.z})')) anatomyChecks.push('sculpted outer folds must sample the pelvis skin UVs in body-local coordinates');
 if (!anatomy.includes('femaleCurve') || !anatomy.includes('vertices.setZ(i,vertices.getZ(i)+femaleCurve*along*along)')) anatomyChecks.push('female anatomy must support smooth curvature deformation');
 if (!app.includes("addAnatomySlider('curve','Arqueo hacia delante / atrás'")) anatomyChecks.push('female anatomy editor must expose the curvature slider');
 if (!anatomy.includes('group.position.add(new THREE.Vector3')) anatomyChecks.push('anatomy transform offsets must be applied to the pelvis group');
