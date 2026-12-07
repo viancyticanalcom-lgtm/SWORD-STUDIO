@@ -1,5 +1,6 @@
 import { HumanAvatar, loadHumanPackage } from 'https://esm.sh/gh/abdulrehman043/humanforge@b629cbc9106f0565c909c4fa15cd91e5c98b38cf/src/human/runtime.ts?external=three';
 import { SRGBColorSpace } from 'three';
+import { TattooLayerManager } from './tattoo-engine.js';
 import { normalizeWardrobeSelection } from './wardrobe-rules.js';
 import { createHumanEditor } from 'https://esm.sh/gh/abdulrehman043/humanforge@b629cbc9106f0565c909c4fa15cd91e5c98b38cf/src/human/editor.ts?external=three';
 
@@ -124,6 +125,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
   const overlayIds = new Set([...faceHairIds, ...wardrobeIds]);
   const editorPackage = { ...pkg, manifest: { ...pkg.manifest, proxies: pkg.manifest.proxies.filter(proxy => !overlayIds.has(proxy.id)) } };
   const avatar = new HumanAvatar(pkg);
+  const tattooManager = new TattooLayerManager(avatar);
   avatar.textureSize = '512';
   avatar.anisotropy = 1;
   avatar.normalMaps = false;
@@ -179,6 +181,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     const requestedClothes = Array.isArray(nextConfig.clothes) ? nextConfig.clothes : normalized.clothes;
     normalized.clothes = normalizeWardrobeSelection(requestedClothes, pkg.manifest.proxies);
     normalized.nailsColor = nextConfig.nailsColor || '#e9bfc0';
+    normalized.tattoos = Array.isArray(nextConfig.tattoos) ? nextConfig.tattoos : (Array.isArray(normalized.tattoos) ? normalized.tattoos : []);
     return normalized;
   };
   let editor = makeEditor(gender);
@@ -196,6 +199,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
   };
   await avatar.setConfig(config);
   applyNailColor();
+  await tattooManager.setLayers(config.tattoos);
   const setGender = async (nextGender) => {
     editor = makeEditor(nextGender);
     const compatibleWardrobe = new Set(pkg.manifest.proxies.filter(proxy => wardrobeIds.has(proxy.id) && ((proxy.assetFit || fitForId(proxy.id)) === 'unisex' || (proxy.assetFit || fitForId(proxy.id)) === nextGender)).map(proxy => proxy.id));
@@ -209,12 +213,14 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     config = normalize({ ...config, gender: nextGender === 'male' ? 1 : 0, clothes: compatibleClothes }, editor);
     await avatar.setConfig(config);
     applyNailColor();
+    await tattooManager.setLayers(config.tattoos);
     return { editor, config };
   };
   const setConfig = async (nextConfig) => {
     config = normalize(nextConfig, editor);
     await avatar.setConfig(config);
     applyNailColor();
+    await tattooManager.setLayers(config.tattoos);
     return config;
   };
   return {
@@ -228,5 +234,8 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     getConfig: () => config,
     setGender,
     setConfig,
+    addTattoo: async (layer) => { const next = { ...config, tattoos: [...(config.tattoos || []), { ...layer, id: layer.id || 'tattoo-' + Date.now() }] }; await setConfig(next); return config.tattoos; },
+    removeTattoo: async (id) => { await setConfig({ ...config, tattoos: (config.tattoos || []).filter(layer => layer.id !== id) }); return config.tattoos; },
+    getTattoos: () => config.tattoos || [],
   };
 }
