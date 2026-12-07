@@ -51,6 +51,12 @@ if (!rigEngine.includes('addDeformationBone') || !rigEngine.includes('skinIndex'
 if (!rigEngine.includes('HUESOS Y PUNTOS DE DEFORMACIÓN') || !rigEngine.includes('Crear hueso / punto de deformación')) throw new Error('Rigging panel is missing custom deformation-point controls.');
 if (!rigEngine.includes('skeleton.boneInverses.push')) throw new Error('Custom deformation bones must register inverse bind matrices.');
 console.log('Custom rigging checks passed: editable helper bones, vertex influence radius and skin-weight assignment.');
+if (!rigEngine.includes('handleBonePlacement') || !rigEngine.includes('setPlacementMode') || !rigEngine.includes('pointerdown')) throw new Error('Touch rigging must support direct placement on the 3D viewport.');
+if (!rigEngine.includes('POSICIÓN TÁCTIL DEL HUESO') || !rigEngine.includes("input.type='range'")) throw new Error('Touch rigging must expose tactile bone position controls.');
+if (!app.includes('rigTools.setViewport(renderer.domElement,camera)')) throw new Error('Rigging controller is not connected to the interactive viewport.');
+const tattooDesignCount = (tattooEngine.match(/label:'/g) || []).length;
+if (tattooDesignCount < 8 || !tattooEngine.includes('Peonía fine-line') || !tattooEngine.includes('Dragón oriental')) throw new Error('Tattoo catalog must contain the refined original design set.');
+
 
 const overlayPath = 'assets/facehair/manifest.json';
 if (existsSync(overlayPath)) {
