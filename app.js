@@ -300,18 +300,16 @@ function renderHumanEditor(){
   }
   if(humanSection==='anatomy'){
     const intro=document.createElement('p');intro.className='human-section-note';intro.textContent='Geometría anatómica ajustable. Se oculta automáticamente bajo ropa inferior y vuelve a mostrarse al retirarla.';humanEditorHost.append(intro);
-    const anatomy=config.anatomy||{size:1,width:1,volume:1};
+    const anatomy=config.anatomy||{size:1,width:1,volume:1,position:{x:0,y:0,z:0},rotation:{x:0,y:0,z:0}};
+    const saveAnatomy=(patch)=>{const current=humanSession.getConfig();humanSession.setConfig({...current,anatomy:{...(current.anatomy||{}),...patch}}).then(next=>projectStore.setHumanConfig(next)).catch(error=>{console.error(error);say('No se pudo ajustar la anatomía.');});};
     const fields=config.gender>=.5?[['size','Longitud',.65,1.5],['width','Grosor',.65,1.5],['volume','Volumen escrotal',.65,1.5]]:[['size','Longitud anatómica',.65,1.5],['width','Anchura',.65,1.5],['volume','Volumen externo',.65,1.5]];
-    for(const [key,labelText,min,max] of fields){
-      const wrap=document.createElement('div');wrap.className='human-control';
-      const head=document.createElement('div');head.className='human-control-head';
-      const label=document.createElement('span');label.textContent=labelText;
-      const output=document.createElement('output');output.textContent=Number(anatomy[key]||1).toFixed(2);head.append(label,output);
-      const input=document.createElement('input');input.type='range';input.className='human-range';input.min=String(min);input.max=String(max);input.step='.01';input.value=String(anatomy[key]||1);
-      input.addEventListener('input',()=>{output.textContent=Number(input.value).toFixed(2);});
-      input.addEventListener('change',()=>{humanSession.setConfig({...humanSession.getConfig(),anatomy:{...(humanSession.getConfig().anatomy||{}),[key]:Number(input.value)}}).then(next=>{projectStore.setHumanConfig(next);}).catch(error=>{console.error(error);say('No se pudo ajustar la anatomía.');});});
-      wrap.append(head,input);humanEditorHost.append(wrap);
-    }
+    const addAnatomySlider=(key,labelText,value,min,max,step,format,patch)=>{const wrap=document.createElement('div');wrap.className='human-control';const head=document.createElement('div');head.className='human-control-head';const label=document.createElement('span');label.textContent=labelText;const output=document.createElement('output');output.textContent=format(value);head.append(label,output);const input=document.createElement('input');input.type='range';input.className='human-range';input.dataset.anatomyControl=key;input.min=String(min);input.max=String(max);input.step=String(step);input.value=String(value);input.addEventListener('input',()=>{output.textContent=format(Number(input.value));});input.addEventListener('change',()=>saveAnatomy(patch(Number(input.value))));wrap.append(head,input);humanEditorHost.append(wrap);};
+    for(const [key,labelText,min,max] of fields)addAnatomySlider(key,labelText,Number(anatomy[key]||1),min,max,.01,v=>v,v=>({[key]:v}));
+    const transformTitle=document.createElement('p');transformTitle.className='human-section-note';transformTitle.textContent='Posición y orientación · coordenadas locales de pelvis';humanEditorHost.append(transformTitle);
+    for(const [axis,label] of [['x','Desplazamiento X'],['y','Desplazamiento Y'],['z','Desplazamiento Z']])addAnatomySlider('position-'+axis,label,Number(anatomy.position?.[axis]||0),-.15,.15,.001,v=>v.toFixed(3),v=>({position:{...(humanSession.getConfig().anatomy?.position||{}),[axis]:v}}));
+    for(const [axis,label] of [['x','Rotación X'],['y','Rotación Y'],['z','Rotación Z']])addAnatomySlider('rotation-'+axis,label,Number(anatomy.rotation?.[axis]||0),-180,180,1,v=>v+'°',v=>({rotation:{...(humanSession.getConfig().anatomy?.rotation||{}),[axis]:v}}));
+    const reset=document.createElement('button');reset.type='button';reset.className='rig-button';reset.textContent='Restablecer posición y orientación';reset.addEventListener('click',()=>saveAnatomy({position:{x:0,y:0,z:0},rotation:{x:0,y:0,z:0}}));humanEditorHost.append(reset);
+    const note=document.createElement('p');note.className='editor-note';note.textContent='Los cambios se guardan en el proyecto. Los ejes se miden en el espacio local de la pelvis.';humanEditorHost.append(note);
     return;
   }
   if(humanSection==='tattoos'){
