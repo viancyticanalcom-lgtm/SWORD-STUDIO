@@ -54,13 +54,14 @@ function pelvisSurface(body,hips){
 // Each generated vertex samples the UV of its nearest real pelvis vertex. This keeps
 // the body's actual skin atlas coordinates instead of stretching a rectangular atlas
 // crop across a separate primitive (which can pull in neighbouring texture islands).
-function applyPelvisSkinUV(mesh,surface){
+function applyPelvisSkinUV(mesh,surface,origin={x:0,y:0,z:0}){
   const position=mesh.geometry.getAttribute('position');
-  const uv=mesh.geometry.getAttribute('uv');
-  if(!position||!uv||!surface?.samples?.length)return;
+  let uv=mesh.geometry.getAttribute('uv');
+  if(!position||!surface?.samples?.length)return;
+  if(!uv){uv=new THREE.BufferAttribute(new Float32Array(position.count*2),2);mesh.geometry.setAttribute('uv',uv);}
   const samples=surface.samples;
   for(let i=0;i<position.count;i++){
-    const x=position.getX(i),y=position.getY(i),z=position.getZ(i);
+    const x=position.getX(i)+origin.x,y=position.getY(i)+origin.y,z=position.getZ(i)+origin.z;
     let nearest=null,best=Infinity;
     for(const sample of samples){
       const dx=x-sample.x,dy=y-sample.y,dz=z-sample.z;
@@ -155,7 +156,7 @@ export class GenitalAnatomyManager{
           for(let q=0;q<=cols;q++){
             const u=q/cols*2-1,edge=1-u*u;
             const x=side*(baseX+u*halfWidth);
-            const z=(inner?0.019:0.013)+Math.pow(Math.max(0,along),.8)*(inner?0.0028:0.0042)*edge*volume;
+            const z=(inner?0.019:0.013)+Math.pow(Math.max(0,along),.8)*(inner?0.0028:0.0042)*edge*volume+femaleCurve*Math.pow(Math.min(1.4,Math.abs(centerY)/.043),2);
             positions.push(x,centerY,z);
           }
         }
@@ -169,7 +170,7 @@ export class GenitalAnatomyManager{
         geometry.setIndex(indices);geometry.computeVertexNormals();
         const mesh=new THREE.Mesh(geometry,inner?innerMaterial:material);
         mesh.castShadow=true;mesh.receiveShadow=true;
-        if(!inner){applyPelvisSkinUV(mesh,surface);mesh.userData.swordStudioIntegratedSkin=true;}
+        if(!inner){applyPelvisSkinUV(mesh,surface,{x:surface.x,y:surface.y,z:surface.z});mesh.userData.swordStudioIntegratedSkin=true;}
         pivot.add(mesh);
       };
       makeFold(-1);makeFold(1);makeFold(-1,true);makeFold(1,true);
