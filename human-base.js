@@ -1,5 +1,24 @@
-import { HumanAvatar, loadHumanPackage } from 'https://esm.sh/gh/abdulrehman043/humanforge@b629cbc9106f0565c909c4fa15cd91e5c98b38cf/src/human/runtime.ts?external=three';
 import { SRGBColorSpace } from 'three';
+
+const HUMANFORGE_SOURCE='https://esm.sh/gh/abdulrehman043/humanforge@b629cbc9106f0565c909c4fa15cd91e5c98b38cf/src/human/';
+let humanRuntimePromise=null;
+let humanEditorPromise=null;
+async function loadHumanForgeModules(){
+  if(!humanRuntimePromise)humanRuntimePromise=(async()=>{
+    const urls=[HUMANFORGE_SOURCE+'runtime.ts?external=three',HUMANFORGE_SOURCE+'runtime.ts?bundle&external=three'];
+    let lastError;
+    for(const url of urls){try{return await import(url)}catch(error){lastError=error;}}
+    throw new Error('No se pudo conectar con el motor HumanForge. Comprueba la conexión y vuelve a intentarlo. Detalle: '+(lastError?.message||'módulo no disponible'));
+  })();
+  if(!humanEditorPromise)humanEditorPromise=(async()=>{
+    const urls=[HUMANFORGE_SOURCE+'editor.ts?external=three',HUMANFORGE_SOURCE+'editor.ts?bundle&external=three'];
+    let lastError;
+    for(const url of urls){try{return await import(url)}catch(error){lastError=error;}}
+    throw new Error('No se pudo cargar el editor de personajes: '+(lastError?.message||'módulo no disponible'));
+  })();
+  const [runtime,editor]=await Promise.all([humanRuntimePromise,humanEditorPromise]);
+  return { ...runtime, createHumanEditor:editor.createHumanEditor };
+}
 import { TattooLayerManager } from './tattoo-engine.js';
 import { GenitalAnatomyManager } from './anatomy-engine.js';
 import { normalizeWardrobeSelection } from './wardrobe-rules.js';
@@ -67,6 +86,7 @@ const FACEHAIR_LABELS = {
 };
 
 export async function loadHumanBase({ gender = 'female', config: savedConfig = null } = {}) {
+  const { HumanAvatar, loadHumanPackage, createHumanEditor } = await loadHumanForgeModules();
   const pkg = await loadHumanPackage(HUMAN_ASSET_BASE, {
     textureFormat: 'webp',
     fetch: async (url) => {
