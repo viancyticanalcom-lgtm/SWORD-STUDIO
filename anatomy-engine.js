@@ -143,13 +143,63 @@ export class GenitalAnatomyManager{
       add(ellipsoid(material,[surface.x-.016*width,y-.031,z+.022],[testicleSize,testicleSize*1.18,testicleSize]));
       add(ellipsoid(material,[surface.x+.016*width,y-.031,z+.022],[testicleSize,testicleSize*1.18,testicleSize]));
     }else{
-      const outer=.014*volume,inner=.0065*width;
-      add(ellipsoid(material,[surface.x-outer,y-.002,z+.012],[outer,.043*scale,.013*volume],-.12));
-      add(ellipsoid(material,[surface.x+outer,y-.002,z+.012],[outer,.043*scale,.013*volume],.12));
-      add(ellipsoid(material,[surface.x-inner,y-.002,z+.023],[inner,.031*scale,.007*width],-.10));
-      add(ellipsoid(material,[surface.x+inner,y-.002,z+.023],[inner,.031*scale,.007*width],.10));
-      add(ellipsoid(material,[surface.x,y+.031*scale,z+.026],[.008*width,.009*scale,.008*volume]));
-    }
+      // Smooth, tapered surface folds replace the old stack of intersecting ellipsoids.
+      const innerMaterial=new THREE.MeshStandardMaterial({color:0xb97878,roughness:.78,metalness:0});
+      const centerMaterial=new THREE.MeshStandardMaterial({color:0x9d6269,roughness:.84,metalness:0});
+      const makeFold=(side,inner=false)=>{
+        const rows=28,cols=10,positions=[],indices=[];
+        for(let r=0;r<=rows;r++){
+          const t=r/rows,along=Math.sin(Math.PI*t),centerY=-.041+t*.083*scale;
+          const baseX=inner?0.0048:0.0105;
+          const halfWidth=(inner?0.0032:0.0068)*Math.pow(Math.max(0,along),.72)*width;
+          for(let q=0;q<=cols;q++){
+            const u=q/cols*2-1,edge=1-u*u;
+            const x=side*(baseX+u*halfWidth);
+            const z=(inner?0.019:0.013)+Math.pow(Math.max(0,along),.8)*(inner?0.0028:0.0042)*edge*volume;
+            positions.push(x,centerY,z);
+          }
+        }
+        for(let r=0;r<rows;r++)for(let q=0;q<cols;q++){
+          const a=r*(cols+1)+q,b=a+cols+1;
+          if(side<0)indices.push(a,b,a+1,a+1,b,b+1);
+          else indices.push(a,a+1,b,a+1,b+1,b);
+        }
+        const geometry=new THREE.BufferGeometry();
+        geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+        geometry.setIndex(indices);geometry.computeVertexNormals();
+        const mesh=new THREE.Mesh(geometry,inner?innerMaterial:material);
+        mesh.castShadow=true;mesh.receiveShadow=true;
+        if(!inner){applyPelvisSkinUV(mesh,surface);mesh.userData.swordStudioIntegratedSkin=true;}
+        pivot.add(mesh);
+      };
+      makeFold(-1);makeFold(1);makeFold(-1,true);makeFold(1,true);
+      const centerGeometry=new THREE.SphereGeometry(1,32,20);
+      centerGeometry.scale(.0048,.019*scale,.0018);
+      const centerMesh=new THREE.Mesh(centerGeometry,centerMaterial);
+      centerMesh.position.set(0,-.001,.0205);pivot.add(centerMesh);
+      // Optional, deterministic procedural hair strands that follow the pelvis anchor.
+      const hairConfig=config.pubicHair||{};
+      if(hairConfig.enabled!==false){
+        const density=THREE.MathUtils.clamp(Number(hairConfig.density??55),0,100);
+        const length=THREE.MathUtils.clamp(Number(hairConfig.length??1),.35,1.6);
+        const hairColor=typeof hairConfig.color==='string'?hairConfig.color:'#49352e';
+        const hairMaterial=new THREE.MeshStandardMaterial({color:hairColor,roughness:.92,metalness:0});
+        const strandCount=Math.round(8+density*.72);
+        const hairGroup=new THREE.Group();hairGroup.name='SWORD-PUBIC-HAIR';
+        for(let i=0;i<strandCount;i++){
+          const a=i*2.399963229728653,radial=Math.sqrt((i+.5)/strandCount);
+          const x=Math.cos(a)*.031*radial,y=.027+Math.sin(a)*.027*radial,curl=(i%3-1)*.002;
+          const curve=new THREE.CatmullRomCurve3([
+            new THREE.Vector3(x,y,.012),
+            new THREE.Vector3(x+curl,y+.006*length,.015),
+            new THREE.Vector3(x+curl*.45,y+.014*length,.013)
+          ]);
+          hairGroup.add(new THREE.Mesh(new THREE.TubeGeometry(curve,5,.00055,4,false),hairMaterial));
+        }
+        pivot.add(hairGroup);
+      }
+      group.userData.swordStudioAnatomyMaterials=[innerMaterial,centerMaterial];
+
     group.userData.swordStudioSkinMaterial=material.uuid;
     hips.updateMatrixWorld(true);
     const relative=new THREE.Matrix4().copy(hips.matrixWorld).invert().multiply(body.matrixWorld);
