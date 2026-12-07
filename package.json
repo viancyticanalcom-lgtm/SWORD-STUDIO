@@ -4,6 +4,6 @@
   "version": "0.2.0",
   "type": "module",
   "scripts": {
-    "check": "node --check app.js && node --check human-base.js && node --check project-store.js && node --check character-editor.js && node --check rig-animation.js && node --check appearance-library.js && node --check wardrobe-rules.js && node --check tools/prepare-humanforge-beards.mjs && node --check tools/prepare-humanforge-hair.mjs && node --check tools/extract-hair-overlay.mjs && node --check tools/extract-facehair-overlay.mjs && node --check tools/prepare-humanforge-wardrobe.mjs && node --check tools/extract-wardrobe-overlay.mjs && node --check tools/prepare-humanforge-preview-overlays.mjs && node tools/check-ui.mjs"
+    "check": "node --check app.js && node --check human-base.js && node --check tattoo-engine.js && node --check project-store.js && node --check character-editor.js && node --check rig-animation.js && node --check appearance-library.js && node --check wardrobe-rules.js && node --check tools/prepare-humanforge-beards.mjs && node --check tools/prepare-humanforge-hair.mjs && node --check tools/extract-hair-overlay.mjs && node --check tools/extract-facehair-overlay.mjs && node --check tools/prepare-humanforge-wardrobe.mjs && node --check tools/extract-wardrobe-overlay.mjs && node --check tools/prepare-humanforge-preview-overlays.mjs && node tools/check-ui.mjs"
   }
 }
