@@ -337,36 +337,32 @@ function renderHumanEditor(){
     const zoneLabel=document.createElement('label');zoneLabel.className='human-field-label';zoneLabel.textContent='Zona del cuerpo';humanEditorHost.append(zoneLabel);
     const zoneSelect=document.createElement('select');zoneSelect.className='human-select';
     for(const zone of TATTOO_ZONES){const option=document.createElement('option');option.value=zone.id;option.textContent=zone.label;zoneSelect.append(option);}humanEditorHost.append(zoneSelect);
-    const designLabel=document.createElement('label');designLabel.className='human-field-label';designLabel.textContent='Diseño original';humanEditorHost.append(designLabel);
-    const designSelect=document.createElement('select');designSelect.className='human-select';
-    for(const [id,design] of Object.entries(TATTOO_DESIGNS)){const option=document.createElement('option');option.value=id;option.textContent=design.label;designSelect.append(option);}humanEditorHost.append(designSelect);
-    const designPreview=document.createElement('img');
-    designPreview.className='tattoo-design-preview';
-    designPreview.alt='Vista previa del diseño de tatuaje';
-    designPreview.loading='lazy';
-    designPreview.src=TATTOO_DESIGNS[designSelect.value]?.url||'';
-    designSelect.addEventListener('change',()=>{designPreview.src=TATTOO_DESIGNS[designSelect.value]?.url||'';});
-    humanEditorHost.append(designPreview);
-    const fileLabel=document.createElement('label');fileLabel.className='human-field-label';fileLabel.textContent='O carga tu tatuaje (PNG/WebP)';humanEditorHost.append(fileLabel);
-    const fileInput=document.createElement('input');fileInput.type='file';fileInput.accept='image/png,image/webp';fileInput.className='morph-filter';humanEditorHost.append(fileInput);
+    const catalogNote=document.createElement('p');catalogNote.className='editor-note';catalogNote.textContent='Catálogo provisional retirado. No volveremos a mostrar diseños hasta integrar tatuajes de calidad profesional y con licencia comprobada.';humanEditorHost.append(catalogNote);
+    const fileLabel=document.createElement('label');fileLabel.className='human-field-label';fileLabel.textContent='Importar tatuaje propio (PNG/WebP con transparencia)';humanEditorHost.append(fileLabel);
+    const fileInput=document.createElement('input');fileInput.type='file';fileInput.accept='image/png,image/webp';fileInput.className='morph-filter';humanEditorHost.append(fileInput);fileInput.addEventListener('change',()=>{addButton.disabled=!fileInput.files?.length;addButton.textContent=fileInput.files?.length?'Aplicar tatuaje PNG transparente':'Selecciona una imagen PNG/WebP';});
     const scaleLabel=document.createElement('label');scaleLabel.className='human-field-label';scaleLabel.textContent='Tamaño';humanEditorHost.append(scaleLabel);
     const scaleInput=document.createElement('input');scaleInput.type='range';scaleInput.className='human-range';scaleInput.min='.03';scaleInput.max='.22';scaleInput.step='.005';scaleInput.value='.12';humanEditorHost.append(scaleInput);
     const rotateLabel=document.createElement('label');rotateLabel.className='human-field-label';rotateLabel.textContent='Rotación';humanEditorHost.append(rotateLabel);
     const rotateInput=document.createElement('input');rotateInput.type='range';rotateInput.className='human-range';rotateInput.min='-3.14';rotateInput.max='3.14';rotateInput.step='.05';rotateInput.value='0';humanEditorHost.append(rotateInput);
-    const addButton=document.createElement('button');addButton.type='button';addButton.className='rig-button';addButton.textContent='Aplicar tatuaje';humanEditorHost.append(addButton);
+    const addButton=document.createElement('button');addButton.type='button';addButton.className='rig-button';addButton.textContent='Aplicar tatuaje PNG transparente';humanEditorHost.append(addButton);
+    addButton.disabled=true;
+    addButton.textContent='Selecciona una imagen PNG/WebP';
     addButton.addEventListener('click',async()=>{
       try{
-        let image=null;
         const file=fileInput.files?.[0];
-        if(file && file.size>5*1024*1024) throw new Error('El tatuaje supera el límite de 5 MB.');
-        if(file){
-          const source=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error);reader.readAsDataURL(file);});
-          const bitmap=await createImageBitmap(await (await fetch(source)).blob());
-          if(bitmap.width>4096||bitmap.height>4096) { bitmap.close(); throw new Error('La imagen del tatuaje no puede superar 4096 × 4096 píxeles.'); }
-          const canvas=document.createElement('canvas');const factor=Math.min(1,512/Math.max(bitmap.width,bitmap.height));canvas.width=Math.max(1,Math.round(bitmap.width*factor));canvas.height=Math.max(1,Math.round(bitmap.height*factor));
-          canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);image=canvas.toDataURL('image/webp',.9);bitmap.close();
+        if(!file) throw new Error('Selecciona un PNG/WebP antes de aplicar el tatuaje.');
+        if(file.size>8*1024*1024) throw new Error('El tatuaje supera el límite de 8 MB.');
+        const bitmap=await createImageBitmap(file);
+        if(bitmap.width>4096||bitmap.height>4096) { bitmap.close(); throw new Error('La imagen no puede superar 4096 × 4096 píxeles.'); }
+        if(file.type==='image/png'){
+          const image=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error);reader.readAsDataURL(file);});
+          bitmap.close();
+          await humanSession.addTattoo({zone:zoneSelect.value,design:null,image,scale:Number(scaleInput.value),rotation:Number(rotateInput.value)});
+        } else {
+          const image=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error);reader.readAsDataURL(file);});
+          bitmap.close();
+          await humanSession.addTattoo({zone:zoneSelect.value,design:null,image,scale:Number(scaleInput.value),rotation:Number(rotateInput.value)});
         }
-        await humanSession.addTattoo({zone:zoneSelect.value,design:designSelect.value,image,scale:Number(scaleInput.value),rotation:Number(rotateInput.value)});
         projectStore.setHumanConfig(humanSession.getConfig());renderHumanEditor();say('Tatuaje aplicado y guardado en el personaje.');
       }catch(error){console.error(error);say('No se pudo proyectar el tatuaje en esa zona.');}
     });
@@ -374,7 +370,7 @@ function renderHumanEditor(){
     const list=document.createElement('div');list.className='human-choice-grid';
     for(const tattoo of currentTattoos){
       const card=document.createElement('div');card.className='human-choice';
-      const caption=document.createElement('span');caption.textContent=(TATTOO_ZONES.find(z=>z.id===tattoo.zone)?.label||tattoo.zone)+' · '+(TATTOO_DESIGNS[tattoo.design]?.label||'Imagen propia');card.append(caption);
+      const caption=document.createElement('span');caption.textContent=(TATTOO_ZONES.find(z=>z.id===tattoo.zone)?.label||tattoo.zone)+' · '+(TATTOO_DESIGNS[tattoo.design]?.label||'Diseño importado');card.append(caption);
       const protect=document.createElement('button');protect.type='button';protect.className='rig-button';protect.textContent=tattoo.locked?'Desproteger':'Proteger';protect.setAttribute('aria-pressed',tattoo.locked?'true':'false');protect.addEventListener('click',async()=>{await humanSession.setTattooLocked(tattoo.id,!tattoo.locked);projectStore.setHumanConfig(humanSession.getConfig());renderHumanEditor();});card.append(protect);
       const remove=document.createElement('button');remove.type='button';remove.className='rig-button';remove.textContent=tattoo.locked?'Protegido':'Quitar';remove.disabled=!!tattoo.locked;remove.title=tattoo.locked?'Desprotege este tatuaje para poder quitarlo.':'Quitar tatuaje';remove.addEventListener('click',async()=>{await humanSession.removeTattoo(tattoo.id);projectStore.setHumanConfig(humanSession.getConfig());renderHumanEditor();});card.append(remove);list.append(card);
     }
