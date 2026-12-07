@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-labelledby="title desc">
+<title id="title">Sword Studio SS</title><desc id="desc">Monograma SS atravesado por una espada diagonal</desc>
+<defs>
+ <linearGradient id="blade" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#b97a43"/><stop offset=".48" stop-color="#f1d49a"/><stop offset="1" stop-color="#fff0c9"/></linearGradient>
+ <linearGradient id="steel" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#8f9ba8"/><stop offset=".5" stop-color="#f4f1e9"/><stop offset="1" stop-color="#aeb8c3"/></linearGradient>
+</defs>
+<path d="M18 20h124v120H18z" fill="#111923" stroke="#344252" stroke-width="2" rx="20"/>
+<path d="M99 43c-8-11-22-15-36-12-17 3-26 14-24 27 2 13 15 18 34 23 17 5 25 9 23 19-2 10-14 15-27 14-13-1-23-7-29-17M121 48c-8-10-20-15-33-13-17 2-28 13-26 26 2 13 15 18 33 23 17 5 25 10 23 20-2 10-14 16-27 15-14-1-24-7-31-17" fill="none" stroke="#e8e1d4" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M27 132 125 30" stroke="#111923" stroke-width="13" stroke-linecap="round"/>
+<path d="M30 129 123 34" stroke="url(#blade)" stroke-width="5" stroke-linecap="round"/>
+<path d="m116 27 14-10-4 18-9-8Z" fill="url(#steel)" stroke="#f3e4c6" stroke-width="1"/>
+<path d="m25 132 8-8 7 7-8 8-7-7Z" fill="#b77a43" stroke="#f1d49a" stroke-width="1"/>
+<path d="m48 110 12 12M55 103l12 12" stroke="#d5b57e" stroke-width="3" stroke-linecap="round"/>
+<circle cx="54" cy="116" r="3" fill="#f3dfb8"/>
+</svg>
