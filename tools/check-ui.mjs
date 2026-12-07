@@ -27,9 +27,9 @@ if (tattooChecks.length) throw new Error('Tattoo protection check failed: ' + ta
 console.log('Tattoo protection checks passed: skinning, morphs, lock persistence and upload validation.');
 const anatomy = readFileSync('anatomy-engine.js', 'utf8');
 const anatomyChecks = [];
-if (!anatomy.includes('pelvisSurface(body)')) anatomyChecks.push('anatomy must locate the actual pelvic surface, not use the body's global maximum depth');
-if (!anatomy.includes('Array.isArray(body.material)?body.material[0]:body.material')) anatomyChecks.push('anatomy must reuse the body's skin material');
-if (!anatomy.includes('applyPelvisSkinUV(mesh,surface)')) anatomyChecks.push('anatomy must use the body's pelvic skin UV region');
+if (!anatomy.includes('pelvisSurface(body)')) anatomyChecks.push("anatomy must locate the actual pelvic surface, not use the body's global maximum depth");
+if (!anatomy.includes('Array.isArray(body.material)?body.material[0]:body.material')) anatomyChecks.push("anatomy must reuse the body's skin material");
+if (!anatomy.includes('applyPelvisSkinUV(mesh,surface)')) anatomyChecks.push("anatomy must use the body's pelvic skin UV region");
 if (anatomy.includes('matchingSkin(body') || anatomy.includes('skinColor(')) anatomyChecks.push('anatomy must not substitute an approximate flat skin colour');
 if (anatomy.includes('o.material.dispose()')) anatomyChecks.push('anatomy cleanup must not dispose the shared body skin material');
 if (anatomyChecks.length) throw new Error('Anatomy integration check failed: ' + anatomyChecks.join('; '));
