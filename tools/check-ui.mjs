@@ -37,7 +37,11 @@ if (!app.includes('position-'+axis) && !app.includes('Desplazamiento X')) anatom
 if (!app.includes('rotation-'+axis) && !app.includes('Rotación X')) anatomyChecks.push('anatomy editor must expose XYZ rotation controls');
 if (!anatomy.includes('group.position.add(new THREE.Vector3')) anatomyChecks.push('anatomy transform offsets must be applied to the pelvis group');
 if (anatomyChecks.length) throw new Error('Anatomy editor checks failed: ' + anatomyChecks.join('; '));
-console.log('Anatomy integration checks passed: pelvis placement, shared skin material, body UV mapping and XYZ transforms.');
+const smartFit = readFileSync('smart-fit.js','utf8');
+if (!humanBase.includes('SmartFitEngine') || !humanBase.includes('smartFit: () =>')) throw new Error('SmartFit engine is not connected to the HumanForge character session.');
+if (!app.includes('Analizar y corregir penetraciones') || !app.includes('humanSession.smartFit()')) throw new Error('SmartFit controls are missing from wardrobe customization.');
+if (!smartFit.includes('computeVertexNormals') || !smartFit.includes('skinWeight') && !smartFit.includes('geometry.clone()')) throw new Error('SmartFit must preserve mesh data and refresh geometry normals.');
+console.log('Anatomy and SmartFit checks passed: XYZ transforms, pelvis skin mapping and local garment correction workflow.');
 const overlayPath = 'assets/facehair/manifest.json';
 if (existsSync(overlayPath)) {
   const overlay = JSON.parse(readFileSync(overlayPath, 'utf8'));
