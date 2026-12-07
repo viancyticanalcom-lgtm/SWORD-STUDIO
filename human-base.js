@@ -299,6 +299,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     config = normalize(nextConfig, editor);
     await avatar.setConfig(config);
     applyNailColor();
+    applyMakeup();
     await tattooManager.setLayers(config.tattoos);
     updateAnatomy();
     return config;
