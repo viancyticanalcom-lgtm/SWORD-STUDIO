@@ -10,15 +10,24 @@ data.packs.bodyparts05 = {
   url: 'https://files2.makehumancommunity.org/asset_packs/bodyparts05/bodyparts05_cc0.zip',
   license: 'CC0-1.0',
 };
+data.packs.bodyparts06 = {
+  url: 'https://files2.makehumancommunity.org/asset_packs/bodyparts06/bodyparts06_cc_by.zip',
+  license: 'CC-BY-4.0',
+};
 const assets = {
   culturalibre_faun_beard: ['culturalibre', 'https://www.makehumancommunity.org/assets/assetpacks/bodyparts05.html'],
   grinsegold_beard_sigmund_wip: ['grinsegold', 'https://www.makehumancommunity.org/assets/assetpacks/bodyparts05.html'],
   rehmanpolanski_beard_viking: ['RehmanPolanski', 'https://www.makehumancommunity.org/assets/assetpacks/bodyparts05.html'],
   rehmanpolanski_moustache_viking: ['RehmanPolanski', 'https://www.makehumancommunity.org/assets/assetpacks/bodyparts05.html'],
   wdg_scruffy_beard: ['WDG', 'https://www.makehumancommunity.org/assets/assetpacks/bodyparts05.html'],
+  culturalibre_dal_moustache: ['culturalibre', 'https://static.makehumancommunity.org/assets/assetpacks/bodyparts06.html', 'CC-BY-4.0'],
+  elvs_scruffy_beard1: ['Elvaerwyn', 'https://static.makehumancommunity.org/assets/assetpacks/bodyparts06.html', 'CC-BY-4.0'],
+  grinsegold_full_beard: ['grinsegold', 'https://static.makehumancommunity.org/assets/assetpacks/bodyparts06.html', 'CC-BY-4.0'],
+  grinsegold_moustache: ['grinsegold', 'https://static.makehumancommunity.org/assets/assetpacks/bodyparts06.html', 'CC-BY-4.0'],
 };
-for (const [id, [author, source]] of Object.entries(assets)) {
-  data.clothes[id] = { pack: 'bodyparts05', author, license: 'CC0-1.0', source };
+for (const [id, [author, source, license]] of Object.entries(assets)) {
+  const pack = license ? 'bodyparts06' : 'bodyparts05';
+  data.clothes[id] = { pack, author, license: license || 'CC0-1.0', source };
 }
 writeFileSync(file, JSON.stringify(data, null, 2) + '\n');
 const previewBuilder = path.join(root, 'tools/build-previews.mts');
@@ -33,4 +42,4 @@ previewSource = previewSource.replace(
 );
 writeFileSync(previewBuilder, previewSource);
 
-console.log('Registered five CC0 beard/moustache proxies in HumanForge build metadata.');
+console.log('Registered nine CC0/CC-BY beard/moustache proxies in HumanForge build metadata.');
