@@ -22,14 +22,31 @@ export class RigAnimationController {
     this.viewportCamera = null;
     this.placementMode = false;
     this._placementHandler = event => this.handleBonePlacement(event);
+    this.selectedHandle = null;
+    this.draggingBone = null;
+    this.dragPointerId = null;
+    this.dragPlane = new this.THREE.Plane();
+    this._dragStartHandler = event => this.handleBoneDragStart(event);
+    this._dragMoveHandler = event => this.handleBoneDragMove(event);
+    this._dragEndHandler = event => this.handleBoneDragEnd(event);
   }
 
   setViewport(canvas, camera) {
-    if (this.viewportCanvas) this.viewportCanvas.removeEventListener('pointerdown', this._placementHandler, true);
+    if (this.viewportCanvas) {
+      this.viewportCanvas.removeEventListener('pointerdown', this._placementHandler, true);
+      this.viewportCanvas.removeEventListener('pointerdown', this._dragStartHandler, true);
+      this.viewportCanvas.removeEventListener('pointermove', this._dragMoveHandler, true);
+      this.viewportCanvas.removeEventListener('pointerup', this._dragEndHandler, true);
+      this.viewportCanvas.removeEventListener('pointercancel', this._dragEndHandler, true);
+    }
     this.viewportCanvas = canvas;
     this.viewportCamera = camera;
-    if (this.viewportCanvas && this.placementMode) {
-      this.viewportCanvas.addEventListener('pointerdown', this._placementHandler, { passive: false, capture: true });
+    if (this.viewportCanvas) {
+      this.viewportCanvas.addEventListener('pointerdown', this._dragStartHandler, { passive: false, capture: true });
+      this.viewportCanvas.addEventListener('pointermove', this._dragMoveHandler, { passive: false, capture: true });
+      this.viewportCanvas.addEventListener('pointerup', this._dragEndHandler, { passive: false, capture: true });
+      this.viewportCanvas.addEventListener('pointercancel', this._dragEndHandler, { passive: false, capture: true });
+      if (this.placementMode) this.viewportCanvas.addEventListener('pointerdown', this._placementHandler, { passive: false, capture: true });
     }
   }
 
@@ -53,6 +70,53 @@ export class RigAnimationController {
       this.placementButton.classList.toggle('active', this.placementMode);
       this.placementButton.setAttribute('aria-pressed', String(this.placementMode));
     }
+  }
+
+  pointerRay(event) {
+    const rect=this.viewportCanvas.getBoundingClientRect();
+    const pointer=new this.THREE.Vector2(((event.clientX-rect.left)/rect.width)*2-1,-((event.clientY-rect.top)/rect.height)*2+1);
+    const raycaster=new this.THREE.Raycaster();
+    raycaster.setFromCamera(pointer,this.viewportCamera);
+    return raycaster;
+  }
+
+  handleBoneDragStart(event) {
+    if(this.placementMode||!this.selectedBone||!this.selectedHandle||!this.viewportCanvas||!this.viewportCamera)return;
+    const raycaster=this.pointerRay(event);
+    if(!raycaster.intersectObject(this.selectedHandle,false).length)return;
+    event.preventDefault();event.stopImmediatePropagation();
+    this.draggingBone=this.selectedBone;this.dragPointerId=event.pointerId;
+    const world=this.draggingBone.getWorldPosition(new this.THREE.Vector3());
+    const normal=this.viewportCamera.getWorldDirection(new this.THREE.Vector3()).normalize();
+    this.dragPlane.setFromNormalAndCoplanarPoint(normal,world);
+    this.viewportCanvas.setPointerCapture?.(event.pointerId);
+    this.onStatus('Arrastra el punto luminoso para mover el hueso directamente sobre el modelo.');
+  }
+
+  handleBoneDragMove(event) {
+    if(!this.draggingBone||event.pointerId!==this.dragPointerId)return;
+    event.preventDefault();event.stopImmediatePropagation();
+    const raycaster=this.pointerRay(event);
+    const world=raycaster.ray.intersectPlane(this.dragPlane,new this.THREE.Vector3());
+    if(!world)return;
+    const parent=this.draggingBone.parent;
+    if(parent)this.draggingBone.position.copy(parent.worldToLocal(world));
+    this.root?.updateMatrixWorld(true);
+    if(this.dragPositionInputs){
+      for(const [axis,input] of Object.entries(this.dragPositionInputs)){
+        input.value=String(this.draggingBone.position[axis]);
+        input.dispatchEvent(new Event('input',{bubbles:false}));
+      }
+    }
+    this.onPoseChange(this.exportPose());
+  }
+
+  handleBoneDragEnd(event) {
+    if(!this.draggingBone||event.pointerId!==this.dragPointerId)return;
+    event.preventDefault();event.stopImmediatePropagation();
+    this.viewportCanvas?.releasePointerCapture?.(event.pointerId);
+    this.draggingBone=null;this.dragPointerId=null;
+    this.onStatus('Posición del hueso actualizada.');
   }
 
   handleBonePlacement(event) {
@@ -346,6 +410,15 @@ export class RigAnimationController {
     if (!this.boneControls || !this.selectedBone) return;
     this.boneControls.replaceChildren();
     const bone = this.selectedBone;
+    if(this.selectedHandle?.parent)this.selectedHandle.parent.remove(this.selectedHandle);
+    const handleGeometry=new this.THREE.SphereGeometry(.026,16,12);
+    const handleMaterial=new this.THREE.MeshBasicMaterial({color:0x75d7ff,depthTest:false});
+    this.selectedHandle=new this.THREE.Mesh(handleGeometry,handleMaterial);
+    this.selectedHandle.name='SWORD-RIG-TOUCH-HANDLE';
+    this.selectedHandle.renderOrder=1000;
+    this.selectedHandle.userData.swordStudioRigHandle=true;
+    bone.add(this.selectedHandle);
+    this.dragPositionInputs={};
     const positionTitle=document.createElement('p');
     positionTitle.className='human-section-note';
     positionTitle.textContent='POSICIÓN TÁCTIL DEL HUESO';
@@ -359,6 +432,7 @@ export class RigAnimationController {
       const input=document.createElement('input');
       input.type='range'; input.min='-1'; input.max='1'; input.step='.002';
       input.value=String(bone.position[axis]);
+      this.dragPositionInputs[axis]=input;
       output.textContent=Number(input.value).toFixed(3);
       input.addEventListener('input',()=>{
         bone.position[axis]=Number(input.value);
