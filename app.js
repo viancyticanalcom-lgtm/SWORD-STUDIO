@@ -268,9 +268,9 @@ function renderHumanEditor(){
     }
     humanEditorHost.append(grid);
     if(items.length && !['shoes','hats','glasses','gloves','headwear','facialHair','nails','jewelry'].includes(category)){
-      const smartTitle=document.createElement('p');smartTitle.className='human-section-note';smartTitle.textContent='SMARTFIT · ajuste geométrico local';humanEditorHost.append(smartTitle);
-      const smartButton=document.createElement('button');smartButton.type='button';smartButton.className='rig-button';smartButton.textContent='Analizar y corregir penetraciones';smartButton.addEventListener('click',()=>{
-        smartButton.disabled=true;smartButton.textContent='Analizando malla…';
+      const smartTitle=document.createElement('p');smartTitle.className='human-section-note';smartTitle.textContent='SMARTFIT · ajuste de toda la ropa equipada';humanEditorHost.append(smartTitle);
+      const smartButton=document.createElement('button');smartButton.type='button';smartButton.className='rig-button';smartButton.textContent='Ajustar ropa al cuerpo';smartButton.addEventListener('click',()=>{
+        smartButton.disabled=true;smartButton.textContent='Analizando todas las prendas…';
         try{
           const result=humanSession.smartFit();
           const report=document.createElement('p');report.className='editor-note';
@@ -280,7 +280,7 @@ function renderHumanEditor(){
         }catch(error){console.error(error);say('SmartFit no pudo analizar estas prendas.');}
         finally{smartButton.disabled=false;smartButton.textContent='Analizar y corregir penetraciones';}
       });humanEditorHost.append(smartButton);
-      const smartNote=document.createElement('p');smartNote.className='editor-note';smartNote.textContent='Esta primera versión corrige penetraciones pequeñas y conserva materiales, UV y pesos de rig. Todavía no reconstruye huecos grandes ni cambia el patrón de la prenda.';humanEditorHost.append(smartNote);
+      const smartNote=document.createElement('p');smartNote.className='editor-note';smartNote.textContent='Analiza todas las prendas equipadas. En tejidos elásticos y ajustados acerca la malla al contorno corporal; en tejidos rígidos solo corrige penetraciones. No simula todavía presión física real, costuras ni reconstrucción de huecos grandes.';humanEditorHost.append(smartNote);
     }
     if(category==='nails'){
       const polishLabel=document.createElement('p');polishLabel.className='human-section-note';polishLabel.textContent='Color del esmalte';humanEditorHost.append(polishLabel);
