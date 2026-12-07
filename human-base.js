@@ -189,7 +189,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
   };
   let editor = makeEditor(gender);
   const defaultUnderwear = gender === 'female'
-    ? ['elvs_bow_front_bra', 'elvs_bow_bottom_panty'].filter(id => wardrobeIds.has(id))
+    ? ['punkduck_sport_bra', 'punkduck_sport_briefs'].filter(id => wardrobeIds.has(id))
     : [];
   let config = normalize(savedConfig || { ...editor.initial, clothes: defaultUnderwear }, editor);
   const updateAnatomy = () => {
