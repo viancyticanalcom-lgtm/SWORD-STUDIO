@@ -207,7 +207,7 @@ export class RigAnimationController {
       const index = mesh.skeleton.bones.indexOf(bone);
       if (index < 0) return;
       const parentIndex = mesh.skeleton.bones.indexOf(parent);
-      const restoredParentIndex = parentIndex > index ? parentIndex - 1 : parentIndex;
+      const restoredParentIndex = parentIndex >= 0 ? (parentIndex > index ? parentIndex - 1 : parentIndex) : 0;
       const indices = mesh.geometry?.attributes?.skinIndex;
       const weights = mesh.geometry?.attributes?.skinWeight;
       if (indices && weights && parentIndex >= 0) {
@@ -243,6 +243,10 @@ export class RigAnimationController {
 
   attach(root, clips = [], savedPose = {}) {
     this.stop();
+    this.pendingBonePoint = null;
+    if (this.pendingBoneMarker) this.scene.remove(this.pendingBoneMarker);
+    this.pendingBoneMarker = null;
+    this.placementMode = false;
     if (this.helper) this.scene.remove(this.helper);
     this.root = root;
     this.clips = Array.isArray(clips) ? clips : [];
