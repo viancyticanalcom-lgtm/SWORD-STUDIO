@@ -18,6 +18,78 @@ export class RigAnimationController {
     this.elapsed = 0;
     this.speed = 1;
     this.selectedBone = null;
+    this.viewportCanvas = null;
+    this.viewportCamera = null;
+    this.placementMode = false;
+    this._placementHandler = event => this.handleBonePlacement(event);
+  }
+
+  setViewport(canvas, camera) {
+    if (this.viewportCanvas) this.viewportCanvas.removeEventListener('pointerdown', this._placementHandler);
+    this.viewportCanvas = canvas;
+    this.viewportCamera = camera;
+    if (this.viewportCanvas && this.placementMode) {
+      this.viewportCanvas.addEventListener('pointerdown', this._placementHandler, { passive: false });
+    }
+  }
+
+  setPlacementMode(enabled) {
+    this.placementMode = !!enabled;
+    if (!this.viewportCanvas) {
+      this.onStatus('El visor táctil todavía no está disponible.');
+      return;
+    }
+    this.viewportCanvas.removeEventListener('pointerdown', this._placementHandler);
+    if (this.placementMode) {
+      this.viewportCanvas.addEventListener('pointerdown', this._placementHandler, { passive: false });
+      this.viewportCanvas.style.cursor = 'crosshair';
+      this.onStatus('Modo colocar huesos: toca el cuerpo donde quieras crear la siguiente articulación.');
+    } else {
+      this.viewportCanvas.style.cursor = '';
+      this.onStatus('Colocación de huesos desactivada.');
+    }
+    if (this.placementButton) {
+      this.placementButton.textContent = this.placementMode ? '✓ Terminar colocación' : '＋ Colocar huesos tocando el modelo';
+      this.placementButton.classList.toggle('active', this.placementMode);
+      this.placementButton.setAttribute('aria-pressed', String(this.placementMode));
+    }
+  }
+
+  handleBonePlacement(event) {
+    if (!this.placementMode || !this.root || !this.viewportCanvas || !this.viewportCamera) return;
+    if (event.button !== undefined && event.button !== 0) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const rect = this.viewportCanvas.getBoundingClientRect();
+    const pointer = new this.THREE.Vector2(
+      ((event.clientX - rect.left) / rect.width) * 2 - 1,
+      -((event.clientY - rect.top) / rect.height) * 2 + 1
+    );
+    const raycaster = new this.THREE.Raycaster();
+    raycaster.setFromCamera(pointer, this.viewportCamera);
+    const targets = [];
+    this.root.traverse(object => {
+      if (object.isSkinnedMesh && object.visible) targets.push(object);
+    });
+    const hit = raycaster.intersectObjects(targets, false)[0];
+    if (!hit) {
+      this.onStatus('Toca una zona visible del cuerpo para colocar la articulación.');
+      return;
+    }
+    try {
+      this.root.updateMatrixWorld(true);
+      const local = this.root.worldToLocal(hit.point.clone());
+      const result = this.addDeformationBone({
+        name: 'Articulacion',
+        x: local.x, y: local.y, z: local.z,
+        radius: 0.16, strength: 0.58
+      });
+      this.render(this.mode);
+      this.setPlacementMode(true);
+      this.onStatus(result.bone + ' colocado · ' + result.vertices + ' vértices vinculados. Puedes seguir tocando el cuerpo para crear la cadena.');
+    } catch (error) {
+      this.onStatus(error.message || 'No se pudo colocar el hueso en esa zona.');
+    }
   }
 
   attach(root, clips = [], savedPose = {}) {
@@ -274,6 +346,29 @@ export class RigAnimationController {
     if (!this.boneControls || !this.selectedBone) return;
     this.boneControls.replaceChildren();
     const bone = this.selectedBone;
+    const positionTitle=document.createElement('p');
+    positionTitle.className='human-section-note';
+    positionTitle.textContent='POSICIÓN TÁCTIL DEL HUESO';
+    this.boneControls.append(positionTitle);
+    for (const [label, axis] of [['X','x'],['Y','y'],['Z','z']]) {
+      const wrap=document.createElement('label');
+      wrap.className='rig-axis';
+      const head=document.createElement('span');
+      head.textContent='Mover '+label;
+      const output=document.createElement('output');
+      const input=document.createElement('input');
+      input.type='range'; input.min='-1'; input.max='1'; input.step='.002';
+      input.value=String(bone.position[axis]);
+      output.textContent=Number(input.value).toFixed(3);
+      input.addEventListener('input',()=>{
+        bone.position[axis]=Number(input.value);
+        output.textContent=Number(input.value).toFixed(3);
+        this.root?.updateMatrixWorld(true);
+        this.onPoseChange(this.exportPose());
+      });
+      wrap.append(head,output,input);
+      this.boneControls.append(wrap);
+    }
     const fields = [['X', 'x'], ['Y', 'y'], ['Z', 'z']];
     for (const [label, axis] of fields) {
       const wrap = document.createElement('label');
