@@ -10,6 +10,10 @@ const ids = [
   'rehmanpolanski_beard_viking',
   'rehmanpolanski_moustache_viking',
   'wdg_scruffy_beard',
+  'culturalibre_dal_moustache',
+  'elvs_scruffy_beard1',
+  'grinsegold_full_beard',
+  'grinsegold_moustache',
 ];
 const selected = manifest.proxies.filter(proxy => proxy.kind === 'clothes' && ids.includes(proxy.id));
 const missing = ids.filter(id => !selected.some(proxy => proxy.id === id));
@@ -26,7 +30,9 @@ const copyAsset = relative => {
   copied.add(relative);
 };
 const proxies = selected.map(proxy => {
-  const item = { ...proxy, assetLicense: 'CC0-1.0', assetAuthor: proxy.id.startsWith('culturalibre') ? 'culturalibre' : proxy.id.startsWith('grinsegold') ? 'grinsegold' : proxy.id.startsWith('rehmanpolanski') ? 'RehmanPolanski' : 'WDG' };
+  const isBy = ['culturalibre_dal_moustache','elvs_scruffy_beard1','grinsegold_full_beard','grinsegold_moustache'].includes(proxy.id);
+  const author = proxy.id.startsWith('culturalibre') ? 'culturalibre' : proxy.id.startsWith('elvs_') ? 'Elvaerwyn' : proxy.id.startsWith('grinsegold') ? 'grinsegold' : proxy.id.startsWith('rehmanpolanski') ? 'RehmanPolanski' : 'WDG';
+  const item = { ...proxy, assetLicense: isBy ? 'CC-BY-4.0' : 'CC0-1.0', assetAuthor: author, assetPack: isBy ? 'bodyparts06' : 'bodyparts05' };
   for (const key of ['file', 'texture', 'normalTexture', 'preview']) {
     if (!item[key]) continue;
     copyAsset(item[key]);
@@ -37,13 +43,13 @@ const proxies = selected.map(proxy => {
 writeFileSync(path.join(output, 'manifest.json'), JSON.stringify({
   format: 'sword-facehair-overlay',
   version: 1,
-  source: 'MakeHuman Community bodyparts05',
-  license: 'CC0-1.0',
-  sourceUrl: 'https://www.makehumancommunity.org/assets/assetpacks/bodyparts05.html',
+  source: 'MakeHuman Community bodyparts05 and bodyparts06',
+  license: 'CC0-1.0 + CC-BY-4.0',
+  sourceUrl: 'https://static.makehumancommunity.org/assets/assetpacks/bodyparts06.html',
   proxies,
 }, null, 2) + '\n');
 writeFileSync(path.join(output, 'LICENSE.txt'),
-  'MakeHuman Community bodyparts05 beard and moustache proxies. CC0 1.0 Universal. ' +
-  'Authors: culturalibre, grinsegold, RehmanPolanski and WDG. ' +
-  'Source: https://www.makehumancommunity.org/assets/assetpacks/bodyparts05.html\n');
-console.log('Extracted ' + proxies.length + ' CC0 facial-hair proxies and ' + copied.size + ' asset files.');
+  'MakeHuman Community bodyparts05 CC0 and bodyparts06 CC-BY beard and moustache proxies. ' +
+  'Each item carries its license and author in manifest.json. ' +
+  'Sources: https://www.makehumancommunity.org/assets/assetpacks/bodyparts05.html and https://static.makehumancommunity.org/assets/assetpacks/bodyparts06.html\n');
+console.log('Extracted ' + proxies.length + ' licensed facial-hair proxies and ' + copied.size + ' asset files.');
