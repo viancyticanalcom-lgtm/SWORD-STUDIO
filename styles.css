@@ -134,3 +134,132 @@
 .rig-tool-card a:hover{text-decoration:underline}
 .rig-tool-card .editor-note{margin:5px 0 0;line-height:1.45}
 @media(max-width:650px){.rig-tool-card{padding:10px}.rig-external-tools{margin-top:14px}}
+
+
+/* SWORD STUDIO · FORGE INTERFACE 02 */
+:root{
+  color-scheme:dark;
+  --bg:#0b1119;
+  --panel:#131d29;
+  --line:#2a3948;
+  --text:#edf2f6;
+  --muted:#91a0ae;
+  --green:#79c6aa;
+  --font:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --display:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --accent:#d6a66c;
+  --accent-soft:#f0c98e;
+}
+html,body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:14px}
+body{letter-spacing:.01em}
+.app-shell{background:var(--bg)}
+.topbar{height:68px;padding:0 22px;background:#101923;border-bottom:1px solid #293a4b;gap:22px;box-shadow:0 6px 22px #03070d55}
+.brand{min-width:230px;gap:12px}
+.brand-mark{width:44px;height:44px;object-fit:contain;border:0;padding:0;display:block;filter:drop-shadow(0 3px 8px #0008)}
+.brand-name{font-size:15px;letter-spacing:2px;font-weight:800;color:#f2eee7}
+.brand-name b{color:#d7a66d;font-weight:800}
+.brand-name small{font-size:8px;letter-spacing:2.6px;color:#91a1b0;margin-top:4px}
+.project-name{font-size:11px;color:#a9b6c3}
+.status-dot{background:#78c6a9;box-shadow:0 0 9px #78c6a988}
+.save-state{border:1px solid #425365;color:#b9c7d4;border-radius:4px;background:#172331;padding:4px 7px}
+.top-actions{gap:8px}
+.top-btn{height:36px;padding:0 13px;border:1px solid #435568;border-radius:7px;background:#192635;color:#dbe4eb;font-size:11px;font-weight:600;transition:.16s ease}
+.top-btn:hover{background:#223548;border-color:#71869a}
+.top-btn.primary{background:#c58e55;color:#151c24;border-color:#d8aa76;box-shadow:0 3px 12px #c58e5522}
+.top-btn.primary:hover{background:#e0b47e}
+.icon-btn{color:#aebbc7}
+.module-nav{height:48px;padding-left:260px;gap:4px;background:#121d29;border-bottom:1px solid #293a4b}
+.module{padding:0 17px;color:#9baaba;font-size:11px;font-weight:650;letter-spacing:.02em;transition:.16s ease}
+.module:hover{color:#fff;background:#1a2a3a}
+.module.active{color:#f4d3a6;border-bottom:2px solid #d3a16a;background:linear-gradient(180deg,transparent,#d3a16a0d)}
+.workspace{background:#0b1119}
+.left-rail{width:54px;background:#101923;border-right:1px solid #293a4b;gap:10px}
+.rail-btn{width:36px;height:36px;border-radius:9px;color:#92a2b1;font-size:15px}
+.rail-btn.selected,.rail-btn:hover{background:#26394c;color:#f1c58f;box-shadow:inset 0 0 0 1px #52677b}
+.asset-panel{width:270px;background:#131e2a;border-right:1px solid #2b3b4c;padding:20px 17px 14px}
+.panel-heading h1,.inspector-head h2{font-size:21px;letter-spacing:-.035em;color:#f0f3f6}
+.eyebrow,.section-label{color:#9aaaba;letter-spacing:1.5px}
+.panel-search{height:38px;border:1px solid #34485c;background:#0e1721;border-radius:8px;margin:18px 0;color:#9babb9}
+.panel-search input{font:12px var(--font)}
+.starter-card{border:1px solid #43586b;background:linear-gradient(135deg,#1d2d3e,#182432);border-radius:10px;padding:13px 11px}
+.starter-card:hover{border-color:#c58e55;background:linear-gradient(135deg,#26394b,#1a2a39)}
+.starter-icon{width:36px;height:36px;border-radius:9px;border:1px solid #81694e;background:#2b2a27;color:#efc28e}
+.starter-card strong{font-size:12px;color:#f1f4f6}
+.starter-card p{font-size:11px;color:#a7b5c1;line-height:1.55}
+.empty-library{padding-bottom:42px}
+.empty-symbol{border-color:#405365;color:#9baaba}
+.panel-foot{border-color:#2b3b4c;color:#a0afbd}
+.viewport-area{background:#0b1119;min-width:0}
+.viewport-toolbar{height:46px;padding:0 16px;background:#111c28;border-bottom:1px solid #293a4b}
+.view-tab{font-size:11px;color:#9baaba;border-radius:6px;padding:7px 11px}
+.view-tab.active,.tool-btn.active{background:#2b3d50;color:#f0c58f}
+.tool-btn{color:#b0bdc9;border-radius:6px}
+.tool-btn:hover{background:#223449;color:#fff}
+.viewport{flex:1;min-height:280px;position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 52% 42%,#26394a 0%,#182737 37%,#0d1722 78%,#0a1119 100%)}
+#viewport canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block;z-index:0;outline:none}
+.viewport-watermark{top:18px;left:20px;display:flex;align-items:center;gap:10px;color:#c0cad3;opacity:.82;font:800 12px var(--display);letter-spacing:2px}
+.viewport-watermark img{width:36px;height:36px;object-fit:contain;opacity:.92}
+.viewport-watermark b{color:#e0b27c}
+.viewport-watermark small{color:#9aaaba;font:700 8px var(--font);letter-spacing:2px}
+.viewport-hint{z-index:3;padding:22px 25px;border:1px solid #45596c;border-radius:16px;background:#101b28d9;box-shadow:0 20px 60px #0006;backdrop-filter:blur(12px);min-width:min(310px,80%)}
+.viewport-hint span{font-size:38px;color:#e2b47d}
+.viewport-hint strong{font:700 16px var(--display);color:#f0f3f6}
+.viewport-hint small{font-size:11px;color:#a8b6c3;line-height:1.5}
+.viewport-footer{color:#a1b0bd;font-size:9px;letter-spacing:1.1px}
+.bottom-strip{height:30px;background:#111c28;border-top:1px solid #293a4b;color:#91a1b0;font-size:9px}
+.bottom-strip b{color:#d6e0e8}
+.inspector{width:280px;background:#131e2a;border-left:1px solid #2b3b4c;padding:20px 17px;overflow:auto}
+.inspector-empty{margin:52px 0 38px}
+.inspector-glyph{color:#d2a16b}
+.inspector-empty strong{font-size:12px;color:#e7edf2}
+.inspector-empty p{font-size:11px;color:#a0afbd}
+.inspector-section{border-color:#2b3b4c}
+.human-section-note,.editor-note,.editor-empty-note{color:#a6b4c1;font-size:11px;line-height:1.55}
+.human-field-label{color:#b5c2ce;font-size:10px;letter-spacing:.8px}
+.human-select,.morph-filter{height:36px;border:1px solid #3b5064;border-radius:7px;background:#0f1924;color:#e8eef3;font:12px var(--font)}
+.human-control{border-color:#2b3b4c}
+.human-control-head,.morph-heading{color:#dce5ec;font-size:11px}
+.human-range,.morph-row input[type=range],.rig-axis input{accent-color:#d3a16a}
+.human-choice{border:1px solid #354a5e;background:#172535;color:#d1dce5;border-radius:8px;font-size:10px}
+.human-choice:hover{border-color:#c39460;background:#203247}
+.human-choice img{border-radius:5px;background:#0d1722}
+.human-choice.selected,.human-swatch.selected{border-color:#e2b47d;box-shadow:0 0 0 1px #d3a16a}
+.rig-summary,.scene-card,.catalog-card{background:#192838;border-color:#35495d;border-radius:9px}
+.rig-button{min-height:37px;border:1px solid #43596e;background:#203247;color:#e5edf3;border-radius:7px;font:600 11px var(--font)}
+.rig-button:hover{background:#2b425a;border-color:#c39460}
+.catalog-card{padding:12px}
+.catalog-card-top strong{color:#eef2f5}
+.license-tag{border-color:#786349;color:#e3bf91}
+.catalog-card-bottom a,.scene-card>a,.tool-panel>a{color:#e2b47d}
+.toast{background:#172738;border:1px solid #597087;border-radius:9px;color:#f1f5f7;font-size:12px}
+.axis-row .x{background:#4b3035;color:#f1a0a3}.axis-row .y{background:#24443a;color:#93d5ad}.axis-row .z{background:#263e57;color:#a8cbed}
+.rig-external-tools{border-color:#34495d}
+.rig-tool-card{border-color:#3b5064;background:#172535;border-radius:9px}
+.rig-tool-card a{color:#e3b57f}
+.material-color{background:#0e1721;border-color:#3b5064;border-radius:7px}
+#inspector.mobile-open{background:#131e2a!important}
+@media(max-width:900px) and (min-width:651px){
+ .asset-panel{width:225px}.inspector{width:230px}
+ .module-nav{padding-left:225px}
+}
+@media(max-width:650px){
+ .topbar{height:88px;background:#101923;padding:5px 10px}
+ .brand{gap:9px}
+ .brand-mark{width:38px;height:38px}
+ .brand-name{font-size:13px}
+ .module-nav{background:#121d29;padding:0 5px}
+ .workspace{min-height:0}
+ .left-rail{width:40px}
+ .viewport-area{width:calc(100% - 40px)}
+ .viewport{min-height:220px}
+ .viewport-hint{padding:16px 18px;min-width:0;width:min(290px,86%)}
+ .viewport-watermark{top:12px;left:12px}
+ .viewport-watermark img{width:29px;height:29px}
+ .bottom-strip{font-size:8px}
+ .asset-panel{background:#131e2a}
+ #inspector.mobile-open{background:#131e2a!important}
+}
+@media(prefers-reduced-motion:no-preference){
+ .top-btn,.module,.rail-btn,.tool-btn,.rig-button,.human-choice{transition:background .16s ease,border-color .16s ease,color .16s ease,transform .16s ease}
+ .rig-button:active,.top-btn:active{transform:translateY(1px)}
+}
