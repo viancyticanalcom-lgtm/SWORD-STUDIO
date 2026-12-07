@@ -150,6 +150,8 @@ try {
   if (!(await femaleTop.count())) throw new Error('Expected female CC0 top was not found.');
   await femaleTop.click();
   await page.waitForFunction(() => [...document.querySelectorAll('#humanEditorControls .human-choice')].some(item => item.title.includes('Joepal Crude') && item.classList.contains('selected')), null, { timeout: 20000 });
+  if (!(await page.locator('#humanEditorControls button').filter({hasText:'Analizar y corregir penetraciones'}).count())) throw new Error('SmartFit wardrobe action is missing.');
+  await page.locator('#humanEditorControls button').filter({hasText:'Analizar y corregir penetraciones'}).click();
   await page.screenshot({ path: 'artifacts/sword-studio-browser.png', fullPage: true });
   const exported = page.waitForEvent('download');
   await page.locator('#exportBtn').click();
