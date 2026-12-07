@@ -586,7 +586,7 @@ const labels = {
   elvs_swimwear_micro_shorts: 'Short de baño',
   elvs_vintage_swimwear1_50s_strapless: 'Traje de baño vintage',
   joepal_plain_bra: 'Sujetador clásico',
-  mindfront_f_one-piece_swimsuit_01: 'Bañador completo',
+  'mindfront_f_one-piece_swimsuit_01': 'Bañador completo',
   punkduck_female_strapless_bodysuit: 'Body sin tirantes',
   punkduck_halterneck_romper: 'Mono halter',
   punkduck_one_piece_bikini01: 'Bikini de una pieza',
