@@ -6,6 +6,22 @@ function skinColor(skin=''){
   if(/caucasian|light|pale/i.test(skin))return '#c9957d';
   return '#b98570';
 }
+function matchingSkin(body,skin){
+  try{
+    const image=body.material?.map?.image;if(!image)return skinColor(skin);
+    const canvas=document.createElement('canvas');canvas.width=48;canvas.height=48;
+    const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(image,0,0,48,48);
+    const pixels=ctx.getImageData(0,0,48,48).data;let r=0,g=0,b=0,n=0;
+    for(let i=0;i<pixels.length;i+=4){
+      const R=pixels[i],G=pixels[i+1],B=pixels[i+2];
+      if(pixels[i+3]<32||R<35||R>245||G<20||G>235||B<10||B>220)continue;
+      if(R<G*.92||G<B*.92)continue;
+      r+=R;g+=G;b+=B;n++;
+    }
+    if(!n)return skinColor(skin);
+    return '#'+[r/n,g/n,b/n].map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
+  }catch{return skinColor(skin);}
+}
 function ellipsoid(material,position,scale,rotationZ=0){
   const geometry=new THREE.SphereGeometry(1,28,20);
   geometry.scale(scale[0],scale[1],scale[2]);
@@ -32,7 +48,7 @@ export class GenitalAnatomyManager{
     const scale=Math.max(.65,Math.min(1.5,Number(config.size||1)));
     const width=Math.max(.65,Math.min(1.5,Number(config.width||1)));
     const volume=Math.max(.65,Math.min(1.5,Number(config.volume||1)));
-    const material=new THREE.MeshStandardMaterial({color:skinColor(config.skin||''),roughness:.72,metalness:0});
+    const material=new THREE.MeshStandardMaterial({color:matchingSkin(body,config.skin||''),roughness:.72,metalness:0});
     const group=new THREE.Group();group.name='SWORD-GENITAL-ANATOMY';
     if(config.gender==='male'){
       const length=.105*scale,shaftRadius=.016*width;
