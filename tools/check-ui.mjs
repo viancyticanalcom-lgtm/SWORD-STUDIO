@@ -33,8 +33,8 @@ if (!anatomy.includes('applyPelvisSkinUV(mesh,surface)')) anatomyChecks.push("an
 if (anatomy.includes('matchingSkin(body') || anatomy.includes('skinColor(')) anatomyChecks.push('anatomy must not substitute an approximate flat skin colour');
 if (anatomy.includes('o.material.dispose()')) anatomyChecks.push('anatomy cleanup must not dispose the shared body skin material');
 if (anatomyChecks.length) throw new Error('Anatomy integration check failed: ' + anatomyChecks.join('; '));
-if (!app.includes('position-'+axis) && !app.includes('Desplazamiento X')) anatomyChecks.push('anatomy editor must expose local XYZ position controls');
-if (!app.includes('rotation-'+axis) && !app.includes('Rotación X')) anatomyChecks.push('anatomy editor must expose XYZ rotation controls');
+if (!app.includes('data.anatomyControl=key') || !app.includes('Desplazamiento X') || !app.includes('Desplazamiento Z')) anatomyChecks.push('anatomy editor must expose local XYZ position controls');
+if (!app.includes('Rotación X') || !app.includes('Rotación Y') || !app.includes('Rotación Z')) anatomyChecks.push('anatomy editor must expose XYZ rotation controls');
 if (!anatomy.includes('group.position.add(new THREE.Vector3')) anatomyChecks.push('anatomy transform offsets must be applied to the pelvis group');
 if (anatomyChecks.length) throw new Error('Anatomy editor checks failed: ' + anatomyChecks.join('; '));
 const smartFit = readFileSync('smart-fit.js','utf8');
