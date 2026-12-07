@@ -9,6 +9,9 @@ data.packs ??= {};
 data.packs.bodyparts04 = { url: 'https://files2.makehumancommunity.org/asset_packs/bodyparts04/bodyparts04_cc0.zip', license: 'CC0-1.0' };
 data.packs.underwear01 = { url: 'https://files2.makehumancommunity.org/asset_packs/underwear01/underwear01_cc0.zip', license: 'CC0-1.0' };
 data.packs.underwear02 = { url: 'https://files2.makehumancommunity.org/asset_packs/underwear02/underwear02_cc_by.zip', license: 'CC-BY-4.0' };
+data.packs.jewelry01 = { url: 'https://files2.makehumancommunity.org/asset_packs/jewelry01/jewelry01_cc0.zip', license: 'CC0-1.0' };
+data.packs.jewelry02 = { url: 'https://files2.makehumancommunity.org/asset_packs/jewelry02/jewelry02_cc_by.zip', license: 'CC-BY-4.0' };
+data.packs.suits05 = { url: 'https://files2.makehumancommunity.org/asset_packs/suits05/suits05_cc0.zip', license: 'CC0-1.0' };
 const items = {
   "elvs_bow_bottom_panty": ["underwear02", "Elvaerwyn", "underwearBottom"],
   "elvs_bow_front_bra": ["underwear02", "Elvaerwyn", "underwearTop"],
@@ -479,6 +482,9 @@ const items = {
     "MargaretToigo",
     "shoes"
   ],
+  "culturalibre_heroine_suit_1": ["suits05", "culturalibre", "CC0-1.0", "dresses"],
+  "culturalibre_heroine_suit_3": ["suits05", "culturalibre", "CC0-1.0", "dresses"],
+  "culturalibre_heroine_suit_4": ["suits05", "culturalibre", "CC0-1.0", "dresses"],
   "culturalibre_hero_gem": ["jewelry01", "culturalibre", "CC0-1.0", "jewelry"],
   "culturalibre_heroine_lightning_earrings": ["jewelry01", "culturalibre", "CC0-1.0", "jewelry"],
   "ews_hoop_earrings": ["jewelry01", "EWS", "CC0-1.0", "jewelry"],
@@ -537,6 +543,7 @@ const sources = {
   "gloves01": "https://www.makehumancommunity.org/assets/assetpacks/gloves01.html",
   "skirts01": "https://www.makehumancommunity.org/assets/assetpacks/skirts01.html",
   "dress01": "https://www.makehumancommunity.org/assets/assetpacks/dress01.html",
+  "suits05": "https://static.makehumancommunity.org/assets/assetpacks/suits05.html",
   "jewelry01": "https://static.makehumancommunity.org/assets/assetpacks/jewelry01.html",
   "jewelry02": "https://static.makehumancommunity.org/assets/assetpacks/jewelry02.html"
 };
