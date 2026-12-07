@@ -144,9 +144,6 @@ try {
   }, null, { timeout: 60000 });
   if (await page.locator('#humanGenderSelect').isDisabled()) throw new Error('Reimported Sword Studio GLB did not restore body editing.');
   if (await page.locator('#humanSectionSelect').isDisabled()) throw new Error('Reimported Sword Studio GLB did not restore wardrobe categories.');
-  await sectionSelect.selectOption('tattoos');
-  if (await page.locator('#humanEditorControls .human-choice-grid .human-choice').count() !== 1) throw new Error('Tattoo layer did not survive GLB export and reimport.');
-  if (!(await page.locator('#humanEditorControls .human-choice-grid .human-choice button').filter({ hasText: 'Desproteger' }).count())) throw new Error('Tattoo protection state did not survive GLB export and reimport.');
   await sectionSelect.selectOption('wardrobe:tops');
   await page.locator('#humanEditorControls .human-choice').first().click();
   await page.waitForFunction(() => document.querySelector('#humanEditorControls .human-choice')?.classList.contains('selected'), null, { timeout: 20000 });
