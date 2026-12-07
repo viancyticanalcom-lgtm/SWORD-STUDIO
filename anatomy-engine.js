@@ -80,7 +80,7 @@ export class GenitalAnatomyManager{
       this.root.traverse(o=>{if(o.geometry)o.geometry.dispose();});
       this.root=null;
     }
-    if(!visible||config.enabled===false)return;
+    if(config.enabled===false)return;
     const body=this.avatar.body;
     if(!body||!body.geometry)return;
     body.updateMatrixWorld(true);
@@ -163,6 +163,7 @@ export class GenitalAnatomyManager{
       THREE.MathUtils.degToRad(Number(rotation.y)||0),
       THREE.MathUtils.degToRad(Number(rotation.z)||0)
     );
+    group.visible=visible!==false;
     hips.add(group);
     this.root=group;
   }
