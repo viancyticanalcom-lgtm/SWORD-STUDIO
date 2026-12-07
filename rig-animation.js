@@ -18,6 +18,8 @@ export class RigAnimationController {
     this.elapsed = 0;
     this.speed = 1;
     this.selectedBone = null;
+    this.customBoneDefinitions = [];
+    this.restoringRig = false;
     this.viewportCanvas = null;
     this.viewportCamera = null;
     this.placementMode = false;
@@ -108,7 +110,7 @@ export class RigAnimationController {
         input.dispatchEvent(new Event('input',{bubbles:false}));
       }
     }
-    this.onPoseChange(this.exportPose());
+    this.onPoseChange(this.exportRigData());
   }
 
   handleBoneDragEnd(event) {
@@ -162,6 +164,7 @@ export class RigAnimationController {
     this.root = root;
     this.clips = Array.isArray(clips) ? clips : [];
     this.bones = [];
+    this.customBoneDefinitions = [];
     this.boneMap.clear();
     this.originalPose.clear();
     const seen = new Set();
@@ -181,7 +184,30 @@ export class RigAnimationController {
       this.scene.add(this.helper);
     }
     this.mixer = this.clips.length ? new this.THREE.AnimationMixer(root) : null;
-    this.applyPose(savedPose, false);
+    this.selectedBone = this.bones[0] || null;
+    if (savedPose?.schema === 'sword-studio-rig-v1') {
+      this.restoringRig = true;
+      try {
+        for (const definition of savedPose.customBones || []) {
+          const parent = this.bones.find(b => b.name === definition.parentName);
+          if (!parent) continue;
+          this.selectedBone = parent;
+          this.addDeformationBone({
+            name: definition.label || 'DeformBone',
+            x: definition.position?.[0] || 0,
+            y: definition.position?.[1] || 0,
+            z: definition.position?.[2] || 0,
+            radius: definition.radius,
+            strength: definition.strength
+          });
+        }
+      } finally {
+        this.restoringRig = false;
+      }
+      this.applyRigTransforms(savedPose.transforms || {});
+    } else {
+      this.applyPose(savedPose, false);
+    }
     this.selectedBone = this.bones[0] || null;
     this.render(this.mode);
     return this.summary();
@@ -337,6 +363,33 @@ export class RigAnimationController {
     this.button('Restaurar pose original', () => { this.stop(); this.resetPose(); this.renderBoneControls(); this.onStatus('Pose original restaurada.'); });
   }
 
+  exportRigData() {
+    const transforms = {};
+    for (const bone of this.bones) {
+      transforms[bone.name] = {
+        position: [bone.position.x, bone.position.y, bone.position.z],
+        rotation: [bone.rotation.x, bone.rotation.y, bone.rotation.z],
+        scale: [bone.scale.x, bone.scale.y, bone.scale.z]
+      };
+    }
+    return {
+      schema: 'sword-studio-rig-v1',
+      customBones: this.customBoneDefinitions.map(item => ({...item, position:[...item.position]})),
+      transforms
+    };
+  }
+
+  applyRigTransforms(transforms = {}) {
+    for (const bone of this.bones) {
+      const saved = transforms[bone.name];
+      if (!saved) continue;
+      if (Array.isArray(saved.position) && saved.position.length === 3) bone.position.set(...saved.position);
+      if (Array.isArray(saved.rotation) && saved.rotation.length === 3) bone.rotation.set(...saved.rotation);
+      if (Array.isArray(saved.scale) && saved.scale.length === 3) bone.scale.set(...saved.scale);
+    }
+    this.root?.updateMatrixWorld(true);
+  }
+
   addDeformationBone({name='DeformBone',x=0,y=1,z=0,radius=.18,strength=.65}={}) {
     if(!this.root || !this.selectedBone) throw new Error('Selecciona primero un hueso padre.');
     const THREE=this.THREE;
@@ -396,13 +449,21 @@ export class RigAnimationController {
     }
     this.bones.push(bone);
     this.boneMap.set(bone.name,bone);
+    const rootPosition=this.root.worldToLocal(targetWorld.clone());
+    this.customBoneDefinitions.push({
+      label: clean,
+      parentName: parent.name,
+      position: [rootPosition.x,rootPosition.y,rootPosition.z],
+      radius: radiusValue,
+      strength: strengthValue
+    });
     this.originalPose.set(bone.uuid,{position:bone.position.clone(),quaternion:bone.quaternion.clone(),scale:bone.scale.clone()});
     if(this.helper)this.scene.remove(this.helper);
     this.helper=new THREE.SkeletonHelper(this.root);
     this.helper.visible=true;
     this.scene.add(this.helper);
     this.selectedBone=bone;
-    this.onPoseChange(this.exportPose());
+    if (!this.restoringRig) this.onPoseChange(this.exportRigData());
     return {bone:bone.name,vertices:changed,meshes:meshes.length,radius:radiusValue,strength:strengthValue};
   }
 
@@ -438,7 +499,7 @@ export class RigAnimationController {
         bone.position[axis]=Number(input.value);
         output.textContent=Number(input.value).toFixed(3);
         this.root?.updateMatrixWorld(true);
-        this.onPoseChange(this.exportPose());
+        this.onPoseChange(this.exportRigData());
       });
       wrap.append(head,output,input);
       this.boneControls.append(wrap);
