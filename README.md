@@ -59,3 +59,8 @@ Application source: MIT. Third-party assets retain their original license and at
 - Retired the low-quality placeholder tattoo catalog and purge its design-only entries when a character configuration is normalized. Imported PNG transparency is preserved instead of rasterizing the file into a white-backed preview.
 - SmartFit now uses a separate elastic-contour pass for tight/stretch garments and includes covered anatomy geometry as a hidden fitting surface, so clothing can follow the underlying silhouette without rendering the anatomy through the fabric.
 - Important limitation: this does not yet simulate fabric pressure, breast/glute compression, folds, seams or large pattern gaps. Those require a more advanced garment deformation/cloth solver and visual validation on the actual wardrobe assets.
+
+
+## Tattoo library
+
+The built-in flash library currently includes original transparent SVG vector designs in blackwork and color: ornamental rose, moth, twin koi, and dagger with rose. These are embedded as SVG data textures, require no external image download, and are marked CC0-1.0. The editor also accepts transparent PNG/WebP imports. External research references include Smithsonian American Art Museum CC0 tattoo flash (https://www.si.edu/object/saam_1998.84.50B) and WolfgangBai's 40 CC0 SVG tattoo stencils (https://wolfgangbai.itch.io/free-tattoo-stencils-svg); those source packs are references, not bundled copies.
