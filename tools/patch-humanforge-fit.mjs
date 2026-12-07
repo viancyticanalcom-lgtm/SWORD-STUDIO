@@ -16,6 +16,15 @@ const newScale=`  const { refs, scale: parsedScale, meta, del } = parseMhclo(pat
   const scale = parsedScale.some(([a,b,d]) => !Number.isFinite(d) || d <= 0 || a === b) ? DEFAULT_PROXY_SCALE : parsedScale;`;
 if(!source.includes(oldScale))throw new Error('Could not locate proxy scale parsing block.');
 source=source.replace(oldScale,newScale);
+const oldFit='  const fitted = fitProxy(refs, scale, P0);\n  const n = pv.length;';
+const newFit=`  const fitted = fitProxy(refs, scale, P0);
+  const proxyScaleFactors = scale.map(([a,b,d],k) => Math.abs(P0[a*3+k]-P0[b*3+k])/d);
+  let bodyCenterX=0, bodyCenterY=0, bodyCenterZ=0;
+  for(let i=0;i<P0.length;i+=3){bodyCenterX+=P0[i];bodyCenterY+=P0[i+1];bodyCenterZ+=P0[i+2];}
+  const bodyVertexCount=P0.length/3; bodyCenterX/=bodyVertexCount; bodyCenterY/=bodyVertexCount; bodyCenterZ/=bodyVertexCount;
+  const n = pv.length;`;
+if(!source.includes(oldFit))throw new Error('Could not locate proxy fit preparation block.');
+source=source.replace(oldFit,newFit);
 const oldRefs='    rIdx.set([a, b, c], i * 3); rW.set([wa, wb, wc], i * 3); rO.set([ox * UNIT, oy * UNIT, oz * UNIT], i * 3);';
 const newRefs=`    rIdx.set([a, b, c], i * 3); rW.set([wa, wb, wc], i * 3);
     // Add a tiny outward clearance along the referenced body triangle normal.
