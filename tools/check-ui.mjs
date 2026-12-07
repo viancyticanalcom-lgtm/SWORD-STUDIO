@@ -35,6 +35,10 @@ if (anatomy.includes('o.material.dispose()')) anatomyChecks.push('anatomy cleanu
 if (anatomyChecks.length) throw new Error('Anatomy integration check failed: ' + anatomyChecks.join('; '));
 if (!app.includes('dataset.anatomyControl=key') || !app.includes('Desplazamiento X') || !app.includes('Desplazamiento Z')) anatomyChecks.push('anatomy editor must expose local XYZ position controls');
 if (!app.includes('Rotación X') || !app.includes('Rotación Y') || !app.includes('Rotación Z')) anatomyChecks.push('anatomy editor must expose XYZ rotation controls');
+if (!anatomy.includes('femaleCurve') || !anatomy.includes('vertices.setZ(i,vertices.getZ(i)+femaleCurve*along*along)')) anatomyChecks.push('female anatomy must support smooth curvature deformation');
+if (!app.includes("addAnatomySlider('curve','Arqueo hacia delante / atrás'")) anatomyChecks.push('female anatomy editor must expose the curvature slider');
+if (!anatomy.includes('femaleCurve') || !anatomy.includes('vertices.setZ(i,vertices.getZ(i)+femaleCurve*along*along)')) anatomyChecks.push('female anatomy must support smooth curvature deformation');
+if (!app.includes("addAnatomySlider('curve','Arqueo hacia delante / atrás'")) anatomyChecks.push('female anatomy editor must expose the curvature slider');
 if (!anatomy.includes('group.position.add(new THREE.Vector3')) anatomyChecks.push('anatomy transform offsets must be applied to the pelvis group');
 if (anatomyChecks.length) throw new Error('Anatomy editor checks failed: ' + anatomyChecks.join('; '));
 const smartFit = readFileSync('smart-fit.js','utf8');
