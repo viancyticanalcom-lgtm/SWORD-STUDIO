@@ -33,28 +33,34 @@ function pelvisSurface(body){
     }
   }
   if(!Number.isFinite(front))return null;
-  let minU=Infinity,minV=Infinity,maxU=-Infinity,maxV=-Infinity,count=0;
   const depth=Math.max(.018,dims.z*.10);
+  const samples=[];
   for(let i=0;i<position.count;i++){
     const x=position.getX(i),py=position.getY(i),z=position.getZ(i);
-    if(Math.abs(py-y)>band*1.8||Math.abs(x)>side*1.5||z<front-depth)continue;
-    const u=uv.getX(i),v=uv.getY(i);
-    minU=Math.min(minU,u);maxU=Math.max(maxU,u);
-    minV=Math.min(minV,v);maxV=Math.max(maxV,v);count++;
+    if(Math.abs(py-y)>band*2.4||Math.abs(x)>side*1.5||z<front-depth*1.8||z>front+depth*.25)continue;
+    samples.push({x,y:py,z,u:uv.getX(i),v:uv.getY(i)});
   }
-  if(!count)return null;
-  // A small UV margin avoids sampling a neighbouring atlas island at the edges.
-  const padU=Math.min(.006,(maxU-minU)*.08),padV=Math.min(.006,(maxV-minV)*.08);
-  return {y,z:front+Math.max(.001,dims.z*.002),uv:[minU+padU,minV+padV,maxU-padU,maxV-padV]};
+  if(!samples.length)return null;
+  return {y,z:front+Math.max(.001,dims.z*.002),samples};
 }
 
+// Each generated vertex samples the UV of its nearest real pelvis vertex. This keeps
+// the body's actual skin atlas coordinates instead of stretching a rectangular atlas
+// crop across a separate primitive (which can pull in neighbouring texture islands).
 function applyPelvisSkinUV(mesh,surface){
+  const position=mesh.geometry.getAttribute('position');
   const uv=mesh.geometry.getAttribute('uv');
-  if(!uv||!surface)return;
-  const [u0,v0,u1,v1]=surface.uv;
-  for(let i=0;i<uv.count;i++){
-    const u=uv.getX(i),v=uv.getY(i);
-    uv.setXY(i,u0+u*(u1-u0),v0+v*(v1-v0));
+  if(!position||!uv||!surface?.samples?.length)return;
+  const samples=surface.samples;
+  for(let i=0;i<position.count;i++){
+    const x=position.getX(i),y=position.getY(i),z=position.getZ(i);
+    let nearest=null,best=Infinity;
+    for(const sample of samples){
+      const dx=x-sample.x,dy=y-sample.y,dz=z-sample.z;
+      const distance=dx*dx+dy*dy+dz*dz;
+      if(distance<best){best=distance;nearest=sample;}
+    }
+    if(nearest)uv.setXY(i,nearest.u,nearest.v);
   }
   uv.needsUpdate=true;
 }
