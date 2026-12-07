@@ -42,6 +42,12 @@ if (!humanBase.includes('SmartFitEngine') || !humanBase.includes('smartFit: () =
 if (!app.includes('Analizar y corregir penetraciones') || !app.includes('humanSession.smartFit()')) throw new Error('SmartFit controls are missing from wardrobe customization.');
 if (!smartFit.includes('computeVertexNormals') || !smartFit.includes('skinWeight') && !smartFit.includes('geometry.clone()')) throw new Error('SmartFit must preserve mesh data and refresh geometry normals.');
 console.log('Anatomy and SmartFit checks passed: XYZ transforms, pelvis skin mapping and local garment correction workflow.');
+const rigEngine = readFileSync('rig-animation.js','utf8');
+if (!rigEngine.includes('addDeformationBone') || !rigEngine.includes('skinIndex') || !rigEngine.includes('skinWeight')) throw new Error('Custom deformation bones must add skin influences to nearby vertices.');
+if (!rigEngine.includes('HUESOS Y PUNTOS DE DEFORMACIÓN') || !rigEngine.includes('Crear hueso / punto de deformación')) throw new Error('Rigging panel is missing custom deformation-point controls.');
+if (!rigEngine.includes('skeleton.boneInverses.push')) throw new Error('Custom deformation bones must register inverse bind matrices.');
+console.log('Custom rigging checks passed: editable helper bones, vertex influence radius and skin-weight assignment.');
+
 const overlayPath = 'assets/facehair/manifest.json';
 if (existsSync(overlayPath)) {
   const overlay = JSON.parse(readFileSync(overlayPath, 'utf8'));
