@@ -135,6 +135,12 @@ export class GenitalAnatomyManager{
     hips.updateMatrixWorld(true);
     const relative=new THREE.Matrix4().copy(hips.matrixWorld).invert().multiply(body.matrixWorld);
     relative.decompose(group.position,group.quaternion,group.scale);
+    const offset=config.position||{};
+    group.position.add(new THREE.Vector3(Number(offset.x)||0,Number(offset.y)||0,Number(offset.z)||0));
+    const rotation=config.rotation||{};
+    group.rotateX(THREE.MathUtils.degToRad(Number(rotation.x)||0));
+    group.rotateY(THREE.MathUtils.degToRad(Number(rotation.y)||0));
+    group.rotateZ(THREE.MathUtils.degToRad(Number(rotation.z)||0));
     hips.add(group);
     this.root=group;
   }
