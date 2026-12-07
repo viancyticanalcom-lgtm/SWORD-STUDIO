@@ -8,7 +8,7 @@ export const HAIR_ASSET_BASE = 'https://cdn.jsdelivr.net/gh/viancyticanalcom-lgt
 export const FACEHAIR_ASSET_BASE = 'https://cdn.jsdelivr.net/gh/viancyticanalcom-lgtm/SWORD-STUDIO@main/assets/facehair';
 export const WARDROBE_ASSET_BASE = 'https://cdn.jsdelivr.net/gh/viancyticanalcom-lgtm/SWORD-STUDIO@main/assets/wardrobe';
 
-const fitForId = id => /^female_|_female(?:_|$)/i.test(id) ? 'female' : /^male_|_male(?:_|$)/i.test(id) ? 'male' : 'unisex';
+const fitForId = id => /^(wolgade_female_|punkduck_|elvs_|jaldmic_stockings|mindfront_bikini|joepal_plain_bra|mindfront_f_one-piece|punkduck_female)/i.test(id) || /^female_|_female(?:_|$)/i.test(id) ? 'female' : /^male_|_male(?:_|$)/i.test(id) ? 'male' : 'unisex';
 
 const WARDROBE_CATEGORY_LABELS = { tops:'Camisetas y tops', pants:'Pantalones', skirts:'Faldas', dresses:'Vestidos', shoes:'Zapatos y botas', hats:'Sombreros', glasses:'Gafas', gloves:'Guantes', underwearTop:'Ropa interior superior', underwearBottom:'Ropa interior inferior', stockings:'Medias y pantimedias', garters:'Ligas y ligueros', jewelry:'Joyas y piercings', nails:'Uñas' };
 
@@ -183,7 +183,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
   };
   let editor = makeEditor(gender);
   const defaultUnderwear = gender === 'female'
-    ? ['wolgade_female_top_01', 'wolgade_female_panties_01'].filter(id => wardrobeIds.has(id))
+    ? ['elvs_bow_front_bra', 'elvs_bow_bottom_panty'].filter(id => wardrobeIds.has(id))
     : [];
   let config = normalize(savedConfig || { ...editor.initial, clothes: defaultUnderwear }, editor);
   const applyNailColor = () => {
