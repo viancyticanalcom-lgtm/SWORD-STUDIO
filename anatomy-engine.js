@@ -78,7 +78,8 @@ export class GenitalAnatomyManager{
   update(config={},visible=true){
     if(this.root){
       this.root.parent?.remove(this.root);
-      this.root.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){const materials=Array.isArray(o.material)?o.material:[o.material];for(const material of materials)if(material!==this.avatar.body?.material)material.dispose();}});
+      const bodyMaterials=new Set(Array.isArray(this.avatar.body?.material)?this.avatar.body.material:[this.avatar.body?.material]);
+      this.root.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){const materials=Array.isArray(o.material)?o.material:[o.material];for(const material of materials)if(material&&!bodyMaterials.has(material))material.dispose();}});
       this.root=null;
     }
     if(config.enabled===false)return;
