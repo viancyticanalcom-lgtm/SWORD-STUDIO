@@ -54,6 +54,7 @@ console.log('Custom rigging checks passed: editable helper bones, vertex influen
 if (!rigEngine.includes('handleBonePlacement') || !rigEngine.includes('setPlacementMode') || !rigEngine.includes('pointerdown')) throw new Error('Touch rigging must support direct placement on the 3D viewport.');
 if (!rigEngine.includes('POSICIÓN TÁCTIL DEL HUESO') || !rigEngine.includes("input.type='range'")) throw new Error('Touch rigging must expose tactile bone position controls.');
 if (!rigEngine.includes('handleBoneDragStart') || !rigEngine.includes('handleBoneDragMove') || !rigEngine.includes('SWORD-RIG-TOUCH-HANDLE')) throw new Error('Touch rigging must allow direct finger dragging of selected joints.');
+if (!rigEngine.includes("schema: 'sword-studio-rig-v1'") || !rigEngine.includes('customBoneDefinitions') || !rigEngine.includes('applyRigTransforms(savedPose.transforms')) throw new Error('Custom rig structure and bone transforms must persist across project reloads.');
 if (!app.includes('rigTools.setViewport(renderer.domElement,camera)')) throw new Error('Rigging controller is not connected to the interactive viewport.');
 const tattooDesignCount = (tattooEngine.match(/label:'/g) || []).length;
 if (tattooDesignCount < 8 || !tattooEngine.includes('Peonía fine-line') || !tattooEngine.includes('Dragón oriental')) throw new Error('Tattoo catalog must contain the refined original design set.');
