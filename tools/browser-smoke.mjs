@@ -122,10 +122,22 @@ try {
   if (!(await page.locator('#toolPanel button').filter({hasText:'Crear hueso / punto de deformación'}).count())) throw new Error('Custom deformation bone controls are missing.');
   const deformName=page.locator('#toolPanel input[type="text"]').last();
   await deformName.fill('SmokeDeform');
-  await page.locator('#toolPanel button').filter({hasText:'Crear hueso / punto de deformación'}).click();
+  const optionsBeforePlacement=await page.locator('#toolPanel select option').count();
+  await page.locator('#toolPanel button').filter({hasText:'Colocar punto tocando el modelo'}).click();
+  const viewportBox=await page.locator('#viewport canvas').boundingBox();
+  if(!viewportBox)throw new Error('3D viewport canvas is unavailable for touch placement.');
+  await page.mouse.click(viewportBox.x+viewportBox.width*.5,viewportBox.y+viewportBox.height*.48);
+  await page.waitForFunction(() => (document.querySelector('#toolPanel')?.textContent||'').includes('sin deformación aplicada'), null, {timeout:10000});
+  const pendingOptions=await page.locator('#toolPanel select option').count();
+  if(pendingOptions!==optionsBeforePlacement)throw new Error('A touch point created a bone before explicit approval.');
+  await page.locator('#toolPanel button').filter({hasText:'Aprobar punto y crear deformación'}).click();
   await page.waitForFunction(() => [...document.querySelectorAll('#toolPanel select option')].some(option=>option.textContent.includes('SmokeDeform')), null, {timeout:10000});
   const customBoneVisible=await page.locator('#toolPanel select option').evaluateAll(options=>options.some(option=>option.textContent.includes('SmokeDeform')));
-  if(!customBoneVisible)throw new Error('Custom deformation bone was not added to the skeleton.');
+  if(!customBoneVisible)throw new Error('Approved custom deformation bone was not added to the skeleton.');
+  await page.locator('#toolPanel button').filter({hasText:'Borrar punto seleccionado'}).click();
+  await page.waitForFunction(() => ![...document.querySelectorAll('#toolPanel select option')].some(option=>option.textContent.includes('SmokeDeform')), null, {timeout:10000});
+  const customBoneDeleted=!(await page.locator('#toolPanel select option').evaluateAll(options=>options.some(option=>option.textContent.includes('SmokeDeform'))));
+  if(!customBoneDeleted)throw new Error('Custom deformation bone could not be deleted.');
   const detectedBones = Number(rigSummary.match(/(\d+) huesos/)?.[1] || 0);
   const boneNames = await page.locator('#toolPanel select option').allTextContents();
   if (detectedBones > 0 && !(await page.locator('#toolPanel select').count())) {
@@ -250,6 +262,7 @@ try {
     mobileInspector: 'passed',
     detectedBones,
     customBoneVisible,
+    customBoneDeleted,
     boneNames,
     rigSummary,
     animationSummary,
