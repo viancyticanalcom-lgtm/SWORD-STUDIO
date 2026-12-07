@@ -11,7 +11,7 @@ data.packs.bodyparts05 = {
   license: 'CC0-1.0',
 };
 data.packs.bodyparts06 = {
-  url: 'https://files2.makehumancommunity.org/asset_packs/bodyparts06/bodyparts06_cc_by.zip',
+  url: 'https://files.makehumancommunity.org/asset_packs/bodyparts06/bodyparts06_cc-by.zip',
   license: 'CC-BY-4.0',
 };
 const assets = {
