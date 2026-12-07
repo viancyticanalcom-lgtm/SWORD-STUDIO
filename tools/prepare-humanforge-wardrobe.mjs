@@ -478,7 +478,52 @@ const items = {
     "shoes01",
     "MargaretToigo",
     "shoes"
-  ]
+  ],
+  "culturalibre_hero_gem": ["jewelry01", "culturalibre", "CC0-1.0", "jewelry"],
+  "culturalibre_heroine_lightning_earrings": ["jewelry01", "culturalibre", "CC0-1.0", "jewelry"],
+  "ews_hoop_earrings": ["jewelry01", "EWS", "CC0-1.0", "jewelry"],
+  "ews_industrial_piercing_left_ear_": ["jewelry01", "EWS", "CC0-1.0", "jewelry"],
+  "ews_industrial_piercing_right_ear_": ["jewelry01", "EWS", "CC0-1.0", "jewelry"],
+  "ews_septum_ring": ["jewelry01", "EWS", "CC0-1.0", "jewelry"],
+  "joachip_ring_1": ["jewelry01", "joachip", "CC0-1.0", "jewelry"],
+  "learning_slave_collar_chain": ["jewelry01", "learning", "CC0-1.0", "jewelry"],
+  "punkduck_lace-choker": ["jewelry01", "punkduck", "CC0-1.0", "jewelry"],
+  "toigo_diamond_ring_and_wedding_band": ["jewelry01", "MargaretToigo", "CC0-1.0", "jewelry"],
+  "toigo_pearl_earrings": ["jewelry01", "MargaretToigo", "CC0-1.0", "jewelry"],
+  "toigo_pearl_necklace": ["jewelry01", "MargaretToigo", "CC0-1.0", "jewelry"],
+  "toigo_wedding_ring": ["jewelry01", "MargaretToigo", "CC0-1.0", "jewelry"],
+  "wolgade_diamond_ring_01": ["jewelry01", "wolgade", "CC0-1.0", "jewelry"],
+  "culturalibre_cl_spiral_bracelets": ["jewelry02", "culturalibre", "CC-BY-4.0", "jewelry"],
+  "culturalibre_leather_bracelet": ["jewelry02", "culturalibre", "CC-BY-4.0", "jewelry"],
+  "elvs_bangle_bracelet1": ["jewelry02", "Elvaerwyn", "CC-BY-4.0", "jewelry"],
+  "elvs_bracelet_pearls-l1": ["jewelry02", "Elvaerwyn", "CC-BY-4.0", "jewelry"],
+  "elvs_braided_anklet1": ["jewelry02", "Elvaerwyn", "CC-BY-4.0", "jewelry"],
+  "elvs_candy_cane_necklace": ["jewelry02", "Elvaerwyn", "CC-BY-4.0", "jewelry"],
+  "elvs_chunky_chain_anklet": ["jewelry02", "Elvaerwyn", "CC-BY-4.0", "jewelry"],
+  "elvs_chunky_chain~heart_necklace": ["jewelry02", "Elvaerwyn", "CC-BY-4.0", "jewelry"],
+  "elvs_circle_chain_anklet1": ["jewelry02", "Elvaerwyn", "CC-BY-4.0", "jewelry"],
+  "elvs_double_hoops": ["jewelry02", "Elvaerwyn", "CC-BY-4.0", "jewelry"],
+  "elvs_f_earring_array1_l": ["jewelry02", "Elvaerwyn", "CC-BY-4.0", "jewelry"],
+  "elvs_goth_statement_necklace1": ["jewelry02", "Elvaerwyn", "CC-BY-4.0", "jewelry"],
+  "elvs_heart_belly_jewel": ["jewelry02", "Elvaerwyn", "CC-BY-4.0", "jewelry"],
+  "elvs_interlocking_rings_anklet1": ["jewelry02", "Elvaerwyn", "CC-BY-4.0", "jewelry"],
+  "elvs_m_facial_jewel_array1": ["jewelry02", "Elvaerwyn", "CC-BY-4.0", "jewelry"],
+  "elvs_multi_bangle_bracelet1": ["jewelry02", "Elvaerwyn", "CC-BY-4.0", "jewelry"],
+  "elvs_navel_ring_heartfob": ["jewelry02", "Elvaerwyn", "CC-BY-4.0", "jewelry"],
+  "elvs_pearl_anklet_1": ["jewelry02", "Elvaerwyn", "CC-BY-4.0", "jewelry"],
+  "elvs_pumpkin_hallows_earrings1": ["jewelry02", "Elvaerwyn", "CC-BY-4.0", "jewelry"],
+  "elvs_stars_belly_circlet": ["jewelry02", "Elvaerwyn", "CC-BY-4.0", "jewelry"],
+  "elvs_twisty_hoops1": ["jewelry02", "Elvaerwyn", "CC-BY-4.0", "jewelry"],
+  "jaldmic_ankh_collar": ["jewelry02", "JALdMIC", "CC-BY-4.0", "jewelry"],
+  "jaldmic_no_heart_enchanted_gemstone": ["jewelry02", "JALdMIC", "CC-BY-4.0", "jewelry"],
+  "punkduck_bracelet_infinity_love": ["jewelry02", "punkduck", "CC-BY-4.0", "jewelry"],
+  "punkduck_brass_circlet_crown": ["jewelry02", "punkduck", "CC-BY-4.0", "jewelry"],
+  "punkduck_makehuman_medal": ["jewelry02", "punkduck", "CC-BY-4.0", "jewelry"],
+  "punkduck_necklace_native_american_fashion_": ["jewelry02", "punkduck", "CC-BY-4.0", "jewelry"],
+  "punkduck_pearl-chain_earrings": ["jewelry02", "punkduck", "CC-BY-4.0", "jewelry"],
+  "punkduck_spike_collar": ["jewelry02", "punkduck", "CC-BY-4.0", "jewelry"],
+  "punkduck_twisted_pearl_necklace": ["jewelry02", "punkduck", "CC-BY-4.0", "jewelry"],
+  "wojackowl_belly_piercing": ["jewelry02", "WojackOWL", "CC-BY-4.0", "jewelry"]
 };
 const sources = {
   "bodyparts04": "https://www.makehumancommunity.org/assets/assetpacks/bodyparts04.html",
@@ -491,13 +536,15 @@ const sources = {
   "glasses01": "https://www.makehumancommunity.org/assets/assetpacks/glasses01.html",
   "gloves01": "https://www.makehumancommunity.org/assets/assetpacks/gloves01.html",
   "skirts01": "https://www.makehumancommunity.org/assets/assetpacks/skirts01.html",
-  "dress01": "https://www.makehumancommunity.org/assets/assetpacks/dress01.html"
+  "dress01": "https://www.makehumancommunity.org/assets/assetpacks/dress01.html",
+  "jewelry01": "https://static.makehumancommunity.org/assets/assetpacks/jewelry01.html",
+  "jewelry02": "https://static.makehumancommunity.org/assets/assetpacks/jewelry02.html"
 };
-for (const [id, [pack, author]] of Object.entries(items)) {
-  data.clothes[id] = { pack, author, license: pack === 'underwear02' ? 'CC-BY-4.0' : 'CC0-1.0', source: sources[pack] };
+for (const [id, [pack, author, license, category]] of Object.entries(items)) {
+  data.clothes[id] = { pack, author, license: license || (pack === 'underwear02' || pack === 'jewelry02' ? 'CC-BY-4.0' : 'CC0-1.0'), source: sources[pack], ...(category ? { category } : {}) };
 }
 writeFileSync(file, JSON.stringify(data, null, 2) + '\n');
-console.log('Registered ' + Object.keys(items).length + ' selected CC0 wardrobe proxies across ten packs.');
+console.log('Registered ' + Object.keys(items).length + ' selected wardrobe proxies with per-item licenses and categories.');
 
 
 const builderPath = path.join(root, 'tools/build-human.ts');
