@@ -6,12 +6,13 @@ if (!root) throw new Error('Pass the checked-out HumanForge repository path.');
 const file = path.join(root, 'tools/extra-assets.json');
 const data = JSON.parse(readFileSync(file, 'utf8'));
 data.packs ??= {};
-data.packs.bodyparts04 = { url: 'https://files2.makehumancommunity.org/asset_packs/bodyparts04/bodyparts04_cc0.zip', license: 'CC0-1.0' };
-data.packs.underwear01 = { url: 'https://files2.makehumancommunity.org/asset_packs/underwear01/underwear01_cc0.zip', license: 'CC0-1.0' };
-data.packs.underwear02 = { url: 'https://files2.makehumancommunity.org/asset_packs/underwear02/underwear02_cc_by.zip', license: 'CC-BY-4.0' };
-data.packs.jewelry01 = { url: 'https://files2.makehumancommunity.org/asset_packs/jewelry01/jewelry01_cc0.zip', license: 'CC0-1.0' };
-data.packs.jewelry02 = { url: 'https://files2.makehumancommunity.org/asset_packs/jewelry02/jewelry02_cc_by.zip', license: 'CC-BY-4.0' };
-data.packs.suits05 = { url: 'https://files2.makehumancommunity.org/asset_packs/suits05/suits05_cc0.zip', license: 'CC0-1.0' };
+data.packs.bodyparts04 = { url: 'https://files.makehumancommunity.org/asset_packs/bodyparts04/bodyparts04_cc0.zip', license: 'CC0-1.0' };
+data.packs.underwear01 = { url: 'https://files.makehumancommunity.org/asset_packs/underwear01/underwear01_cc0.zip', license: 'CC0-1.0' };
+data.packs.underwear02 = { url: 'https://files2.makehumancommunity.org/asset_packs/underwear02/underwear02_cc-by.zip', license: 'CC-BY-4.0' };
+data.packs.underwear03 = { url: 'https://files.makehumancommunity.org/asset_packs/underwear03/underwear03_cc-by.zip', license: 'CC-BY-4.0' };
+data.packs.jewelry01 = { url: 'https://files.makehumancommunity.org/asset_packs/jewelry01/jewelry01_cc0.zip', license: 'CC0-1.0' };
+data.packs.jewelry02 = { url: 'https://files.makehumancommunity.org/asset_packs/jewelry02/jewelry02_cc-by.zip', license: 'CC-BY-4.0' };
+data.packs.suits05 = { url: 'https://files.makehumancommunity.org/asset_packs/suits05/suits05_cc0.zip', license: 'CC0-1.0' };
 const items = {
   "elvs_bow_bottom_panty": ["underwear02", "Elvaerwyn", "underwearBottom"],
   "elvs_bow_front_bra": ["underwear02", "Elvaerwyn", "underwearTop"],
@@ -41,6 +42,17 @@ const items = {
   "punkduck_string_5": ["underwear02", "punkduck", "underwearBottom"],
   "punkduck_teddy_erotic_lingerie": ["underwear02", "punkduck", "underwearTop"],
   "punkduck_transparent_bra": ["underwear02", "punkduck", "underwearTop"],
+  "elvs_all_tied_up_bikini": ["underwear03", "Elvaerwyn", "underwearTop"],
+  "elvs_bandeau_swimwear_top_1": ["underwear03", "Elvaerwyn", "underwearTop"],
+  "elvs_camisole1": ["underwear03", "Elvaerwyn", "underwearTop"],
+  "elvs_swimwear_micro_shorts": ["underwear03", "Elvaerwyn", "underwearBottom"],
+  "elvs_vintage_swimwear1_50s_strapless": ["underwear03", "Elvaerwyn", "underwearTop"],
+  "joepal_plain_bra": ["underwear03", "Joel Palmius", "underwearTop"],
+  "mindfront_f_one-piece_swimsuit_01": ["underwear03", "Mindfront", "dresses"],
+  "punkduck_female_strapless_bodysuit": ["underwear03", "punkduck", "dresses"],
+  "punkduck_halterneck_romper": ["underwear03", "punkduck", "dresses"],
+  "punkduck_one_piece_bikini01": ["underwear03", "punkduck", "dresses"],
+  "punkduck_shapewear": ["underwear03", "punkduck", "underwearTop"],
   "grinsegold_fingernails_female_natural": [
     "bodyparts04",
     "grinsegold"
@@ -534,7 +546,8 @@ const items = {
 const sources = {
   "bodyparts04": "https://www.makehumancommunity.org/assets/assetpacks/bodyparts04.html",
   "underwear01": "https://www.makehumancommunity.org/assets/assetpacks/underwear01.html",
-  "underwear02": "https://www.makehumancommunity.org/assets/assetpacks/underwear02.html",
+  "underwear02": "https://static.makehumancommunity.org/assets/assetpacks/underwear02.html",
+  "underwear03": "https://static.makehumancommunity.org/assets/assetpacks/underwear03.html",
   "shirts01": "https://www.makehumancommunity.org/assets/assetpacks/shirts01.html",
   "pants01": "https://www.makehumancommunity.org/assets/assetpacks/pants01.html",
   "shoes01": "https://www.makehumancommunity.org/assets/assetpacks/shoes01.html",
