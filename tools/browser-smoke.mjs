@@ -77,6 +77,17 @@ try {
   }
   await genderSelect.selectOption('male');
   await page.waitForFunction(() => (document.querySelector('#toast')?.textContent || '').includes('Tipo de cuerpo actualizado'), null, { timeout: 30000 });
+  await sectionSelect.selectOption('anatomy');
+  for (const key of ['position-x','position-y','position-z','rotation-x','rotation-y','rotation-z']) {
+    if (!(await page.locator('[data-anatomy-control="'+key+'"]').count())) throw new Error('Missing anatomy transform control: '+key);
+  }
+  const posX=page.locator('[data-anatomy-control="position-x"]');
+  await posX.fill('0.025');
+  await posX.dispatchEvent('change');
+  await page.waitForFunction(() => {
+    const config=JSON.parse(localStorage.getItem('sword-studio.project.v1')||'{}').character?.humanConfig;
+    return Math.abs((config?.anatomy?.position?.x||0)-.025)<.0001;
+  }, null, { timeout: 10000 });
   await page.screenshot({ path: 'artifacts/sword-studio-anatomy-male.png', fullPage: true });
   await genderSelect.selectOption('female');
   await page.waitForFunction(() => (document.querySelector('#toast')?.textContent || '').includes('Tipo de cuerpo actualizado'), null, { timeout: 30000 });
