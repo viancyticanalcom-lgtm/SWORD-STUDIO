@@ -1,1 +1,1 @@
-Sword Studio wardrobe overlay. Each item keeps its own assetLicense, assetAuthor and assetPack in manifest.json. Included licenses: CC0-1.0 and CC-BY-4.0. CC-BY assets require attribution to the named author. Sources: MakeHuman Community asset packs.
+Selected MakeHuman Community clothing, footwear, jewelry and accessories. Each item retains its own license and author in manifest.json. Licenses: CC0-1.0 and CC-BY-4.0.

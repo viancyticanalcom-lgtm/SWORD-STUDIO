@@ -1,1 +1,1 @@
-MakeHuman Community bodyparts05 beard and moustache proxies. CC0 1.0 Universal. Authors: culturalibre, grinsegold, RehmanPolanski and WDG. Source: https://www.makehumancommunity.org/assets/assetpacks/bodyparts05.html
+MakeHuman Community bodyparts05 CC0 and bodyparts06 CC-BY beard and moustache proxies. Each item carries its license and author in manifest.json. Sources: https://www.makehumancommunity.org/assets/assetpacks/bodyparts05.html and https://static.makehumancommunity.org/assets/assetpacks/bodyparts06.html

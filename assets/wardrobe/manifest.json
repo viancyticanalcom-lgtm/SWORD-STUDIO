@@ -1,7 +1,7 @@
 {
   "format": "sword-wardrobe-overlay",
   "version": 1,
-  "source": "Selected MakeHuman Community CC0 asset packs",
+  "source": "Selected MakeHuman Community CC0 and CC-BY asset packs",
   "license": "CC0-1.0 + CC-BY-4.0",
   "proxies": [
     {
@@ -681,19 +681,19 @@
       "zDepth": 47,
       "scale": [
         [
-          0,
-          0,
-          1
+          5399,
+          11998,
+          0.1398
         ],
         [
-          0,
-          0,
-          1
+          791,
+          881,
+          0.22048
         ],
         [
-          0,
-          0,
-          1
+          962,
+          5320,
+          0.18461
         ]
       ],
       "texture": "wardrobe/textures/clothes-elvs_bow_bottom_panty.webp",
@@ -701,7 +701,7 @@
       "doubleSided": true,
       "preview": "wardrobe/previews/clothes-elvs_bow_bottom_panty.webp",
       "category": "underwearBottom",
-      "label": "Braguita con lazo",
+      "label": "Elvs Bow Bottom Panty",
       "assetLicense": "CC-BY-4.0",
       "assetAuthor": "Elvaerwyn",
       "assetPack": "underwear02",
@@ -717,19 +717,19 @@
       "zDepth": 47,
       "scale": [
         [
-          0,
-          0,
-          1
+          5399,
+          11998,
+          0.1398
         ],
         [
-          0,
-          0,
-          1
+          791,
+          881,
+          0.22048
         ],
         [
-          0,
-          0,
-          1
+          962,
+          5320,
+          0.18461
         ]
       ],
       "texture": "wardrobe/textures/clothes-elvs_bow_front_bra.webp",
@@ -737,7 +737,7 @@
       "doubleSided": true,
       "preview": "wardrobe/previews/clothes-elvs_bow_front_bra.webp",
       "category": "underwearTop",
-      "label": "Sujetador con lazo",
+      "label": "Elvs Bow Front Bra",
       "assetLicense": "CC-BY-4.0",
       "assetAuthor": "Elvaerwyn",
       "assetPack": "underwear02",
@@ -753,19 +753,19 @@
       "zDepth": 47,
       "scale": [
         [
-          0,
-          0,
-          1
+          5399,
+          11998,
+          0.1398
         ],
         [
-          0,
-          0,
-          1
+          791,
+          881,
+          0.22048
         ],
         [
-          0,
-          0,
-          1
+          962,
+          5320,
+          0.18461
         ]
       ],
       "texture": "wardrobe/textures/clothes-elvs_crude_bootyshorts.webp",
@@ -774,7 +774,7 @@
       "doubleSided": true,
       "preview": "wardrobe/previews/clothes-elvs_crude_bootyshorts.webp",
       "category": "underwearBottom",
-      "label": "Short ajustado",
+      "label": "Elvs Crude Bootyshorts",
       "assetLicense": "CC-BY-4.0",
       "assetAuthor": "Elvaerwyn",
       "assetPack": "underwear02",
@@ -811,7 +811,7 @@
       "doubleSided": true,
       "preview": "wardrobe/previews/clothes-elvs_lace_panty.webp",
       "category": "underwearBottom",
-      "label": "Braguita de encaje",
+      "label": "Elvs Lace Panty",
       "assetLicense": "CC-BY-4.0",
       "assetAuthor": "Elvaerwyn",
       "assetPack": "underwear02",
@@ -847,7 +847,7 @@
       "doubleSided": false,
       "preview": "wardrobe/previews/clothes-jaldmic_stockings.webp",
       "category": "stockings",
-      "label": "Medias largas",
+      "label": "Jaldmic Stockings",
       "assetLicense": "CC-BY-4.0",
       "assetAuthor": "JALdMIC",
       "assetPack": "underwear02",
@@ -1122,7 +1122,7 @@
       "doubleSided": false,
       "preview": "wardrobe/previews/clothes-mindfront_bikini_01.webp",
       "category": "underwearTop",
-      "label": "Bikini clásico",
+      "label": "Mindfront Bikini 01",
       "assetLicense": "CC-BY-4.0",
       "assetAuthor": "Mindfront",
       "assetPack": "underwear02",
@@ -1301,7 +1301,7 @@
       "doubleSided": true,
       "preview": "wardrobe/previews/clothes-punkduck_bandeau_bikini_bra.webp",
       "category": "underwearTop",
-      "label": "Sujetador bandeau",
+      "label": "Punkduck Bandeau Bikini Bra",
       "assetLicense": "CC-BY-4.0",
       "assetAuthor": "punkduck",
       "assetPack": "underwear02",
@@ -1496,7 +1496,7 @@
       "doubleSided": true,
       "preview": "wardrobe/previews/clothes-punkduck_bandeau_bikini_slip.webp",
       "category": "underwearBottom",
-      "label": "Braguita bandeau",
+      "label": "Punkduck Bandeau Bikini Slip",
       "assetLicense": "CC-BY-4.0",
       "assetAuthor": "punkduck",
       "assetPack": "underwear02",
@@ -1532,7 +1532,7 @@
       "doubleSided": true,
       "preview": "wardrobe/previews/clothes-punkduck_bandeau_bra.webp",
       "category": "underwearTop",
-      "label": "Sujetador bandeau",
+      "label": "Punkduck Bandeau Bra",
       "assetLicense": "CC-BY-4.0",
       "assetAuthor": "punkduck",
       "assetPack": "underwear02",
@@ -1611,7 +1611,7 @@
       "doubleSided": true,
       "preview": "wardrobe/previews/clothes-punkduck_bikini02_bra.webp",
       "category": "underwearTop",
-      "label": "Top bikini 02",
+      "label": "Punkduck Bikini02 Bra",
       "assetLicense": "CC-BY-4.0",
       "assetAuthor": "punkduck",
       "assetPack": "underwear02",
@@ -1774,7 +1774,7 @@
       "doubleSided": true,
       "preview": "wardrobe/previews/clothes-punkduck_bikini02_slip.webp",
       "category": "underwearBottom",
-      "label": "Braguita bikini 02",
+      "label": "Punkduck Bikini02 Slip",
       "assetLicense": "CC-BY-4.0",
       "assetAuthor": "punkduck",
       "assetPack": "underwear02",
@@ -1860,7 +1860,7 @@
       "doubleSided": true,
       "preview": "wardrobe/previews/clothes-punkduck_brazilian_bikini_bra.webp",
       "category": "underwearTop",
-      "label": "Top bikini brasileño",
+      "label": "Punkduck Brazilian Bikini Bra",
       "assetLicense": "CC-BY-4.0",
       "assetAuthor": "punkduck",
       "assetPack": "underwear02",
@@ -2046,7 +2046,7 @@
       "doubleSided": true,
       "preview": "wardrobe/previews/clothes-punkduck_brazilian_bikini_slip.webp",
       "category": "underwearBottom",
-      "label": "Braguita brasileña",
+      "label": "Punkduck Brazilian Bikini Slip",
       "assetLicense": "CC-BY-4.0",
       "assetAuthor": "punkduck",
       "assetPack": "underwear02",
@@ -2083,7 +2083,7 @@
       "doubleSided": true,
       "preview": "wardrobe/previews/clothes-punkduck_french_lingerie_bra.webp",
       "category": "underwearTop",
-      "label": "Sujetador francés",
+      "label": "Punkduck French Lingerie Bra",
       "assetLicense": "CC-BY-4.0",
       "assetAuthor": "punkduck",
       "assetPack": "underwear02",
@@ -2120,7 +2120,7 @@
       "doubleSided": true,
       "preview": "wardrobe/previews/clothes-punkduck_french_lingerie_mini_briefs.webp",
       "category": "underwearBottom",
-      "label": "Braguita francesa",
+      "label": "Punkduck French Lingerie Mini Briefs",
       "assetLicense": "CC-BY-4.0",
       "assetAuthor": "punkduck",
       "assetPack": "underwear02",
@@ -2156,7 +2156,7 @@
       "doubleSided": false,
       "preview": "wardrobe/previews/clothes-punkduck_french_lingerie_stockings.webp",
       "category": "stockings",
-      "label": "Medias francesas",
+      "label": "Medias de liguero",
       "assetLicense": "CC-BY-4.0",
       "assetAuthor": "punkduck",
       "assetPack": "underwear02",
@@ -2193,7 +2193,7 @@
       "doubleSided": true,
       "preview": "wardrobe/previews/clothes-punkduck_french_lingerie_suspender_belt.webp",
       "category": "garters",
-      "label": "Ligueros franceses",
+      "label": "Cinturón de liguero",
       "assetLicense": "CC-BY-4.0",
       "assetAuthor": "punkduck",
       "assetPack": "underwear02",
@@ -2417,7 +2417,7 @@
       "doubleSided": true,
       "preview": "wardrobe/previews/clothes-punkduck_frill_bikini_bottom.webp",
       "category": "underwearBottom",
-      "label": "Braguita con volantes",
+      "label": "Punkduck Frill Bikini Bottom",
       "assetLicense": "CC-BY-4.0",
       "assetAuthor": "punkduck",
       "assetPack": "underwear02",
@@ -2596,7 +2596,7 @@
       "doubleSided": true,
       "preview": "wardrobe/previews/clothes-punkduck_frill_bikini_top.webp",
       "category": "underwearTop",
-      "label": "Top con volantes",
+      "label": "Punkduck Frill Bikini Top",
       "assetLicense": "CC-BY-4.0",
       "assetAuthor": "punkduck",
       "assetPack": "underwear02",
@@ -2751,7 +2751,7 @@
       "doubleSided": true,
       "preview": "wardrobe/previews/clothes-punkduck_sport_bra.webp",
       "category": "underwearTop",
-      "label": "Sujetador deportivo",
+      "label": "Punkduck Sport Bra",
       "assetLicense": "CC-BY-4.0",
       "assetAuthor": "punkduck",
       "assetPack": "underwear02",
@@ -2930,7 +2930,7 @@
       "doubleSided": false,
       "preview": "wardrobe/previews/clothes-punkduck_sport_briefs.webp",
       "category": "underwearBottom",
-      "label": "Braguita deportiva",
+      "label": "Punkduck Sport Briefs",
       "assetLicense": "CC-BY-4.0",
       "assetAuthor": "punkduck",
       "assetPack": "underwear02",
@@ -2966,7 +2966,7 @@
       "doubleSided": true,
       "preview": "wardrobe/previews/clothes-punkduck_string_2.webp",
       "category": "underwearBottom",
-      "label": "Tanga de tiras",
+      "label": "Punkduck String 2",
       "assetLicense": "CC-BY-4.0",
       "assetAuthor": "punkduck",
       "assetPack": "underwear02",
@@ -3002,7 +3002,7 @@
       "doubleSided": true,
       "preview": "wardrobe/previews/clothes-punkduck_string_4.webp",
       "category": "underwearBottom",
-      "label": "Tanga minimalista",
+      "label": "Punkduck String 4",
       "assetLicense": "CC-BY-4.0",
       "assetAuthor": "punkduck",
       "assetPack": "underwear02",
@@ -3200,7 +3200,7 @@
       "doubleSided": true,
       "preview": "wardrobe/previews/clothes-punkduck_string_5.webp",
       "category": "underwearBottom",
-      "label": "Tanga fino",
+      "label": "Punkduck String 5",
       "assetLicense": "CC-BY-4.0",
       "assetAuthor": "punkduck",
       "assetPack": "underwear02",
@@ -3483,7 +3483,7 @@
       "doubleSided": true,
       "preview": "wardrobe/previews/clothes-punkduck_teddy_erotic_lingerie.webp",
       "category": "underwearTop",
-      "label": "Body de encaje",
+      "label": "Punkduck Teddy Erotic Lingerie",
       "assetLicense": "CC-BY-4.0",
       "assetAuthor": "punkduck",
       "assetPack": "underwear02",
@@ -3519,10 +3519,1836 @@
       "doubleSided": true,
       "preview": "wardrobe/previews/clothes-punkduck_transparent_bra.webp",
       "category": "underwearTop",
-      "label": "Sujetador transparente",
+      "label": "Punkduck Transparent Bra",
       "assetLicense": "CC-BY-4.0",
       "assetAuthor": "punkduck",
       "assetPack": "underwear02",
+      "assetFit": "female"
+    },
+    {
+      "id": "elvs_all_tied_up_bikini",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-elvs_all_tied_up_bikini.glb.gz",
+      "triangles": 155930,
+      "transparent": true,
+      "tintable": false,
+      "zDepth": 31,
+      "deleteVerts": [
+        [
+          1762,
+          1793
+        ],
+        [
+          8434,
+          8465
+        ],
+        [
+          16916,
+          16916
+        ],
+        [
+          16941,
+          16943
+        ],
+        [
+          17037,
+          17037
+        ],
+        [
+          17051,
+          17051
+        ],
+        [
+          17213,
+          17213
+        ],
+        [
+          17226,
+          17226
+        ],
+        [
+          17266,
+          17266
+        ],
+        [
+          17324,
+          17325
+        ],
+        [
+          17331,
+          17331
+        ],
+        [
+          17389,
+          17389
+        ],
+        [
+          17763,
+          17763
+        ],
+        [
+          17765,
+          17765
+        ],
+        [
+          17804,
+          17804
+        ],
+        [
+          17871,
+          17871
+        ],
+        [
+          17882,
+          17882
+        ],
+        [
+          17958,
+          17974
+        ]
+      ],
+      "scale": [
+        [
+          5399,
+          11998,
+          0.1398
+        ],
+        [
+          791,
+          881,
+          0.22048
+        ],
+        [
+          962,
+          5320,
+          0.18461
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-elvs_all_tied_up_bikini.webp",
+      "textureSize": 1024,
+      "doubleSided": true,
+      "preview": "wardrobe/previews/clothes-elvs_all_tied_up_bikini.webp",
+      "category": "underwearTop",
+      "label": "Bikini de lazos",
+      "assetLicense": "CC-BY-4.0",
+      "assetAuthor": "Elvaerwyn",
+      "assetPack": "underwear03",
+      "assetFit": "female"
+    },
+    {
+      "id": "elvs_bandeau_swimwear_top_1",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-elvs_bandeau_swimwear_top_1.glb.gz",
+      "triangles": 23320,
+      "transparent": false,
+      "tintable": false,
+      "zDepth": 47,
+      "scale": [
+        [
+          5399,
+          11998,
+          0.137
+        ],
+        [
+          791,
+          881,
+          0.21892999999999999
+        ],
+        [
+          962,
+          5320,
+          0.17938
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-elvs_bandeau_swimwear_top_1.webp",
+      "normalTexture": "wardrobe/textures/clothes-elvs_bandeau_swimwear_top_1_n.webp",
+      "textureSize": 1024,
+      "doubleSided": true,
+      "preview": "wardrobe/previews/clothes-elvs_bandeau_swimwear_top_1.webp",
+      "category": "underwearTop",
+      "label": "Top bandeau de baño",
+      "assetLicense": "CC-BY-4.0",
+      "assetAuthor": "Elvaerwyn",
+      "assetPack": "underwear03",
+      "assetFit": "female"
+    },
+    {
+      "id": "elvs_camisole1",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-elvs_camisole1.glb.gz",
+      "triangles": 26091,
+      "transparent": false,
+      "tintable": false,
+      "zDepth": 43,
+      "scale": [
+        [
+          5399,
+          11998,
+          0.137
+        ],
+        [
+          791,
+          881,
+          0.21892999999999999
+        ],
+        [
+          962,
+          5320,
+          0.17938
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-elvs_camisole1.webp",
+      "normalTexture": "wardrobe/textures/clothes-elvs_camisole1_n.webp",
+      "textureSize": 1024,
+      "doubleSided": false,
+      "preview": "wardrobe/previews/clothes-elvs_camisole1.webp",
+      "category": "underwearTop",
+      "label": "Camisola",
+      "assetLicense": "CC-BY-4.0",
+      "assetAuthor": "Elvaerwyn",
+      "assetPack": "underwear03",
+      "assetFit": "female"
+    },
+    {
+      "id": "elvs_swimwear_micro_shorts",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-elvs_swimwear_micro_shorts.glb.gz",
+      "triangles": 4161,
+      "transparent": false,
+      "tintable": false,
+      "zDepth": 47,
+      "scale": [
+        [
+          5399,
+          11998,
+          0.137
+        ],
+        [
+          791,
+          881,
+          0.21892999999999999
+        ],
+        [
+          962,
+          5320,
+          0.17938
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-elvs_swimwear_micro_shorts.webp",
+      "normalTexture": "wardrobe/textures/clothes-elvs_swimwear_micro_shorts_n.webp",
+      "textureSize": 1024,
+      "doubleSided": true,
+      "preview": "wardrobe/previews/clothes-elvs_swimwear_micro_shorts.webp",
+      "category": "underwearBottom",
+      "label": "Short de baño",
+      "assetLicense": "CC-BY-4.0",
+      "assetAuthor": "Elvaerwyn",
+      "assetPack": "underwear03",
+      "assetFit": "female"
+    },
+    {
+      "id": "elvs_vintage_swimwear1_50s_strapless",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-elvs_vintage_swimwear1_50s_strapless.glb.gz",
+      "triangles": 1984,
+      "transparent": false,
+      "tintable": false,
+      "zDepth": 31,
+      "scale": [
+        [
+          5399,
+          11998,
+          0.1398
+        ],
+        [
+          791,
+          881,
+          0.22048
+        ],
+        [
+          962,
+          5320,
+          0.18461
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-elvs_vintage_swimwear1_50s_strapless.webp",
+      "textureSize": 1024,
+      "doubleSided": true,
+      "preview": "wardrobe/previews/clothes-elvs_vintage_swimwear1_50s_strapless.webp",
+      "category": "underwearTop",
+      "label": "Traje de baño vintage",
+      "assetLicense": "CC-BY-4.0",
+      "assetAuthor": "Elvaerwyn",
+      "assetPack": "underwear03",
+      "assetFit": "female"
+    },
+    {
+      "id": "joepal_plain_bra",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-joepal_plain_bra.glb.gz",
+      "triangles": 4916,
+      "transparent": false,
+      "tintable": false,
+      "zDepth": 50,
+      "deleteVerts": [
+        [
+          1762,
+          1825
+        ],
+        [
+          1832,
+          1841
+        ],
+        [
+          1849,
+          1853
+        ],
+        [
+          1865,
+          1868
+        ],
+        [
+          1874,
+          1879
+        ],
+        [
+          1881,
+          1882
+        ],
+        [
+          1885,
+          1886
+        ],
+        [
+          1888,
+          1889
+        ],
+        [
+          8434,
+          8497
+        ],
+        [
+          8504,
+          8513
+        ],
+        [
+          8521,
+          8525
+        ],
+        [
+          8538,
+          8540
+        ],
+        [
+          8546,
+          8551
+        ],
+        [
+          8553,
+          8554
+        ],
+        [
+          8557,
+          8558
+        ],
+        [
+          8560,
+          8561
+        ]
+      ],
+      "scale": [
+        [
+          3924,
+          10589,
+          0.02663
+        ],
+        [
+          1524,
+          4370,
+          0.056799999999999996
+        ],
+        [
+          1892,
+          3946,
+          0.0173
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-joepal_plain_bra.webp",
+      "normalTexture": "wardrobe/textures/clothes-joepal_plain_bra_n.webp",
+      "textureSize": 1024,
+      "doubleSided": false,
+      "preview": "wardrobe/previews/clothes-joepal_plain_bra.webp",
+      "category": "underwearTop",
+      "label": "Sujetador clásico",
+      "assetLicense": "CC-BY-4.0",
+      "assetAuthor": "Joel Palmius",
+      "assetPack": "underwear03",
+      "assetFit": "female"
+    },
+    {
+      "id": "mindfront_f_one-piece_swimsuit_01",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-mindfront_f_one-piece_swimsuit_01.glb.gz",
+      "triangles": 6676,
+      "transparent": false,
+      "tintable": false,
+      "zDepth": 39,
+      "deleteVerts": [
+        [
+          1364,
+          1364
+        ],
+        [
+          1373,
+          1374
+        ],
+        [
+          1383,
+          1384
+        ],
+        [
+          1762,
+          1859
+        ],
+        [
+          1864,
+          1889
+        ],
+        [
+          3937,
+          3937
+        ],
+        [
+          3951,
+          3954
+        ],
+        [
+          3961,
+          3968
+        ],
+        [
+          3975,
+          3983
+        ],
+        [
+          3989,
+          4063
+        ],
+        [
+          4065,
+          4215
+        ],
+        [
+          4217,
+          4224
+        ],
+        [
+          4227,
+          4232
+        ],
+        [
+          4237,
+          4241
+        ],
+        [
+          4247,
+          4250
+        ],
+        [
+          4258,
+          4259
+        ],
+        [
+          4266,
+          4267
+        ],
+        [
+          4269,
+          4274
+        ],
+        [
+          4276,
+          4276
+        ],
+        [
+          4317,
+          4329
+        ],
+        [
+          4331,
+          4332
+        ],
+        [
+          4334,
+          4335
+        ],
+        [
+          4337,
+          4338
+        ],
+        [
+          4341,
+          4341
+        ],
+        [
+          4343,
+          4343
+        ],
+        [
+          4347,
+          4347
+        ],
+        [
+          4349,
+          4349
+        ],
+        [
+          4357,
+          4379
+        ],
+        [
+          4386,
+          4400
+        ],
+        [
+          6335,
+          6335
+        ],
+        [
+          6390,
+          6390
+        ],
+        [
+          6431,
+          6431
+        ],
+        [
+          8056,
+          8056
+        ],
+        [
+          8065,
+          8066
+        ],
+        [
+          8075,
+          8076
+        ],
+        [
+          8434,
+          8531
+        ],
+        [
+          8536,
+          8561
+        ],
+        [
+          10614,
+          10617
+        ],
+        [
+          10623,
+          10630
+        ],
+        [
+          10636,
+          10644
+        ],
+        [
+          10649,
+          10718
+        ],
+        [
+          10720,
+          10851
+        ],
+        [
+          10853,
+          10859
+        ],
+        [
+          10862,
+          10866
+        ],
+        [
+          10871,
+          10874
+        ],
+        [
+          10880,
+          10882
+        ],
+        [
+          10890,
+          10890
+        ],
+        [
+          10897,
+          10897
+        ],
+        [
+          10899,
+          10904
+        ],
+        [
+          10906,
+          10906
+        ],
+        [
+          10947,
+          10956
+        ],
+        [
+          10958,
+          10959
+        ],
+        [
+          10961,
+          10961
+        ],
+        [
+          10963,
+          10964
+        ],
+        [
+          10968,
+          10968
+        ],
+        [
+          10973,
+          10973
+        ],
+        [
+          10981,
+          10998
+        ],
+        [
+          11005,
+          11018
+        ],
+        [
+          12932,
+          12932
+        ],
+        [
+          12987,
+          12987
+        ]
+      ],
+      "scale": [
+        [
+          13868,
+          14308,
+          0.95666
+        ],
+        [
+          881,
+          13137,
+          1.6005099999999999
+        ],
+        [
+          10854,
+          10981,
+          0.22246000000000002
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-mindfront_f_one-piece_swimsuit_01.webp",
+      "textureSize": 1024,
+      "doubleSided": false,
+      "preview": "wardrobe/previews/clothes-mindfront_f_one-piece_swimsuit_01.webp",
+      "category": "dresses",
+      "label": "Bañador completo",
+      "assetLicense": "CC-BY-4.0",
+      "assetAuthor": "Mindfront",
+      "assetPack": "underwear03",
+      "assetFit": "female"
+    },
+    {
+      "id": "punkduck_female_strapless_bodysuit",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-punkduck_female_strapless_bodysuit.glb.gz",
+      "triangles": 2984,
+      "transparent": false,
+      "tintable": false,
+      "zDepth": 50,
+      "deleteVerts": [
+        [
+          1762,
+          1897
+        ],
+        [
+          3923,
+          3925
+        ],
+        [
+          3935,
+          3935
+        ],
+        [
+          3937,
+          3942
+        ],
+        [
+          3947,
+          4233
+        ],
+        [
+          4235,
+          4242
+        ],
+        [
+          4245,
+          4250
+        ],
+        [
+          4255,
+          4259
+        ],
+        [
+          4264,
+          4267
+        ],
+        [
+          4269,
+          4280
+        ],
+        [
+          4282,
+          4282
+        ],
+        [
+          4317,
+          4329
+        ],
+        [
+          4331,
+          4332
+        ],
+        [
+          4334,
+          4335
+        ],
+        [
+          4337,
+          4338
+        ],
+        [
+          4341,
+          4341
+        ],
+        [
+          4343,
+          4343
+        ],
+        [
+          4347,
+          4347
+        ],
+        [
+          4349,
+          4349
+        ],
+        [
+          4357,
+          4381
+        ],
+        [
+          4386,
+          4400
+        ],
+        [
+          6335,
+          6335
+        ],
+        [
+          6390,
+          6390
+        ],
+        [
+          6431,
+          6431
+        ],
+        [
+          8434,
+          8565
+        ],
+        [
+          10588,
+          10590
+        ],
+        [
+          10599,
+          10599
+        ],
+        [
+          10601,
+          10606
+        ],
+        [
+          10610,
+          10867
+        ],
+        [
+          10869,
+          10875
+        ],
+        [
+          10878,
+          10882
+        ],
+        [
+          10887,
+          10890
+        ],
+        [
+          10895,
+          10897
+        ],
+        [
+          10899,
+          10910
+        ],
+        [
+          10912,
+          10912
+        ],
+        [
+          10947,
+          10956
+        ],
+        [
+          10958,
+          10959
+        ],
+        [
+          10961,
+          10961
+        ],
+        [
+          10963,
+          10964
+        ],
+        [
+          10968,
+          10968
+        ],
+        [
+          10973,
+          10973
+        ],
+        [
+          10981,
+          11000
+        ],
+        [
+          11005,
+          11018
+        ],
+        [
+          12932,
+          12932
+        ],
+        [
+          12987,
+          12987
+        ]
+      ],
+      "scale": [
+        [
+          5399,
+          11998,
+          0.1398
+        ],
+        [
+          791,
+          881,
+          0.22028
+        ],
+        [
+          962,
+          5320,
+          0.18441000000000002
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-punkduck_female_strapless_bodysuit.webp",
+      "normalTexture": "wardrobe/textures/clothes-punkduck_female_strapless_bodysuit_n.webp",
+      "textureSize": 1024,
+      "doubleSided": true,
+      "preview": "wardrobe/previews/clothes-punkduck_female_strapless_bodysuit.webp",
+      "category": "dresses",
+      "label": "Body sin tirantes",
+      "assetLicense": "CC-BY-4.0",
+      "assetAuthor": "punkduck",
+      "assetPack": "underwear03",
+      "assetFit": "female"
+    },
+    {
+      "id": "punkduck_halterneck_romper",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-punkduck_halterneck_romper.glb.gz",
+      "triangles": 2998,
+      "transparent": false,
+      "tintable": false,
+      "zDepth": 50,
+      "deleteVerts": [
+        [
+          1394,
+          1394
+        ],
+        [
+          1401,
+          1402
+        ],
+        [
+          1472,
+          1474
+        ],
+        [
+          1476,
+          1476
+        ],
+        [
+          1529,
+          1534
+        ],
+        [
+          1762,
+          1836
+        ],
+        [
+          1841,
+          1851
+        ],
+        [
+          1859,
+          1867
+        ],
+        [
+          1874,
+          1897
+        ],
+        [
+          4038,
+          4038
+        ],
+        [
+          4046,
+          4046
+        ],
+        [
+          4053,
+          4053
+        ],
+        [
+          4069,
+          4100
+        ],
+        [
+          4106,
+          4126
+        ],
+        [
+          4133,
+          4137
+        ],
+        [
+          4151,
+          4151
+        ],
+        [
+          4154,
+          4159
+        ],
+        [
+          4161,
+          4171
+        ],
+        [
+          4174,
+          4174
+        ],
+        [
+          4182,
+          4195
+        ],
+        [
+          4197,
+          4261
+        ],
+        [
+          4264,
+          4310
+        ],
+        [
+          4312,
+          4312
+        ],
+        [
+          4317,
+          4400
+        ],
+        [
+          4411,
+          4412
+        ],
+        [
+          4427,
+          4427
+        ],
+        [
+          6335,
+          6335
+        ],
+        [
+          6390,
+          6390
+        ],
+        [
+          6392,
+          6393
+        ],
+        [
+          6431,
+          6431
+        ],
+        [
+          8086,
+          8086
+        ],
+        [
+          8159,
+          8160
+        ],
+        [
+          8162,
+          8162
+        ],
+        [
+          8209,
+          8214
+        ],
+        [
+          8434,
+          8508
+        ],
+        [
+          8513,
+          8523
+        ],
+        [
+          8531,
+          8539
+        ],
+        [
+          8546,
+          8565
+        ],
+        [
+          10695,
+          10695
+        ],
+        [
+          10702,
+          10702
+        ],
+        [
+          10709,
+          10709
+        ],
+        [
+          10724,
+          10750
+        ],
+        [
+          10756,
+          10769
+        ],
+        [
+          10776,
+          10780
+        ],
+        [
+          10793,
+          10793
+        ],
+        [
+          10796,
+          10800
+        ],
+        [
+          10802,
+          10812
+        ],
+        [
+          10815,
+          10815
+        ],
+        [
+          10822,
+          10833
+        ],
+        [
+          10835,
+          10892
+        ],
+        [
+          10895,
+          10940
+        ],
+        [
+          10947,
+          11018
+        ],
+        [
+          11029,
+          11030
+        ],
+        [
+          11045,
+          11045
+        ],
+        [
+          12932,
+          12932
+        ],
+        [
+          12987,
+          12987
+        ],
+        [
+          12989,
+          12990
+        ]
+      ],
+      "scale": [
+        [
+          5399,
+          11998,
+          0.1398
+        ],
+        [
+          791,
+          881,
+          0.22028
+        ],
+        [
+          962,
+          5320,
+          0.18441000000000002
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-punkduck_halterneck_romper.webp",
+      "normalTexture": "wardrobe/textures/clothes-punkduck_halterneck_romper_n.webp",
+      "textureSize": 1024,
+      "doubleSided": true,
+      "preview": "wardrobe/previews/clothes-punkduck_halterneck_romper.webp",
+      "category": "dresses",
+      "label": "Mono halter",
+      "assetLicense": "CC-BY-4.0",
+      "assetAuthor": "punkduck",
+      "assetPack": "underwear03",
+      "assetFit": "female"
+    },
+    {
+      "id": "punkduck_one_piece_bikini01",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-punkduck_one_piece_bikini01.glb.gz",
+      "triangles": 2874,
+      "transparent": false,
+      "tintable": false,
+      "zDepth": 33,
+      "deleteVerts": [
+        [
+          1364,
+          1364
+        ],
+        [
+          1374,
+          1374
+        ],
+        [
+          1383,
+          1384
+        ],
+        [
+          1393,
+          1394
+        ],
+        [
+          1413,
+          1413
+        ],
+        [
+          1423,
+          1423
+        ],
+        [
+          1439,
+          1439
+        ],
+        [
+          1449,
+          1449
+        ],
+        [
+          1564,
+          1564
+        ],
+        [
+          1614,
+          1614
+        ],
+        [
+          1624,
+          1624
+        ],
+        [
+          1682,
+          1682
+        ],
+        [
+          1690,
+          1691
+        ],
+        [
+          1762,
+          1889
+        ],
+        [
+          1891,
+          1893
+        ],
+        [
+          1895,
+          1897
+        ],
+        [
+          3923,
+          3926
+        ],
+        [
+          3933,
+          3940
+        ],
+        [
+          3947,
+          3954
+        ],
+        [
+          3961,
+          3967
+        ],
+        [
+          3975,
+          3981
+        ],
+        [
+          3989,
+          3995
+        ],
+        [
+          4003,
+          4009
+        ],
+        [
+          4017,
+          4024
+        ],
+        [
+          4031,
+          4040
+        ],
+        [
+          4046,
+          4127
+        ],
+        [
+          4131,
+          4131
+        ],
+        [
+          4133,
+          4160
+        ],
+        [
+          4162,
+          4163
+        ],
+        [
+          4170,
+          4197
+        ],
+        [
+          4199,
+          4205
+        ],
+        [
+          4210,
+          4215
+        ],
+        [
+          4218,
+          4223
+        ],
+        [
+          4228,
+          4232
+        ],
+        [
+          4237,
+          4241
+        ],
+        [
+          4246,
+          4250
+        ],
+        [
+          4256,
+          4259
+        ],
+        [
+          4265,
+          4267
+        ],
+        [
+          4317,
+          4317
+        ],
+        [
+          4319,
+          4320
+        ],
+        [
+          4322,
+          4323
+        ],
+        [
+          4325,
+          4326
+        ],
+        [
+          4329,
+          4329
+        ],
+        [
+          4331,
+          4331
+        ],
+        [
+          4335,
+          4335
+        ],
+        [
+          4337,
+          4337
+        ],
+        [
+          4341,
+          4341
+        ],
+        [
+          4343,
+          4343
+        ],
+        [
+          4347,
+          4347
+        ],
+        [
+          4349,
+          4349
+        ],
+        [
+          4357,
+          4367
+        ],
+        [
+          4369,
+          4381
+        ],
+        [
+          4386,
+          4393
+        ],
+        [
+          6335,
+          6335
+        ],
+        [
+          6390,
+          6390
+        ],
+        [
+          6431,
+          6431
+        ],
+        [
+          8056,
+          8056
+        ],
+        [
+          8066,
+          8066
+        ],
+        [
+          8075,
+          8076
+        ],
+        [
+          8085,
+          8086
+        ],
+        [
+          8101,
+          8101
+        ],
+        [
+          8111,
+          8111
+        ],
+        [
+          8127,
+          8127
+        ],
+        [
+          8137,
+          8137
+        ],
+        [
+          8242,
+          8242
+        ],
+        [
+          8286,
+          8286
+        ],
+        [
+          8296,
+          8296
+        ],
+        [
+          8354,
+          8354
+        ],
+        [
+          8362,
+          8363
+        ],
+        [
+          8434,
+          8561
+        ],
+        [
+          8563,
+          8565
+        ],
+        [
+          10588,
+          10591
+        ],
+        [
+          10597,
+          10604
+        ],
+        [
+          10610,
+          10617
+        ],
+        [
+          10623,
+          10629
+        ],
+        [
+          10636,
+          10642
+        ],
+        [
+          10649,
+          10655
+        ],
+        [
+          10662,
+          10668
+        ],
+        [
+          10675,
+          10682
+        ],
+        [
+          10688,
+          10697
+        ],
+        [
+          10702,
+          10770
+        ],
+        [
+          10774,
+          10774
+        ],
+        [
+          10776,
+          10801
+        ],
+        [
+          10803,
+          10804
+        ],
+        [
+          10811,
+          10835
+        ],
+        [
+          10837,
+          10842
+        ],
+        [
+          10847,
+          10851
+        ],
+        [
+          10854,
+          10858
+        ],
+        [
+          10863,
+          10866
+        ],
+        [
+          10871,
+          10874
+        ],
+        [
+          10879,
+          10882
+        ],
+        [
+          10888,
+          10890
+        ],
+        [
+          10896,
+          10897
+        ],
+        [
+          10948,
+          10949
+        ],
+        [
+          10951,
+          10951
+        ],
+        [
+          10953,
+          10954
+        ],
+        [
+          10958,
+          10958
+        ],
+        [
+          10963,
+          10963
+        ],
+        [
+          10968,
+          10968
+        ],
+        [
+          10973,
+          10973
+        ],
+        [
+          10981,
+          10990
+        ],
+        [
+          10992,
+          11000
+        ],
+        [
+          11005,
+          11011
+        ],
+        [
+          12932,
+          12932
+        ],
+        [
+          12987,
+          12987
+        ]
+      ],
+      "scale": [
+        [
+          5399,
+          11998,
+          0.1398
+        ],
+        [
+          791,
+          881,
+          0.22028
+        ],
+        [
+          962,
+          5320,
+          0.18441000000000002
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-punkduck_one_piece_bikini01.webp",
+      "normalTexture": "wardrobe/textures/clothes-punkduck_one_piece_bikini01_n.webp",
+      "textureSize": 1024,
+      "doubleSided": false,
+      "preview": "wardrobe/previews/clothes-punkduck_one_piece_bikini01.webp",
+      "category": "dresses",
+      "label": "Bikini de una pieza",
+      "assetLicense": "CC-BY-4.0",
+      "assetAuthor": "punkduck",
+      "assetPack": "underwear03",
+      "assetFit": "female"
+    },
+    {
+      "id": "punkduck_shapewear",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-punkduck_shapewear.glb.gz",
+      "triangles": 1428,
+      "transparent": false,
+      "tintable": false,
+      "zDepth": 50,
+      "deleteVerts": [
+        [
+          4007,
+          4014
+        ],
+        [
+          4017,
+          4029
+        ],
+        [
+          4031,
+          4063
+        ],
+        [
+          4069,
+          4069
+        ],
+        [
+          4071,
+          4071
+        ],
+        [
+          4074,
+          4075
+        ],
+        [
+          4077,
+          4077
+        ],
+        [
+          4080,
+          4081
+        ],
+        [
+          4083,
+          4087
+        ],
+        [
+          4089,
+          4091
+        ],
+        [
+          4096,
+          4097
+        ],
+        [
+          4102,
+          4224
+        ],
+        [
+          4226,
+          4233
+        ],
+        [
+          4236,
+          4241
+        ],
+        [
+          4246,
+          4250
+        ],
+        [
+          4257,
+          4259
+        ],
+        [
+          4265,
+          4267
+        ],
+        [
+          4269,
+          4286
+        ],
+        [
+          4317,
+          4335
+        ],
+        [
+          4337,
+          4338
+        ],
+        [
+          4341,
+          4341
+        ],
+        [
+          4343,
+          4343
+        ],
+        [
+          4347,
+          4347
+        ],
+        [
+          4349,
+          4349
+        ],
+        [
+          4357,
+          4381
+        ],
+        [
+          4386,
+          4400
+        ],
+        [
+          6335,
+          6335
+        ],
+        [
+          6390,
+          6390
+        ],
+        [
+          6431,
+          6431
+        ],
+        [
+          10666,
+          10673
+        ],
+        [
+          10675,
+          10718
+        ],
+        [
+          10726,
+          10727
+        ],
+        [
+          10729,
+          10729
+        ],
+        [
+          10732,
+          10733
+        ],
+        [
+          10735,
+          10742
+        ],
+        [
+          10746,
+          10747
+        ],
+        [
+          10752,
+          10859
+        ],
+        [
+          10861,
+          10867
+        ],
+        [
+          10870,
+          10874
+        ],
+        [
+          10879,
+          10882
+        ],
+        [
+          10889,
+          10890
+        ],
+        [
+          10896,
+          10897
+        ],
+        [
+          10899,
+          10916
+        ],
+        [
+          10947,
+          10961
+        ],
+        [
+          10963,
+          10964
+        ],
+        [
+          10968,
+          10968
+        ],
+        [
+          10973,
+          10973
+        ],
+        [
+          10981,
+          11000
+        ],
+        [
+          11005,
+          11018
+        ],
+        [
+          12932,
+          12932
+        ],
+        [
+          12987,
+          12987
+        ]
+      ],
+      "scale": [
+        [
+          5399,
+          11998,
+          0.1398
+        ],
+        [
+          791,
+          881,
+          0.22028
+        ],
+        [
+          962,
+          5320,
+          0.18441000000000002
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-punkduck_shapewear.webp",
+      "normalTexture": "wardrobe/textures/clothes-punkduck_shapewear_n.webp",
+      "textureSize": 1024,
+      "doubleSided": true,
+      "preview": "wardrobe/previews/clothes-punkduck_shapewear.webp",
+      "category": "underwearTop",
+      "label": "Faja moldeadora",
+      "assetLicense": "CC-BY-4.0",
+      "assetAuthor": "punkduck",
+      "assetPack": "underwear03",
       "assetFit": "female"
     },
     {
@@ -15620,6 +17446,2459 @@
       "assetAuthor": "WDG",
       "assetPack": "dress01",
       "assetFit": "unisex"
+    },
+    {
+      "id": "culturalibre_hero_gem",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-culturalibre_hero_gem.glb.gz",
+      "triangles": 192,
+      "transparent": false,
+      "tintable": false,
+      "zDepth": 50,
+      "scale": [
+        [
+          5399,
+          11998,
+          0.1434
+        ],
+        [
+          791,
+          881,
+          0.24098000000000003
+        ],
+        [
+          962,
+          5320,
+          0.20001000000000002
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-culturalibre_hero_gem.webp",
+      "textureSize": 1024,
+      "doubleSided": false,
+      "preview": "wardrobe/previews/clothes-culturalibre_hero_gem.webp",
+      "category": "jewelry",
+      "label": "Gema heroica",
+      "assetLicense": "CC0-1.0",
+      "assetAuthor": "culturalibre",
+      "assetPack": "jewelry01",
+      "assetFit": "unisex"
+    },
+    {
+      "id": "culturalibre_heroine_lightning_earrings",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-culturalibre_heroine_lightning_earrings.glb.gz",
+      "triangles": 2016,
+      "transparent": false,
+      "tintable": false,
+      "zDepth": 50,
+      "scale": [
+        [
+          5399,
+          11998,
+          0.1398
+        ],
+        [
+          791,
+          881,
+          0.22028
+        ],
+        [
+          962,
+          5320,
+          0.18441000000000002
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-culturalibre_heroine_lightning_earrings.webp",
+      "textureSize": 1024,
+      "doubleSided": false,
+      "preview": "wardrobe/previews/clothes-culturalibre_heroine_lightning_earrings.webp",
+      "category": "jewelry",
+      "label": "Pendientes relámpago",
+      "assetLicense": "CC0-1.0",
+      "assetAuthor": "culturalibre",
+      "assetPack": "jewelry01",
+      "assetFit": "female"
+    },
+    {
+      "id": "ews_hoop_earrings",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-ews_hoop_earrings.glb.gz",
+      "triangles": 544,
+      "transparent": false,
+      "tintable": false,
+      "zDepth": 50,
+      "deleteVerts": [
+        [
+          6955,
+          6955
+        ],
+        [
+          6982,
+          6982
+        ],
+        [
+          6999,
+          6999
+        ]
+      ],
+      "scale": [
+        [
+          5399,
+          11998,
+          0.1398
+        ],
+        [
+          791,
+          881,
+          0.22028
+        ],
+        [
+          962,
+          5320,
+          0.18441000000000002
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-ews_hoop_earrings.webp",
+      "textureSize": 1024,
+      "doubleSided": false,
+      "preview": "wardrobe/previews/clothes-ews_hoop_earrings.webp",
+      "category": "jewelry",
+      "label": "Aros",
+      "assetLicense": "CC0-1.0",
+      "assetAuthor": "EWS",
+      "assetPack": "jewelry01",
+      "assetFit": "unisex"
+    },
+    {
+      "id": "ews_industrial_piercing_left_ear_",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-ews_industrial_piercing_left_ear_.glb.gz",
+      "triangles": 100,
+      "transparent": false,
+      "tintable": false,
+      "zDepth": 50,
+      "scale": [
+        [
+          5399,
+          11998,
+          0.1398
+        ],
+        [
+          791,
+          881,
+          0.22028
+        ],
+        [
+          962,
+          5320,
+          0.18441000000000002
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-ews_industrial_piercing_left_ear_.webp",
+      "textureSize": 1024,
+      "doubleSided": false,
+      "preview": "wardrobe/previews/clothes-ews_industrial_piercing_left_ear_.webp",
+      "category": "jewelry",
+      "label": "Piercing industrial izquierdo",
+      "assetLicense": "CC0-1.0",
+      "assetAuthor": "EWS",
+      "assetPack": "jewelry01",
+      "assetFit": "unisex"
+    },
+    {
+      "id": "ews_industrial_piercing_right_ear_",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-ews_industrial_piercing_right_ear_.glb.gz",
+      "triangles": 100,
+      "transparent": false,
+      "tintable": false,
+      "zDepth": 50,
+      "scale": [
+        [
+          5399,
+          11998,
+          0.1398
+        ],
+        [
+          791,
+          881,
+          0.22028
+        ],
+        [
+          962,
+          5320,
+          0.18441000000000002
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-ews_industrial_piercing_right_ear_.webp",
+      "textureSize": 1024,
+      "doubleSided": false,
+      "preview": "wardrobe/previews/clothes-ews_industrial_piercing_right_ear_.webp",
+      "category": "jewelry",
+      "label": "Piercing industrial derecho",
+      "assetLicense": "CC0-1.0",
+      "assetAuthor": "EWS",
+      "assetPack": "jewelry01",
+      "assetFit": "unisex"
+    },
+    {
+      "id": "ews_septum_ring",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-ews_septum_ring.glb.gz",
+      "triangles": 192,
+      "transparent": false,
+      "tintable": false,
+      "zDepth": 50,
+      "scale": [
+        [
+          5399,
+          11998,
+          0.1398
+        ],
+        [
+          791,
+          881,
+          0.22028
+        ],
+        [
+          962,
+          5320,
+          0.18441000000000002
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-ews_septum_ring.webp",
+      "textureSize": 1024,
+      "doubleSided": false,
+      "preview": "wardrobe/previews/clothes-ews_septum_ring.webp",
+      "category": "jewelry",
+      "label": "Aro de septum",
+      "assetLicense": "CC0-1.0",
+      "assetAuthor": "EWS",
+      "assetPack": "jewelry01",
+      "assetFit": "unisex"
+    },
+    {
+      "id": "joachip_ring_1",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-joachip_ring_1.glb.gz",
+      "triangles": 664,
+      "transparent": false,
+      "tintable": false,
+      "zDepth": 35,
+      "scale": [
+        [
+          8938,
+          10548,
+          0.00426
+        ],
+        [
+          9881,
+          10318,
+          0.00035000000000000005
+        ],
+        [
+          9864,
+          10267,
+          0.00613
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-joachip_ring_1.webp",
+      "normalTexture": "wardrobe/textures/clothes-joachip_ring_1_n.webp",
+      "textureSize": 1024,
+      "doubleSided": false,
+      "preview": "wardrobe/previews/clothes-joachip_ring_1.webp",
+      "category": "jewelry",
+      "label": "Anillo clásico",
+      "assetLicense": "CC0-1.0",
+      "assetAuthor": "joachip",
+      "assetPack": "jewelry01",
+      "assetFit": "unisex"
+    },
+    {
+      "id": "learning_slave_collar_chain",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-learning_slave_collar_chain.glb.gz",
+      "triangles": 8448,
+      "transparent": false,
+      "tintable": false,
+      "zDepth": 50,
+      "scale": [
+        [
+          5399,
+          11998,
+          0.148
+        ],
+        [
+          791,
+          881,
+          0.23298000000000002
+        ],
+        [
+          962,
+          5320,
+          0.19221
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-learning_slave_collar_chain.webp",
+      "textureSize": 1024,
+      "doubleSided": false,
+      "preview": "wardrobe/previews/clothes-learning_slave_collar_chain.webp",
+      "category": "jewelry",
+      "label": "Collar de cadena",
+      "assetLicense": "CC0-1.0",
+      "assetAuthor": "learning",
+      "assetPack": "jewelry01",
+      "assetFit": "unisex"
+    },
+    {
+      "id": "punkduck_lace-choker",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-punkduck_lace-choker.glb.gz",
+      "triangles": 714,
+      "transparent": true,
+      "tintable": false,
+      "zDepth": 50,
+      "scale": [
+        [
+          5399,
+          11998,
+          0.1398
+        ],
+        [
+          791,
+          881,
+          0.22028
+        ],
+        [
+          962,
+          5320,
+          0.18441000000000002
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-punkduck_lace-choker.webp",
+      "textureSize": 1024,
+      "doubleSided": true,
+      "preview": "wardrobe/previews/clothes-punkduck_lace-choker.webp",
+      "category": "jewelry",
+      "label": "Choker de encaje",
+      "assetLicense": "CC0-1.0",
+      "assetAuthor": "punkduck",
+      "assetPack": "jewelry01",
+      "assetFit": "unisex"
+    },
+    {
+      "id": "toigo_diamond_ring_and_wedding_band",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-toigo_diamond_ring_and_wedding_band.glb.gz",
+      "triangles": 34656,
+      "transparent": false,
+      "tintable": false,
+      "zDepth": 50,
+      "scale": [
+        [
+          3924,
+          10589,
+          0.27814
+        ],
+        [
+          1524,
+          4370,
+          0.57793
+        ],
+        [
+          1892,
+          3946,
+          0.17223
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-toigo_diamond_ring_and_wedding_band.webp",
+      "textureSize": 1024,
+      "doubleSided": false,
+      "preview": "wardrobe/previews/clothes-toigo_diamond_ring_and_wedding_band.webp",
+      "category": "jewelry",
+      "label": "Anillo de diamante y alianza",
+      "assetLicense": "CC0-1.0",
+      "assetAuthor": "MargaretToigo",
+      "assetPack": "jewelry01",
+      "assetFit": "unisex"
+    },
+    {
+      "id": "toigo_pearl_earrings",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-toigo_pearl_earrings.glb.gz",
+      "triangles": 3184,
+      "transparent": false,
+      "tintable": false,
+      "zDepth": 69,
+      "scale": [
+        [
+          3924,
+          10589,
+          0.27814
+        ],
+        [
+          1524,
+          4370,
+          0.57793
+        ],
+        [
+          1892,
+          3946,
+          0.17223
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-toigo_pearl_earrings.webp",
+      "textureSize": 1024,
+      "doubleSided": false,
+      "preview": "wardrobe/previews/clothes-toigo_pearl_earrings.webp",
+      "category": "jewelry",
+      "label": "Pendientes de perlas",
+      "assetLicense": "CC0-1.0",
+      "assetAuthor": "MargaretToigo",
+      "assetPack": "jewelry01",
+      "assetFit": "unisex"
+    },
+    {
+      "id": "toigo_pearl_necklace",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-toigo_pearl_necklace.glb.gz",
+      "triangles": 56064,
+      "transparent": false,
+      "tintable": false,
+      "zDepth": 69,
+      "scale": [
+        [
+          3924,
+          10589,
+          0.27814
+        ],
+        [
+          1524,
+          4370,
+          0.57793
+        ],
+        [
+          1892,
+          3946,
+          0.17223
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-toigo_pearl_necklace.webp",
+      "textureSize": 1024,
+      "doubleSided": false,
+      "preview": "wardrobe/previews/clothes-toigo_pearl_necklace.webp",
+      "category": "jewelry",
+      "label": "Collar de perlas",
+      "assetLicense": "CC0-1.0",
+      "assetAuthor": "MargaretToigo",
+      "assetPack": "jewelry01",
+      "assetFit": "unisex"
+    },
+    {
+      "id": "toigo_wedding_ring",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-toigo_wedding_ring.glb.gz",
+      "triangles": 560,
+      "transparent": false,
+      "tintable": false,
+      "zDepth": 50,
+      "scale": [
+        [
+          5399,
+          11998,
+          0.148
+        ],
+        [
+          791,
+          881,
+          0.23298000000000002
+        ],
+        [
+          962,
+          5320,
+          0.19221
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-toigo_wedding_ring.webp",
+      "textureSize": 1024,
+      "doubleSided": false,
+      "preview": "wardrobe/previews/clothes-toigo_wedding_ring.webp",
+      "category": "jewelry",
+      "label": "Anillo de boda",
+      "assetLicense": "CC0-1.0",
+      "assetAuthor": "MargaretToigo",
+      "assetPack": "jewelry01",
+      "assetFit": "unisex"
+    },
+    {
+      "id": "wolgade_diamond_ring_01",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-wolgade_diamond_ring_01.glb.gz",
+      "triangles": 18400,
+      "transparent": false,
+      "tintable": false,
+      "zDepth": 50,
+      "scale": [
+        [
+          8938,
+          10548,
+          0.04258000000000001
+        ],
+        [
+          9881,
+          10318,
+          0.0034500000000000004
+        ],
+        [
+          9864,
+          10267,
+          0.061329999999999996
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-wolgade_diamond_ring_01.webp",
+      "textureSize": 1024,
+      "doubleSided": false,
+      "preview": "wardrobe/previews/clothes-wolgade_diamond_ring_01.webp",
+      "category": "jewelry",
+      "label": "Anillo de diamante",
+      "assetLicense": "CC0-1.0",
+      "assetAuthor": "wolgade",
+      "assetPack": "jewelry01",
+      "assetFit": "unisex"
+    },
+    {
+      "id": "culturalibre_cl_spiral_bracelets",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-culturalibre_cl_spiral_bracelets.glb.gz",
+      "triangles": 4096,
+      "transparent": false,
+      "tintable": false,
+      "zDepth": 50,
+      "scale": [
+        [
+          5399,
+          11998,
+          0.1398
+        ],
+        [
+          791,
+          881,
+          0.22028
+        ],
+        [
+          962,
+          5320,
+          0.18441000000000002
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-culturalibre_cl_spiral_bracelets.webp",
+      "textureSize": 1024,
+      "doubleSided": false,
+      "preview": "wardrobe/previews/clothes-culturalibre_cl_spiral_bracelets.webp",
+      "category": "jewelry",
+      "label": "Brazaletes espirales",
+      "assetLicense": "CC-BY-4.0",
+      "assetAuthor": "culturalibre",
+      "assetPack": "jewelry02",
+      "assetFit": "unisex"
+    },
+    {
+      "id": "culturalibre_leather_bracelet",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-culturalibre_leather_bracelet.glb.gz",
+      "triangles": 12884,
+      "transparent": false,
+      "tintable": false,
+      "zDepth": 50,
+      "scale": [
+        [
+          5399,
+          11998,
+          0.148
+        ],
+        [
+          791,
+          881,
+          0.23298000000000002
+        ],
+        [
+          962,
+          5320,
+          0.19221
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-culturalibre_leather_bracelet.webp",
+      "textureSize": 1024,
+      "doubleSided": false,
+      "preview": "wardrobe/previews/clothes-culturalibre_leather_bracelet.webp",
+      "category": "jewelry",
+      "label": "Pulsera de cuero",
+      "assetLicense": "CC-BY-4.0",
+      "assetAuthor": "culturalibre",
+      "assetPack": "jewelry02",
+      "assetFit": "unisex"
+    },
+    {
+      "id": "elvs_bangle_bracelet1",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-elvs_bangle_bracelet1.glb.gz",
+      "triangles": 36256,
+      "transparent": false,
+      "tintable": false,
+      "zDepth": 50,
+      "scale": [
+        [
+          5399,
+          11998,
+          0.1398
+        ],
+        [
+          791,
+          881,
+          0.22028
+        ],
+        [
+          962,
+          5320,
+          0.18441000000000002
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-elvs_bangle_bracelet1.webp",
+      "normalTexture": "wardrobe/textures/clothes-elvs_bangle_bracelet1_n.webp",
+      "textureSize": 1024,
+      "doubleSided": true,
+      "preview": "wardrobe/previews/clothes-elvs_bangle_bracelet1.webp",
+      "category": "jewelry",
+      "label": "Brazalete metálico",
+      "assetLicense": "CC-BY-4.0",
+      "assetAuthor": "Elvaerwyn",
+      "assetPack": "jewelry02",
+      "assetFit": "unisex"
+    },
+    {
+      "id": "elvs_bracelet_pearls-l1",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-elvs_bracelet_pearls-l1.glb.gz",
+      "triangles": 13680,
+      "transparent": false,
+      "tintable": false,
+      "zDepth": 50,
+      "scale": [
+        [
+          5399,
+          11998,
+          0.1398
+        ],
+        [
+          791,
+          881,
+          0.22028
+        ],
+        [
+          962,
+          5320,
+          0.18441000000000002
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-elvs_bracelet_pearls-l1.webp",
+      "textureSize": 1024,
+      "doubleSided": true,
+      "preview": "wardrobe/previews/clothes-elvs_bracelet_pearls-l1.webp",
+      "category": "jewelry",
+      "label": "Elvs Bracelet Pearls L1",
+      "assetLicense": "CC-BY-4.0",
+      "assetAuthor": "Elvaerwyn",
+      "assetPack": "jewelry02",
+      "assetFit": "unisex"
+    },
+    {
+      "id": "elvs_braided_anklet1",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-elvs_braided_anklet1.glb.gz",
+      "triangles": 3780,
+      "transparent": false,
+      "tintable": false,
+      "zDepth": 50,
+      "scale": [
+        [
+          3924,
+          10589,
+          0.27814
+        ],
+        [
+          1524,
+          4370,
+          0.57793
+        ],
+        [
+          1892,
+          3946,
+          0.17223
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-elvs_braided_anklet1.webp",
+      "normalTexture": "wardrobe/textures/clothes-elvs_braided_anklet1_n.webp",
+      "textureSize": 1024,
+      "doubleSided": true,
+      "preview": "wardrobe/previews/clothes-elvs_braided_anklet1.webp",
+      "category": "jewelry",
+      "label": "Tobillera trenzada",
+      "assetLicense": "CC-BY-4.0",
+      "assetAuthor": "Elvaerwyn",
+      "assetPack": "jewelry02",
+      "assetFit": "unisex"
+    },
+    {
+      "id": "elvs_candy_cane_necklace",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-elvs_candy_cane_necklace.glb.gz",
+      "triangles": 3576,
+      "transparent": false,
+      "tintable": false,
+      "zDepth": 50,
+      "scale": [
+        [
+          5399,
+          11998,
+          0.148
+        ],
+        [
+          791,
+          881,
+          0.23298000000000002
+        ],
+        [
+          962,
+          5320,
+          0.19221
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-elvs_candy_cane_necklace.webp",
+      "normalTexture": "wardrobe/textures/clothes-elvs_candy_cane_necklace_n.webp",
+      "textureSize": 1024,
+      "doubleSided": true,
+      "preview": "wardrobe/previews/clothes-elvs_candy_cane_necklace.webp",
+      "category": "jewelry",
+      "label": "Collar festivo",
+      "assetLicense": "CC-BY-4.0",
+      "assetAuthor": "Elvaerwyn",
+      "assetPack": "jewelry02",
+      "assetFit": "unisex"
+    },
+    {
+      "id": "elvs_chunky_chain_anklet",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-elvs_chunky_chain_anklet.glb.gz",
+      "triangles": 8400,
+      "transparent": false,
+      "tintable": false,
+      "zDepth": 50,
+      "scale": [
+        [
+          5399,
+          11998,
+          0.1398
+        ],
+        [
+          791,
+          881,
+          0.22028
+        ],
+        [
+          962,
+          5320,
+          0.18441000000000002
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-elvs_chunky_chain_anklet.webp",
+      "textureSize": 1024,
+      "doubleSided": true,
+      "preview": "wardrobe/previews/clothes-elvs_chunky_chain_anklet.webp",
+      "category": "jewelry",
+      "label": "Tobillera de cadena gruesa",
+      "assetLicense": "CC-BY-4.0",
+      "assetAuthor": "Elvaerwyn",
+      "assetPack": "jewelry02",
+      "assetFit": "unisex"
+    },
+    {
+      "id": "elvs_chunky_chain~heart_necklace",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-elvs_chunky_chain~heart_necklace.glb.gz",
+      "triangles": 78650,
+      "transparent": false,
+      "tintable": false,
+      "zDepth": 50,
+      "scale": [
+        [
+          5399,
+          11998,
+          0.1398
+        ],
+        [
+          791,
+          881,
+          0.22028
+        ],
+        [
+          962,
+          5320,
+          0.18441000000000002
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-elvs_chunky_chain~heart_necklace.webp",
+      "textureSize": 1024,
+      "doubleSided": true,
+      "preview": "wardrobe/previews/clothes-elvs_chunky_chain~heart_necklace.webp",
+      "category": "jewelry",
+      "label": "Collar de cadena con corazón",
+      "assetLicense": "CC-BY-4.0",
+      "assetAuthor": "Elvaerwyn",
+      "assetPack": "jewelry02",
+      "assetFit": "unisex"
+    },
+    {
+      "id": "elvs_circle_chain_anklet1",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-elvs_circle_chain_anklet1.glb.gz",
+      "triangles": 13200,
+      "transparent": false,
+      "tintable": false,
+      "zDepth": 50,
+      "scale": [
+        [
+          3924,
+          10589,
+          0.27814
+        ],
+        [
+          1524,
+          4370,
+          0.57793
+        ],
+        [
+          1892,
+          3946,
+          0.17223
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-elvs_circle_chain_anklet1.webp",
+      "normalTexture": "wardrobe/textures/clothes-elvs_circle_chain_anklet1_n.webp",
+      "textureSize": 1024,
+      "doubleSided": true,
+      "preview": "wardrobe/previews/clothes-elvs_circle_chain_anklet1.webp",
+      "category": "jewelry",
+      "label": "Tobillera de eslabones",
+      "assetLicense": "CC-BY-4.0",
+      "assetAuthor": "Elvaerwyn",
+      "assetPack": "jewelry02",
+      "assetFit": "unisex"
+    },
+    {
+      "id": "elvs_double_hoops",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-elvs_double_hoops.glb.gz",
+      "triangles": 9960,
+      "transparent": false,
+      "tintable": false,
+      "zDepth": 69,
+      "scale": [
+        [
+          5399,
+          11998,
+          0.1398
+        ],
+        [
+          791,
+          881,
+          0.22048
+        ],
+        [
+          962,
+          5320,
+          0.18461
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-elvs_double_hoops.webp",
+      "textureSize": 1024,
+      "doubleSided": true,
+      "preview": "wardrobe/previews/clothes-elvs_double_hoops.webp",
+      "category": "jewelry",
+      "label": "Aros dobles",
+      "assetLicense": "CC-BY-4.0",
+      "assetAuthor": "Elvaerwyn",
+      "assetPack": "jewelry02",
+      "assetFit": "unisex"
+    },
+    {
+      "id": "elvs_f_earring_array1_l",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-elvs_f_earring_array1_l.glb.gz",
+      "triangles": 120432,
+      "transparent": true,
+      "tintable": false,
+      "zDepth": 31,
+      "scale": [
+        [
+          5399,
+          11998,
+          0.1398
+        ],
+        [
+          791,
+          881,
+          0.22048
+        ],
+        [
+          962,
+          5320,
+          0.18461
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-elvs_f_earring_array1_l.webp",
+      "normalTexture": "wardrobe/textures/clothes-elvs_f_earring_array1_l_n.webp",
+      "textureSize": 1024,
+      "doubleSided": true,
+      "preview": "wardrobe/previews/clothes-elvs_f_earring_array1_l.webp",
+      "category": "jewelry",
+      "label": "Pendientes múltiples",
+      "assetLicense": "CC-BY-4.0",
+      "assetAuthor": "Elvaerwyn",
+      "assetPack": "jewelry02",
+      "assetFit": "unisex"
+    },
+    {
+      "id": "elvs_goth_statement_necklace1",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-elvs_goth_statement_necklace1.glb.gz",
+      "triangles": 61124,
+      "transparent": false,
+      "tintable": false,
+      "zDepth": 69,
+      "scale": [
+        [
+          5399,
+          11998,
+          0.1398
+        ],
+        [
+          791,
+          881,
+          0.22028
+        ],
+        [
+          962,
+          5320,
+          0.18441000000000002
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-elvs_goth_statement_necklace1.webp",
+      "textureSize": 1024,
+      "doubleSided": false,
+      "preview": "wardrobe/previews/clothes-elvs_goth_statement_necklace1.webp",
+      "category": "jewelry",
+      "label": "Collar gótico",
+      "assetLicense": "CC-BY-4.0",
+      "assetAuthor": "Elvaerwyn",
+      "assetPack": "jewelry02",
+      "assetFit": "unisex"
+    },
+    {
+      "id": "elvs_heart_belly_jewel",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-elvs_heart_belly_jewel.glb.gz",
+      "triangles": 230,
+      "transparent": true,
+      "tintable": false,
+      "zDepth": 50,
+      "scale": [
+        [
+          5399,
+          11998,
+          0.1398
+        ],
+        [
+          791,
+          881,
+          0.22048
+        ],
+        [
+          962,
+          5320,
+          0.18461
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-elvs_heart_belly_jewel.webp",
+      "textureSize": 1024,
+      "doubleSided": true,
+      "preview": "wardrobe/previews/clothes-elvs_heart_belly_jewel.webp",
+      "category": "jewelry",
+      "label": "Joya de ombligo corazón",
+      "assetLicense": "CC-BY-4.0",
+      "assetAuthor": "Elvaerwyn",
+      "assetPack": "jewelry02",
+      "assetFit": "unisex"
+    },
+    {
+      "id": "elvs_interlocking_rings_anklet1",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-elvs_interlocking_rings_anklet1.glb.gz",
+      "triangles": 14400,
+      "transparent": false,
+      "tintable": false,
+      "zDepth": 50,
+      "scale": [
+        [
+          3924,
+          10589,
+          0.27814
+        ],
+        [
+          1524,
+          4370,
+          0.57793
+        ],
+        [
+          1892,
+          3946,
+          0.17223
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-elvs_interlocking_rings_anklet1.webp",
+      "textureSize": 1024,
+      "doubleSided": true,
+      "preview": "wardrobe/previews/clothes-elvs_interlocking_rings_anklet1.webp",
+      "category": "jewelry",
+      "label": "Tobillera de anillos",
+      "assetLicense": "CC-BY-4.0",
+      "assetAuthor": "Elvaerwyn",
+      "assetPack": "jewelry02",
+      "assetFit": "unisex"
+    },
+    {
+      "id": "elvs_m_facial_jewel_array1",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-elvs_m_facial_jewel_array1.glb.gz",
+      "triangles": 28948,
+      "transparent": true,
+      "tintable": false,
+      "zDepth": 50,
+      "scale": [
+        [
+          5399,
+          11998,
+          0.1434
+        ],
+        [
+          791,
+          881,
+          0.24098000000000003
+        ],
+        [
+          962,
+          5320,
+          0.20001000000000002
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-elvs_m_facial_jewel_array1.webp",
+      "textureSize": 1024,
+      "doubleSided": true,
+      "preview": "wardrobe/previews/clothes-elvs_m_facial_jewel_array1.webp",
+      "category": "jewelry",
+      "label": "Joyas faciales",
+      "assetLicense": "CC-BY-4.0",
+      "assetAuthor": "Elvaerwyn",
+      "assetPack": "jewelry02",
+      "assetFit": "unisex"
+    },
+    {
+      "id": "elvs_multi_bangle_bracelet1",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-elvs_multi_bangle_bracelet1.glb.gz",
+      "triangles": 20160,
+      "transparent": false,
+      "tintable": false,
+      "zDepth": 50,
+      "scale": [
+        [
+          5399,
+          11998,
+          0.1398
+        ],
+        [
+          791,
+          881,
+          0.22028
+        ],
+        [
+          962,
+          5320,
+          0.18441000000000002
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-elvs_multi_bangle_bracelet1.webp",
+      "normalTexture": "wardrobe/textures/clothes-elvs_multi_bangle_bracelet1_n.webp",
+      "textureSize": 1024,
+      "doubleSided": true,
+      "preview": "wardrobe/previews/clothes-elvs_multi_bangle_bracelet1.webp",
+      "category": "jewelry",
+      "label": "Brazaletes apilados",
+      "assetLicense": "CC-BY-4.0",
+      "assetAuthor": "Elvaerwyn",
+      "assetPack": "jewelry02",
+      "assetFit": "unisex"
+    },
+    {
+      "id": "elvs_navel_ring_heartfob",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-elvs_navel_ring_heartfob.glb.gz",
+      "triangles": 518,
+      "transparent": false,
+      "tintable": false,
+      "zDepth": 50,
+      "scale": [
+        [
+          5399,
+          11998,
+          0.1398
+        ],
+        [
+          791,
+          881,
+          0.22048
+        ],
+        [
+          962,
+          5320,
+          0.18461
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-elvs_navel_ring_heartfob.webp",
+      "textureSize": 1024,
+      "doubleSided": false,
+      "preview": "wardrobe/previews/clothes-elvs_navel_ring_heartfob.webp",
+      "category": "jewelry",
+      "label": "Piercing de ombligo con corazón",
+      "assetLicense": "CC-BY-4.0",
+      "assetAuthor": "Elvaerwyn",
+      "assetPack": "jewelry02",
+      "assetFit": "unisex"
+    },
+    {
+      "id": "elvs_pearl_anklet_1",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-elvs_pearl_anklet_1.glb.gz",
+      "triangles": 6840,
+      "transparent": false,
+      "tintable": false,
+      "zDepth": 50,
+      "scale": [
+        [
+          3924,
+          10589,
+          0.27814
+        ],
+        [
+          1524,
+          4370,
+          0.57793
+        ],
+        [
+          1892,
+          3946,
+          0.17223
+        ]
+      ],
+      "textureSize": 1024,
+      "doubleSided": true,
+      "preview": "wardrobe/previews/clothes-elvs_pearl_anklet_1.webp",
+      "category": "jewelry",
+      "label": "Tobillera de perlas",
+      "assetLicense": "CC-BY-4.0",
+      "assetAuthor": "Elvaerwyn",
+      "assetPack": "jewelry02",
+      "assetFit": "unisex"
+    },
+    {
+      "id": "elvs_pumpkin_hallows_earrings1",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-elvs_pumpkin_hallows_earrings1.glb.gz",
+      "triangles": 18230,
+      "transparent": false,
+      "tintable": false,
+      "zDepth": 50,
+      "scale": [
+        [
+          5399,
+          11998,
+          0.1398
+        ],
+        [
+          791,
+          881,
+          0.22028
+        ],
+        [
+          962,
+          5320,
+          0.18441000000000002
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-elvs_pumpkin_hallows_earrings1.webp",
+      "textureSize": 1024,
+      "doubleSided": false,
+      "preview": "wardrobe/previews/clothes-elvs_pumpkin_hallows_earrings1.webp",
+      "category": "jewelry",
+      "label": "Pendientes de calabaza",
+      "assetLicense": "CC-BY-4.0",
+      "assetAuthor": "Elvaerwyn",
+      "assetPack": "jewelry02",
+      "assetFit": "unisex"
+    },
+    {
+      "id": "elvs_stars_belly_circlet",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-elvs_stars_belly_circlet.glb.gz",
+      "triangles": 1136,
+      "transparent": false,
+      "tintable": false,
+      "zDepth": 50,
+      "scale": [
+        [
+          5399,
+          11998,
+          0.1398
+        ],
+        [
+          791,
+          881,
+          0.22048
+        ],
+        [
+          962,
+          5320,
+          0.18461
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-elvs_stars_belly_circlet.webp",
+      "textureSize": 1024,
+      "doubleSided": true,
+      "preview": "wardrobe/previews/clothes-elvs_stars_belly_circlet.webp",
+      "category": "jewelry",
+      "label": "Cadena de cintura con estrellas",
+      "assetLicense": "CC-BY-4.0",
+      "assetAuthor": "Elvaerwyn",
+      "assetPack": "jewelry02",
+      "assetFit": "unisex"
+    },
+    {
+      "id": "elvs_twisty_hoops1",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-elvs_twisty_hoops1.glb.gz",
+      "triangles": 2304,
+      "transparent": false,
+      "tintable": false,
+      "zDepth": 50,
+      "scale": [
+        [
+          5399,
+          11998,
+          0.1398
+        ],
+        [
+          791,
+          881,
+          0.22028
+        ],
+        [
+          962,
+          5320,
+          0.18441000000000002
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-elvs_twisty_hoops1.webp",
+      "textureSize": 1024,
+      "doubleSided": true,
+      "preview": "wardrobe/previews/clothes-elvs_twisty_hoops1.webp",
+      "category": "jewelry",
+      "label": "Aros retorcidos",
+      "assetLicense": "CC-BY-4.0",
+      "assetAuthor": "Elvaerwyn",
+      "assetPack": "jewelry02",
+      "assetFit": "unisex"
+    },
+    {
+      "id": "jaldmic_ankh_collar",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-jaldmic_ankh_collar.glb.gz",
+      "triangles": 1140,
+      "transparent": false,
+      "tintable": false,
+      "zDepth": 50,
+      "scale": [
+        [
+          5399,
+          11998,
+          0.13983
+        ],
+        [
+          791,
+          881,
+          0.2315
+        ],
+        [
+          962,
+          5320,
+          0.19038
+        ]
+      ],
+      "textureSize": 1024,
+      "doubleSided": false,
+      "preview": "wardrobe/previews/clothes-jaldmic_ankh_collar.webp",
+      "category": "jewelry",
+      "label": "Collar Ankh",
+      "assetLicense": "CC-BY-4.0",
+      "assetAuthor": "JALdMIC",
+      "assetPack": "jewelry02",
+      "assetFit": "unisex"
+    },
+    {
+      "id": "jaldmic_no_heart_enchanted_gemstone",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-jaldmic_no_heart_enchanted_gemstone.glb.gz",
+      "triangles": 4864,
+      "transparent": false,
+      "tintable": false,
+      "zDepth": 50,
+      "scale": [
+        [
+          3924,
+          10589,
+          0.02928
+        ],
+        [
+          1524,
+          4370,
+          0.057240000000000006
+        ],
+        [
+          1892,
+          3946,
+          0.01833
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-jaldmic_no_heart_enchanted_gemstone.webp",
+      "textureSize": 1024,
+      "doubleSided": false,
+      "preview": "wardrobe/previews/clothes-jaldmic_no_heart_enchanted_gemstone.webp",
+      "category": "jewelry",
+      "label": "Gema encantada",
+      "assetLicense": "CC-BY-4.0",
+      "assetAuthor": "JALdMIC",
+      "assetPack": "jewelry02",
+      "assetFit": "unisex"
+    },
+    {
+      "id": "punkduck_bracelet_infinity_love",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-punkduck_bracelet_infinity_love.glb.gz",
+      "triangles": 22536,
+      "transparent": false,
+      "tintable": false,
+      "zDepth": 50,
+      "scale": [
+        [
+          5399,
+          11998,
+          0.1398
+        ],
+        [
+          791,
+          881,
+          0.22028
+        ],
+        [
+          962,
+          5320,
+          0.18441000000000002
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-punkduck_bracelet_infinity_love.webp",
+      "textureSize": 1024,
+      "doubleSided": false,
+      "preview": "wardrobe/previews/clothes-punkduck_bracelet_infinity_love.webp",
+      "category": "jewelry",
+      "label": "Pulsera infinito",
+      "assetLicense": "CC-BY-4.0",
+      "assetAuthor": "punkduck",
+      "assetPack": "jewelry02",
+      "assetFit": "unisex"
+    },
+    {
+      "id": "punkduck_brass_circlet_crown",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-punkduck_brass_circlet_crown.glb.gz",
+      "triangles": 4692,
+      "transparent": false,
+      "tintable": false,
+      "zDepth": 50,
+      "scale": [
+        [
+          5399,
+          11998,
+          0.1398
+        ],
+        [
+          791,
+          881,
+          0.22028
+        ],
+        [
+          962,
+          5320,
+          0.18441000000000002
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-punkduck_brass_circlet_crown.webp",
+      "textureSize": 1024,
+      "doubleSided": false,
+      "preview": "wardrobe/previews/clothes-punkduck_brass_circlet_crown.webp",
+      "category": "jewelry",
+      "label": "Corona de latón",
+      "assetLicense": "CC-BY-4.0",
+      "assetAuthor": "punkduck",
+      "assetPack": "jewelry02",
+      "assetFit": "unisex"
+    },
+    {
+      "id": "punkduck_makehuman_medal",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-punkduck_makehuman_medal.glb.gz",
+      "triangles": 1780,
+      "transparent": false,
+      "tintable": false,
+      "zDepth": 60,
+      "scale": [
+        [
+          5399,
+          11998,
+          0.1398
+        ],
+        [
+          791,
+          881,
+          0.22028
+        ],
+        [
+          962,
+          5320,
+          0.18441000000000002
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-punkduck_makehuman_medal.webp",
+      "textureSize": 1024,
+      "doubleSided": false,
+      "preview": "wardrobe/previews/clothes-punkduck_makehuman_medal.webp",
+      "category": "jewelry",
+      "label": "Medallón",
+      "assetLicense": "CC-BY-4.0",
+      "assetAuthor": "punkduck",
+      "assetPack": "jewelry02",
+      "assetFit": "unisex"
+    },
+    {
+      "id": "punkduck_necklace_native_american_fashion_",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-punkduck_necklace_native_american_fashion_.glb.gz",
+      "triangles": 6964,
+      "transparent": false,
+      "tintable": false,
+      "zDepth": 58,
+      "scale": [
+        [
+          5399,
+          11998,
+          0.1398
+        ],
+        [
+          791,
+          881,
+          0.22028
+        ],
+        [
+          962,
+          5320,
+          0.18441000000000002
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-punkduck_necklace_native_american_fashion_.webp",
+      "textureSize": 1024,
+      "doubleSided": false,
+      "preview": "wardrobe/previews/clothes-punkduck_necklace_native_american_fashion_.webp",
+      "category": "jewelry",
+      "label": "Collar artesanal",
+      "assetLicense": "CC-BY-4.0",
+      "assetAuthor": "punkduck",
+      "assetPack": "jewelry02",
+      "assetFit": "unisex"
+    },
+    {
+      "id": "punkduck_pearl-chain_earrings",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-punkduck_pearl-chain_earrings.glb.gz",
+      "triangles": 2072,
+      "transparent": false,
+      "tintable": false,
+      "zDepth": 50,
+      "scale": [
+        [
+          5399,
+          11998,
+          0.148
+        ],
+        [
+          791,
+          881,
+          0.23298000000000002
+        ],
+        [
+          962,
+          5320,
+          0.19221
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-punkduck_pearl-chain_earrings.webp",
+      "textureSize": 1024,
+      "doubleSided": false,
+      "preview": "wardrobe/previews/clothes-punkduck_pearl-chain_earrings.webp",
+      "category": "jewelry",
+      "label": "Pendientes de cadena y perlas",
+      "assetLicense": "CC-BY-4.0",
+      "assetAuthor": "punkduck",
+      "assetPack": "jewelry02",
+      "assetFit": "unisex"
+    },
+    {
+      "id": "punkduck_spike_collar",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-punkduck_spike_collar.glb.gz",
+      "triangles": 4232,
+      "transparent": false,
+      "tintable": false,
+      "zDepth": 50,
+      "scale": [
+        [
+          5399,
+          11998,
+          0.1398
+        ],
+        [
+          791,
+          881,
+          0.22028
+        ],
+        [
+          962,
+          5320,
+          0.18441000000000002
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-punkduck_spike_collar.webp",
+      "textureSize": 1024,
+      "doubleSided": false,
+      "preview": "wardrobe/previews/clothes-punkduck_spike_collar.webp",
+      "category": "jewelry",
+      "label": "Collar de pinchos",
+      "assetLicense": "CC-BY-4.0",
+      "assetAuthor": "punkduck",
+      "assetPack": "jewelry02",
+      "assetFit": "unisex"
+    },
+    {
+      "id": "punkduck_twisted_pearl_necklace",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-punkduck_twisted_pearl_necklace.glb.gz",
+      "triangles": 46240,
+      "transparent": false,
+      "tintable": false,
+      "zDepth": 60,
+      "scale": [
+        [
+          5399,
+          11998,
+          0.1398
+        ],
+        [
+          791,
+          881,
+          0.22028
+        ],
+        [
+          962,
+          5320,
+          0.18441000000000002
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-punkduck_twisted_pearl_necklace.webp",
+      "textureSize": 1024,
+      "doubleSided": false,
+      "preview": "wardrobe/previews/clothes-punkduck_twisted_pearl_necklace.webp",
+      "category": "jewelry",
+      "label": "Collar de perlas retorcido",
+      "assetLicense": "CC-BY-4.0",
+      "assetAuthor": "punkduck",
+      "assetPack": "jewelry02",
+      "assetFit": "unisex"
+    },
+    {
+      "id": "wojackowl_belly_piercing",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-wojackowl_belly_piercing.glb.gz",
+      "triangles": 494,
+      "transparent": false,
+      "tintable": false,
+      "zDepth": 50,
+      "scale": [
+        [
+          3924,
+          10589,
+          0.02878
+        ],
+        [
+          1524,
+          4370,
+          0.057240000000000006
+        ],
+        [
+          1892,
+          3946,
+          0.018310000000000003
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-wojackowl_belly_piercing.webp",
+      "textureSize": 1024,
+      "doubleSided": false,
+      "preview": "wardrobe/previews/clothes-wojackowl_belly_piercing.webp",
+      "category": "jewelry",
+      "label": "Piercing de ombligo",
+      "assetLicense": "CC-BY-4.0",
+      "assetAuthor": "WojackOWL",
+      "assetPack": "jewelry02",
+      "assetFit": "unisex"
+    },
+    {
+      "id": "culturalibre_heroine_suit_1",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-culturalibre_heroine_suit_1.glb.gz",
+      "triangles": 15468,
+      "transparent": false,
+      "tintable": false,
+      "zDepth": 30,
+      "deleteVerts": [
+        [
+          755,
+          760
+        ],
+        [
+          769,
+          774
+        ],
+        [
+          777,
+          779
+        ],
+        [
+          796,
+          796
+        ],
+        [
+          799,
+          813
+        ],
+        [
+          815,
+          816
+        ],
+        [
+          820,
+          822
+        ],
+        [
+          826,
+          828
+        ],
+        [
+          832,
+          834
+        ],
+        [
+          838,
+          840
+        ],
+        [
+          844,
+          846
+        ],
+        [
+          850,
+          852
+        ],
+        [
+          856,
+          858
+        ],
+        [
+          929,
+          931
+        ],
+        [
+          1017,
+          1017
+        ],
+        [
+          1030,
+          1030
+        ],
+        [
+          1032,
+          1032
+        ],
+        [
+          1040,
+          1040
+        ],
+        [
+          1045,
+          1045
+        ],
+        [
+          1051,
+          1051
+        ],
+        [
+          1355,
+          1897
+        ],
+        [
+          3311,
+          3514
+        ],
+        [
+          3687,
+          3690
+        ],
+        [
+          3751,
+          3768
+        ],
+        [
+          3773,
+          3803
+        ],
+        [
+          3837,
+          3853
+        ],
+        [
+          3855,
+          3866
+        ],
+        [
+          3871,
+          3871
+        ],
+        [
+          3874,
+          3882
+        ],
+        [
+          3923,
+          4792
+        ],
+        [
+          4803,
+          4820
+        ],
+        [
+          6335,
+          6335
+        ],
+        [
+          6390,
+          6390
+        ],
+        [
+          6392,
+          6416
+        ],
+        [
+          6431,
+          6431
+        ],
+        [
+          6736,
+          6755
+        ],
+        [
+          7474,
+          7479
+        ],
+        [
+          7488,
+          7493
+        ],
+        [
+          7496,
+          7498
+        ],
+        [
+          7511,
+          7511
+        ],
+        [
+          7513,
+          7525
+        ],
+        [
+          7527,
+          7527
+        ],
+        [
+          7531,
+          7533
+        ],
+        [
+          7537,
+          7539
+        ],
+        [
+          7543,
+          7545
+        ],
+        [
+          7549,
+          7551
+        ],
+        [
+          7555,
+          7557
+        ],
+        [
+          7561,
+          7563
+        ],
+        [
+          7631,
+          7633
+        ],
+        [
+          7709,
+          7709
+        ],
+        [
+          7722,
+          7722
+        ],
+        [
+          7724,
+          7724
+        ],
+        [
+          7732,
+          7732
+        ],
+        [
+          7737,
+          7737
+        ],
+        [
+          7743,
+          7743
+        ],
+        [
+          8047,
+          8565
+        ],
+        [
+          9979,
+          10182
+        ],
+        [
+          10355,
+          10358
+        ],
+        [
+          10418,
+          10435
+        ],
+        [
+          10440,
+          10469
+        ],
+        [
+          10503,
+          10518
+        ],
+        [
+          10520,
+          10531
+        ],
+        [
+          10536,
+          10536
+        ],
+        [
+          10539,
+          10547
+        ],
+        [
+          10588,
+          11410
+        ],
+        [
+          11421,
+          11438
+        ],
+        [
+          12932,
+          12932
+        ],
+        [
+          12987,
+          12987
+        ],
+        [
+          12989,
+          13013
+        ],
+        [
+          13332,
+          13351
+        ],
+        [
+          13622,
+          13661
+        ],
+        [
+          13838,
+          13853
+        ],
+        [
+          14038,
+          14069
+        ],
+        [
+          14278,
+          14293
+        ],
+        [
+          14478,
+          14509
+        ],
+        [
+          14534,
+          14541
+        ]
+      ],
+      "scale": [
+        [
+          5399,
+          11998,
+          0.1398
+        ],
+        [
+          791,
+          881,
+          0.22028
+        ],
+        [
+          962,
+          5320,
+          0.18441000000000002
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-culturalibre_heroine_suit_1.webp",
+      "textureSize": 1024,
+      "doubleSided": false,
+      "preview": "wardrobe/previews/clothes-culturalibre_heroine_suit_1.webp",
+      "category": "dresses",
+      "label": "Culturalibre Heroine Suit 1",
+      "assetLicense": "CC0-1.0",
+      "assetAuthor": "culturalibre",
+      "assetPack": "suits05",
+      "assetFit": "female"
+    },
+    {
+      "id": "culturalibre_heroine_suit_3",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-culturalibre_heroine_suit_3.glb.gz",
+      "triangles": 8996,
+      "transparent": false,
+      "tintable": false,
+      "zDepth": 30,
+      "deleteVerts": [
+        [
+          1762,
+          1841
+        ],
+        [
+          1847,
+          1855
+        ],
+        [
+          1863,
+          1871
+        ],
+        [
+          1874,
+          1889
+        ],
+        [
+          1892,
+          1893
+        ],
+        [
+          1896,
+          1897
+        ],
+        [
+          3923,
+          4792
+        ],
+        [
+          4803,
+          4820
+        ],
+        [
+          6335,
+          6335
+        ],
+        [
+          6390,
+          6390
+        ],
+        [
+          6392,
+          6416
+        ],
+        [
+          6431,
+          6431
+        ],
+        [
+          6736,
+          6755
+        ],
+        [
+          8434,
+          8513
+        ],
+        [
+          8519,
+          8527
+        ],
+        [
+          8535,
+          8543
+        ],
+        [
+          8546,
+          8561
+        ],
+        [
+          8564,
+          8565
+        ],
+        [
+          10588,
+          11410
+        ],
+        [
+          11421,
+          11438
+        ],
+        [
+          12932,
+          12932
+        ],
+        [
+          12987,
+          12987
+        ],
+        [
+          12989,
+          13013
+        ],
+        [
+          13332,
+          13351
+        ],
+        [
+          13622,
+          13661
+        ],
+        [
+          13838,
+          13853
+        ],
+        [
+          14054,
+          14061
+        ],
+        [
+          14278,
+          14293
+        ],
+        [
+          14494,
+          14501
+        ]
+      ],
+      "scale": [
+        [
+          5399,
+          11998,
+          0.1398
+        ],
+        [
+          791,
+          881,
+          0.22028
+        ],
+        [
+          962,
+          5320,
+          0.18441000000000002
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-culturalibre_heroine_suit_3.webp",
+      "textureSize": 1024,
+      "doubleSided": false,
+      "preview": "wardrobe/previews/clothes-culturalibre_heroine_suit_3.webp",
+      "category": "dresses",
+      "label": "Culturalibre Heroine Suit 3",
+      "assetLicense": "CC0-1.0",
+      "assetAuthor": "culturalibre",
+      "assetPack": "suits05",
+      "assetFit": "female"
+    },
+    {
+      "id": "culturalibre_heroine_suit_4",
+      "kind": "clothes",
+      "file": "wardrobe/proxies/clothes-culturalibre_heroine_suit_4.glb.gz",
+      "triangles": 22168,
+      "transparent": false,
+      "tintable": false,
+      "zDepth": 30,
+      "deleteVerts": [
+        [
+          1762,
+          1889
+        ],
+        [
+          1891,
+          1893
+        ],
+        [
+          1895,
+          3310
+        ],
+        [
+          3549,
+          3686
+        ],
+        [
+          3771,
+          3772
+        ],
+        [
+          3806,
+          3836
+        ],
+        [
+          3854,
+          3854
+        ],
+        [
+          3869,
+          3870
+        ],
+        [
+          3872,
+          3873
+        ],
+        [
+          3883,
+          3992
+        ],
+        [
+          4064,
+          4068
+        ],
+        [
+          4072,
+          4073
+        ],
+        [
+          4082,
+          4082
+        ],
+        [
+          4088,
+          4088
+        ],
+        [
+          4094,
+          4094
+        ],
+        [
+          4098,
+          4098
+        ],
+        [
+          4100,
+          4100
+        ],
+        [
+          4199,
+          4205
+        ],
+        [
+          4207,
+          4268
+        ],
+        [
+          4275,
+          4316
+        ],
+        [
+          4323,
+          4356
+        ],
+        [
+          4358,
+          4362
+        ],
+        [
+          4370,
+          4385
+        ],
+        [
+          4401,
+          4792
+        ],
+        [
+          4798,
+          4801
+        ],
+        [
+          4803,
+          4825
+        ],
+        [
+          4827,
+          4846
+        ],
+        [
+          6330,
+          6330
+        ],
+        [
+          6335,
+          6335
+        ],
+        [
+          6360,
+          6361
+        ],
+        [
+          6363,
+          6368
+        ],
+        [
+          6390,
+          6390
+        ],
+        [
+          6392,
+          6417
+        ],
+        [
+          6431,
+          6432
+        ],
+        [
+          6736,
+          6755
+        ],
+        [
+          8434,
+          8561
+        ],
+        [
+          8563,
+          9978
+        ],
+        [
+          10217,
+          10354
+        ],
+        [
+          10438,
+          10439
+        ],
+        [
+          10472,
+          10502
+        ],
+        [
+          10519,
+          10519
+        ],
+        [
+          10534,
+          10535
+        ],
+        [
+          10537,
+          10538
+        ],
+        [
+          10548,
+          10652
+        ],
+        [
+          10719,
+          10725
+        ],
+        [
+          10734,
+          10734
+        ],
+        [
+          10744,
+          10744
+        ],
+        [
+          10748,
+          10748
+        ],
+        [
+          10750,
+          10750
+        ],
+        [
+          10837,
+          10842
+        ],
+        [
+          10844,
+          10898
+        ],
+        [
+          10905,
+          10946
+        ],
+        [
+          10952,
+          10980
+        ],
+        [
+          10982,
+          10986
+        ],
+        [
+          10993,
+          11004
+        ],
+        [
+          11019,
+          11410
+        ],
+        [
+          11416,
+          11419
+        ],
+        [
+          11421,
+          11443
+        ],
+        [
+          11445,
+          11464
+        ],
+        [
+          12927,
+          12927
+        ],
+        [
+          12932,
+          12932
+        ],
+        [
+          12957,
+          12958
+        ],
+        [
+          12960,
+          12965
+        ],
+        [
+          12987,
+          12987
+        ],
+        [
+          12989,
+          13014
+        ],
+        [
+          13028,
+          13028
+        ],
+        [
+          13332,
+          13351
+        ],
+        [
+          13622,
+          13637
+        ],
+        [
+          13838,
+          14037
+        ],
+        [
+          14278,
+          14477
+        ]
+      ],
+      "scale": [
+        [
+          5399,
+          11998,
+          0.1398
+        ],
+        [
+          791,
+          881,
+          0.22028
+        ],
+        [
+          962,
+          5320,
+          0.18441000000000002
+        ]
+      ],
+      "texture": "wardrobe/textures/clothes-culturalibre_heroine_suit_4.webp",
+      "textureSize": 1024,
+      "doubleSided": false,
+      "preview": "wardrobe/previews/clothes-culturalibre_heroine_suit_4.webp",
+      "category": "dresses",
+      "label": "Culturalibre Heroine Suit 4",
+      "assetLicense": "CC0-1.0",
+      "assetAuthor": "culturalibre",
+      "assetPack": "suits05",
+      "assetFit": "female"
     }
   ]
 }
