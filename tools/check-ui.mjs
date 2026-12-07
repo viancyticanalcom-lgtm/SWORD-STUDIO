@@ -204,3 +204,10 @@ if (!app.includes("humanSection==='makeup'") || !app.includes('Sombra de ojos') 
 if (!smartFit.includes('intentional-openwork') || !smartFit.includes('lace=/lace|encaje')) makeupChecks.push('SmartFit must preserve lace/openwork instead of closing intentional holes');
 if (makeupChecks.length) throw new Error('Makeup/lace checks failed: ' + makeupChecks.join('; '));
 console.log('Makeup and lace-preservation checks passed: saved color/intensity controls and openwork protection.');
+
+const tattooLibraryChecks = [];
+if (!tattooEngine.includes('data:image/svg+xml') || !tattooEngine.includes('CC0-1.0')) tattooLibraryChecks.push('tattoo assets must be transparent vector data with explicit license metadata');
+for (const id of ['rose-black','rose-color','moth-black','moth-color','koi-black','koi-color','dagger-black','dagger-color']) if (!tattooEngine.includes(id)) tattooLibraryChecks.push('missing tattoo variant: ' + id);
+if (!humanBase.includes('!!layer?.design') || !app.includes('Aplicar diseño de biblioteca')) tattooLibraryChecks.push('catalog tattoos must persist and be applicable from the UI');
+if (tattooLibraryChecks.length) throw new Error('Tattoo library checks failed: ' + tattooLibraryChecks.join('; '));
+console.log('Tattoo library checks passed: 8 transparent vector variants, blackwork and color, catalog persistence.');
