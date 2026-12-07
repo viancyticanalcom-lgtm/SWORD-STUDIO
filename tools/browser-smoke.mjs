@@ -121,7 +121,6 @@ try {
   if (!rigSummary) throw new Error('Rigging panel did not report skeleton inspection.');
   if (!(await page.locator('#toolPanel button').filter({hasText:'Colocar punto tocando el modelo'}).count())) throw new Error('Custom deformation bone controls are missing.');
   const deformName=page.locator('#toolPanel input[type="text"]').last();
-  await deformName.fill('SmokeDeform');
   const optionsBeforePlacement=await page.locator('#toolPanel select option').count();
   await page.locator('#toolPanel button').filter({hasText:'Colocar punto tocando el modelo'}).click();
   const viewportBox=await page.locator('#viewport canvas').boundingBox();
@@ -130,6 +129,7 @@ try {
   await page.waitForFunction(() => (document.querySelector('#toolPanel')?.textContent||'').includes('sin deformación aplicada'), null, {timeout:10000});
   const pendingOptions=await page.locator('#toolPanel select option').count();
   if(pendingOptions!==optionsBeforePlacement)throw new Error('A touch point created a bone before explicit approval.');
+  await deformName.fill('SmokeDeform');
   await page.locator('#toolPanel button').filter({hasText:'Aprobar punto y crear deformación'}).click();
   await page.waitForFunction(() => [...document.querySelectorAll('#toolPanel select option')].some(option=>option.textContent.includes('SmokeDeform')), null, {timeout:10000});
   const customBoneVisible=await page.locator('#toolPanel select option').evaluateAll(options=>options.some(option=>option.textContent.includes('SmokeDeform')));
