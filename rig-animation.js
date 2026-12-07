@@ -738,7 +738,7 @@ export class RigAnimationController {
     }
     const ratio=rotationTracks?matched/rotationTracks:0;
     this.lastRetargetSummary={source:rotationTracks,matched,ratio};
-    if(!matched||ratio<.35)return null;
+    if(matched<3||ratio<.35)return null;
     return new this.THREE.AnimationClip(clip.name||'Retargeted motion',clip.duration,tracks);
   }
 
@@ -757,6 +757,7 @@ export class RigAnimationController {
       this.action.clampWhenFinished = !loop;
       this.action.timeScale = this.speed;
       this.action.play();
+      this.onStatus('Animación adaptada al rig: '+this.lastRetargetSummary.matched+'/'+this.lastRetargetSummary.source+' canales de huesos compatibles.');
     } else {
       this.motion = item.id.replace('motion:', '');
     }
