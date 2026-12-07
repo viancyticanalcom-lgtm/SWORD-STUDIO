@@ -224,6 +224,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     const requestedClothes = Array.isArray(nextConfig.clothes) ? nextConfig.clothes : normalized.clothes;
     normalized.clothes = normalizeWardrobeSelection(requestedClothes, pkg.manifest.proxies);
     normalized.nailsColor = nextConfig.nailsColor || '#e9bfc0';
+    normalized.makeup = { enabled:true, lipstick:'#a83e55', eyeshadow:'#76506f', eyeliner:'#25212a', blush:'#c87878', lashes:'#211d20', intensity:.72, ...(nextConfig.makeup || normalized.makeup || {}) };
     normalized.tattoos = (Array.isArray(nextConfig.tattoos) ? nextConfig.tattoos : (Array.isArray(normalized.tattoos) ? normalized.tattoos : [])).filter(layer => !!layer?.image);
     normalized.anatomy = { size:1, width:1, volume:1, pubicHair:{enabled:true,density:55,length:1,color:'#49352e'}, position:{x:0,y:0,z:0}, rotation:{x:0,y:0,z:0}, ...(nextConfig.anatomy || normalized.anatomy || {}), position:{x:0,y:0,z:0,...(nextConfig.anatomy?.position||normalized.anatomy?.position||{})}, rotation:{x:0,y:0,z:0,...(nextConfig.anatomy?.rotation||normalized.anatomy?.rotation||{})}, gender: nextConfig.gender >= .5 ? 'male' : 'female', skin: nextConfig.skin || normalized.skin || '' };
     return normalized;
@@ -240,6 +241,29 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     });
     anatomyManager.update(config.anatomy, !covered);
   };
+  const applyMakeup = () => {
+    const makeup=config.makeup||{};
+    const targets=[['lipstick',/lip|labial|mouthcolor/i],['eyeshadow',/eyeshadow|eye.?shadow/i],['eyeliner',/eyeliner|eye.?liner/i],['blush',/blush|rouge/i],['lashes',/lash|eyelash/i]];
+    let matched=0;
+    avatar.group.traverse(object=>{
+      if(!object.isMesh)return;
+      const meshName=String(object.name||'');
+      const materials=Array.isArray(object.material)?object.material:[object.material];
+      for(const material of materials){if(!material?.color)continue;
+        if(!material.userData)material.userData={};
+        if(!material.userData.swordStudioMakeupBase)material.userData.swordStudioMakeupBase=material.color.clone();
+        material.color.copy(material.userData.swordStudioMakeupBase);
+        if(makeup.enabled===false)continue;
+        const materialName=String(material.name||'');
+        const target=targets.find(([key,pattern])=>pattern.test(materialName+' '+meshName));
+        if(!target)continue;
+        const color=new THREE.Color(makeup[target[0]]||'#805060');
+        material.color.lerp(color,Math.max(0,Math.min(1,Number(makeup.intensity??.72))));
+        material.needsUpdate=true;matched++;
+      }
+    });
+    return matched;
+  };
   const applyNailColor = () => {
     const color = config.nailsColor || '#e9bfc0';
     avatar.group.traverse(object => {
@@ -250,6 +274,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
   };
   await avatar.setConfig(config);
   applyNailColor();
+  applyMakeup();
   await tattooManager.setLayers(config.tattoos);
   updateAnatomy();
   const setGender = async (nextGender) => {
@@ -265,6 +290,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     config = normalize({ ...config, gender: nextGender === 'male' ? 1 : 0, clothes: compatibleClothes }, editor);
     await avatar.setConfig(config);
     applyNailColor();
+    applyMakeup();
     await tattooManager.setLayers(config.tattoos);
     updateAnatomy();
     return { editor, config };
@@ -286,6 +312,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     getWardrobe: () => pkg.manifest.proxies.filter(proxy => wardrobeIds.has(proxy.id)).map(proxy => ({ ...proxy, categoryLabel: WARDROBE_CATEGORY_LABELS[proxy.category] || 'Accesorios', label: WARDROBE_LABELS[proxy.id] || proxy.label || proxy.id, fit: proxy.assetFit || fitForId(proxy.id), preview: proxy.preview ? `${WARDROBE_ASSET_BASE}/${(proxy.preview.startsWith('wardrobe/') ? proxy.preview.slice(9) : proxy.preview)}` : null })),
     getEditor: () => editor,
     getConfig: () => config,
+    getMakeupTargetCount: () => { let count=0; avatar.group.traverse(object=>{if(!object.isMesh)return;const materials=Array.isArray(object.material)?object.material:[object.material];for(const material of materials)if(material?.name&&/(lip|labial|mouthcolor|eyeshadow|eye.?shadow|eyeliner|eye.?liner|blush|rouge|lash|eyelash)/i.test(material.name+' '+object.name)count++;});return count; },
     smartFit: () => smartFitEngine.analyzeAndFit(config.clothes, pkg.manifest.proxies),
     resetSmartFit: () => smartFitEngine.reset(config.clothes),
     setGender,
