@@ -92,26 +92,4 @@ export class ProjectStore {
     }
   }
 
-  importDocument(data) {
-    if (!data || data.schema !== 'sword-studio-project' || data.schemaVersion !== 1) {
-      throw new Error('El archivo no es un proyecto SWORD STUDIO compatible.');
-    }
-    this.project = { ...createEmptyProject(), ...data };
-    this.touch();
-    this.saveLocal();
-    return this.snapshot();
-  }
-
-  download() {
-    this.touch();
-    const blob = new Blob([JSON.stringify(this.project, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'sword-studio-project.sword.json';
-    document.body.append(link);
-    link.click();
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
 }
