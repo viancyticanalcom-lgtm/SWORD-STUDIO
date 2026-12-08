@@ -21,7 +21,7 @@ const grid=new THREE.GridHelper(12,24,0x485158,0x30373c);scene.add(grid);const a
 const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.075;controls.rotateSpeed=.85;controls.autoRotateSpeed=1.5;controls.enableRotate=true;controls.enableZoom=true;controls.enablePan=true;controls.minPolarAngle=0;controls.maxPolarAngle=Math.PI;controls.minDistance=.15;controls.maxDistance=100;controls.target.set(0,1,0);
 let model=null,timer,humanSession=null,humanSection='body',environmentRoot=null;const toast=document.querySelector('#toast');
 const toolPanel=document.querySelector('#toolPanel');
-const rigTools=new RigAnimationController(THREE,toolPanel,scene,say,pose=>projectStore.setRigPose(pose));
+const rigTools=new RigAnimationController(THREE,toolPanel,scene,say,pose=>projectStore.setRigPose(pose),()=>document.querySelector('#animationInput')?.click());
 rigTools.setViewport(renderer.domElement,camera);
 const MODEL_DB='sword-studio-assets';
 function openModelDatabase(){
@@ -41,6 +41,39 @@ async function readCachedModel(){
   const db=await openModelDatabase();
   const record=await new Promise((resolve,reject)=>{const request=db.transaction('models','readonly').objectStore('models').get('current');request.onsuccess=()=>resolve(request.result||null);request.onerror=()=>reject(request.error);});
   db.close();return record;
+}
+async function cacheAnimationAsset(file,id){
+  const db=await openModelDatabase();
+  await new Promise((resolve,reject)=>{const tx=db.transaction('models','readwrite');tx.objectStore('models').put({name:file.name,blob:file},'animation:'+id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});
+  db.close();
+}
+async function readAnimationAsset(id){
+  const db=await openModelDatabase();
+  const record=await new Promise((resolve,reject)=>{const request=db.transaction('models','readonly').objectStore('models').get('animation:'+id);request.onsuccess=()=>resolve(request.result||null);request.onerror=()=>reject(request.error);});
+  db.close();return record;
+}
+async function parseAnimationAsset(blob,name){
+  const extension=String(name||'').split('.').pop().toLowerCase();
+  if(extension==='fbx'){
+    const root=new FBXLoader().parse(await blob.arrayBuffer(),'');
+    return root.animations||[];
+  }
+  if(extension==='glb'){
+    const gltf=await new GLTFLoader().parseAsync(await blob.arrayBuffer(),'');
+    return gltf.animations||[];
+  }
+  throw new Error('La animación debe estar en FBX o GLB.');
+}
+async function restoreSavedAnimationAssets(){
+  const assets=projectStore.project.character?.animationAssets||[];
+  for(const asset of assets){
+    try{
+      const record=await readAnimationAsset(asset.id);
+      if(!record?.blob)continue;
+      const clips=await parseAnimationAsset(record.blob,record.name||asset.name);
+      if(clips.length)rigTools.addExternalClips(clips,asset.name||record.name);
+    }catch(error){console.warn('No se pudo restaurar la animación '+asset.name,error);}
+  }
 }
 async function cacheEnvironment(name,blob){
   const db=await openModelDatabase();
@@ -519,6 +552,22 @@ function renderScenePanel(){
   toolPanel.append(more);
   const remove=document.createElement('button');remove.type='button';remove.className='rig-button';remove.textContent='Quitar escenario';remove.addEventListener('click',()=>{if(environmentRoot){scene.remove(environmentRoot);disposeModel(environmentRoot);environmentRoot=null;projectStore.project.scene.environment=null;projectStore.saveLocal();say('Escenario retirado.');}});toolPanel.append(remove);
 }
+const animationInput=document.querySelector('#animationInput');
+animationInput.onchange=async()=>{
+  const file=animationInput.files?.[0];
+  if(!file)return;
+  try{
+    const clips=await parseAnimationAsset(file,file.name);
+    if(!clips.length)throw new Error('El archivo no contiene clips de animación.');
+    const id='animation-'+Date.now();
+    await cacheAnimationAsset(file,id);
+    const assets=[...(projectStore.project.character?.animationAssets||[]),{id,name:file.name,format:file.name.split('.').pop().toLowerCase(),size:file.size}];
+    projectStore.setAnimationAssets(assets);
+    const count=rigTools.addExternalClips(clips,file.name.replace(/\.[^.]+$/,''));
+    say(count+' animación(es) añadida(s) y guardada(s) dentro de Sword Studio.');
+  }catch(error){console.error(error);say(error.message||'No se pudo importar la animación.');}
+  finally{animationInput.value='';}
+};
 document.querySelectorAll('.module').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('.module').forEach(x=>x.classList.toggle('active',x===b));
   const title=b.dataset.title;document.querySelector('#panelTitle').textContent=title;
@@ -532,17 +581,22 @@ document.querySelectorAll('.module').forEach(b=>b.onclick=()=>{
 assetSearch.addEventListener('input',()=>{if(!catalogHost.hidden)renderAppearanceCatalog(catalogHost,assetSearch.value,catalogMode)});
 const savedEnvironment=projectStore.project.scene.environment;
 const savedHumanConfig=projectStore.project.character?.humanConfig;
-if(savedHumanConfig && projectStore.project.scene.asset?.format==='GLB runtime'){
-  (async()=>{try{
-    const session=await loadHumanBase({gender:savedHumanConfig.gender>=.5?'male':'female',config:savedHumanConfig});
-    humanSession=session;
-    add(session.root,'SWORD STUDIO · Personaje 3D',{name:'HumanForge CC0'},[]);
-    projectStore.setHumanConfig(session.getConfig());
-    projectStore.setSceneAsset({name:'HumanForge · Personaje 3D',format:'GLB runtime',size:0,source:'HumanForge / MakeHuman / MPFB2',license:'CC0-1.0',triangles:session.manifest.body?.triangles||0});
-    renderHumanEditor();
-    say('Proyecto y personaje restaurados desde el almacenamiento local.');
-  }catch(error){console.warn('No se pudo restaurar el personaje guardado.',error);say('El proyecto está guardado, pero no se pudo reconstruir el personaje. Comprueba la conexión.');}})();
-}else if(projectStore.project.scene.asset?.format==='glb')restoreCachedModel();
+(async()=>{
+  if(savedHumanConfig && projectStore.project.scene.asset?.format==='GLB runtime'){
+    try{
+      const session=await loadHumanBase({gender:savedHumanConfig.gender>=.5?'male':'female',config:savedHumanConfig});
+      humanSession=session;
+      add(session.root,'SWORD STUDIO · Personaje 3D',{name:'HumanForge CC0'},[]);
+      projectStore.setHumanConfig(session.getConfig());
+      projectStore.setSceneAsset({name:'HumanForge · Personaje 3D',format:'GLB runtime',size:0,source:'HumanForge / MakeHuman / MPFB2',license:'CC0-1.0',triangles:session.manifest.body?.triangles||0});
+      renderHumanEditor();
+      say('Proyecto y personaje restaurados desde el almacenamiento local.');
+    }catch(error){console.warn('No se pudo restaurar el personaje guardado.',error);say('El proyecto está guardado, pero no se pudo reconstruir el personaje. Comprueba la conexión.');}
+  }else if(['glb','fbx'].includes(projectStore.project.scene.asset?.format)){
+    await restoreCachedModel();
+  }
+  await restoreSavedAnimationAssets();
+})();
 if(savedEnvironment?.url){
   (async()=>{
     try{
