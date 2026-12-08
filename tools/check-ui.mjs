@@ -186,7 +186,10 @@ if (!html.includes('data-title="Recursos"') || !app.includes('renderResourceLibr
 if (!html.includes('.fbx') || !app.includes("new FBXLoader().parse") || !app.includes("['glb','fbx'].includes(asset.format)")) throw new Error('FBX import and local project restoration are not connected.');
 if (!html.includes('id="animationInput"') || !app.includes('restoreSavedAnimationAssets') || !app.includes('cacheAnimationAsset') || !rigEngine.includes('addExternalClips')) throw new Error('External FBX/GLB animation clips must be imported and saved inside the project.');
 if (!projectStore.includes('saveLocal()') || projectStore.includes('download()') || projectStore.includes('importDocument(')) throw new Error('Projects must stay in local app storage; only the finished model is exported.');
+if (!projectStore.includes('copy.imageRef') || !projectStore.includes('delete copy.image')) throw new Error('Tattoo image binaries must stay in IndexedDB while project metadata keeps only references.');
+if (!app.includes('cacheTattooAsset') || !app.includes('hydrateHumanConfig') || !app.includes('imageRef')) throw new Error('Tattoo assets must survive project reloads without bloating localStorage.');
+if (!app.includes("title==='Recursos'") || !app.includes('showResourcePanel')) throw new Error('The Recursos navigation tab must open its source browser.');
 if (!humanBase.includes('restoreFullBodySurface') || !humanBase.includes('avatar.fullIndex')) throw new Error('Full body skin triangles must remain visible under garments.');
-if (!smartFit.includes('mesh.getVertexPosition')) throw new Error('SmartFit must measure skinned garment vertices in their current deformed pose.');
+if (!smartFit.includes('mesh.getVertexPosition') || !smartFit.includes('surface-conform') || !smartFit.includes('gapVertices') || !smartFit.includes('conformDistance=elastic?.06:.04')) throw new Error('SmartFit must measure skinned garment vertices and close small accidental gaps.');
 if (!humanBase.includes('vertexColors=true') || !humanBase.includes('swordStudioMakeupBaseColors')) throw new Error('Makeup must create localized face color layers instead of relying only on material names.');
 
