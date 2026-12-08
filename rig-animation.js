@@ -1,17 +1,19 @@
 function canonicalRigBoneName(value) {
   const raw=String(value||'').split(/[|/]/).pop().replace(/^.*:/,'').toLowerCase();
-  const side=/left/.test(raw)||/(^|[._\\-\\s])l($|[._\\-\\s])/.test(raw)?'l':(/right/.test(raw)||/(^|[._\\-\\s])r($|[._\\-\\s])/.test(raw)?'r':'');
-  let name=raw.replace(/mixamorig|armature|skeleton|rig|left|right/g,'').replace(/(^|[._\\-\\s])[lr]($|[._\\-\\s])/g,'').replace(/[^a-z0-9]/g,'');
+  const side=/left/.test(raw)||/[._-]l(?:$|[._-])/.test(raw)?'l':(/right/.test(raw)||/[._-]r(?:$|[._-])/.test(raw)?'r':'');
+  const name=raw.replace(/mixamorig|armature|skeleton|rig|left|right/g,'').replace(/[._-][lr](?=$|[._-])/g,'').replace(/[^a-z0-9]/g,'');
   let part='';
   if(/^root$/.test(name))part='root';
   else if(/hips|pelvis/.test(name))part='pelvis';
-  else if(/spine/.test(name))part='spine';
-  else if(/chest/.test(name))part='chest';
+  else if(/^spine(\\d*)/.test(name))part='spine'+(name.match(/^spine(\\d*)/)[1]||'');
+  else if(/chest|upperchest/.test(name))part='chest';
   else if(/neck/.test(name))part='neck';
   else if(/head/.test(name))part='head';
-  else if(/clavicle|shoulder/.test(name))part='shoulder';
+  else if(/clavicle/.test(name))part='clavicle';
+  else if(/shoulder/.test(name))part='shoulder';
   else if(/forearm|lowerarm/.test(name))part='forearm';
-  else if(/upperarm/.test(name))part='upperarm';
+  else if(/upperarm|arm/.test(name))part='upperarm';
+  else if(/thumb|index|middle|ring|pinky|little|finger/.test(name))part=name;
   else if(/hand/.test(name))part='hand';
   else if(/upleg|thigh/.test(name))part='thigh';
   else if(/lowerleg|calf|knee|leg/.test(name))part='calf';
