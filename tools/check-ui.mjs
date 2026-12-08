@@ -29,7 +29,7 @@ console.log('Tattoo protection checks passed: skinning, morphs, lock persistence
 if (humanBase.includes('GenitalAnatomyManager') || app.includes("humanSection==='anatomy'") || html.includes('Anatomía genital')) throw new Error('Retired procedural genital anatomy must not appear in the app.');
 const smartFit = readFileSync('smart-fit.js','utf8');
 if (!humanBase.includes('SmartFitEngine') || !humanBase.includes('smartFit: () =>')) throw new Error('SmartFit engine is not connected to the HumanForge character session.');
-if (!app.includes('Analizar y corregir penetraciones') || !app.includes('humanSession.smartFit()')) throw new Error('SmartFit controls are missing from wardrobe customization.');
+if (!app.includes('Ajustar ropa al cuerpo') || !app.includes('humanSession.smartFit()')) throw new Error('SmartFit controls are missing from wardrobe customization.');
 if (!smartFit.includes('computeVertexNormals') || !smartFit.includes('skinWeight') && !smartFit.includes('geometry.clone()')) throw new Error('SmartFit must preserve mesh data and refresh geometry normals.');
 console.log('Body-surface and SmartFit checks passed: full skin restoration and local garment correction workflow.');
 const rigEngine = readFileSync('rig-animation.js','utf8');
