@@ -341,11 +341,13 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
         const smooth=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);};
         const gaussian=(v,center,spread)=>Math.exp(-Math.pow((v-center)/spread,2)*1.8);
         const products=[
-          ['lipstick',makeup.lipstick||'#a83e55',(x,y)=>gaussian(x,0,.46)*gaussian(y,.25,.075)*.96],
-          ['eyeshadow',makeup.eyeshadow||'#76506f',(x,y)=>Math.max(gaussian(x,-.39,.25),gaussian(x,.39,.25))*gaussian(y,.65,.12)*.86],
-          ['eyeliner',makeup.eyeliner||'#25212a',(x,y)=>Math.max(gaussian(x,-.39,.24),gaussian(x,.39,.24))*gaussian(y,.585,.035)*.92],
-          ['blush',makeup.blush||'#c87878',(x,y)=>Math.max(gaussian(x,-.57,.22),gaussian(x,.57,.22))*gaussian(y,.43,.14)*.56],
-          ['lashes',makeup.lashes||'#211d20',(x,y)=>Math.max(gaussian(x,-.39,.22),gaussian(x,.39,.22))*gaussian(y,.70,.045)*.9],
+          // Tight masks keep color on the lips, eyelids and cheeks instead of washing
+          // across the whole face when the head proportions change.
+          ['lipstick',makeup.lipstick||'#a83e55',(x,y)=>gaussian(x,0,.20)*gaussian(y,.25,.045)*.88],
+          ['eyeshadow',makeup.eyeshadow||'#76506f',(x,y)=>Math.max(gaussian(x,-.34,.17),gaussian(x,.34,.17))*gaussian(y,.65,.075)*.72],
+          ['eyeliner',makeup.eyeliner||'#25212a',(x,y)=>Math.max(gaussian(x,-.34,.17),gaussian(x,.34,.17))*gaussian(y,.60,.022)*.82],
+          ['blush',makeup.blush||'#c87878',(x,y)=>Math.max(gaussian(x,-.53,.14),gaussian(x,.53,.14))*gaussian(y,.43,.09)*.38],
+          ['lashes',makeup.lashes||'#211d20',(x,y)=>Math.max(gaussian(x,-.34,.16),gaussian(x,.34,.16))*gaussian(y,.68,.025)*.78],
         ];
         const productColors=products.map(([key,hex])=>[key,new Color(hex)]);
         if(enabled){
