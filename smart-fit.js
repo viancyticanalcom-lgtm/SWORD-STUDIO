@@ -64,18 +64,13 @@ export class SmartFitEngine {
       const proxy=proxyById.get(id)||{};
       const category=String(proxy.category||'').toLowerCase();
       const fabricTags=[proxy.fit,proxy.fitType,proxy.fabric,proxy.material,proxy.label,proxy.name].filter(Boolean).join(' ').toLowerCase();
-      const materials=Array.isArray(mesh.material)?mesh.material:[mesh.material];
-      const hasTransparency=!!proxy.transparent||materials.some(material=>material&&(material.transparent===true||material.alphaMap||Number(material.alphaTest)>0));
-      // Explicit asset metadata wins; alpha-tested/alpha-mapped fabric and lace labels
-      // are intentional openwork, never missing cloth to be filled by SmartFit.
+      // Openwork is still fitted geometrically. SmartFit never creates faces or fills
+      // alpha holes, so lace and fishnet keep their real openings while following the body.
       const lace=/(?:lace|encaje|openwork|guipure|fishnet|netting|netted|mesh[ _-]?(?:fabric|panel|top|dress)|tulle|embroider)/i;
-      const intentionalOpenwork=mesh.userData?.swordStudioIntentionalOpenwork===true
-        || hasTransparency
-        || lace.test(id+' '+fabricTags+' '+mesh.name);
-      if(intentionalOpenwork){results.push({id,status:'preserved',fit:'intentional-openwork',category,vertices:mesh.geometry.attributes.position.count,corrected:0,penetrating:0});continue;}
+      const intentionalOpenwork=mesh.userData?.swordStudioIntentionalOpenwork===true || lace.test(id+' '+fabricTags+' '+mesh.name);
       const elastic=/underweartop|underwearbottom|stockings|garters|swimwear|shapewear|leggings/.test(category)
         ||/(lycra|spandex|elastic|stretch|compression|tight|fitted|legging|shapewear|sport.?bra|panty|brief|thong|bikini|stocking|bodycon)/i.test(id+' '+fabricTags);
-      const conformDistance=elastic?.06:.04;
+      const conformDistance=intentionalOpenwork?.022:(elastic?.06:.04);
       const targetClearance=elastic?.004:clearance;
       if(!this.originals.has(mesh))this.originals.set(mesh,mesh.geometry.clone());
       mesh.geometry=this.originals.get(mesh).clone();
@@ -91,7 +86,7 @@ export class SmartFitEngine {
         mesh.localToWorld(world);
         const gx=Math.floor(world.x/cellSize),gy=Math.floor(world.y/cellSize),gz=Math.floor(world.z/cellSize);
         let nearest=null,best=Infinity;
-        for(let dx=-3;dx<=3;dx++)for(let dy=-3;dy<=3;dy++)for(let dz=-3;dz<=3;dz++){
+        for(let dx=-2;dx<=2;dx++)for(let dy=-2;dy<=2;dy++)for(let dz=-2;dz<=2;dz++){
           const bucket=grid.get((gx+dx)+','+(gy+dy)+','+(gz+dz));
           if(!bucket)continue;
           for(const sample of bucket){const d=world.distanceToSquared(sample.point);if(d<best){best=d;nearest=sample;}}
@@ -113,7 +108,7 @@ export class SmartFitEngine {
           // Close accidental body-to-garment gaps for ordinary fabrics too. Elastic
           // garments receive a stronger pull; structured clothes keep more of their shape.
           const gap=signedDepth-targetClearance;
-          const influence=Math.pow(1-gap/conformDistance,2)*(elastic?.72:.34);
+          const influence=Math.pow(1-gap/conformDistance,2)*(intentionalOpenwork?.2:(elastic?.72:.34));
           gapVertices++;
           const target=nearest.point.clone().addScaledVector(nearest.normal,targetClearance);
           world.lerp(target,influence);
@@ -130,7 +125,7 @@ export class SmartFitEngine {
       }
       movedVertices+=corrected;
       penetratingBefore+=penetrating;
-      results.push({id,status:'fitted',fit:elastic?'elastic-contour':'surface-conform',category,vertices:position.count,corrected,penetrating,gapVertices,minDistance:Number.isFinite(minDistance)?minDistance:null});
+      results.push({id,status:'fitted',fit:intentionalOpenwork?'openwork-preserved':(elastic?'elastic-contour':'surface-conform'),category,vertices:position.count,corrected,penetrating,gapVertices,minDistance:Number.isFinite(minDistance)?minDistance:null});
     }
     return {
       status: results.some(item=>item.status==='fitted')?'completed':'no-meshes',
