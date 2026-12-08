@@ -284,6 +284,18 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
         const headBottom=box.max.y-headHeight;
         const halfFaceWidth=width*.16;
         const centerX=(box.min.x+box.max.x)*.5;
+        const faceNormals=geometry.getAttribute('normal')||(()=>{geometry.computeVertexNormals();return geometry.getAttribute('normal');})();
+        let positiveFront=0,negativeFront=0;
+        for(let i=0;i<position.count;i++){
+          const y=(position.getY(i)-headBottom)/headHeight;
+          const x=(position.getX(i)-centerX)/halfFaceWidth;
+          if(y<.08||y>.94||Math.abs(x)>1.15)continue;
+          const nz=faceNormals.getZ(i);
+          if(nz>.2)positiveFront+=nz;
+          else if(nz<-.2)negativeFront-=nz;
+        }
+        const frontSign=positiveFront>=negativeFront?1:-1;
+        const frontExtent=frontSign>0?box.max.z:-box.min.z;
         const smooth=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);};
         const gaussian=(v,center,spread)=>Math.exp(-Math.pow((v-center)/spread,2)*1.8);
         const products=[
@@ -299,8 +311,8 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
             const x=(position.getX(i)-centerX)/halfFaceWidth;
             const y=(position.getY(i)-headBottom)/headHeight;
             if(y<.08||y>.94||Math.abs(x)>1.15)continue;
-            const z=position.getZ(i);
-            const front=smooth(box.max.z-depth*.38,box.max.z-depth*.12,z);
+            const z=position.getZ(i)*frontSign;
+            const front=smooth(frontExtent-depth*.38,frontExtent-depth*.12,z);
             if(front<.05)continue;
             let r=colors[i*3],g=colors[i*3+1],b=colors[i*3+2];
             for(let p=0;p<products.length;p++){
