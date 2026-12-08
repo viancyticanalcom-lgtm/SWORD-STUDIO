@@ -736,6 +736,16 @@ export class RigAnimationController {
       const bone=targetByName.get(canonicalRigBoneName(raw));
       if(!bone)continue;
       const track=sourceTrack.clone();
+      const values=track.values;
+      const targetRest=this.originalPose.get(bone.uuid)?.quaternion||bone.quaternion;
+      if(values?.length>=4 && values.length%4===0 && targetRest){
+        const sourceRest=new this.THREE.Quaternion().fromArray(values,0).normalize();
+        const correction=targetRest.clone().multiply(sourceRest.clone().invert()).normalize();
+        for(let offset=0;offset<values.length;offset+=4){
+          const rotation=new this.THREE.Quaternion().fromArray(values,offset);
+          rotation.premultiply(correction).normalize().toArray(values,offset);
+        }
+      }
       track.name=bone.name+'.quaternion';
       tracks.push(track);matched++;
     }
