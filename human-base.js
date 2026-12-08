@@ -283,6 +283,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
         const headHeight=height*.16;
         const headBottom=box.max.y-headHeight;
         const halfFaceWidth=width*.16;
+        const centerX=(box.min.x+box.max.x)*.5;
         const smooth=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);};
         const gaussian=(v,center,spread)=>Math.exp(-Math.pow((v-center)/spread,2)*1.8);
         const products=[
@@ -295,7 +296,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
         const productColors=products.map(([key,hex])=>[key,new Color(hex)]);
         if(enabled){
           for(let i=0;i<position.count;i++){
-            const x=(position.getX(i)-box.getCenter(new (body.position.constructor)()).x)/halfFaceWidth;
+            const x=(position.getX(i)-centerX)/halfFaceWidth;
             const y=(position.getY(i)-headBottom)/headHeight;
             if(y<.08||y>.94||Math.abs(x)>1.15)continue;
             const z=position.getZ(i);
