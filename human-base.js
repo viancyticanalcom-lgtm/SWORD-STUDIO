@@ -1,4 +1,4 @@
-import { SRGBColorSpace } from 'three';
+import { SRGBColorSpace, Color, Float32BufferAttribute } from 'three';
 
 const HUMANFORGE_SOURCE='https://esm.sh/gh/abdulrehman043/humanforge@b629cbc9106f0565c909c4fa15cd91e5c98b38cf/src/human/';
 let humanRuntimePromise=null;
@@ -264,23 +264,79 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
   let config = normalize(savedConfig || { ...editor.initial, clothes: defaultUnderwear }, editor);
   const applyMakeup = () => {
     const makeup=config.makeup||{};
-    const targets=[['lipstick',/lip|labial|mouthcolor/i],['eyeshadow',/eyeshadow|eye.?shadow/i],['eyeliner',/eyeliner|eye.?liner/i],['blush',/blush|rouge/i],['lashes',/lash|eyelash/i]];
+    const body=avatar.body;
+    const geometry=body?.geometry;
+    const position=geometry?.getAttribute('position');
     let matched=0;
+    if(position){
+      geometry.computeBoundingBox();
+      const box=geometry.boundingBox;
+      if(box){
+        const base=geometry.userData.swordStudioMakeupBaseColors
+          || (()=>{const existing=geometry.getAttribute('color');const values=new Float32Array(position.count*3);for(let i=0;i<position.count;i++){if(existing){values[i*3]=existing.getX(i);values[i*3+1]=existing.getY(i);values[i*3+2]=existing.getZ(i);}else values[i*3]=values[i*3+1]=values[i*3+2]=1;}geometry.userData.swordStudioMakeupBaseColors=values;return values;})();
+        const colors=new Float32Array(base);
+        const enabled=makeup.enabled!==false;
+        const intensity=Math.max(0,Math.min(1,Number(makeup.intensity??.72)));
+        const width=Math.max(.001,box.max.x-box.min.x);
+        const depth=Math.max(.001,box.max.z-box.min.z);
+        const height=Math.max(.001,box.max.y-box.min.y);
+        const headHeight=height*.16;
+        const headBottom=box.max.y-headHeight;
+        const halfFaceWidth=width*.16;
+        const smooth=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);};
+        const gaussian=(v,center,spread)=>Math.exp(-Math.pow((v-center)/spread,2)*1.8);
+        const products=[
+          ['lipstick',makeup.lipstick||'#a83e55',(x,y)=>gaussian(x,0,.46)*gaussian(y,.25,.075)*.96],
+          ['eyeshadow',makeup.eyeshadow||'#76506f',(x,y)=>Math.max(gaussian(x,-.39,.25),gaussian(x,.39,.25))*gaussian(y,.65,.12)*.86],
+          ['eyeliner',makeup.eyeliner||'#25212a',(x,y)=>Math.max(gaussian(x,-.39,.24),gaussian(x,.39,.24))*gaussian(y,.585,.035)*.92],
+          ['blush',makeup.blush||'#c87878',(x,y)=>Math.max(gaussian(x,-.57,.22),gaussian(x,.57,.22))*gaussian(y,.43,.14)*.56],
+          ['lashes',makeup.lashes||'#211d20',(x,y)=>Math.max(gaussian(x,-.39,.22),gaussian(x,.39,.22))*gaussian(y,.70,.045)*.9],
+        ];
+        const productColors=products.map(([key,hex])=>[key,new Color(hex)]);
+        if(enabled){
+          for(let i=0;i<position.count;i++){
+            const x=(position.getX(i)-box.getCenter(new (body.position.constructor)()).x)/halfFaceWidth;
+            const y=(position.getY(i)-headBottom)/headHeight;
+            if(y<.08||y>.94||Math.abs(x)>1.15)continue;
+            const z=position.getZ(i);
+            const front=smooth(box.max.z-depth*.38,box.max.z-depth*.12,z);
+            if(front<.05)continue;
+            let r=colors[i*3],g=colors[i*3+1],b=colors[i*3+2];
+            for(let p=0;p<products.length;p++){
+              const [key,,mask]=products[p];
+              const alpha=Math.min(.94,mask(x,y)*front*intensity);
+              if(alpha<=.002)continue;
+              const tint=productColors[p][1];
+              r=r*(1-alpha)+tint.r*alpha;
+              g=g*(1-alpha)+tint.g*alpha;
+              b=b*(1-alpha)+tint.b*alpha;
+            }
+            colors[i*3]=r;colors[i*3+1]=g;colors[i*3+2]=b;
+            matched++;
+          }
+        }
+        geometry.setAttribute('color',new Float32BufferAttribute(colors,3));
+        const materials=Array.isArray(body.material)?body.material:[body.material];
+        for(const material of materials){if(material){material.vertexColors=true;material.needsUpdate=true;}}
+      }
+    }
+    // Preserve any dedicated facial materials supplied by imported base models.
+    const targets=[['lipstick',/lip|labial|mouthcolor/i],['eyeshadow',/eyeshadow|eye.?shadow/i],['eyeliner',/eyeliner|eye.?liner/i],['blush',/blush|rouge/i],['lashes',/lash|eyelash/i]];
     avatar.group.traverse(object=>{
-      if(!object.isMesh)return;
+      if(!object.isMesh||object===body)return;
       const meshName=String(object.name||'');
       const materials=Array.isArray(object.material)?object.material:[object.material];
-      for(const material of materials){if(!material?.color)continue;
+      for(const material of materials){
+        if(!material?.color)continue;
         if(!material.userData)material.userData={};
         if(!material.userData.swordStudioMakeupBase)material.userData.swordStudioMakeupBase=material.color.clone();
         material.color.copy(material.userData.swordStudioMakeupBase);
-        if(makeup.enabled===false)continue;
-        const materialName=String(material.name||'');
-        const target=targets.find(([key,pattern])=>pattern.test(materialName+' '+meshName));
+        if(!enabled)continue;
+        const target=targets.find(([key,pattern])=>pattern.test(String(material.name||'')+' '+meshName));
         if(!target)continue;
-        const color=material.color.clone().set(makeup[target[0]]||'#805060');
-        material.color.lerp(color,Math.max(0,Math.min(1,Number(makeup.intensity??.72))));
-        material.needsUpdate=true;matched++;
+        material.color.lerp(new Color(makeup[target[0]]||'#805060'),intensity);
+        material.needsUpdate=true;
+        matched++;
       }
     });
     return matched;
@@ -334,7 +390,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     getWardrobe: () => pkg.manifest.proxies.filter(proxy => wardrobeIds.has(proxy.id)).map(proxy => ({ ...proxy, categoryLabel: WARDROBE_CATEGORY_LABELS[proxy.category] || 'Accesorios', label: WARDROBE_LABELS[proxy.id] || proxy.label || proxy.id, fit: proxy.assetFit || fitForId(proxy.id), preview: proxy.preview ? `${WARDROBE_ASSET_BASE}/${(proxy.preview.startsWith('wardrobe/') ? proxy.preview.slice(9) : proxy.preview)}` : null })),
     getEditor: () => editor,
     getConfig: () => config,
-    getMakeupTargetCount: () => { let count=0; const pattern=/(lip|labial|mouthcolor|eyeshadow|eye.?shadow|eyeliner|eye.?liner|blush|rouge|lash|eyelash)/i; avatar.group.traverse(object=>{if(!object.isMesh)return;const materials=Array.isArray(object.material)?object.material:[object.material];for(const material of materials)if(material?.color&&pattern.test(String(material.name||'')+' '+String(object.name||'')))count++;});return count; },
+    getMakeupTargetCount: () => avatar.body?.geometry?.attributes?.position?.count ? 1 : 0,
     smartFit: () => smartFitEngine.analyzeAndFit(config.clothes, pkg.manifest.proxies),
     resetSmartFit: () => smartFitEngine.reset(config.clothes),
     setGender,
