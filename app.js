@@ -554,19 +554,26 @@ function renderScenePanel(){
 }
 const animationInput=document.querySelector('#animationInput');
 animationInput.onchange=async()=>{
-  const file=animationInput.files?.[0];
-  if(!file)return;
-  try{
-    const clips=await parseAnimationAsset(file,file.name);
-    if(!clips.length)throw new Error('El archivo no contiene clips de animación.');
-    const id='animation-'+Date.now();
-    await cacheAnimationAsset(file,id);
-    const assets=[...(projectStore.project.character?.animationAssets||[]),{id,name:file.name,format:file.name.split('.').pop().toLowerCase(),size:file.size}];
+  const files=[...(animationInput.files||[])];
+  if(!files.length)return;
+  let totalClips=0;
+  const assets=[...(projectStore.project.character?.animationAssets||[])];
+  for(let index=0;index<files.length;index++){
+    const file=files[index];
+    try{
+      const clips=await parseAnimationAsset(file,file.name);
+      if(!clips.length){console.warn('El archivo no contiene clips:',file.name);continue;}
+      const id='animation-'+Date.now()+'-'+index;
+      await cacheAnimationAsset(file,id);
+      assets.push({id,name:file.name,format:file.name.split('.').pop().toLowerCase(),size:file.size});
+      totalClips+=rigTools.addExternalClips(clips,file.name.replace(/\.[^.]+$/,''));
+    }catch(error){console.warn('No se pudo importar '+file.name,error);}
+  }
+  if(totalClips){
     projectStore.setAnimationAssets(assets);
-    const count=rigTools.addExternalClips(clips,file.name.replace(/\.[^.]+$/,''));
-    say(count+' animación(es) añadida(s) y guardada(s) dentro de Sword Studio.');
-  }catch(error){console.error(error);say(error.message||'No se pudo importar la animación.');}
-  finally{animationInput.value='';}
+    say(totalClips+' animación(es) añadida(s) y guardada(s) dentro de Sword Studio.');
+  }else say('No se encontraron clips válidos en los archivos seleccionados.');
+  animationInput.value='';
 };
 document.querySelectorAll('.module').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('.module').forEach(x=>x.classList.toggle('active',x===b));
