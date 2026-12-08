@@ -5,6 +5,7 @@ const page = await browser.newPage({ viewport: { width: 1440, height: 960 } });
 const pageErrors = [];
 const failedRequests = [];
 page.on('pageerror', error => pageErrors.push(error.message));
+page.on('console', message => { if (message.type() === 'error') pageErrors.push(message.text()); });
 page.on('requestfailed', request => {
   const url = request.url();
   if (!url.includes('fonts.googleapis.com') && !url.includes('fonts.gstatic.com')) {
@@ -20,12 +21,12 @@ try {
 
   await page.waitForFunction(() => {
     const toast = document.querySelector('#toast')?.textContent || '';
-    return toast.includes('Personaje listo') || toast.includes('No se pudo cargar');
+    return toast.includes('Personaje listo') || toast.includes('No se pudo') || toast.includes('Error');
   }, null, { timeout: 120000 });
 
   const result = await page.locator('#toast').textContent();
   if (!result?.includes('Personaje listo')) {
-    throw new Error('HumanForge runtime did not finish: ' + result);
+    throw new Error('HumanForge runtime did not finish: ' + result + ' | browserErrors=' + JSON.stringify(pageErrors) + ' | failedRequests=' + JSON.stringify(failedRequests));
   }
 
   const meshCount = Number(await page.locator('#objectCount').textContent());
