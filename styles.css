@@ -263,3 +263,13 @@ body{letter-spacing:.01em}
  .top-btn,.module,.rail-btn,.tool-btn,.rig-button,.human-choice{transition:background .16s ease,border-color .16s ease,color .16s ease,transform .16s ease}
  .rig-button:active,.top-btn:active{transform:translateY(1px)}
 }
+
+/* Curated external resource browser */
+.resource-group-title{margin:20px 0 9px;color:var(--text,#e9edf1);font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+.resource-card{display:grid;gap:7px;padding:13px;margin:8px 0;border:1px solid rgba(179,190,198,.16);border-radius:12px;background:rgba(255,255,255,.025)}
+.resource-card strong{font-size:13px;color:var(--text,#f1f3f5)}
+.resource-meta,.resource-detail{margin:0;font-size:11px;line-height:1.45;color:var(--muted,#aab4bd)}
+.resource-status{justify-self:start;padding:3px 7px;border-radius:20px;background:rgba(190,145,84,.12);color:#d9b47c;font-size:10px}
+.resource-card a{font-size:12px;color:#d6a76c;text-decoration:underline;text-underline-offset:3px}
+.tattoo-source-links{display:grid;gap:8px;margin:12px 0}
+.tattoo-source-links a{font-size:12px;color:#d6a76c;text-decoration:underline;text-underline-offset:3px}
