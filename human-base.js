@@ -263,7 +263,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     const editor = createHumanEditor(editorPackage, {
       gender: bodyType,
       detailRange: 0.8,
-      sections: ['body', 'face', 'skin', 'eyes', 'brows', 'nose', 'mouth', 'ears', 'hair', 'outfit', 'shoes', 'hat', 'headwear'],
+      sections: ['body', 'face', 'skin', 'eyes', 'brows', 'nose', 'mouth', 'ears', 'hair', 'outfit', 'hat', 'headwear'],
       labels,
     });
     const hairStyle = editor.sections.find(section => section.id === 'hair')?.controls.find(control => control.id === 'style');
