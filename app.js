@@ -201,8 +201,8 @@ async function recoverCharacterEditor(root,fileName){
 }
 async function importFiles(selection){
   const files=[...selection];
-  const main=files.find(file=>/\.(glb|gltf|obj)$/i.test(file.name));
-  if(!main){say('Selecciona un archivo GLB, glTF u OBJ.');return}
+  const main=files.find(file=>/\.(glb|fbx)$/i.test(file.name));
+  if(!main){say('Selecciona un archivo GLB o FBX.');return}
   const ext=main.name.split('.').pop().toLowerCase(),urls=[];
   try{
     let obj,animations=[];
