@@ -23,12 +23,13 @@ const groups = [
   {
     title: 'Animaciones',
     items: [
-      {name:'Universal Animation Library 1 y 2',source:'Quaternius',license:'CC0',format:'FBX / glTF / GLB',detail:'Más de 250 clips humanoides entre locomoción, combate, natación, parkour y gestos. El esqueleto de origen debe retargetearse y probarse.',url:'https://quaternius.com/',status:'Fuente prioritaria'},
-      {name:'Free Game Animations',source:'KinemIQ',license:'CC0 para el pack gratuito',format:'FBX / GLB',detail:'35 animaciones CC0 descargables; catálogo ampliado de 460 movimientos con licencias mixtas CC0/CC BY.',url:'https://github.com/Kinemiq/free-game-animations',status:'Fuente prioritaria'},
-      {name:'41 personajes · 1,249 animaciones',source:'MarrowRig',license:'Uso comercial gratuito según el sitio',format:'GLB',detail:'Gran biblioteca para probar retargeting y extraer movimientos. Los personajes de ejemplo llevan ropa interior, no son bases anatómicas desnudas.',url:'https://marrowrig.com/characters/',status:'Fuente externa'}
+      {name:'KayKit Character Animations 1.1',source:'Kay Lousberg · KayKit',license:'CC0',format:'FBX / glTF · 14 MB',detail:'Hasta 161 movimientos humanoides entre caminar, correr, combate, herramientas, interacción, pesca, trabajo y gestos. Usa rigs Medium y Large; Sword Studio intentará retargetearlos al esqueleto activo.',url:'https://kaylousberg.itch.io/kaykit-character-animations',status:'Fuente prioritaria'},
+      {name:'Universal Animation Library · Standard',source:'Quaternius',license:'CC0',format:'FBX / GLB · 15 MB',detail:'La edición gratuita Standard contiene 45 clips. Locomoción, natación, combate, armas, saltos, sentarse y gestos. Las ediciones Pro/Source son de pago y no se incluyen.',url:'https://quaternius.itch.io/universal-animation-library',status:'Fuente prioritaria'},
+      {name:'Universal Animation Library 2 · Standard',source:'Quaternius',license:'CC0',format:'FBX / GLB · aprox. 19 MB',detail:'Pack complementario con 43 clips Standard gratuitos: parkour, combos, pesca, agricultura y movimientos adicionales. Las versiones completas Pro/Source son de pago.',url:'https://quaternius.com/packs/universalanimationlibrary2.html',status:'Fuente prioritaria'},
+      {name:'Free Game Animations',source:'KinemIQ',license:'CC0 para el pack gratuito',format:'FBX / GLB',detail:'35 animaciones CC0 descargables; catálogo ampliado de 460 movimientos con licencias mixtas CC0/CC BY.',url:'https://github.com/Kinemiq/free-game-animations',status:'Fuente externa'},
+      {name:'41 personajes · 1,249 animaciones',source:'MarrowRig',license:'Uso comercial gratuito según el sitio',format:'GLB',detail:'Biblioteca extensa para probar retargeting y extraer movimientos. Los personajes de ejemplo llevan ropa interior, no son bases anatómicas desnudas; revisar condiciones de cada recurso.',url:'https://marrowrig.com/characters/',status:'Exploratoria'}
     ]
   },
-  {
     title: 'Tatuajes',
     items: [
       {name:'PNGCUBE · tatuajes PNG',source:'PNGCUBE',license:'Uso comercial gratuito según su FAQ',format:'PNG transparente · hasta 4K',detail:'Catálogo amplio con archivos de fondo transparente. Revisar las condiciones de cada diseño antes de incorporarlo de forma permanente al paquete.',url:'https://pngcube.com/',status:'Fuente prioritaria'},
