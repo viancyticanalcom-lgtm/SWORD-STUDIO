@@ -30,11 +30,33 @@ function openModelDatabase(){
     request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);
   });
 }
-async function cacheOriginalModel(file){
-  if(!file?.name?.toLowerCase().match(/\.(glb|fbx)$/))return;
+async function cacheOriginalModel(files,main=files?.[0]){
+  if(!main?.name?.toLowerCase().match(/\.(glb|fbx)$/))return;
   const db=await openModelDatabase();
-  await new Promise((resolve,reject)=>{const tx=db.transaction('models','readwrite');tx.objectStore('models').put({name:file.name,blob:file},'current');tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});
+  const storedFiles=[...(files||[])].map(file=>({name:file.name,blob:file}));
+  await new Promise((resolve,reject)=>{const tx=db.transaction('models','readwrite');tx.objectStore('models').put({name:main.name,blob:main,files:storedFiles},'current');tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});
   db.close();
+}
+async function parseFbxFile(blob,files=[]){
+  const urls=[],byName=new Map();
+  for(const item of files||[]){
+    const name=item?.name,source=item?.blob||item;
+    if(!name||!source||name.toLowerCase().endsWith('.fbx'))continue;
+    const url=URL.createObjectURL(source);urls.push(url);byName.set(decodeURIComponent(name.split(/[\\/]/).pop()).toLowerCase(),url);
+  }
+  const manager=new THREE.LoadingManager();
+  manager.setURLModifier(url=>{
+    const name=decodeURIComponent(String(url).split(/[\\/]/).pop()).toLowerCase();
+    return byName.get(name)||url;
+  });
+  let resolveReady;
+  const ready=new Promise(resolve=>{resolveReady=resolve;manager.onLoad=resolve;manager.onError=resolve;});
+  try{
+    const root=new FBXLoader(manager).parse(await blob.arrayBuffer(),'');
+    if(manager.itemsTotal===0)resolveReady();
+    else await ready;
+    return root;
+  }finally{urls.forEach(URL.revokeObjectURL);}
 }
 async function readCachedModel(){
   const db=await openModelDatabase();
@@ -116,7 +138,7 @@ async function restoreCachedModel(){
     if(!record?.blob||record.name!==asset.name)return false;
     const bytes=await record.blob.arrayBuffer();
     let root,animations=[];
-    if(asset.format==='fbx'){root=new FBXLoader().parse(bytes,'');animations=root.animations||[];}
+    if(asset.format==='fbx'){root=await parseFbxFile(record.blob,record.files||[]);animations=root.animations||[];}
     else{const gltf=await new GLTFLoader().parseAsync(bytes,'');root=gltf.scene;animations=gltf.animations||[];}
     root=await recoverCharacterEditor(root,record.name);
     add(root,record.name.replace(/\.[^.]+$/,''),{name:record.name,size:record.blob.size},animations);
@@ -242,7 +264,7 @@ async function importFiles(selection){
       const url=URL.createObjectURL(main);urls.push(url);
       const gltf=await new GLTFLoader().loadAsync(url);obj=gltf.scene;animations=gltf.animations||[];
     }else if(ext==='fbx'){
-      obj=new FBXLoader().parse(await main.arrayBuffer(),'');
+      obj=await parseFbxFile(main,files);
       animations=obj.animations||[];
     }else if(ext==='obj'){
       const url=URL.createObjectURL(main);urls.push(url);
