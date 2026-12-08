@@ -369,7 +369,7 @@ function renderHumanEditor(){
         const removeCategories=new Set([category,...(choice.id?(conflicts[category]||[]):[])]);
         let clothes=currentConfig.clothes.filter(id=>!wardrobe.some(item=>item.id===id&&removeCategories.has(item.category)));
         if(choice.id&&['tops','pants','skirts','dresses'].includes(category))clothes=clothes.filter(id=>!/^(female|male)_(casualsuit|elegantsuit|sportsuit)/.test(id));
-        if(category==='shoes')clothes=clothes.filter(id=>!['shoes01','shoes02','shoes03','shoes04','shoes05','shoes06'].includes(id));
+        if(category==='shoes')clothes=clothes.filter(id=>!/^shoes[_\\s-]*0*\\d+$/i.test(String(id)));
         if(choice.id)clothes.push(choice.id);
         const nextConfig={...currentConfig,clothes};
         humanSession.setConfig(nextConfig).then(config=>{projectStore.setHumanConfig(config);renderHumanEditor();}).catch(error=>{console.error(error);say('No se pudo aplicar esa prenda.');});
