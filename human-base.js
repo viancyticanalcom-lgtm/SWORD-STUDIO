@@ -186,6 +186,18 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
   const avatar = new HumanAvatar(pkg);
   const tattooManager = new TattooLayerManager(avatar);
   const smartFitEngine = new SmartFitEngine(avatar);
+  // HumanForge deletes skin triangles under worn proxies. Keep the complete body
+  // surface so imperfect garments cannot expose artificial holes in the skin.
+  const restoreFullBodySurface = () => {
+    const geometry=avatar.body?.geometry;
+    const fullIndex=avatar.fullIndex;
+    if(!geometry || !fullIndex?.length) return false;
+    geometry.setIndex(Array.from(fullIndex));
+    geometry.computeVertexNormals();
+    geometry.computeBoundingBox();
+    geometry.computeBoundingSphere();
+    return true;
+  };
   avatar.textureSize = '512';
   avatar.anisotropy = 1;
   avatar.normalMaps = false;
@@ -282,6 +294,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     });
   };
   await avatar.setConfig(config);
+  restoreFullBodySurface();
   applyNailColor();
   applyMakeup();
   await tattooManager.setLayers(config.tattoos);
@@ -297,6 +310,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     }
     config = normalize({ ...config, gender: nextGender === 'male' ? 1 : 0, clothes: compatibleClothes }, editor);
     await avatar.setConfig(config);
+    restoreFullBodySurface();
     applyNailColor();
     applyMakeup();
     await tattooManager.setLayers(config.tattoos);
@@ -305,6 +319,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
   const setConfig = async (nextConfig) => {
     config = normalize(nextConfig, editor);
     await avatar.setConfig(config);
+    restoreFullBodySurface();
     applyNailColor();
     applyMakeup();
     await tattooManager.setLayers(config.tattoos);
