@@ -177,7 +177,7 @@ console.log('Makeup and lace-preservation checks passed: saved color/intensity c
 
 if (!tattooEngine.includes('Object.freeze({})')) throw new Error('Low-quality placeholder tattoo designs must be removed.');
 if (!app.includes('Catálogo provisional retirado') || !app.includes('tattoo-source-links')) throw new Error('Tattoo editor must clearly retire placeholder art and show alternative sources.');
-if (!app.includes('image/png,image/webp') || !app.includes('getImageData(0,0,64,64)')) throw new Error('Tattoo editor must accept transparent PNG/WebP and verify alpha transparency.');
+if (!app.includes('image/png,image/webp') || !app.includes('prepareTattooImage') || !tattooEngine.includes('Uint32Array(total)')) throw new Error('Tattoo editor must accept PNG/WebP and remove suitable flat backgrounds automatically.');
 console.log('Tattoo checks passed: placeholder catalog retired, transparent upload retained and alternative sources linked.');
 
 const resourceLibrary = readFileSync('resource-library.js','utf8');
