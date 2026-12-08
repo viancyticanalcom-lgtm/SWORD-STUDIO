@@ -60,6 +60,16 @@ const groups = [
   }
 ];
 
+
+groups.find(group=>group.title==='Bases humanas')?.items.push(
+ {name:'The Vagrant · base masculina anatómica con genital integrado',source:'Ryan Reos · ArtStation',license:'Gratis · Standard License · 1 proyecto comercial',format:'FBX / Blender / ZTL · 470 MB',detail:'El autor confirma malla masculina desnuda con genital integrado, rig AutoRig Pro y shape keys faciales ARKit. No procede de MakeHuman. El paquete pesa 470 MB y la licencia limita su uso a una persona y un proyecto comercial; candidato para extraer y optimizar geometría, no para cargarlo completo en móviles. Anatomía, pesos, jerarquía ósea y condiciones de redistribución requieren inspección antes de integrarlo.',url:'https://ryanreos.artstation.com/store/drYjq/free-blender-model-the-vagrant',status:'Candidato prioritario · descarga e inspección técnica pendientes'},
+ {name:'Camille · base femenina con morph targets',source:'ArtStation · Camille',license:'Gratis · Standard License · 1 proyecto comercial',format:'FBX · 15–30 MB según variante',detail:'Base femenina externa con partes corporales desnudas detalladas, morph targets y variantes FBX para Unity, Unreal y Blender. La ficha no confirma de forma inequívoca que la geometría genital esté completa, así que no se acepta como solución anatómica hasta inspeccionar la malla.',url:'https://www.artstation.com/marketplace/p/zD7bJ/free-female-base-mesh-with-assets-camille',status:'Candidata · anatomía genital y rig por verificar'},
+ {name:'Melody · base femenina con anatomía explícita',source:'Cubebrush · Blissbasket',license:'Comercial · revisar condiciones de compra',format:'FBX 89.9 MB · paquete completo 1.5 GB',detail:'La ficha declara anatomía vaginal incluida, rig corporal y facial, UV y texturas 4K. Es referencia de calidad, pero no es gratuita y el paquete es demasiado pesado para importarlo completo en un teléfono de gama baja. Solo considerar si la licencia permite el uso previsto y se puede extraer una versión optimizada.',url:'https://cubebrush.co/blissbasket/products/jfeuew/sexy-girl-nude-rigged-melody',status:'Referencia externa · de pago, no integrada'}
+);
+groups.find(group=>group.title==='Ropa y accesorios')?.items.push(
+ {name:'245 prendas y accesorios realistas CC0',source:'Mint · Realistic Clothing',license:'CC0 1.0',format:'GLB · 16k–20k triángulos por pieza',detail:'Colección de prendas y accesorios con estética realista: vaqueros, shorts, uniformes, abrigos, botas, gafas y bolsos. Son props independientes, no prendas skinned ni ajustadas al personaje; sirven para ampliar el catálogo después de crearles pesos, anclajes o adaptación de malla. Descargas GLB sin registro.',url:'https://mint.gg/free-3d-models/style/realistic/clothing',status:'Fuente localizada · ajuste y transferencia de pesos pendientes'}
+);
+
 export function renderResourceLibrary(host) {
   host.replaceChildren();
   const intro=document.createElement('p');
