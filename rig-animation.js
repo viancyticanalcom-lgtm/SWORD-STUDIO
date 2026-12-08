@@ -719,6 +719,13 @@ export class RigAnimationController {
     sampleLink.href = 'https://www.innerscene.com/tools/library/3d-parts/four-bar-club-phrase-dancing-3d-person-animated-86561105';
     sampleLink.target = '_blank'; sampleLink.rel = 'noopener'; sampleLink.textContent = 'Ver / descargar ejemplo de baile CC0';
     this.host.append(sampleNote, sampleLink);
+    const packNote=document.createElement('p');
+    packNote.className='editor-empty-note';
+    packNote.textContent='Paquete adicional: 35 animaciones humanoides CC0, con caminar, correr, saltar, sentarse, baile y movimientos de combate. Descárgalo e impórtalo directamente como ZIP, sin descomprimir.';
+    const packLink=document.createElement('a');
+    packLink.href='https://github.com/Kinemiq/free-game-animations/releases/download/v1.0/KinemIQ_Free_Animations_CC0_GLB.zip';
+    packLink.target='_blank';packLink.rel='noopener';packLink.textContent='Descargar paquete de 35 animaciones CC0 (2,2 MB)';
+    this.host.append(packNote, packLink);
     play.addEventListener('click', () => {
       const item = all.find(entry => entry.id === select.value) || all[0];
       this.play(item, loop.checked);
