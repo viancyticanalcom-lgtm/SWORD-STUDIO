@@ -4,7 +4,7 @@ import { DecalGeometry } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/exampl
 export const TATTOO_DESIGNS=Object.freeze({});
 
 export async function prepareTattooImage(file) {
-  if(!file || !/^image\\/(png|webp)$/i.test(file.type)) throw new Error('Elige una imagen PNG o WebP.');
+  if(!file || !/^image\/(png|webp)$/i.test(file.type)) throw new Error('Elige una imagen PNG o WebP.');
   const bitmap=await createImageBitmap(file);
   if(bitmap.width>4096||bitmap.height>4096){bitmap.close();throw new Error('La imagen supera el máximo de 4096 × 4096 píxeles.');}
   const scale=Math.min(1,2048/Math.max(bitmap.width,bitmap.height));
