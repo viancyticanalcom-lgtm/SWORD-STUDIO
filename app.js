@@ -261,7 +261,7 @@ async function recoverCharacterEditor(root,fileName){
     editableRoot.userData.swordStudio={version:1,humanConfig:humanSession.getConfig()};
     projectStore.setHumanConfig(humanSession.getConfig());
     renderHumanEditor();
-    say('Personaje Sword Studio reconocido. Se restauró el editor de cuerpo y vestuario.');
+    say('Personaje Sword Sexi Studio reconocido. Se restauró el editor de cuerpo y vestuario.');
     return editableRoot;
   }
   humanSession=null;
@@ -529,8 +529,8 @@ humanGenderSelect.addEventListener('change',async()=>{
 });
 
 document.querySelector('#importBtn').onclick=()=>document.querySelector('#fileInput').click();
-document.querySelector('#createCharacterBtn').onclick=async()=>{const button=document.querySelector('#createCharacterBtn');const hint=document.querySelector('#viewportHint');button.disabled=true;button.classList.add('loading');hint.hidden=false;hint.querySelector('span').textContent='◌';hint.querySelector('strong').textContent='Construyendo personaje';hint.querySelector('small').textContent='Conectando con el motor 3D y preparando la figura…';say('Preparando cuerpo, morphs y apariencia 3D…');try{const saved=await hydrateHumanConfig(projectStore.project.character?.humanConfig||null);const gender=saved?.gender>=.5?'male':'female';const session=await loadHumanBase({gender,config:saved});humanSession=null;add(session.root,'SWORD STUDIO · Personaje 3D',{name:'HumanForge CC0'});humanSession=session;projectStore.setHumanConfig(session.getConfig());projectStore.setSceneAsset({name:'HumanForge · Personaje 3D',format:'GLB runtime',size:0,source:'HumanForge / MakeHuman / MPFB2',license:'CC0-1.0',triangles:session.manifest.body?.triangles||0});renderHumanEditor();if(window.innerWidth<=650)document.querySelector('#inspector').classList.add('mobile-open');say('Personaje listo. Cuerpo, rostro, cabello y vestuario están conectados.');}catch(error){console.error('SWORD STUDIO model load:',error);hint.hidden=false;hint.querySelector('span').textContent='!';hint.querySelector('strong').textContent='No se pudo cargar el personaje';hint.querySelector('small').textContent=error.message||'Comprueba la conexión y vuelve a intentarlo.';say(error.message||'No se pudo cargar el personaje.');}finally{button.disabled=false;button.classList.remove('loading');}};
-document.querySelector('#saveProjectBtn').textContent='Guardar en este dispositivo';document.querySelector('#saveProjectBtn').onclick=()=>{if(projectStore.saveLocal())say('Proyecto guardado dentro de Sword Studio en este dispositivo.');else say('No se pudo guardar. Comprueba el almacenamiento disponible.');};
+document.querySelector('#createCharacterBtn').onclick=async()=>{const button=document.querySelector('#createCharacterBtn');const hint=document.querySelector('#viewportHint');button.disabled=true;button.classList.add('loading');hint.hidden=false;hint.querySelector('span').textContent='◌';hint.querySelector('strong').textContent='Construyendo personaje';hint.querySelector('small').textContent='Conectando con el motor 3D y preparando la figura…';say('Preparando cuerpo, morphs y apariencia 3D…');try{const saved=await hydrateHumanConfig(projectStore.project.character?.humanConfig||null);const gender=saved?.gender>=.5?'male':'female';const session=await loadHumanBase({gender,config:saved});humanSession=null;add(session.root,'SWORD SEXI STUDIO · Personaje 3D',{name:'HumanForge CC0'});humanSession=session;projectStore.setHumanConfig(session.getConfig());projectStore.setSceneAsset({name:'HumanForge · Personaje 3D',format:'GLB runtime',size:0,source:'HumanForge / MakeHuman / MPFB2',license:'CC0-1.0',triangles:session.manifest.body?.triangles||0});renderHumanEditor();if(window.innerWidth<=650)document.querySelector('#inspector').classList.add('mobile-open');say('Personaje listo. Cuerpo, rostro, cabello y vestuario están conectados.');}catch(error){console.error('SWORD SEXI STUDIO model load:',error);hint.hidden=false;hint.querySelector('span').textContent='!';hint.querySelector('strong').textContent='No se pudo cargar el personaje';hint.querySelector('small').textContent=error.message||'Comprueba la conexión y vuelve a intentarlo.';say(error.message||'No se pudo cargar el personaje.');}finally{button.disabled=false;button.classList.remove('loading');}};
+document.querySelector('#saveProjectBtn').textContent='Guardar en este dispositivo';document.querySelector('#saveProjectBtn').onclick=()=>{if(projectStore.saveLocal())say('Proyecto guardado dentro de Sword Sexi Studio en este dispositivo.');else say('No se pudo guardar. Comprueba el almacenamiento disponible.');};
 window.addEventListener('pagehide',()=>projectStore.saveLocal());
 document.querySelector('#fileInput').onchange=e=>{if(e.target.files.length)importFiles(e.target.files);e.target.value=''};
 document.querySelector('#exportBtn').onclick=()=>{if(!model){say('No hay ningún modelo para exportar.');return}if(humanSession)model.userData.swordStudio={version:1,humanConfig:projectStore.project.character?.humanConfig||humanSession.getConfig()};new GLTFExporter().parse(model,result=>{const blob=new Blob([result],{type:'model/gltf-binary'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='sword-studio-model.glb';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);say(humanSession?'GLB exportado con datos de edición de cuerpo y vestuario.':'Exportación GLB iniciada.')},e=>{console.error(e);say('Error al exportar.')},{binary:true})};
@@ -618,7 +618,7 @@ function renderScenePanel(){
     }catch(error){console.error(error);say('No se pudo importar ese escenario GLB.');}
     finally{localInput.value='';}
   };
-  const more=document.createElement('p');more.className='editor-empty-note';more.textContent='6 escenarios CC0 incluidos en los recursos de Sword Studio. Se descargan una vez y quedan guardados en este navegador para reutilizarlos incluso sin conexión.';
+  const more=document.createElement('p');more.className='editor-empty-note';more.textContent='6 escenarios CC0 incluidos en los recursos de Sword Sexi Studio. Se descargan una vez y quedan guardados en este navegador para reutilizarlos incluso sin conexión.';
   toolPanel.append(more);
   const remove=document.createElement('button');remove.type='button';remove.className='rig-button';remove.textContent='Quitar escenario';remove.addEventListener('click',()=>{if(environmentRoot){scene.remove(environmentRoot);disposeModel(environmentRoot);environmentRoot=null;projectStore.project.scene.environment=null;projectStore.saveLocal();say('Escenario retirado.');}});toolPanel.append(remove);
 }
@@ -654,7 +654,7 @@ animationInput.onchange=async()=>{
   }
   if(totalClips){
     projectStore.setAnimationAssets(assets);
-    say(totalClips+' animación(es) añadida(s) y guardada(s) dentro de Sword Studio.');
+    say(totalClips+' animación(es) añadida(s) y guardada(s) dentro de Sword Sexi Studio.');
   }else say('No se encontraron clips válidos en los archivos seleccionados.');
   animationInput.value='';
 };
@@ -677,7 +677,7 @@ const savedHumanConfig=projectStore.project.character?.humanConfig;
     try{
       const restoredConfig=await hydrateHumanConfig(savedHumanConfig);const session=await loadHumanBase({gender:restoredConfig.gender>=.5?'male':'female',config:restoredConfig});
       humanSession=session;
-      add(session.root,'SWORD STUDIO · Personaje 3D',{name:'HumanForge CC0'},[]);
+      add(session.root,'SWORD SEXI STUDIO · Personaje 3D',{name:'HumanForge CC0'},[]);
       projectStore.setHumanConfig(session.getConfig());
       projectStore.setSceneAsset({name:'HumanForge · Personaje 3D',format:'GLB runtime',size:0,source:'HumanForge / MakeHuman / MPFB2',license:'CC0-1.0',triangles:session.manifest.body?.triangles||0});
       renderHumanEditor();
