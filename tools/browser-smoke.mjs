@@ -78,8 +78,8 @@ try {
   await genderSelect.selectOption('male');
   await page.waitForFunction(() => (document.querySelector('#toast')?.textContent || '').includes('Tipo de cuerpo actualizado'), null, { timeout: 30000 });
   await sectionSelect.selectOption('tattoos');
-  if (!(await page.locator('#humanEditorControls select').count() >= 2)) throw new Error('Tattoo editor is missing zone or catalog selectors.');
-  if (!(await page.getByRole('button', { name: 'Aplicar diseño de biblioteca' }).count())) throw new Error('Tattoo catalog apply action is missing.');
+  if (!(await page.locator('#humanEditorControls select').count() >= 1)) throw new Error('Tattoo editor is missing the body-zone selector.');
+  if (await page.getByRole('button', { name: 'Aplicar diseño de biblioteca' }).count()) throw new Error('Retired placeholder tattoo catalog is still exposed.');
   await sectionSelect.selectOption('makeup');
   if (!(await page.locator('#humanEditorControls input[type="color"]').count() >= 5)) throw new Error('Makeup editor is missing the five product color controls.');
   if (!(await page.locator('#humanEditorControls input[type="range"]').count() >= 1)) throw new Error('Makeup editor is missing its intensity control.');
@@ -122,41 +122,7 @@ try {
   await hairSwatches.last().click();
   await page.screenshot({ path: 'artifacts/sword-studio-hair-tint.png', fullPage: true });
 
-  await page.locator('.module[data-title="Rigging"]').click();
-  await page.locator('#toolPanel').waitFor({ state: 'visible' });
-  const rigSummary = await page.locator('#toolPanel .rig-summary').textContent();
-  if (!rigSummary) throw new Error('Rigging panel did not report skeleton inspection.');
-  if (!(await page.locator('#toolPanel button').filter({hasText:'Colocar punto tocando el modelo'}).count())) throw new Error('Custom deformation bone controls are missing.');
-  const deformName=page.locator('#toolPanel input[type="text"]').last();
-  const optionsBeforePlacement=await page.locator('#toolPanel select option').count();
-  await page.locator('#toolPanel button').filter({hasText:'Colocar punto tocando el modelo'}).click();
-  if(await page.locator('#toolPanel button').filter({hasText:'Terminar colocación'}).getAttribute('aria-pressed')!=='true')throw new Error('Touch placement mode did not activate.');
-  const viewportBox=await page.locator('#viewport canvas').boundingBox();
-  if(!viewportBox)throw new Error('3D viewport canvas is unavailable for touch placement.');
-  let pointProposed=false;
-  for(const [fx,fy] of [[.5,.48],[.5,.58],[.4,.5],[.6,.5],[.45,.43],[.55,.43],[.45,.57],[.55,.57],[.5,.35]]){
-    await page.mouse.click(viewportBox.x+viewportBox.width*fx,viewportBox.y+viewportBox.height*fy);
-    pointProposed=await page.locator('#toolPanel').textContent().then(text=>text.includes('sin deformación aplicada'));
-    if(pointProposed)break;
-  }
-  if(!pointProposed)throw new Error('No touch point was proposed on the visible character. Status: '+(await page.locator('#toast').textContent()));
-
-  const pendingOptions=await page.locator('#toolPanel select option').count();
-  if(pendingOptions!==optionsBeforePlacement)throw new Error('A touch point created a bone before explicit approval.');
-  await deformName.fill('SmokeDeform');
-  await page.locator('#toolPanel button').filter({hasText:'Aprobar punto y crear deformación'}).click();
-  await page.waitForFunction(() => [...document.querySelectorAll('#toolPanel select option')].some(option=>option.textContent.includes('SmokeDeform')), null, {timeout:10000});
-  const customBoneVisible=await page.locator('#toolPanel select option').evaluateAll(options=>options.some(option=>option.textContent.includes('SmokeDeform')));
-  if(!customBoneVisible)throw new Error('Approved custom deformation bone was not added to the skeleton.');
-  await page.locator('#toolPanel button').filter({hasText:'Borrar punto seleccionado'}).click();
-  await page.waitForFunction(() => ![...document.querySelectorAll('#toolPanel select option')].some(option=>option.textContent.includes('SmokeDeform')), null, {timeout:10000});
-  const customBoneDeleted=!(await page.locator('#toolPanel select option').evaluateAll(options=>options.some(option=>option.textContent.includes('SmokeDeform'))));
-  if(!customBoneDeleted)throw new Error('Custom deformation bone could not be deleted.');
-  const detectedBones = Number(rigSummary.match(/(\d+) huesos/)?.[1] || 0);
-  const boneNames = await page.locator('#toolPanel select option').allTextContents();
-  if (detectedBones > 0 && !(await page.locator('#toolPanel select').count())) {
-    throw new Error('Rigging panel did not expose the bone selector.');
-  }
+  if (await page.locator('.module[data-title="Rigging"]').count()) throw new Error('Manual rigging entry should be removed from the user interface.');
   await page.locator('.module[data-title="Animación"]').click();
   if (!(await page.locator('#toolPanel').isVisible())) throw new Error('Animation panel did not open.');
   const animationSummary = await page.locator('#toolPanel .rig-summary').textContent();
