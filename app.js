@@ -420,7 +420,7 @@ function renderHumanEditor(){
     return;
   }
   if(humanSection==='tattoos'){
-    const intro=document.createElement('p');intro.className='human-section-note';intro.textContent='Capas 3D adheridas a la piel y al esqueleto. Puedes cargar PNG/WebP con transparencia o una imagen con fondo claro para intentar retirarlo automáticamente.';humanEditorHost.append(intro);
+    const intro=document.createElement('p');intro.className='human-section-note';intro.textContent='Capas 3D adheridas a la piel y al esqueleto. Puedes cargar PNG/WebP con transparencia o una imagen con fondo claro o uniforme (blanco o tono piel) para intentar retirarlo automáticamente.';humanEditorHost.append(intro);
     const zoneLabel=document.createElement('label');zoneLabel.className='human-field-label';zoneLabel.textContent='Zona del cuerpo';humanEditorHost.append(zoneLabel);
     const zoneSelect=document.createElement('select');zoneSelect.className='human-select';
     for(const zone of TATTOO_ZONES){const option=document.createElement('option');option.value=zone.id;option.textContent=zone.label;zoneSelect.append(option);}humanEditorHost.append(zoneSelect);
