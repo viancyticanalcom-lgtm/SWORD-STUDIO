@@ -102,6 +102,25 @@ const WARDROBE_LABELS = {
   punkduck_transparent_bra: 'Sujetador transparente'
 };
 
+const HAIR_LABELS = {
+  cortu_shaggy_green_hair: 'Melena despeinada',
+  cortu_short_messy_hair: 'Corte corto despeinado',
+  cortu_strawberry_cloud_hair: 'Nube rosa',
+  culturalibre_hair_05: 'Cabello largo en capas',
+  culturalibre_hair_06: 'Cabello voluminoso',
+  elvs_double_mh_braid: 'Dos trenzas',
+  elvs_french_braid_variation: 'Trenza francesa',
+  elvs_reverse_french_braid_bun: 'Moño trenzado',
+  elvs_unkempt_french_braid: 'Trenza francesa suelta',
+  faydaen_hair_1: 'Corte corto clásico',
+  learning_anime_hair: 'Cabello estilo anime',
+  littleright_bobcut_hair: 'Corte bob',
+  o4saken_long01: 'Cabello largo liso',
+  sonntag78_blond_with_headband: 'Rubio con diadema',
+  toigo_curled_under_bob_with_bangs: 'Bob rizado con flequillo',
+  toigo_inverted_bob: 'Bob invertido',
+};
+
 const FACEHAIR_LABELS = {
   culturalibre_faun_beard: 'Barba fauno',
   grinsegold_beard_sigmund_wip: 'Barba completa',
@@ -269,6 +288,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     const hairStyle = editor.sections.find(section => section.id === 'hair')?.controls.find(control => control.id === 'style');
     for (const option of hairStyle?.options || []) {
       const proxy = pkg.manifest.proxies.find(item => item.kind === 'hair' && item.id === option.id && hairIds.has(item.id));
+      if (proxy) option.label = HAIR_LABELS[proxy.id] || option.label;
       if (proxy?.preview) {
         const relative = proxy.preview.startsWith('hair/') ? proxy.preview.slice(5) : proxy.preview;
         option.preview = `${HAIR_ASSET_BASE}/${relative}`;
