@@ -3,6 +3,7 @@ import { normalizeWardrobeSelection } from '../wardrobe-rules.js';
 
 const html = readFileSync('index.html', 'utf8');
 const app = readFileSync('app.js', 'utf8');
+const projectStore = readFileSync('project-store.js', 'utf8');
 const ids = new Set([...html.matchAll(/\bid=["']([^"']+)["']/g)].map(match => match[1]));
 const selectors = [...app.matchAll(/document\.querySelector\(['"]#([^'"]+)['"]\)/g)].map(match => match[1]);
 const missing = [...new Set(selectors.filter(id => !ids.has(id)))];
@@ -30,7 +31,7 @@ const smartFit = readFileSync('smart-fit.js','utf8');
 if (!humanBase.includes('SmartFitEngine') || !humanBase.includes('smartFit: () =>')) throw new Error('SmartFit engine is not connected to the HumanForge character session.');
 if (!app.includes('Analizar y corregir penetraciones') || !app.includes('humanSession.smartFit()')) throw new Error('SmartFit controls are missing from wardrobe customization.');
 if (!smartFit.includes('computeVertexNormals') || !smartFit.includes('skinWeight') && !smartFit.includes('geometry.clone()')) throw new Error('SmartFit must preserve mesh data and refresh geometry normals.');
-console.log('Anatomy and SmartFit checks passed: XYZ transforms, pelvis skin mapping and local garment correction workflow.');
+console.log('Body-surface and SmartFit checks passed: full skin restoration and local garment correction workflow.');
 const rigEngine = readFileSync('rig-animation.js','utf8');
 if (!rigEngine.includes('retargetClip(clip)') || !rigEngine.includes('canonicalRigBoneName') || !rigEngine.includes('compatibleClip') || !rigEngine.includes('lastRetargetSummary')) throw new Error('Animation panel must retarget compatible humanoid clips and reject low-match clips.');
 if (!rigEngine.includes("part='root'") || rigEngine.indexOf('forearm|lowerarm') > rigEngine.indexOf('upperarm') || !rigEngine.includes('rotation.premultiply(correction)') || !rigEngine.includes('this.originalPose.get(bone.uuid)')) throw new Error('Humanoid retargeting must distinguish bones and compensate rest-pose differences.');
