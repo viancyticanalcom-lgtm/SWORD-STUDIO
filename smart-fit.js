@@ -86,7 +86,8 @@ export class SmartFitEngine {
       const local=new THREE.Vector3();
       let corrected=0,penetrating=0,minDistance=Infinity;
       for(let i=0;i<position.count;i++) {
-        world.fromBufferAttribute(position,i);
+        if(mesh.getVertexPosition) mesh.getVertexPosition(i,world);
+        else world.fromBufferAttribute(position,i);
         mesh.localToWorld(world);
         const gx=Math.floor(world.x/cellSize),gy=Math.floor(world.y/cellSize),gz=Math.floor(world.z/cellSize);
         let nearest=null,best=Infinity;
