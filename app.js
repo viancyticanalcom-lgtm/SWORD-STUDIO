@@ -97,6 +97,22 @@ async function hydrateHumanConfig(config){
   }
   return hydrated;
 }
+let animationZipModulePromise=null;
+async function parseAnimationArchive(blob){
+  if(!animationZipModulePromise)animationZipModulePromise=import('https://esm.sh/jszip@3.10.1');
+  const module=await animationZipModulePromise;
+  const JSZip=module.default||module;
+  const archive=await JSZip.loadAsync(await blob.arrayBuffer());
+  const entries=Object.values(archive.files).filter(entry=>!entry.dir&&/\.glb$/i.test(entry.name));
+  const imported=[];
+  for(const entry of entries){
+    const fileName=entry.name.split('/').pop();
+    const fileBlob=await entry.async('blob');
+    const clips=await parseAnimationAsset(fileBlob,fileName);
+    if(clips.length)imported.push({fileName,fileBlob,clips});
+  }
+  return imported;
+}
 async function parseAnimationAsset(blob,name){
   const extension=String(name||'').split('.').pop().toLowerCase();
   if(extension==='fbx'){
@@ -615,6 +631,18 @@ animationInput.onchange=async()=>{
   for(let index=0;index<files.length;index++){
     const file=files[index];
     try{
+      if(/\.zip$/i.test(file.name)){
+        const entries=await parseAnimationArchive(file);
+        for(let entryIndex=0;entryIndex<entries.length;entryIndex++){
+          const entry=entries[entryIndex],id='animation-'+Date.now()+'-'+index+'-'+entryIndex;
+          const storedFile=new File([entry.fileBlob],entry.fileName,{type:'model/gltf-binary'});
+          await cacheAnimationAsset(storedFile,id);
+          assets.push({id,name:entry.fileName,format:'glb',size:entry.fileBlob.size});
+          totalClips+=rigTools.addExternalClips(entry.clips,entry.fileName.replace(/\.glb$/i,''));
+        }
+        if(!entries.length)console.warn('El ZIP no contiene animaciones GLB compatibles:',file.name);
+        continue;
+      }
       const clips=await parseAnimationAsset(file,file.name);
       if(!clips.length){console.warn('El archivo no contiene clips:',file.name);continue;}
       const id='animation-'+Date.now()+'-'+index;
@@ -622,6 +650,7 @@ animationInput.onchange=async()=>{
       assets.push({id,name:file.name,format:file.name.split('.').pop().toLowerCase(),size:file.size});
       totalClips+=rigTools.addExternalClips(clips,file.name.replace(/\.[^.]+$/,''));
     }catch(error){console.warn('No se pudo importar '+file.name,error);}
+
   }
   if(totalClips){
     projectStore.setAnimationAssets(assets);
