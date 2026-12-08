@@ -365,7 +365,7 @@ function renderHumanEditor(){
       const caption=document.createElement('span');caption.textContent=choice.label;button.append(caption);
       button.addEventListener('click',()=>{
         const currentConfig=humanSession.getConfig();
-        const conflicts={tops:['dresses','outfit'],pants:['skirts','dresses','outfit'],skirts:['pants','dresses','outfit'],dresses:['tops','pants','skirts','outfit'],underwearTop:[],underwearBottom:[]};
+        const conflicts={tops:['tops','dresses','outfit'],pants:['pants','skirts','dresses','outfit'],skirts:['skirts','pants','dresses','outfit'],dresses:['dresses','outfit','tops','pants','skirts'],outfit:['outfit','dresses','tops','pants','skirts'],underwearTop:['underwearTop'],underwearBottom:['underwearBottom'],stockings:['stockings'],garters:['garters']};
         const removeCategories=new Set([category,...(choice.id?(conflicts[category]||[]):[])]);
         let clothes=currentConfig.clothes.filter(id=>!wardrobe.some(item=>item.id===id&&removeCategories.has(item.category)));
         if(choice.id&&['tops','pants','skirts','dresses'].includes(category))clothes=clothes.filter(id=>!/^(female|male)_(casualsuit|elegantsuit|sportsuit)/.test(id));
