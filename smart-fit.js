@@ -15,7 +15,7 @@ export class SmartFitEngine {
     }
     this.avatar.group.updateMatrixWorld(true);
     body.updateMatrixWorld(true);
-    const cellSize = Math.max(.008, Number(options.cellSize) || .012);
+    const cellSize = Math.max(.01, Number(options.cellSize) || .02);
     const clearance = Math.max(.002, Math.min(.015, Number(options.clearance) || .006));
     const grid = new Map();
     const key = (x,y,z) => Math.floor(x/cellSize)+','+Math.floor(y/cellSize)+','+Math.floor(z/cellSize);
@@ -68,14 +68,14 @@ export class SmartFitEngine {
       const hasTransparency=!!proxy.transparent||materials.some(material=>material&&(material.transparent===true||material.alphaMap||Number(material.alphaTest)>0));
       // Explicit asset metadata wins; alpha-tested/alpha-mapped fabric and lace labels
       // are intentional openwork, never missing cloth to be filled by SmartFit.
-      const lace=/lace|encaje|openwork|guipure|net|mesh|fishnet|embroider/i;
+      const lace=/(?:lace|encaje|openwork|guipure|fishnet|netting|netted|mesh[ _-]?(?:fabric|panel|top|dress)|tulle|embroider)/i;
       const intentionalOpenwork=mesh.userData?.swordStudioIntentionalOpenwork===true
         || hasTransparency
         || lace.test(id+' '+fabricTags+' '+mesh.name);
       if(intentionalOpenwork){results.push({id,status:'preserved',fit:'intentional-openwork',category,vertices:mesh.geometry.attributes.position.count,corrected:0,penetrating:0});continue;}
       const elastic=/underweartop|underwearbottom|stockings|garters|swimwear|shapewear|leggings/.test(category)
         ||/(lycra|spandex|elastic|stretch|compression|tight|fitted|legging|shapewear|sport.?bra|panty|brief|thong|bikini|stocking|bodycon)/i.test(id+' '+fabricTags);
-      const conformDistance=elastic?.055:.012;
+      const conformDistance=elastic?.06:.04;
       const targetClearance=elastic?.004:clearance;
       if(!this.originals.has(mesh))this.originals.set(mesh,mesh.geometry.clone());
       mesh.geometry=this.originals.get(mesh).clone();
@@ -84,14 +84,14 @@ export class SmartFitEngine {
       const position=geometry.attributes.position;
       const world=new THREE.Vector3();
       const local=new THREE.Vector3();
-      let corrected=0,penetrating=0,minDistance=Infinity;
+      let corrected=0,penetrating=0,gapVertices=0,minDistance=Infinity;
       for(let i=0;i<position.count;i++) {
         if(mesh.getVertexPosition) mesh.getVertexPosition(i,world);
         else world.fromBufferAttribute(position,i);
         mesh.localToWorld(world);
         const gx=Math.floor(world.x/cellSize),gy=Math.floor(world.y/cellSize),gz=Math.floor(world.z/cellSize);
         let nearest=null,best=Infinity;
-        for(let dx=-2;dx<=2;dx++)for(let dy=-2;dy<=2;dy++)for(let dz=-2;dz<=2;dz++){
+        for(let dx=-3;dx<=3;dx++)for(let dy=-3;dy<=3;dy++)for(let dz=-3;dz<=3;dz++){
           const bucket=grid.get((gx+dx)+','+(gy+dy)+','+(gz+dz));
           if(!bucket)continue;
           for(const sample of bucket){const d=world.distanceToSquared(sample.point);if(d<best){best=d;nearest=sample;}}
@@ -109,11 +109,12 @@ export class SmartFitEngine {
           mesh.worldToLocal(world);
           position.setXYZ(i,world.x,world.y,world.z);
           corrected++;
-        } else if(elastic && signedDepth<targetClearance+conformDistance){
-          // Elastic fabrics follow the real body silhouette instead of floating as a shell.
-          // The closer the vertex is to the target surface, the stronger the local pull.
+        } else if(signedDepth<targetClearance+conformDistance){
+          // Close accidental body-to-garment gaps for ordinary fabrics too. Elastic
+          // garments receive a stronger pull; structured clothes keep more of their shape.
           const gap=signedDepth-targetClearance;
-          const influence=Math.pow(1-gap/conformDistance,2)*.72;
+          const influence=Math.pow(1-gap/conformDistance,2)*(elastic?.72:.34);
+          gapVertices++;
           const target=nearest.point.clone().addScaledVector(nearest.normal,targetClearance);
           world.lerp(target,influence);
           mesh.worldToLocal(world);
@@ -129,7 +130,7 @@ export class SmartFitEngine {
       }
       movedVertices+=corrected;
       penetratingBefore+=penetrating;
-      results.push({id,status:'fitted',fit:elastic?'elastic-contour':'collision-clearance',category,vertices:position.count,corrected,penetrating,minDistance:Number.isFinite(minDistance)?minDistance:null});
+      results.push({id,status:'fitted',fit:elastic?'elastic-contour':'surface-conform',category,vertices:position.count,corrected,penetrating,gapVertices,minDistance:Number.isFinite(minDistance)?minDistance:null});
     }
     return {
       status: results.some(item=>item.status==='fitted')?'completed':'no-meshes',
@@ -140,7 +141,7 @@ export class SmartFitEngine {
       fitSurfaceCount:fitSurfaces.length,
       results,
       message: results.some(item=>item.status==='fitted')
-        ? 'Ajuste completado: se corrigieron penetraciones y las telas elásticas siguen el contorno corporal. Las prendas identificadas como encaje, malla o tejido calado se conservaron intactas para no cerrar sus transparencias intencionales. Los huecos accidentales grandes y la reconstrucción de geometría requieren un reparador de malla específico.'
+        ? 'Ajuste completado: se corrigieron penetraciones y se redujeron separaciones entre piel y prenda. Las telas elásticas reciben un ajuste más fuerte; las prendas estructuradas conservan más volumen. Encajes y calados se preservan. Los agujeros reales de una malla requieren reparación topológica aparte.'
         : 'No se pudieron identificar las mallas de las prendas equipadas. Se necesita asociar sus nombres o identificadores del catálogo.'
     };
   }
