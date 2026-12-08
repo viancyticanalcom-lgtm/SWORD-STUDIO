@@ -262,6 +262,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     ? ['punkduck_sport_bra', 'punkduck_sport_briefs'].filter(id => wardrobeIds.has(id))
     : [];
   let config = normalize(savedConfig || { ...editor.initial, clothes: defaultUnderwear }, editor);
+  let makeupTargetCount=0;
   const applyMakeup = () => {
     const makeup=config.makeup||{};
     const body=avatar.body;
@@ -278,7 +279,6 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
         const enabled=makeup.enabled!==false;
         const intensity=Math.max(0,Math.min(1,Number(makeup.intensity??.72)));
         const width=Math.max(.001,box.max.x-box.min.x);
-        const depth=Math.max(.001,box.max.z-box.min.z);
         const height=Math.max(.001,box.max.y-box.min.y);
         const headHeight=height*.16;
         const headBottom=box.max.y-headHeight;
@@ -295,7 +295,18 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
           else if(nz<-.2)negativeFront-=nz;
         }
         const frontSign=positiveFront>=negativeFront?1:-1;
-        const frontExtent=frontSign>0?box.max.z:-box.min.z;
+        let faceFrontExtent=-Infinity,faceBackExtent=Infinity;
+        for(let i=0;i<position.count;i++){
+          const y=(position.getY(i)-headBottom)/headHeight;
+          const x=(position.getX(i)-centerX)/halfFaceWidth;
+          if(y<.08||y>.94||Math.abs(x)>1.15)continue;
+          if(faceNormals.getZ(i)*frontSign<=.15)continue;
+          const z=position.getZ(i)*frontSign;
+          faceFrontExtent=Math.max(faceFrontExtent,z);
+          faceBackExtent=Math.min(faceBackExtent,z);
+        }
+        if(!Number.isFinite(faceFrontExtent)||!Number.isFinite(faceBackExtent)){makeupTargetCount=0;return 0;}
+        const faceDepth=Math.max(.001,faceFrontExtent-faceBackExtent);
         const smooth=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);};
         const gaussian=(v,center,spread)=>Math.exp(-Math.pow((v-center)/spread,2)*1.8);
         const products=[
@@ -312,7 +323,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
             const y=(position.getY(i)-headBottom)/headHeight;
             if(y<.08||y>.94||Math.abs(x)>1.15)continue;
             const z=position.getZ(i)*frontSign;
-            const front=smooth(frontExtent-depth*.38,frontExtent-depth*.12,z);
+            const front=smooth(faceFrontExtent-faceDepth*.32,faceFrontExtent-faceDepth*.10,z);
             if(front<.05)continue;
             let r=colors[i*3],g=colors[i*3+1],b=colors[i*3+2];
             for(let p=0;p<products.length;p++){
@@ -352,6 +363,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
         matched++;
       }
     });
+    makeupTargetCount=matched;
     return matched;
   };
   const applyNailColor = () => {
@@ -403,7 +415,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     getWardrobe: () => pkg.manifest.proxies.filter(proxy => wardrobeIds.has(proxy.id)).map(proxy => ({ ...proxy, categoryLabel: WARDROBE_CATEGORY_LABELS[proxy.category] || 'Accesorios', label: WARDROBE_LABELS[proxy.id] || proxy.label || proxy.id, fit: proxy.assetFit || fitForId(proxy.id), preview: proxy.preview ? `${WARDROBE_ASSET_BASE}/${(proxy.preview.startsWith('wardrobe/') ? proxy.preview.slice(9) : proxy.preview)}` : null })),
     getEditor: () => editor,
     getConfig: () => config,
-    getMakeupTargetCount: () => avatar.body?.geometry?.attributes?.position?.count ? 1 : 0,
+    getMakeupTargetCount: () => makeupTargetCount,
     smartFit: () => smartFitEngine.analyzeAndFit(config.clothes, pkg.manifest.proxies),
     resetSmartFit: () => smartFitEngine.reset(config.clothes),
     setGender,
