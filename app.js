@@ -51,6 +51,29 @@ async function readAnimationAsset(id){
   const record=await new Promise((resolve,reject)=>{const request=db.transaction('models','readonly').objectStore('models').get('animation:'+id);request.onsuccess=()=>resolve(request.result||null);request.onerror=()=>reject(request.error);});
   db.close();return record;
 }
+async function cacheTattooAsset(blob,id){
+  const db=await openModelDatabase();
+  await new Promise((resolve,reject)=>{const tx=db.transaction('models','readwrite');tx.objectStore('models').put({name:id+'.webp',blob},'tattoo:'+id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});
+  db.close();
+}
+async function readTattooAsset(id){
+  const db=await openModelDatabase();
+  const record=await new Promise((resolve,reject)=>{const request=db.transaction('models','readonly').objectStore('models').get('tattoo:'+id);request.onsuccess=()=>resolve(request.result||null);request.onerror=()=>reject(request.error);});
+  db.close();return record;
+}
+async function blobToDataUrl(blob){
+  return await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error);reader.readAsDataURL(blob);});
+}
+async function hydrateHumanConfig(config){
+  const hydrated=structuredClone(config||{});
+  for(const layer of hydrated.tattoos||[]){
+    if(!layer.image&&layer.imageRef){
+      const record=await readTattooAsset(layer.imageRef);
+      if(record?.blob)layer.image=await blobToDataUrl(record.blob);
+    }
+  }
+  return hydrated;
+}
 async function parseAnimationAsset(blob,name){
   const extension=String(name||'').split('.').pop().toLowerCase();
   if(extension==='fbx'){
@@ -185,7 +208,7 @@ async function recoverCharacterEditor(root,fileName){
   const localConfig=projectStore.project.character?.humanConfig||null;
   const canRestore=!!embeddedConfig||(!embeddedConfig&&/sword[-_ ]?studio[-_ ]?model/i.test(fileName)&&!!localConfig);
   if(canRestore){
-    const config=embeddedConfig||localConfig;
+    const config=await hydrateHumanConfig(embeddedConfig||localConfig);
     humanSession=await loadHumanBase({gender:config.gender>=.5?'male':'female',config});
     const editableRoot=humanSession.root;
     editableRoot.userData.swordStudio={version:1,humanConfig:humanSession.getConfig()};
@@ -389,7 +412,8 @@ function renderHumanEditor(){
         if(!file) throw new Error('Selecciona un PNG/WebP antes de aplicar el tatuaje.');
         if(file.size>8*1024*1024) throw new Error('El tatuaje supera el límite de 8 MB.');
         const prepared=await prepareTattooImage(file);
-        await humanSession.addTattoo({zone:zoneSelect.value,design:null,image:prepared.image,scale:Number(scaleInput.value),rotation:Number(rotateInput.value)});
+        const imageRef='tattoo-'+Date.now();await cacheTattooAsset(prepared.blob,imageRef);
+        await humanSession.addTattoo({zone:zoneSelect.value,design:null,image:prepared.image,imageRef,scale:Number(scaleInput.value),rotation:Number(rotateInput.value)});
         projectStore.setHumanConfig(humanSession.getConfig());renderHumanEditor();say(prepared.removedPercent>0?'Fondo retirado automáticamente y tatuaje aplicado.':'Transparencia conservada y tatuaje aplicado.');
       }catch(error){console.error(error);say('No se pudo proyectar el tatuaje en esa zona.');}
     });
@@ -458,11 +482,11 @@ humanGenderSelect.addEventListener('change',async()=>{
 });
 
 document.querySelector('#importBtn').onclick=()=>document.querySelector('#fileInput').click();
-document.querySelector('#createCharacterBtn').onclick=async()=>{const button=document.querySelector('#createCharacterBtn');const hint=document.querySelector('#viewportHint');button.disabled=true;button.classList.add('loading');hint.hidden=false;hint.querySelector('span').textContent='◌';hint.querySelector('strong').textContent='Construyendo personaje';hint.querySelector('small').textContent='Conectando con el motor 3D y preparando la figura…';say('Preparando cuerpo, morphs y apariencia 3D…');try{const saved=projectStore.project.character?.humanConfig||null;const gender=saved?.gender>=.5?'male':'female';const session=await loadHumanBase({gender,config:saved});humanSession=null;add(session.root,'SWORD STUDIO · Personaje 3D',{name:'HumanForge CC0'});humanSession=session;projectStore.setHumanConfig(session.getConfig());projectStore.setSceneAsset({name:'HumanForge · Personaje 3D',format:'GLB runtime',size:0,source:'HumanForge / MakeHuman / MPFB2',license:'CC0-1.0',triangles:session.manifest.body?.triangles||0});renderHumanEditor();if(window.innerWidth<=650)document.querySelector('#inspector').classList.add('mobile-open');say('Personaje listo. Cuerpo, rostro, cabello y vestuario están conectados.');}catch(error){console.error('SWORD STUDIO model load:',error);hint.hidden=false;hint.querySelector('span').textContent='!';hint.querySelector('strong').textContent='No se pudo cargar el personaje';hint.querySelector('small').textContent=error.message||'Comprueba la conexión y vuelve a intentarlo.';say(error.message||'No se pudo cargar el personaje.');}finally{button.disabled=false;button.classList.remove('loading');}};
+document.querySelector('#createCharacterBtn').onclick=async()=>{const button=document.querySelector('#createCharacterBtn');const hint=document.querySelector('#viewportHint');button.disabled=true;button.classList.add('loading');hint.hidden=false;hint.querySelector('span').textContent='◌';hint.querySelector('strong').textContent='Construyendo personaje';hint.querySelector('small').textContent='Conectando con el motor 3D y preparando la figura…';say('Preparando cuerpo, morphs y apariencia 3D…');try{const saved=await hydrateHumanConfig(projectStore.project.character?.humanConfig||null);const gender=saved?.gender>=.5?'male':'female';const session=await loadHumanBase({gender,config:saved});humanSession=null;add(session.root,'SWORD STUDIO · Personaje 3D',{name:'HumanForge CC0'});humanSession=session;projectStore.setHumanConfig(session.getConfig());projectStore.setSceneAsset({name:'HumanForge · Personaje 3D',format:'GLB runtime',size:0,source:'HumanForge / MakeHuman / MPFB2',license:'CC0-1.0',triangles:session.manifest.body?.triangles||0});renderHumanEditor();if(window.innerWidth<=650)document.querySelector('#inspector').classList.add('mobile-open');say('Personaje listo. Cuerpo, rostro, cabello y vestuario están conectados.');}catch(error){console.error('SWORD STUDIO model load:',error);hint.hidden=false;hint.querySelector('span').textContent='!';hint.querySelector('strong').textContent='No se pudo cargar el personaje';hint.querySelector('small').textContent=error.message||'Comprueba la conexión y vuelve a intentarlo.';say(error.message||'No se pudo cargar el personaje.');}finally{button.disabled=false;button.classList.remove('loading');}};
 document.querySelector('#saveProjectBtn').textContent='Guardar en este dispositivo';document.querySelector('#saveProjectBtn').onclick=()=>{if(projectStore.saveLocal())say('Proyecto guardado dentro de Sword Studio en este dispositivo.');else say('No se pudo guardar. Comprueba el almacenamiento disponible.');};
 window.addEventListener('pagehide',()=>projectStore.saveLocal());
 document.querySelector('#fileInput').onchange=e=>{if(e.target.files.length)importFiles(e.target.files);e.target.value=''};
-document.querySelector('#exportBtn').onclick=()=>{if(!model){say('No hay ningún modelo para exportar.');return}if(humanSession)model.userData.swordStudio={version:1,humanConfig:humanSession.getConfig()};new GLTFExporter().parse(model,result=>{const blob=new Blob([result],{type:'model/gltf-binary'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='sword-studio-model.glb';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);say(humanSession?'GLB exportado con datos de edición de cuerpo y vestuario.':'Exportación GLB iniciada.')},e=>{console.error(e);say('Error al exportar.')},{binary:true})};
+document.querySelector('#exportBtn').onclick=()=>{if(!model){say('No hay ningún modelo para exportar.');return}if(humanSession)model.userData.swordStudio={version:1,humanConfig:projectStore.project.character?.humanConfig||humanSession.getConfig()};new GLTFExporter().parse(model,result=>{const blob=new Blob([result],{type:'model/gltf-binary'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='sword-studio-model.glb';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);say(humanSession?'GLB exportado con datos de edición de cuerpo y vestuario.':'Exportación GLB iniciada.')},e=>{console.error(e);say('Error al exportar.')},{binary:true})};
 document.querySelector('#gridToggle').onclick=e=>{grid.visible=!grid.visible;axes.visible=grid.visible;e.currentTarget.classList.toggle('active',grid.visible)};
 document.querySelector('#homeView').onclick=()=>{camera.up.set(0,1,0);camera.position.set(4.2,2.7,5.2);controls.target.set(0,1,0);controls.update()};
 document.querySelector('#fullscreenBtn').onclick=()=>{if(!document.fullscreenElement)host.requestFullscreen?.();else document.exitFullscreen?.()};
@@ -591,7 +615,7 @@ const savedHumanConfig=projectStore.project.character?.humanConfig;
 (async()=>{
   if(savedHumanConfig && projectStore.project.scene.asset?.format==='GLB runtime'){
     try{
-      const session=await loadHumanBase({gender:savedHumanConfig.gender>=.5?'male':'female',config:savedHumanConfig});
+      const restoredConfig=await hydrateHumanConfig(savedHumanConfig);const session=await loadHumanBase({gender:restoredConfig.gender>=.5?'male':'female',config:restoredConfig});
       humanSession=session;
       add(session.root,'SWORD STUDIO · Personaje 3D',{name:'HumanForge CC0'},[]);
       projectStore.setHumanConfig(session.getConfig());
