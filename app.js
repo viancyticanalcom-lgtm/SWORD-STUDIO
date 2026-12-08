@@ -8,6 +8,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
 import { OBJLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/OBJLoader.js';
+import { FBXLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/FBXLoader.js';
 import { GLTFExporter } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/exporters/GLTFExporter.js';
 const projectStore=new ProjectStore();
 const characterEditor=new CharacterEditor(document.querySelector('#characterControls'), values=>projectStore.setCharacterState(values));
@@ -30,7 +31,7 @@ function openModelDatabase(){
   });
 }
 async function cacheOriginalModel(file){
-  if(!file?.name?.toLowerCase().endsWith('.glb'))return;
+  if(!file?.name?.toLowerCase().match(/\.(glb|fbx)$/))return;
   const db=await openModelDatabase();
   await new Promise((resolve,reject)=>{const tx=db.transaction('models','readwrite');tx.objectStore('models').put({name:file.name,blob:file},'current');tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});
   db.close();
@@ -52,15 +53,18 @@ async function readCachedEnvironment(name){
 }
 async function restoreCachedModel(){
   const asset=projectStore.project.scene.asset;
-  if(!asset||asset.format!=='glb')return false;
+  if(!asset||!['glb','fbx'].includes(asset.format))return false;
   try{
     const record=await readCachedModel();
     if(!record?.blob||record.name!==asset.name)return false;
-    const gltf=await new GLTFLoader().parseAsync(await record.blob.arrayBuffer(),'');
-    const root=await recoverCharacterEditor(gltf.scene,record.name);
-    add(root,record.name.replace(/\.[^.]+$/,''),{name:record.name,size:record.blob.size},gltf.animations||[]);
+    const bytes=await record.blob.arrayBuffer();
+    let root,animations=[];
+    if(asset.format==='fbx'){root=new FBXLoader().parse(bytes,'');animations=root.animations||[];}
+    else{const gltf=await new GLTFLoader().parseAsync(bytes,'');root=gltf.scene;animations=gltf.animations||[];}
+    root=await recoverCharacterEditor(root,record.name);
+    add(root,record.name.replace(/\.[^.]+$/,''),{name:record.name,size:record.blob.size},animations);
     if(humanSession)renderHumanEditor();
-    say(humanSession?'GLB y herramientas de cuerpo/vestuario restaurados.':'GLB restaurado.');
+    say(humanSession?'Modelo y herramientas de cuerpo/vestuario restaurados.':'Modelo restaurado.');
     return true;
   }catch(error){console.warn('No se pudo restaurar el GLB local.',error);return false;}
 }
@@ -172,6 +176,9 @@ async function importFiles(selection){
     if(ext==='glb'){
       const url=URL.createObjectURL(main);urls.push(url);
       const gltf=await new GLTFLoader().loadAsync(url);obj=gltf.scene;animations=gltf.animations||[];
+    }else if(ext==='fbx'){
+      obj=new FBXLoader().parse(await main.arrayBuffer(),'');
+      animations=obj.animations||[];
     }else if(ext==='obj'){
       const url=URL.createObjectURL(main);urls.push(url);
       obj=await new OBJLoader().loadAsync(url);
@@ -195,7 +202,7 @@ async function importFiles(selection){
     obj=await recoverCharacterEditor(obj,main.name);
     add(obj,importedName,main,animations);
     if(humanSession)renderHumanEditor();
-    try{await cacheOriginalModel(main)}catch(cacheError){console.warn('No se pudo guardar copia local del GLB.',cacheError)}
+    try{await cacheOriginalModel(main)}catch(cacheError){console.warn('No se pudo guardar copia local del modelo.',cacheError)}
     if(window.innerWidth<=650)document.querySelector('#inspector').classList.add('mobile-open');
   }catch(error){console.error(error);say(error.message||'No se pudo abrir el modelo.');}
   finally{for(const url of urls)URL.revokeObjectURL(url);}
