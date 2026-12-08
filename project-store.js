@@ -37,6 +37,12 @@ export class ProjectStore {
     this.saveLocal();
   }
 
+  setAnimationAssets(assets) {
+    this.project.character = { ...(this.project.character || {}), animationAssets: structuredClone(Array.isArray(assets) ? assets : []) };
+    this.touch();
+    this.saveLocal();
+  }
+
   setRigPose(pose) {
     this.project.character = { ...(this.project.character || {}), rigPose: structuredClone(pose || {}) };
     this.touch();
