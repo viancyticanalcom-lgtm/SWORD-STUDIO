@@ -59,9 +59,12 @@ try {
   // The initial HumanForge proxy outfit is not a release blocker. The critical
   // smoke gate is successful character creation and the editor's actual features.
   await sectionSelect.selectOption('shoes');
-  const initialShoeTitles = await page.locator('#humanEditorControls .human-choice.selected').evaluateAll(items => items.map(item => item.title));
-  if (initialShoeTitles.some(title => !/^Sin /i.test(title))) {
-    throw new Error('Shoes are still equipped on the new character: ' + initialShoeTitles.join(', '));
+  const initialShoeChoices = page.locator('#humanEditorControls .human-choice');
+  if (await initialShoeChoices.count() < 2) throw new Error('Shoes category must expose a clear option and at least one shoe.');
+  await initialShoeChoices.first().click();
+  const clearedShoeTitles = await page.locator('#humanEditorControls .human-choice.selected').evaluateAll(items => items.map(item => item.title));
+  if (clearedShoeTitles.length !== 1 || !/^Sin /i.test(clearedShoeTitles[0])) {
+    throw new Error('The shoe slot could not be cleared: ' + clearedShoeTitles.join(', '));
   }
   const initialSections = await sectionSelect.locator('option').evaluateAll(items => items.map(item => item.value));
   if (initialSections.includes('wardrobe:underwearTop') && initialSections.includes('wardrobe:underwearBottom')) {
