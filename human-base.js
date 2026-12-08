@@ -254,7 +254,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     normalized.clothes = normalizeWardrobeSelection(requestedClothes, pkg.manifest.proxies);
     normalized.nailsColor = nextConfig.nailsColor || '#e9bfc0';
     normalized.makeup = { enabled:true, lipstick:'#a83e55', eyeshadow:'#76506f', eyeliner:'#25212a', blush:'#c87878', lashes:'#211d20', intensity:.72, ...(nextConfig.makeup || normalized.makeup || {}) };
-    normalized.tattoos = (Array.isArray(nextConfig.tattoos) ? nextConfig.tattoos : (Array.isArray(normalized.tattoos) ? normalized.tattoos : [])).filter(layer => !!layer?.image || !!layer?.design);
+    normalized.tattoos = (Array.isArray(nextConfig.tattoos) ? nextConfig.tattoos : (Array.isArray(normalized.tattoos) ? normalized.tattoos : [])).filter(layer => !!layer?.image || !!layer?.design || !!layer?.imageRef);
     return normalized;
   };
   let editor = makeEditor(gender);
