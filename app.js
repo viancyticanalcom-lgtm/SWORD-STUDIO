@@ -2,7 +2,7 @@ import { ProjectStore } from './project-store.js';
 import { CharacterEditor } from './character-editor.js';
 import { RigAnimationController } from './rig-animation.js';
 import { loadHumanBase } from './human-base.js';
-import { TATTOO_ZONES } from './tattoo-engine.js';
+import { TATTOO_ZONES, prepareTattooImage } from './tattoo-engine.js';
 import { renderAppearanceCatalog } from './appearance-library.js';
 import { renderResourceLibrary } from './resource-library.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
@@ -334,7 +334,7 @@ function renderHumanEditor(){
     return;
   }
   if(humanSection==='tattoos'){
-    const intro=document.createElement('p');intro.className='human-section-note';intro.textContent='Capas 3D adheridas a la piel y al esqueleto. Puedes usar diseños originales o cargar un PNG/WebP transparente.';humanEditorHost.append(intro);
+    const intro=document.createElement('p');intro.className='human-section-note';intro.textContent='Capas 3D adheridas a la piel y al esqueleto. Puedes cargar PNG/WebP con transparencia o una imagen con fondo claro para intentar retirarlo automáticamente.';humanEditorHost.append(intro);
     const zoneLabel=document.createElement('label');zoneLabel.className='human-field-label';zoneLabel.textContent='Zona del cuerpo';humanEditorHost.append(zoneLabel);
     const zoneSelect=document.createElement('select');zoneSelect.className='human-select';
     for(const zone of TATTOO_ZONES){const option=document.createElement('option');option.value=zone.id;option.textContent=zone.label;zoneSelect.append(option);}humanEditorHost.append(zoneSelect);
@@ -342,7 +342,7 @@ function renderHumanEditor(){
     const sources=document.createElement('div');sources.className='tattoo-source-links';
     for(const item of [{label:'PNGCUBE · diseños PNG transparentes 4K',url:'https://pngcube.com/'},{label:'Tattoo Flash · PNG transparente y SVG (CC BY 4.0)',url:'https://lenahart.itch.io/tattoo-flash-line-art-pack'},{label:'40 plantillas CC0 para tatuajes',url:'https://wolfgangbai.itch.io/free-tattoo-stencils-svg'}]){const link=document.createElement('a');link.href=item.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent=item.label;sources.append(link);}
     humanEditorHost.append(sources);
-    const fileLabel=document.createElement('label');fileLabel.className='human-field-label';fileLabel.textContent='Importar tatuaje propio (PNG/WebP con transparencia)';humanEditorHost.append(fileLabel);
+    const fileLabel=document.createElement('label');fileLabel.className='human-field-label';fileLabel.textContent='Importar tatuaje PNG/WebP · eliminación automática de fondo';humanEditorHost.append(fileLabel);
     const fileInput=document.createElement('input');fileInput.type='file';fileInput.accept='image/png,image/webp';fileInput.className='morph-filter';humanEditorHost.append(fileInput);fileInput.addEventListener('change',()=>{addButton.disabled=!fileInput.files?.length;addButton.textContent=fileInput.files?.length?'Aplicar tatuaje PNG transparente':'Selecciona una imagen PNG/WebP';});
     const scaleLabel=document.createElement('label');scaleLabel.className='human-field-label';scaleLabel.textContent='Tamaño';humanEditorHost.append(scaleLabel);
     const scaleInput=document.createElement('input');scaleInput.type='range';scaleInput.className='human-range';scaleInput.min='.03';scaleInput.max='.22';scaleInput.step='.005';scaleInput.value='.12';humanEditorHost.append(scaleInput);
@@ -356,19 +356,9 @@ function renderHumanEditor(){
         const file=fileInput.files?.[0];
         if(!file) throw new Error('Selecciona un PNG/WebP antes de aplicar el tatuaje.');
         if(file.size>8*1024*1024) throw new Error('El tatuaje supera el límite de 8 MB.');
-        const bitmap=await createImageBitmap(file);
-        if(bitmap.width>4096||bitmap.height>4096) { bitmap.close(); throw new Error('La imagen no puede superar 4096 × 4096 píxeles.'); }
-        const alphaCanvas=document.createElement('canvas');alphaCanvas.width=64;alphaCanvas.height=64;
-        const alphaContext=alphaCanvas.getContext('2d',{willReadFrequently:true});
-        alphaContext.clearRect(0,0,64,64);alphaContext.drawImage(bitmap,0,0,64,64);
-        const pixels=alphaContext.getImageData(0,0,64,64).data;
-        let hasTransparentPixels=false;
-        for(let offset=3;offset<pixels.length;offset+=4){if(pixels[offset]<250){hasTransparentPixels=true;break;}}
-        bitmap.close();
-        if(!hasTransparentPixels)throw new Error('El archivo no tiene transparencia alfa. El fondo debe ser transparente para que la piel se vea en los espacios sin tinta.');
-        const image=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error);reader.readAsDataURL(file);});
-        await humanSession.addTattoo({zone:zoneSelect.value,design:null,image,scale:Number(scaleInput.value),rotation:Number(rotateInput.value)});
-        projectStore.setHumanConfig(humanSession.getConfig());renderHumanEditor();say('Tatuaje aplicado y guardado en el personaje.');
+        const prepared=await prepareTattooImage(file);
+        await humanSession.addTattoo({zone:zoneSelect.value,design:null,image:prepared.image,scale:Number(scaleInput.value),rotation:Number(rotateInput.value)});
+        projectStore.setHumanConfig(humanSession.getConfig());renderHumanEditor();say(prepared.removedPercent>0?'Fondo retirado automáticamente y tatuaje aplicado.':'Transparencia conservada y tatuaje aplicado.');
       }catch(error){console.error(error);say('No se pudo proyectar el tatuaje en esa zona.');}
     });
     const currentTattoos=humanSession.getTattoos();
