@@ -1,6 +1,50 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { DecalGeometry } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/geometries/DecalGeometry.js';
 
+
+// Zonas normalizadas respecto a la caja del cuerpo. X: izquierda/derecha,
+// Y: altura desde los pies (0) hasta la cabeza (1), Z: cara frontal (+1) o dorsal (-1).
+export const TATTOO_ZONES = Object.freeze([
+  { id: 'neck_front', label: 'Cuello · frontal' },
+  { id: 'chest', label: 'Pecho' },
+  { id: 'abdomen', label: 'Abdomen' },
+  { id: 'upper_back', label: 'Espalda superior' },
+  { id: 'lower_back', label: 'Espalda baja' },
+  { id: 'left_shoulder', label: 'Hombro izquierdo' },
+  { id: 'right_shoulder', label: 'Hombro derecho' },
+  { id: 'left_upper_arm', label: 'Brazo izquierdo' },
+  { id: 'right_upper_arm', label: 'Brazo derecho' },
+  { id: 'left_forearm', label: 'Antebrazo izquierdo' },
+  { id: 'right_forearm', label: 'Antebrazo derecho' },
+  { id: 'left_hand', label: 'Mano izquierda' },
+  { id: 'right_hand', label: 'Mano derecha' },
+  { id: 'left_thigh', label: 'Muslo izquierdo' },
+  { id: 'right_thigh', label: 'Muslo derecho' },
+  { id: 'left_calf', label: 'Pantorrilla izquierda' },
+  { id: 'right_calf', label: 'Pantorrilla derecha' }
+]);
+
+// [desplazamiento X, altura Y, orientación de la superficie].
+const ZONES = Object.freeze({
+  neck_front: [0, .83, 1],
+  chest: [0, .72, 1],
+  abdomen: [0, .59, 1],
+  upper_back: [0, .73, -1],
+  lower_back: [0, .56, -1],
+  left_shoulder: [-.24, .75, 1],
+  right_shoulder: [.24, .75, 1],
+  left_upper_arm: [-.34, .64, 1],
+  right_upper_arm: [.34, .64, 1],
+  left_forearm: [-.38, .51, 1],
+  right_forearm: [.38, .51, 1],
+  left_hand: [-.42, .40, 1],
+  right_hand: [.42, .40, 1],
+  left_thigh: [-.13, .37, 1],
+  right_thigh: [.13, .37, 1],
+  left_calf: [-.14, .16, 1],
+  right_calf: [.14, .16, 1]
+});
+
 export const TATTOO_DESIGNS=Object.freeze({});
 
 export async function prepareTattooImage(file) {
