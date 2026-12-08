@@ -183,6 +183,7 @@ console.log('Tattoo checks passed: placeholder catalog retired, transparent uplo
 const resourceLibrary = readFileSync('resource-library.js','utf8');
 if (!html.includes('data-title="Recursos"') || !app.includes('renderResourceLibrary') || !resourceLibrary.includes('Quaternius')) throw new Error('External resource browser is not connected.');
 if (!html.includes('.fbx') || !app.includes("new FBXLoader().parse") || !app.includes("['glb','fbx'].includes(asset.format)")) throw new Error('FBX import and local project restoration are not connected.');
+if (!html.includes('id="animationInput"') || !app.includes('restoreSavedAnimationAssets') || !app.includes('cacheAnimationAsset') || !rigEngine.includes('addExternalClips')) throw new Error('External FBX/GLB animation clips must be imported and saved inside the project.');
 if (!projectStore.includes('saveLocal()') || projectStore.includes('download()') || projectStore.includes('importDocument(')) throw new Error('Projects must stay in local app storage; only the finished model is exported.');
 if (!humanBase.includes('restoreFullBodySurface') || !humanBase.includes('avatar.fullIndex')) throw new Error('Full body skin triangles must remain visible under garments.');
 if (!smartFit.includes('mesh.getVertexPosition')) throw new Error('SmartFit must measure skinned garment vertices in their current deformed pose.');
