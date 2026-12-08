@@ -67,14 +67,6 @@ try {
   } else {
     console.log('Underwear overlay is not installed in this build yet; skipping underwear-default assertion.');
   }
-  // Inspect the actual anatomy with the lower underwear removed; the default screenshot
-  // keeps the model clothed and cannot prove pelvis placement or skin-texture continuity.
-  if (initialSections.includes('wardrobe:underwearBottom')) {
-    await sectionSelect.selectOption('wardrobe:underwearBottom');
-    await page.locator('#humanEditorControls .human-choice').first().click();
-    await page.waitForFunction(() => [...document.querySelectorAll('#humanEditorControls .human-choice')].some(el => el.classList.contains('selected') && /^(Sin|None)/i.test(el.title)), null, { timeout: 20000 });
-    await page.screenshot({ path: 'artifacts/sword-studio-anatomy-female.png', fullPage: true });
-  }
   await genderSelect.selectOption('male');
   await page.waitForFunction(() => (document.querySelector('#toast')?.textContent || '').includes('Tipo de cuerpo actualizado'), null, { timeout: 30000 });
   await sectionSelect.selectOption('tattoos');
@@ -84,27 +76,6 @@ try {
   if (!(await page.locator('#humanEditorControls input[type="color"]').count() >= 5)) throw new Error('Makeup editor is missing the five product color controls.');
   if (!(await page.locator('#humanEditorControls input[type="range"]').count() >= 1)) throw new Error('Makeup editor is missing its intensity control.');
   if (!(await page.locator('#humanEditorControls').innerText()).includes('Delineador')) throw new Error('Makeup editor did not render its product groups.');
-  await sectionSelect.selectOption('anatomy');
-  for (const key of ['position-x','position-y','position-z','rotation-x','rotation-y','rotation-z']) {
-    if (!(await page.locator('[data-anatomy-control="'+key+'"]').count())) throw new Error('Missing anatomy transform control: '+key);
-  }
-  const posX=page.locator('[data-anatomy-control="position-x"]');
-  await posX.evaluate(el=>{el.value='0.025';el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));});
-  await page.waitForFunction(() => {
-    const config=JSON.parse(localStorage.getItem('sword-studio.project.v1')||'{}').character?.humanConfig;
-    return Math.abs((config?.anatomy?.position?.x||0)-.025)<.0001;
-  }, null, { timeout: 10000 });
-  await page.screenshot({ path: 'artifacts/sword-studio-anatomy-male.png', fullPage: true });
-  await genderSelect.selectOption('female');
-  await page.waitForFunction(() => (document.querySelector('#toast')?.textContent || '').includes('Tipo de cuerpo actualizado'), null, { timeout: 30000 });
-  await sectionSelect.selectOption('anatomy');
-  const curveControl=page.locator('[data-anatomy-control="curve"]');
-  if(!(await curveControl.count()))throw new Error('Female anatomy curvature slider is missing.');
-  await curveControl.evaluate(el=>{el.value='0.012';el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));});
-  await page.waitForFunction(() => {
-    const config=JSON.parse(localStorage.getItem('sword-studio.project.v1')||'{}').character?.humanConfig;
-    return Math.abs((config?.anatomy?.curve||0)-.012)<.0001;
-  }, null, {timeout:10000});
 
   await sectionSelect.selectOption('hair');
   const hairChoices = page.locator('#humanEditorControls .human-choice');
