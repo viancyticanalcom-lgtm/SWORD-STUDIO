@@ -311,17 +311,17 @@ function renderHumanEditor(){
     if(items.length && !['shoes','hats','glasses','gloves','headwear','facialHair','nails','jewelry'].includes(category)){
       const smartTitle=document.createElement('p');smartTitle.className='human-section-note';smartTitle.textContent='SMARTFIT · ajuste de toda la ropa equipada';humanEditorHost.append(smartTitle);
       const smartButton=document.createElement('button');smartButton.type='button';smartButton.className='rig-button';smartButton.textContent='Ajustar ropa al cuerpo';smartButton.addEventListener('click',()=>{
-        smartButton.disabled=true;smartButton.textContent='Analizando todas las prendas…';
+        smartButton.disabled=true;smartButton.textContent='Corrigiendo huecos y penetraciones…';
         try{
           const result=humanSession.smartFit();
           const report=document.createElement('p');report.className='editor-note';
           report.textContent=result.message+(result.garmentCount?(' Prendas procesadas: '+result.garmentCount+'. Vértices corregidos: '+result.movedVertices+'.'): '');
           const old=humanEditorHost.querySelector('[data-smartfit-report]');old?.remove();report.dataset.smartfitReport='true';humanEditorHost.insertBefore(report,smartButton.nextSibling);
-          say(result.status==='completed'?'SmartFit aplicó correcciones geométricas.':result.message);
+          say(result.status==='completed'?'SmartFit redujo huecos y corrigió penetraciones.':result.message);
         }catch(error){console.error(error);say('SmartFit no pudo analizar estas prendas.');}
-        finally{smartButton.disabled=false;smartButton.textContent='Analizar y corregir penetraciones';}
+        finally{smartButton.disabled=false;smartButton.textContent='Ajustar ropa al cuerpo';}
       });humanEditorHost.append(smartButton);
-      const smartNote=document.createElement('p');smartNote.className='editor-note';smartNote.textContent='Analiza las prendas equipadas. Los tejidos elásticos siguen el contorno corporal; el encaje y las mallas caladas se conservan sin cerrar sus transparencias. En tejidos rígidos corrige penetraciones. No simula todavía presión física ni reconstruye geometría ausente.';humanEditorHost.append(smartNote);
+      const smartNote=document.createElement('p');smartNote.className='editor-note';smartNote.textContent='Reduce separaciones entre piel y prenda y corrige penetraciones. El encaje y las mallas caladas se ajustan suavemente sin rellenar sus huecos intencionales. No simula presión física ni reconstruye agujeros reales de la malla.';humanEditorHost.append(smartNote);
     }
     if(category==='nails'){
       const polishLabel=document.createElement('p');polishLabel.className='human-section-note';polishLabel.textContent='Color del esmalte';humanEditorHost.append(polishLabel);
