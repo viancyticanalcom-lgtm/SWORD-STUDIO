@@ -190,6 +190,6 @@ if (!projectStore.includes('copy.imageRef') || !projectStore.includes('delete co
 if (!app.includes('cacheTattooAsset') || !app.includes('hydrateHumanConfig') || !app.includes('imageRef')) throw new Error('Tattoo assets must survive project reloads without bloating localStorage.');
 if (!app.includes("title==='Recursos'") || !app.includes('showResourcePanel')) throw new Error('The Recursos navigation tab must open its source browser.');
 if (!humanBase.includes('restoreFullBodySurface') || !humanBase.includes('avatar.fullIndex')) throw new Error('Full body skin triangles must remain visible under garments.');
-if (!smartFit.includes('mesh.getVertexPosition') || !smartFit.includes('surface-conform') || !smartFit.includes('gapVertices') || !smartFit.includes('conformDistance=intentionalOpenwork?.022:(elastic?.06:.04)')) throw new Error('SmartFit must measure skinned garment vertices and close small accidental gaps.');
+if (!smartFit.includes('mesh.getVertexPosition') || !smartFit.includes('surface-conform') || !smartFit.includes('gapVertices') || !smartFit.includes('conformDistance=intentionalOpenwork ? 0.022 : (elastic ? 0.06 : 0.04)')) throw new Error('SmartFit must measure skinned garment vertices and close small accidental gaps.');
 if (!humanBase.includes('vertexColors=true') || !humanBase.includes('swordStudioMakeupBaseColors')) throw new Error('Makeup must create localized face color layers instead of relying only on material names.');
 
