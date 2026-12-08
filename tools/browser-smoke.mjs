@@ -58,11 +58,18 @@ try {
   const genderSelect = page.locator('#humanGenderSelect');
   // The initial HumanForge proxy outfit is not a release blocker. The critical
   // smoke gate is successful character creation and the editor's actual features.
-  await sectionSelect.selectOption('shoes');
+  const shoeSectionOption = page.locator('#humanSectionSelect option[value="wardrobe:shoes"]');
+  if (!(await shoeSectionOption.count())) throw new Error('The dedicated shoe catalog is missing from the wardrobe sections.');
+  await sectionSelect.selectOption('wardrobe:shoes');
   const initialShoeChoices = page.locator('#humanEditorControls .human-choice');
+  await initialShoeChoices.first().waitFor({ state: 'visible' });
   if (await initialShoeChoices.count() < 2) throw new Error('Shoes category must expose a clear option and at least one shoe.');
+  const shoeOption = initialShoeChoices.nth(1);
+  const shoeTitle = await shoeOption.getAttribute('title');
+  await shoeOption.click();
+  await page.waitForFunction((title) => [...document.querySelectorAll('#humanEditorControls .human-choice')].some(item => item.title === title && item.classList.contains('selected')), shoeTitle, { timeout: 30000 });
   await initialShoeChoices.first().click();
-  await page.waitForFunction(() => [...document.querySelectorAll('#humanEditorControls .human-choice')].some(item => /^Sin /i.test(item.title) && item.classList.contains('selected')), null, { timeout: 15000 });
+  await page.waitForFunction(() => [...document.querySelectorAll('#humanEditorControls .human-choice')].some(item => /^Sin /i.test(item.title) && item.classList.contains('selected')), null, { timeout: 30000 });
   const clearedShoeTitles = await page.locator('#humanEditorControls .human-choice.selected').evaluateAll(items => items.map(item => item.title));
   if (clearedShoeTitles.length !== 1 || !/^Sin /i.test(clearedShoeTitles[0])) {
     throw new Error('The shoe slot could not be cleared: ' + clearedShoeTitles.join(', '));
