@@ -7,15 +7,19 @@ export async function prepareTattooImage(file) {
   if(!file || !/^image\/(png|webp)$/i.test(file.type)) throw new Error('Elige una imagen PNG o WebP.');
   const bitmap=await createImageBitmap(file);
   if(bitmap.width>4096||bitmap.height>4096){bitmap.close();throw new Error('La imagen supera el máximo de 4096 × 4096 píxeles.');}
-  const scale=Math.min(1,2048/Math.max(bitmap.width,bitmap.height));
-  const width=Math.max(1,Math.round(bitmap.width*scale));
-  const height=Math.max(1,Math.round(bitmap.height*scale));
+  const width=bitmap.width,height=bitmap.height;
   const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
-  const context=canvas.getContext('2d',{willReadFrequently:true});
+  const context=canvas.getContext('2d');
   if(!context){bitmap.close();throw new Error('No se pudo preparar el lienzo de transparencia.');}
-  context.drawImage(bitmap,0,0,width,height);bitmap.close();
-  const imageData=context.getImageData(0,0,width,height);
-  const pixels=imageData.data;
+  context.drawImage(bitmap,0,0,width,height);
+  const sampleScale=Math.min(1,1024/Math.max(width,height));
+  const sw=Math.max(1,Math.round(width*sampleScale)),sh=Math.max(1,Math.round(height*sampleScale));
+  const sampleCanvas=document.createElement('canvas');sampleCanvas.width=sw;sampleCanvas.height=sh;
+  const sampleContext=sampleCanvas.getContext('2d',{willReadFrequently:true});
+  if(!sampleContext){bitmap.close();throw new Error('No se pudo analizar el fondo de la imagen.');}
+  sampleContext.drawImage(bitmap,0,0,sw,sh);bitmap.close();
+  const sampleData=sampleContext.getImageData(0,0,sw,sh);
+  const pixels=sampleData.data;
   let hasAlpha=false;
   for(let i=3;i<pixels.length;i+=4){if(pixels[i]<250){hasAlpha=true;break;}}
   let removedPercent=0;
@@ -23,70 +27,57 @@ export async function prepareTattooImage(file) {
     const sample=(x,y)=>{
       let r=0,g=0,b=0,n=0;
       for(let dy=0;dy<5;dy++)for(let dx=0;dx<5;dx++){
-        const p=((Math.min(height-1,Math.max(0,y+dy))*width)+Math.min(width-1,Math.max(0,x+dx)))*4;
+        const p=((Math.min(sh-1,Math.max(0,y+dy))*sw)+Math.min(sw-1,Math.max(0,x+dx)))*4;
         r+=pixels[p];g+=pixels[p+1];b+=pixels[p+2];n++;
       }
       return [r/n,g/n,b/n];
     };
-    const corners=[sample(0,0),sample(width-5,0),sample(0,height-5),sample(width-5,height-5)];
+    const corners=[sample(0,0),sample(sw-5,0),sample(0,sh-5),sample(sw-5,sh-5)];
     const mean=corners.reduce((sum,c)=>sum+(c[0]+c[1]+c[2])/3,0)/corners.length;
-    if(mean<42){throw new Error('El fondo es demasiado oscuro para separarlo con seguridad de la tinta. Usa una imagen con fondo claro o transparente.');}
-    const total=width*height;
-    const visited=new Uint8Array(total);
-    const queue=new Uint32Array(total);
+    if(mean<42)throw new Error('El fondo es demasiado oscuro para separarlo con seguridad de la tinta. Usa una imagen con fondo claro o transparente.');
+    const total=sw*sh,visited=new Uint8Array(total),queue=new Uint32Array(total);
+    const mask=sampleContext.createImageData(sw,sh);
+    for(let i=0;i<total;i++){const p=i*4;mask.data[p]=mask.data[p+1]=mask.data[p+2]=255;mask.data[p+3]=255;}
     let head=0,tail=0,removed=0;
     const distance=(offset)=>{
       let best=Infinity;
-      for(const c of corners){
-        const dr=pixels[offset]-c[0],dg=pixels[offset+1]-c[1],db=pixels[offset+2]-c[2];
+      for(const corner of corners){
+        const dr=pixels[offset]-corner[0],dg=pixels[offset+1]-corner[1],db=pixels[offset+2]-corner[2];
         best=Math.min(best,Math.sqrt(dr*dr+dg*dg+db*db));
       }
       return best;
     };
     const visit=(index)=>{
       if(index<0||index>=total||visited[index])return;
-      const offset=index*4;
-      const d=distance(offset);
+      const offset=index*4,d=distance(offset);
       if(d>96)return;
       visited[index]=1;
       const alpha=d<52?0:Math.round(Math.max(0,Math.min(1,(d-52)/44))*255);
-      pixels[offset+3]=Math.min(pixels[offset+3],alpha);
+      mask.data[offset+3]=alpha;
       if(alpha<245)removed++;
       queue[tail++]=index;
     };
-    for(let x=0;x<width;x++){visit(x);visit((height-1)*width+x);}
-    for(let y=0;y<height;y++){visit(y*width);visit(y*width+width-1);}
+    for(let x=0;x<sw;x++){visit(x);visit((sh-1)*sw+x);}
+    for(let y=0;y<sh;y++){visit(y*sw);visit(y*sw+sw-1);}
     while(head<tail){
-      const index=queue[head++],x=index%width;
+      const index=queue[head++],x=index%sw;
       if(x>0)visit(index-1);
-      if(x<width-1)visit(index+1);
-      if(index>=width)visit(index-width);
-      if(index+width<total)visit(index+width);
+      if(x<sw-1)visit(index+1);
+      if(index>=sw)visit(index-sw);
+      if(index+sw<total)visit(index+sw);
     }
     removedPercent=removed/total*100;
-    if(removedPercent<.15){throw new Error('No pude distinguir el fondo de forma segura. Busca una versión PNG/WebP transparente.');}
-    context.putImageData(imageData,0,0);
+    if(removedPercent<.15)throw new Error('No pude distinguir el fondo de forma segura. Busca una versión PNG/WebP transparente.');
+    const maskCanvas=document.createElement('canvas');maskCanvas.width=sw;maskCanvas.height=sh;
+    maskCanvas.getContext('2d').putImageData(mask,0,0);
+    context.globalCompositeOperation='destination-in';
+    context.drawImage(maskCanvas,0,0,width,height);
+    context.globalCompositeOperation='source-over';
   }
   const blob=await new Promise((resolve,reject)=>canvas.toBlob(result=>result?resolve(result):reject(new Error('No se pudo comprimir la imagen del tatuaje.')),'image/webp',.92));
   const image=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error);reader.readAsDataURL(blob);});
   return {image,blob,removedPercent,width,height};
 }
-const ZONES = {
-  chest:[0,.69,1], abdomen:[0,.52,1], back:[0,.64,-1], neck:[0,.86,1],
-  shoulderLeft:[-.22,.76,1], shoulderRight:[.22,.76,1],
-  upperArmLeft:[-.34,.64,1], upperArmRight:[.34,.64,1],
-  forearmLeft:[-.39,.48,1], forearmRight:[.39,.48,1],
-  thighLeft:[-.12,.34,1], thighRight:[.12,.34,1],
-  calfLeft:[-.12,.15,1], calfRight:[.12,.15,1]
-};
-export const TATTOO_ZONES = Object.entries(ZONES).map(([id])=>({id,label:({
-  chest:'Pecho',abdomen:'Abdomen',back:'Espalda',neck:'Cuello',
-  shoulderLeft:'Hombro izquierdo',shoulderRight:'Hombro derecho',
-  upperArmLeft:'Brazo superior izquierdo',upperArmRight:'Brazo superior derecho',
-  forearmLeft:'Antebrazo izquierdo',forearmRight:'Antebrazo derecho',
-  thighLeft:'Muslo izquierdo',thighRight:'Muslo derecho',
-  calfLeft:'Pantorrilla izquierda',calfRight:'Pantorrilla derecha'
-})[id]}));
 
 export class TattooLayerManager {
   constructor(avatar){this.avatar=avatar;this.meshes=[];}
