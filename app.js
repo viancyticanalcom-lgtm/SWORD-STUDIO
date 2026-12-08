@@ -4,6 +4,7 @@ import { RigAnimationController } from './rig-animation.js';
 import { loadHumanBase } from './human-base.js';
 import { TATTOO_ZONES } from './tattoo-engine.js';
 import { renderAppearanceCatalog } from './appearance-library.js';
+import { renderResourceLibrary } from './resource-library.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
@@ -456,6 +457,7 @@ function showToolPanel(mode){
   if(mode==='rig'||mode==='animation')rigTools.render(mode);
   else renderScenePanel();
 }
+function showResourcePanel(){catalogHost.hidden=true;emptyLibrary.hidden=true;toolPanel.hidden=false;renderResourceLibrary(toolPanel);}
 function renderScenePanel(){
   toolPanel.replaceChildren();
   const intro=document.createElement('p');intro.className='human-section-note';intro.textContent='ESCENARIOS 3D · FONDOS CC0';toolPanel.append(intro);
