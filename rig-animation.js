@@ -21,12 +21,13 @@ function canonicalRigBoneName(value) {
 }
 
 export class RigAnimationController {
-  constructor(THREE, host, scene, onStatus = () => {}, onPoseChange = () => {}) {
+  constructor(THREE, host, scene, onStatus = () => {}, onPoseChange = () => {}, onImportAnimation = () => {}) {
     this.THREE = THREE;
     this.host = host;
     this.scene = scene;
     this.onStatus = onStatus;
     this.onPoseChange = onPoseChange;
+    this.onImportAnimation = onImportAnimation;
     this.root = null;
     this.bones = [];
     this.boneMap = new Map();
@@ -682,6 +683,10 @@ export class RigAnimationController {
   }
 
   renderAnimation(summary) {
+    const importButton=document.createElement('button');
+    importButton.type='button';importButton.className='rig-button';importButton.textContent='＋ Importar animación FBX / GLB';
+    importButton.addEventListener('click',()=>this.onImportAnimation());
+    this.host.append(importButton);
     const imported = this.clips.map((clip, index) => ({ id: 'clip:' + index, label: clip.name || 'Animación importada ' + (index + 1), clip }));
     const procedural = summary.procedural.map(item => ({ ...item, id: 'motion:' + item.id }));
     const all = [...imported, ...procedural];
