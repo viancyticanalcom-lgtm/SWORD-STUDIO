@@ -62,6 +62,7 @@ try {
   const initialShoeChoices = page.locator('#humanEditorControls .human-choice');
   if (await initialShoeChoices.count() < 2) throw new Error('Shoes category must expose a clear option and at least one shoe.');
   await initialShoeChoices.first().click();
+  await page.waitForFunction(() => [...document.querySelectorAll('#humanEditorControls .human-choice')].some(item => /^Sin /i.test(item.title) && item.classList.contains('selected')), null, { timeout: 15000 });
   const clearedShoeTitles = await page.locator('#humanEditorControls .human-choice.selected').evaluateAll(items => items.map(item => item.title));
   if (clearedShoeTitles.length !== 1 || !/^Sin /i.test(clearedShoeTitles[0])) {
     throw new Error('The shoe slot could not be cleared: ' + clearedShoeTitles.join(', '));
