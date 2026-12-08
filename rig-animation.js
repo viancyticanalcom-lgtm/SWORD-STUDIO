@@ -32,6 +32,7 @@ export class RigAnimationController {
     this.boneMap = new Map();
     this.originalPose = new Map();
     this.clips = [];
+    this.externalClips = [];
     this.mixer = null;
     this.action = null;
     this.helper = null;
@@ -271,7 +272,7 @@ export class RigAnimationController {
     this.placementMode = false;
     if (this.helper) this.scene.remove(this.helper);
     this.root = root;
-    this.clips = Array.isArray(clips) ? clips : [];
+    this.clips = [...(Array.isArray(clips) ? clips : []), ...this.externalClips];
     this.bones = [];
     this.customBoneDefinitions = [];
     this.boneMap.clear();
@@ -320,6 +321,22 @@ export class RigAnimationController {
     this.selectedBone = this.bones[0] || null;
     this.render(this.mode);
     return this.summary();
+  }
+
+  addExternalClips(clips, sourceLabel='Animación externa') {
+    const additions=(Array.isArray(clips)?clips:[]).map((clip,index)=>{
+      const copy=clip.clone?clip.clone():clip;
+      copy.name=sourceLabel+' · '+(copy.name||'Clip '+(index+1));
+      return copy;
+    });
+    this.externalClips.push(...additions);
+    this.clips=[...this.clips,...additions];
+    if(this.root){
+      this.stop();
+      this.mixer=new this.THREE.AnimationMixer(this.root);
+      this.render('animation');
+    }
+    return additions.length;
   }
 
   summary() {
