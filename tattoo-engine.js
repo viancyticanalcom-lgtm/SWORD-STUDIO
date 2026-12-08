@@ -2,6 +2,75 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 import { DecalGeometry } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/geometries/DecalGeometry.js';
 
 export const TATTOO_DESIGNS=Object.freeze({});
+
+export async function prepareTattooImage(file) {
+  if(!file || !/^image\\/(png|webp)$/i.test(file.type)) throw new Error('Elige una imagen PNG o WebP.');
+  const bitmap=await createImageBitmap(file);
+  if(bitmap.width>4096||bitmap.height>4096){bitmap.close();throw new Error('La imagen supera el máximo de 4096 × 4096 píxeles.');}
+  const scale=Math.min(1,2048/Math.max(bitmap.width,bitmap.height));
+  const width=Math.max(1,Math.round(bitmap.width*scale));
+  const height=Math.max(1,Math.round(bitmap.height*scale));
+  const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
+  const context=canvas.getContext('2d',{willReadFrequently:true});
+  if(!context){bitmap.close();throw new Error('No se pudo preparar el lienzo de transparencia.');}
+  context.drawImage(bitmap,0,0,width,height);bitmap.close();
+  const imageData=context.getImageData(0,0,width,height);
+  const pixels=imageData.data;
+  let hasAlpha=false;
+  for(let i=3;i<pixels.length;i+=4){if(pixels[i]<250){hasAlpha=true;break;}}
+  let removedPercent=0;
+  if(!hasAlpha){
+    const sample=(x,y)=>{
+      let r=0,g=0,b=0,n=0;
+      for(let dy=0;dy<5;dy++)for(let dx=0;dx<5;dx++){
+        const p=((Math.min(height-1,Math.max(0,y+dy))*width)+Math.min(width-1,Math.max(0,x+dx)))*4;
+        r+=pixels[p];g+=pixels[p+1];b+=pixels[p+2];n++;
+      }
+      return [r/n,g/n,b/n];
+    };
+    const corners=[sample(0,0),sample(width-5,0),sample(0,height-5),sample(width-5,height-5)];
+    const mean=corners.reduce((sum,c)=>sum+(c[0]+c[1]+c[2])/3,0)/corners.length;
+    if(mean<42){throw new Error('El fondo es demasiado oscuro para separarlo con seguridad de la tinta. Usa una imagen con fondo claro o transparente.');}
+    const total=width*height;
+    const visited=new Uint8Array(total);
+    const queue=new Uint32Array(total);
+    let head=0,tail=0,removed=0;
+    const distance=(offset)=>{
+      let best=Infinity;
+      for(const c of corners){
+        const dr=pixels[offset]-c[0],dg=pixels[offset+1]-c[1],db=pixels[offset+2]-c[2];
+        best=Math.min(best,Math.sqrt(dr*dr+dg*dg+db*db));
+      }
+      return best;
+    };
+    const visit=(index)=>{
+      if(index<0||index>=total||visited[index])return;
+      const offset=index*4;
+      const d=distance(offset);
+      if(d>96)return;
+      visited[index]=1;
+      const alpha=d<52?0:Math.round(Math.max(0,Math.min(1,(d-52)/44))*255);
+      pixels[offset+3]=Math.min(pixels[offset+3],alpha);
+      if(alpha<245)removed++;
+      queue[tail++]=index;
+    };
+    for(let x=0;x<width;x++){visit(x);visit((height-1)*width+x);}
+    for(let y=0;y<height;y++){visit(y*width);visit(y*width+width-1);}
+    while(head<tail){
+      const index=queue[head++],x=index%width;
+      if(x>0)visit(index-1);
+      if(x<width-1)visit(index+1);
+      if(index>=width)visit(index-width);
+      if(index+width<total)visit(index+width);
+    }
+    removedPercent=removed/total*100;
+    if(removedPercent<.15){throw new Error('No pude distinguir el fondo de forma segura. Busca una versión PNG/WebP transparente.');}
+    context.putImageData(imageData,0,0);
+  }
+  const blob=await new Promise((resolve,reject)=>canvas.toBlob(result=>result?resolve(result):reject(new Error('No se pudo comprimir la imagen del tatuaje.')),'image/webp',.92));
+  const image=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error);reader.readAsDataURL(blob);});
+  return {image,removedPercent,width,height};
+}
 const ZONES = {
   chest:[0,.69,1], abdomen:[0,.52,1], back:[0,.64,-1], neck:[0,.86,1],
   shoulderLeft:[-.22,.76,1], shoulderRight:[.22,.76,1],
