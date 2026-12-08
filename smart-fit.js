@@ -70,7 +70,7 @@ export class SmartFitEngine {
       const intentionalOpenwork=mesh.userData?.swordStudioIntentionalOpenwork===true || lace.test(id+' '+fabricTags+' '+mesh.name);
       const elastic=/underweartop|underwearbottom|stockings|garters|swimwear|shapewear|leggings/.test(category)
         ||/(lycra|spandex|elastic|stretch|compression|tight|fitted|legging|shapewear|sport.?bra|panty|brief|thong|bikini|stocking|bodycon)/i.test(id+' '+fabricTags);
-      const conformDistance=intentionalOpenwork?.022:(elastic?.06:.04);
+      const conformDistance=intentionalOpenwork ? 0.022 : (elastic ? 0.06 : 0.04);
       const targetClearance=elastic?.004:clearance;
       if(!this.originals.has(mesh))this.originals.set(mesh,mesh.geometry.clone());
       mesh.geometry=this.originals.get(mesh).clone();
@@ -108,7 +108,7 @@ export class SmartFitEngine {
           // Close accidental body-to-garment gaps for ordinary fabrics too. Elastic
           // garments receive a stronger pull; structured clothes keep more of their shape.
           const gap=signedDepth-targetClearance;
-          const influence=Math.pow(1-gap/conformDistance,2)*(intentionalOpenwork?.2:(elastic?.72:.34));
+          const influence=Math.pow(1-gap/conformDistance,2)*(intentionalOpenwork ? 0.2 : (elastic ? 0.72 : 0.34));
           gapVertices++;
           const target=nearest.point.clone().addScaledVector(nearest.normal,targetClearance);
           world.lerp(target,influence);
