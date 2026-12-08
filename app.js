@@ -209,7 +209,15 @@ async function recoverCharacterEditor(root,fileName){
   const localConfig=projectStore.project.character?.humanConfig||null;
   const canRestore=!!embeddedConfig||(!embeddedConfig&&/sword[-_ ]?studio[-_ ]?model/i.test(fileName)&&!!localConfig);
   if(canRestore){
-    const config=await hydrateHumanConfig(embeddedConfig||localConfig);
+    const sourceConfig=embeddedConfig||localConfig;
+    const config=await hydrateHumanConfig(sourceConfig);
+    const missingTattooAssets=(sourceConfig?.tattoos||[]).some(layer=>layer.imageRef&&!config.tattoos?.some(restored=>restored.id===layer.id&&restored.image));
+    if(missingTattooAssets){
+      humanSession=null;
+      renderHumanEditor();
+      humanEditorHost.innerHTML='<p class="editor-empty-note">Este GLB conserva el personaje y sus tatuajes en el modelo terminado. Los archivos fuente de algunos tatuajes no están en este dispositivo, así que se mantiene el GLB original para no perder su apariencia.</p>';
+      return root;
+    }
     humanSession=await loadHumanBase({gender:config.gender>=.5?'male':'female',config});
     const editableRoot=humanSession.root;
     editableRoot.userData.swordStudio={version:1,humanConfig:humanSession.getConfig()};
