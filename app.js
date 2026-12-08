@@ -70,6 +70,7 @@ async function hydrateHumanConfig(config){
     if(!layer.image&&layer.imageRef){
       const record=await readTattooAsset(layer.imageRef);
       if(record?.blob)layer.image=await blobToDataUrl(record.blob);
+      else layer.imageRef=null;
     }
   }
   return hydrated;
