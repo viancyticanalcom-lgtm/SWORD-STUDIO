@@ -291,6 +291,19 @@ export class RigAnimationController {
         this.originalPose.set(bone.uuid, { position: bone.position.clone(), quaternion: bone.quaternion.clone(), scale: bone.scale.clone() });
       }
     });
+    this.facialMorphTargets = [];
+    this.jawBones = [];
+    root.traverse(object => {
+      if (object.isBone && /jaw|mandible/i.test(object.name || '')) this.jawBones.push(object);
+      const dictionary = object.morphTargetDictionary;
+      const influences = object.morphTargetInfluences;
+      if (!dictionary || !influences) return;
+      for (const [name, index] of Object.entries(dictionary)) {
+        if (/(jaw.?open|mouth.?open|viseme[_ .-]?(aa|ah|oh)|mouth[_ .-]?(a|open))/i.test(name)) {
+          this.facialMorphTargets.push({ object, index, name });
+        }
+      }
+    });
     this.helper = this.bones.length ? new this.THREE.SkeletonHelper(root) : null;
     if (this.helper) {
       this.helper.visible = false;
@@ -840,8 +853,12 @@ export class RigAnimationController {
       const raw = String(bone.name || '');
       if (/(^|[^a-z])left([^a-z]|$)|left/i.test(raw) || /(^|[._-])L($|[._-])/i.test(raw)) return 1;
       if (/(^|[^a-z])right([^a-z]|$)|right/i.test(raw) || /(^|[._-])R($|[._-])/i.test(raw)) return -1;
-      const x = bone.position?.x || 0;
-      return Math.abs(x) > 0.025 ? Math.sign(x) : 0;
+      if (this.root && bone.getWorldPosition) {
+        this.root.updateMatrixWorld(true);
+        const local = this.root.worldToLocal(bone.getWorldPosition(new this.THREE.Vector3()));
+        if (Math.abs(local.x) > 0.025) return Math.sign(local.x);
+      }
+      return 0;
     };
     for (const bone of this.bones) {
       const raw = String(bone.name || '');
@@ -948,6 +965,29 @@ export class RigAnimationController {
 
       const deltaRotation = new this.THREE.Quaternion().setFromEuler(new this.THREE.Euler(x,y,z,'XYZ'));
       bone.quaternion.copy(base.quaternion).multiply(deltaRotation);
+    }
+
+    // Drive real facial controls when the imported model exposes jaw/mouth morphs.
+    // Keep the mouth closed for every motion except speaking and laughter.
+    const speaking = motion === 'talk' || motion === 'laugh';
+    const mouthOpen = speaking
+      ? (motion === 'laugh'
+        ? 0.12 + Math.max(0, sin(t * 5.2)) * 0.42
+        : 0.08 + (0.5 + 0.5 * sin(t * 7.4)) * 0.30)
+      : 0;
+    for (const target of this.facialMorphTargets || []) {
+      const name = target.name.toLowerCase();
+      const strength = /viseme/.test(name) ? mouthOpen * 0.72 : mouthOpen;
+      target.object.morphTargetInfluences[target.index] = strength;
+    }
+    if (!(this.facialMorphTargets || []).length) {
+      for (const jaw of this.jawBones || []) {
+        const base = this.originalPose.get(jaw.uuid);
+        if (!base) continue;
+        jaw.quaternion.copy(base.quaternion).multiply(
+          new this.THREE.Quaternion().setFromEuler(new this.THREE.Euler(mouthOpen * 0.24, 0, 0, 'XYZ'))
+        );
+      }
     }
   }}
 
