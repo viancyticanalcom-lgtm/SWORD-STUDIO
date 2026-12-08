@@ -502,22 +502,10 @@ export class RigAnimationController {
     this.boneControls = document.createElement('div');
     this.host.append(this.boneControls);
     this.renderBoneControls();
-    const deformationTitle=document.createElement('p');deformationTitle.className='human-section-note';deformationTitle.textContent='HUESOS Y PUNTOS DE DEFORMACIÓN';this.host.append(deformationTitle);
-    const deformationNote=document.createElement('p');deformationNote.className='editor-empty-note';deformationNote.textContent='Crea un hueso auxiliar bajo el hueso seleccionado y asigna influencia suave a los vértices cercanos. Las coordenadas X/Y/Z se miden en el espacio local del personaje.';this.host.append(deformationNote);
-    const makeField=(label,value,min,max,step,type='number')=>{const wrap=document.createElement('label');wrap.className='rig-axis';const title=document.createElement('span');title.textContent=label;const input=document.createElement('input');input.type=type;input.value=String(value);input.min=String(min);input.max=String(max);input.step=String(step);wrap.append(title,input);this.host.append(wrap);return input;};
-    const boneName=makeField('Nombre del hueso','Deform', '', '', 1,'text');
-    const radius=makeField('Radio de influencia (m)',.18,.015,.8,.005);
-    const strength=makeField('Fuerza de influencia',.65,.05,.9,.05);
-    this.placementButton=this.button('＋ Colocar punto tocando el modelo',()=>this.setPlacementMode(!this.placementMode));
-    if (this.pendingBonePoint) {
-      const preview=document.createElement('div');preview.className='rig-summary';
-      preview.textContent='Punto pendiente · X '+this.pendingBonePoint.x.toFixed(3)+' · Y '+this.pendingBonePoint.y.toFixed(3)+' · Z '+this.pendingBonePoint.z.toFixed(3)+' · sin deformación aplicada';
-      this.host.append(preview);
-      this.button('✓ Aprobar punto y crear deformación',()=>this.acceptPendingBone({name:boneName.value,radius:radius.value,strength:strength.value}));
-      this.button('Cancelar punto',()=>this.cancelPendingBone(),'rig-button secondary');
-    }
-    this.button('⌫ Borrar punto seleccionado',()=>this.deleteSelectedCustomBone(),'rig-button danger');
-    const warning=document.createElement('p');warning.className='editor-empty-note';warning.textContent='Los puntos táctiles quedan en espera hasta que los apruebes. Solo entonces se asignan pesos y aparece la deformación. Los huesos base no se pueden borrar.';this.host.append(warning);
+    const note=document.createElement('p');
+    note.className='editor-empty-note';
+    note.textContent='El ajuste manual de huesos auxiliares y la colocación táctil se han retirado de esta versión. Aquí puedes inspeccionar el esqueleto y restaurar la pose; para crear un rig nuevo usa el rigging automático externo.';
+    this.host.append(note);
     this.button('Restaurar pose original', () => { this.stop(); this.resetPose(); this.renderBoneControls(); this.onStatus('Pose original restaurada.'); });
   }
 
