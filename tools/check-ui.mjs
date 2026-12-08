@@ -33,7 +33,7 @@ if (!smartFit.includes('computeVertexNormals') || !smartFit.includes('skinWeight
 console.log('Anatomy and SmartFit checks passed: XYZ transforms, pelvis skin mapping and local garment correction workflow.');
 const rigEngine = readFileSync('rig-animation.js','utf8');
 if (!rigEngine.includes('retargetClip(clip)') || !rigEngine.includes('canonicalRigBoneName') || !rigEngine.includes('compatibleClip') || !rigEngine.includes('lastRetargetSummary')) throw new Error('Animation panel must retarget compatible humanoid clips and reject low-match clips.');
-if (!rigEngine.includes("part='root'") || rigEngine.indexOf('forearm|lowerarm') > rigEngine.indexOf('upperarm')) throw new Error('Humanoid retargeting must distinguish root, forearm and upper-arm tracks.');
+if (!rigEngine.includes("part='root'") || rigEngine.indexOf('forearm|lowerarm') > rigEngine.indexOf('upperarm') || !rigEngine.includes('rotation.premultiply(correction)') || !rigEngine.includes('this.originalPose.get(bone.uuid)')) throw new Error('Humanoid retargeting must distinguish bones and compensate rest-pose differences.');
 if (html.includes('data-title="Rigging"') || app.includes("title==='Rigging'")) throw new Error('Manual rigging entry must remain removed from the interface.');
 if (!smartFit.includes('elastic-contour') || !smartFit.includes('conformDistance')) throw new Error('SmartFit must provide a dedicated elastic garment contour fit mode.');
 
@@ -183,6 +183,7 @@ console.log('Tattoo checks passed: placeholder catalog retired, transparent uplo
 const resourceLibrary = readFileSync('resource-library.js','utf8');
 if (!html.includes('data-title="Recursos"') || !app.includes('renderResourceLibrary') || !resourceLibrary.includes('Quaternius')) throw new Error('External resource browser is not connected.');
 if (!html.includes('.fbx') || !app.includes("new FBXLoader().parse") || !app.includes("['glb','fbx'].includes(asset.format)")) throw new Error('FBX import and local project restoration are not connected.');
+if (!projectStore.includes('saveLocal()') || projectStore.includes('download()') || projectStore.includes('importDocument(')) throw new Error('Projects must stay in local app storage; only the finished model is exported.');
 if (!humanBase.includes('restoreFullBodySurface') || !humanBase.includes('avatar.fullIndex')) throw new Error('Full body skin triangles must remain visible under garments.');
 if (!smartFit.includes('mesh.getVertexPosition')) throw new Error('SmartFit must measure skinned garment vertices in their current deformed pose.');
 if (!humanBase.includes('vertexColors=true') || !humanBase.includes('swordStudioMakeupBaseColors')) throw new Error('Makeup must create localized face color layers instead of relying only on material names.');
