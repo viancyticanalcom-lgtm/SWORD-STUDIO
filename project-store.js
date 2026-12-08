@@ -32,7 +32,9 @@ export class ProjectStore {
   }
 
   setHumanConfig(config) {
-    this.project.character = { ...(this.project.character || {}), humanConfig: structuredClone(config) };
+    const saved=structuredClone(config);
+    if(Array.isArray(saved?.tattoos))saved.tattoos=saved.tattoos.map(layer=>{const copy={...layer};if(copy.imageRef&&typeof copy.image==='string'&&copy.image.startsWith('data:'))delete copy.image;return copy;});
+    this.project.character = { ...(this.project.character || {}), humanConfig: saved };
     this.touch();
     this.saveLocal();
   }
