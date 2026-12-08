@@ -686,7 +686,7 @@ export class RigAnimationController {
 
   renderAnimation(summary) {
     const importButton=document.createElement('button');
-    importButton.type='button';importButton.className='rig-button';importButton.textContent='＋ Importar animación FBX / GLB';
+    importButton.type='button';importButton.className='rig-button';importButton.textContent='＋ Importar animaciones FBX / GLB';
     importButton.addEventListener('click',()=>this.onImportAnimation());
     this.host.append(importButton);
     const imported = this.clips.map((clip, index) => ({ id: 'clip:' + index, label: clip.name || 'Animación importada ' + (index + 1), clip }));
