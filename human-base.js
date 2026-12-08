@@ -269,6 +269,8 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     const geometry=body?.geometry;
     const position=geometry?.getAttribute('position');
     let matched=0;
+    const enabled=makeup.enabled!==false;
+    const intensity=Math.max(0,Math.min(1,Number(makeup.intensity??.72)));
     if(position){
       geometry.computeBoundingBox();
       const box=geometry.boundingBox;
@@ -276,8 +278,6 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
         const base=geometry.userData.swordStudioMakeupBaseColors
           || (()=>{const existing=geometry.getAttribute('color');const values=new Float32Array(position.count*3);for(let i=0;i<position.count;i++){if(existing){values[i*3]=existing.getX(i);values[i*3+1]=existing.getY(i);values[i*3+2]=existing.getZ(i);}else values[i*3]=values[i*3+1]=values[i*3+2]=1;}geometry.userData.swordStudioMakeupBaseColors=values;return values;})();
         const colors=new Float32Array(base);
-        const enabled=makeup.enabled!==false;
-        const intensity=Math.max(0,Math.min(1,Number(makeup.intensity??.72)));
         const width=Math.max(.001,box.max.x-box.min.x);
         const height=Math.max(.001,box.max.y-box.min.y);
         const headHeight=height*.16;
