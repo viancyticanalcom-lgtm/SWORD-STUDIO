@@ -69,7 +69,7 @@ export async function prepareTattooImage(file) {
   }
   const blob=await new Promise((resolve,reject)=>canvas.toBlob(result=>result?resolve(result):reject(new Error('No se pudo comprimir la imagen del tatuaje.')),'image/webp',.92));
   const image=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error);reader.readAsDataURL(blob);});
-  return {image,removedPercent,width,height};
+  return {image,blob,removedPercent,width,height};
 }
 const ZONES = {
   chest:[0,.69,1], abdomen:[0,.52,1], back:[0,.64,-1], neck:[0,.86,1],
