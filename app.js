@@ -2,7 +2,7 @@ import { ProjectStore } from './project-store.js';
 import { CharacterEditor } from './character-editor.js';
 import { RigAnimationController } from './rig-animation.js';
 import { loadHumanBase } from './human-base.js';
-import { TATTOO_DESIGNS, TATTOO_ZONES } from './tattoo-engine.js';
+import { TATTOO_ZONES } from './tattoo-engine.js';
 import { renderAppearanceCatalog } from './appearance-library.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
@@ -204,7 +204,7 @@ async function importFiles(selection){
 const humanEditorHost=document.querySelector('#humanEditorControls');
 const humanSectionSelect=document.querySelector('#humanSectionSelect');
 const humanGenderSelect=document.querySelector('#humanGenderSelect');
-const sectionNames={body:'Cuerpo',face:'Rostro',skin:'Piel',eyes:'Ojos',brows:'Cejas',nose:'Nariz',mouth:'Boca',ears:'Orejas',hair:'Cabello',outfit:'Ropa',shoes:'Calzado',hat:'Sombreros',headwear:'Accesorios',facialHair:'Barba y bigote',tops:'Camisetas y tops',pants:'Pantalones',skirts:'Faldas',dresses:'Vestidos',glasses:'Gafas',gloves:'Guantes',hats:'Sombreros',underwearTop:'Ropa interior superior',underwearBottom:'Ropa interior inferior',stockings:'Medias y pantimedias',garters:'Ligas y ligueros',jewelry:'Joyas y piercings',nails:'Uñas',tattoos:'Tatuajes y marcas',anatomy:'Anatomía genital',makeup:'Maquillaje'};
+const sectionNames={body:'Cuerpo',face:'Rostro',skin:'Piel',eyes:'Ojos',brows:'Cejas',nose:'Nariz',mouth:'Boca',ears:'Orejas',hair:'Cabello',outfit:'Ropa',shoes:'Calzado',hat:'Sombreros',headwear:'Accesorios',facialHair:'Barba y bigote',tops:'Camisetas y tops',pants:'Pantalones',skirts:'Faldas',dresses:'Vestidos',glasses:'Gafas',gloves:'Guantes',hats:'Sombreros',underwearTop:'Ropa interior superior',underwearBottom:'Ropa interior inferior',stockings:'Medias y pantimedias',garters:'Ligas y ligueros',jewelry:'Joyas y piercings',nails:'Uñas',tattoos:'Tatuajes y marcas',makeup:'Maquillaje'};
 function applyHumanControl(control,value){
   if(!humanSession)return;
   const next=control.apply(humanSession.getConfig(),value);
@@ -236,7 +236,7 @@ function renderHumanEditor(){
   const wardrobeCategories=[...new Set(wardrobe.map(item=>item.category))];
   for(const category of wardrobeCategories){const option=document.createElement('option');option.value='wardrobe:'+category;option.textContent=sectionNames[category]||wardrobe.find(item=>item.category===category)?.categoryLabel||category;sectionOptions.push(option);}
   humanSectionSelect.replaceChildren(...sectionOptions);
-  humanSection=editor.sections.some(section=>section.id===previous)?previous:(previous==='facialHair'&&facialHair.length?'facialHair':(['tattoos','anatomy','makeup'].includes(previous)?previous:(previous.startsWith('wardrobe:')&&wardrobeCategories.includes(previous.slice(9))?previous:editor.sections[0]?.id||'body')));
+  humanSection=editor.sections.some(section=>section.id===previous)?previous:(previous==='facialHair'&&facialHair.length?'facialHair':(['tattoos','makeup'].includes(previous)?previous:(previous.startsWith('wardrobe:')&&wardrobeCategories.includes(previous.slice(9))?previous:editor.sections[0]?.id||'body')));
   humanSectionSelect.value=humanSection;
   const section=editor.sections.find(item=>item.id===humanSection);
   humanEditorHost.replaceChildren();
@@ -326,43 +326,15 @@ function renderHumanEditor(){
     const note=document.createElement('p');note.className='editor-note';const targetCount=humanSession.getMakeupTargetCount();note.textContent=targetCount?'Superficies faciales identificadas: '+targetCount+'. Los colores se aplican solo a esas mallas/materiales dedicados.':'Este modelo aún no expone mallas/materiales faciales separados para maquillaje. Los ajustes se guardan, pero no se pintará la cara completa ni se fingirá una aplicación visible.';humanEditorHost.append(note);
     return;
   }
-  if(humanSection==='anatomy'){
-    const intro=document.createElement('p');intro.className='human-section-note';intro.textContent='Geometría anatómica ajustable. Se oculta automáticamente bajo ropa inferior y vuelve a mostrarse al retirarla.';humanEditorHost.append(intro);
-    const anatomy=config.anatomy||{size:1,width:1,volume:1,position:{x:0,y:0,z:0},rotation:{x:0,y:0,z:0}};
-    const saveAnatomy=(patch)=>{const current=humanSession.getConfig();humanSession.setConfig({...current,anatomy:{...(current.anatomy||{}),...patch}}).then(next=>projectStore.setHumanConfig(next)).catch(error=>{console.error(error);say('No se pudo ajustar la anatomía.');});};
-    const fields=config.gender>=.5?[['size','Longitud',.65,1.5],['width','Grosor',.65,1.5],['volume','Volumen escrotal',.65,1.5]]:[['size','Longitud anatómica',.65,1.5],['width','Anchura',.65,1.5],['volume','Volumen externo',.65,1.5]];
-    const addAnatomySlider=(key,labelText,value,min,max,step,format,patch)=>{const wrap=document.createElement('div');wrap.className='human-control';const head=document.createElement('div');head.className='human-control-head';const label=document.createElement('span');label.textContent=labelText;const output=document.createElement('output');output.textContent=format(value);head.append(label,output);const input=document.createElement('input');input.type='range';input.className='human-range';input.dataset.anatomyControl=key;input.min=String(min);input.max=String(max);input.step=String(step);input.value=String(value);input.addEventListener('input',()=>{output.textContent=format(Number(input.value));});input.addEventListener('change',()=>saveAnatomy(patch(Number(input.value))));wrap.append(head,input);humanEditorHost.append(wrap);};
-    for(const [key,labelText,min,max] of fields)addAnatomySlider(key,labelText,Number(anatomy[key]||1),min,max,.01,v=>v,v=>({[key]:v}));
-    if(config.gender<.5){
-      const hairTitle=document.createElement('p');hairTitle.className='human-section-note';hairTitle.textContent='Vello púbico · generado en 3D y unido al anclaje pélvico';humanEditorHost.append(hairTitle);
-      const hairConfig=anatomy.pubicHair||{enabled:true,density:55,length:1,color:'#49352e'};
-      const hairToggle=document.createElement('label');hairToggle.className='human-field-label';
-      const hairCheck=document.createElement('input');hairCheck.type='checkbox';hairCheck.checked=hairConfig.enabled!==false;
-      hairCheck.addEventListener('change',()=>saveAnatomy({pubicHair:{...hairConfig,enabled:hairCheck.checked}}));
-      hairToggle.append(hairCheck,document.createTextNode(' Mostrar vello púbico'));humanEditorHost.append(hairToggle);
-      addAnatomySlider('hair-density','Densidad del vello',Number(hairConfig.density??55),0,100,1,v=>Math.round(v)+'%',v=>({pubicHair:{...hairConfig,density:v}}));
-      addAnatomySlider('hair-length','Longitud del vello',Number(hairConfig.length??1),.35,1.6,.05,v=>v.toFixed(2)+'×',v=>({pubicHair:{...hairConfig,length:v}}));
-      const hairColorLabel=document.createElement('label');hairColorLabel.className='human-field-label';hairColorLabel.textContent='Color del vello';humanEditorHost.append(hairColorLabel);
-      const hairColor=document.createElement('input');hairColor.type='color';hairColor.value=hairConfig.color||'#49352e';hairColor.addEventListener('change',()=>saveAnatomy({pubicHair:{...hairConfig,color:hairColor.value}}));humanEditorHost.append(hairColor);
-      const curveTitle=document.createElement('p');curveTitle.className='human-section-note';curveTitle.textContent='Ajuste de curvatura · arquea suavemente la geometría para adaptarla al cuerpo';humanEditorHost.append(curveTitle);
-      addAnatomySlider('curve','Arqueo hacia delante / atrás',Number(anatomy.curve||0),-.03,.03,.001,v=>(v*1000).toFixed(0)+' mm',v=>({curve:v}));
-    }
-    const transformTitle=document.createElement('p');transformTitle.className='human-section-note';transformTitle.textContent='Posición en la pelvis · la rotación gira la pieza sobre su propio centro, sin hacerla orbitar entre las piernas';humanEditorHost.append(transformTitle);
-    for(const [axis,label] of [['x','Desplazamiento X'],['y','Desplazamiento Y'],['z','Desplazamiento Z']])addAnatomySlider('position-'+axis,label,Number(anatomy.position?.[axis]||0),-.15,.15,.001,v=>v.toFixed(3),v=>({position:{...(humanSession.getConfig().anatomy?.position||{}),[axis]:v}}));
-    for(const [axis,label] of [['x','Rotación X'],['y','Rotación Y'],['z','Rotación Z']])addAnatomySlider('rotation-'+axis,label,Number(anatomy.rotation?.[axis]||0),-180,180,1,v=>v+'°',v=>({rotation:{...(humanSession.getConfig().anatomy?.rotation||{}),[axis]:v}}));
-    const reset=document.createElement('button');reset.type='button';reset.className='rig-button';reset.textContent='Restablecer posición y orientación';reset.addEventListener('click',()=>saveAnatomy({position:{x:0,y:0,z:0},rotation:{x:0,y:0,z:0}}));humanEditorHost.append(reset);
-    const note=document.createElement('p');note.className='editor-note';note.textContent='Los cambios se guardan en el proyecto. Los ejes se miden en el espacio local de la pelvis.';humanEditorHost.append(note);
-    return;
-  }
   if(humanSection==='tattoos'){
     const intro=document.createElement('p');intro.className='human-section-note';intro.textContent='Capas 3D adheridas a la piel y al esqueleto. Puedes usar diseños originales o cargar un PNG/WebP transparente.';humanEditorHost.append(intro);
     const zoneLabel=document.createElement('label');zoneLabel.className='human-field-label';zoneLabel.textContent='Zona del cuerpo';humanEditorHost.append(zoneLabel);
     const zoneSelect=document.createElement('select');zoneSelect.className='human-select';
     for(const zone of TATTOO_ZONES){const option=document.createElement('option');option.value=zone.id;option.textContent=zone.label;zoneSelect.append(option);}humanEditorHost.append(zoneSelect);
-    const catalogLabel=document.createElement('label');catalogLabel.className='human-field-label';catalogLabel.textContent='Biblioteca de tatuajes · negro y color';humanEditorHost.append(catalogLabel);
-    const designSelect=document.createElement('select');designSelect.className='human-select';for(const [id,item] of Object.entries(TATTOO_DESIGNS)){const option=document.createElement('option');option.value=id;option.textContent=item.label;designSelect.append(option);}humanEditorHost.append(designSelect);
-    const catalogNote=document.createElement('p');catalogNote.className='editor-note';catalogNote.textContent='Ilustraciones vectoriales originales con fondo transparente y variantes negras o a color. Licencia CC0.';humanEditorHost.append(catalogNote);
-    const applyDesign=document.createElement('button');applyDesign.type='button';applyDesign.className='rig-button';applyDesign.textContent='Aplicar diseño de biblioteca';humanEditorHost.append(applyDesign);applyDesign.addEventListener('click',async()=>{try{await humanSession.addTattoo({zone:zoneSelect.value,design:designSelect.value,scale:Number(scaleInput.value),rotation:Number(rotateInput.value)});projectStore.setHumanConfig(humanSession.getConfig());renderHumanEditor();say('Tatuaje aplicado.');}catch(error){console.error(error);say('No se pudo aplicar el tatuaje.');}});
+    const catalogNote=document.createElement('p');catalogNote.className='editor-note';catalogNote.textContent='Catálogo provisional retirado: los dibujos anteriores no alcanzaban la calidad necesaria. Añade diseños PNG/WebP con transparencia o consulta las fuentes de tatuajes enlazadas en el catálogo de recursos.';humanEditorHost.append(catalogNote);
+    const sources=document.createElement('div');sources.className='tattoo-source-links';
+    for(const item of [{label:'PNGCUBE · diseños PNG transparentes 4K',url:'https://pngcube.com/'},{label:'Tattoo Flash · PNG transparente y SVG (CC BY 4.0)',url:'https://lenahart.itch.io/tattoo-flash-line-art-pack'},{label:'40 plantillas CC0 para tatuajes',url:'https://wolfgangbai.itch.io/free-tattoo-stencils-svg'}]){const link=document.createElement('a');link.href=item.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent=item.label;sources.append(link);}
+    humanEditorHost.append(sources);
     const fileLabel=document.createElement('label');fileLabel.className='human-field-label';fileLabel.textContent='Importar tatuaje propio (PNG/WebP con transparencia)';humanEditorHost.append(fileLabel);
     const fileInput=document.createElement('input');fileInput.type='file';fileInput.accept='image/png,image/webp';fileInput.className='morph-filter';humanEditorHost.append(fileInput);fileInput.addEventListener('change',()=>{addButton.disabled=!fileInput.files?.length;addButton.textContent=fileInput.files?.length?'Aplicar tatuaje PNG transparente':'Selecciona una imagen PNG/WebP';});
     const scaleLabel=document.createElement('label');scaleLabel.className='human-field-label';scaleLabel.textContent='Tamaño';humanEditorHost.append(scaleLabel);
@@ -396,7 +368,7 @@ function renderHumanEditor(){
     const list=document.createElement('div');list.className='human-choice-grid';
     for(const tattoo of currentTattoos){
       const card=document.createElement('div');card.className='human-choice';
-      const caption=document.createElement('span');caption.textContent=(TATTOO_ZONES.find(z=>z.id===tattoo.zone)?.label||tattoo.zone)+' · '+(TATTOO_DESIGNS[tattoo.design]?.label||'Diseño importado');card.append(caption);
+      const caption=document.createElement('span');caption.textContent=(TATTOO_ZONES.find(z=>z.id===tattoo.zone)?.label||tattoo.zone)+' · '+'Imagen importada';card.append(caption);
       const protect=document.createElement('button');protect.type='button';protect.className='rig-button';protect.textContent=tattoo.locked?'Desproteger':'Proteger';protect.setAttribute('aria-pressed',tattoo.locked?'true':'false');protect.addEventListener('click',async()=>{await humanSession.setTattooLocked(tattoo.id,!tattoo.locked);projectStore.setHumanConfig(humanSession.getConfig());renderHumanEditor();});card.append(protect);
       const remove=document.createElement('button');remove.type='button';remove.className='rig-button';remove.textContent=tattoo.locked?'Protegido':'Quitar';remove.disabled=!!tattoo.locked;remove.title=tattoo.locked?'Desprotege este tatuaje para poder quitarlo.':'Quitar tatuaje';remove.addEventListener('click',async()=>{await humanSession.removeTattoo(tattoo.id);projectStore.setHumanConfig(humanSession.getConfig());renderHumanEditor();});card.append(remove);list.append(card);
     }
