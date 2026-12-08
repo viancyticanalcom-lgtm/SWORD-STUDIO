@@ -434,7 +434,7 @@ export class RigAnimationController {
     section.append(heading);
     const intro=document.createElement('p');
     intro.className='editor-note';
-    intro.textContent='Son servicios externos, no están conectados automáticamente a Sword Studio. Exporta tu personaje como GLB, trabaja allí y vuelve a importar el resultado. Revisa siempre el límite gratuito y conserva una copia del modelo original.';
+    intro.textContent='Son servicios externos, no están conectados automáticamente a Sword Sexi Studio. Exporta tu personaje como GLB, trabaja allí y vuelve a importar el resultado. Revisa siempre el límite gratuito y conserva una copia del modelo original.';
     section.append(intro);
     const tools=[
       {name:'3D Valley · Auto-Rig',url:'https://3dvalley.com/tools/fix/auto-rig',detail:'Rigging en la nube con cupo gratuito diario y sin cuenta; admite GLB, glTF, OBJ, STL y PLY. El archivo se procesa en sus servidores y el sitio indica que no lo conserva. Cuando se agota el cupo toca esperar al reinicio.'},
@@ -714,7 +714,7 @@ export class RigAnimationController {
     loopLabel.append(loop, document.createTextNode(' Repetir en bucle')); this.host.append(loopLabel);
     const sampleNote = document.createElement('p');
     sampleNote.className = 'editor-empty-note';
-    sampleNote.textContent = 'Prueba externa CC0: personaje MakeHuman/MPFB con rig de 53 huesos y un baile en bucle de 8 segundos. Sword Studio intenta adaptar los canales de rotación por equivalencia de nombres; si la estructura o la pose de reposo difieren demasiado, el resultado puede requerir ajuste manual.';
+    sampleNote.textContent = 'Prueba externa CC0: personaje MakeHuman/MPFB con rig de 53 huesos y un baile en bucle de 8 segundos. Sword Sexi Studio intenta adaptar los canales de rotación por equivalencia de nombres; si la estructura o la pose de reposo difieren demasiado, el resultado puede requerir ajuste manual.';
     const sampleLink = document.createElement('a');
     sampleLink.href = 'https://www.innerscene.com/tools/library/3d-parts/four-bar-club-phrase-dancing-3d-person-animated-86561105';
     sampleLink.target = '_blank'; sampleLink.rel = 'noopener'; sampleLink.textContent = 'Ver / descargar ejemplo de baile CC0';
