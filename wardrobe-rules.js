@@ -35,6 +35,37 @@ const CONFLICTS = {
   jewelry: [],
 };
 
+// Lower layers are applied first. Outer garments and footwear are always later in the
+// config so the renderer receives a stable inside-to-outside wardrobe stack.
+const LAYER_PRIORITY = {
+  underwearBottom: 10,
+  underwearTop: 10,
+  stockings: 20,
+  garters: 25,
+  tops: 30,
+  pants: 30,
+  skirts: 30,
+  dresses: 30,
+  outfit: 30,
+  shoes: 40,
+  gloves: 45,
+  hats: 50,
+  headwear: 50,
+  glasses: 60,
+  facialHair: 60,
+  jewelry: 70,
+  nails: 80,
+  accessory: 70,
+};
+
+export function sortWardrobeLayers(ids = [], proxies = []) {
+  return [...ids].sort((a, b) => {
+    const pa = LAYER_PRIORITY[wardrobeCategory(a, proxies)] ?? 70;
+    const pb = LAYER_PRIORITY[wardrobeCategory(b, proxies)] ?? 70;
+    return pa - pb;
+  });
+}
+
 export function normalizeWardrobeSelection(ids = [], proxies = []) {
   const result = [];
   for (const id of ids) {
@@ -45,5 +76,5 @@ export function normalizeWardrobeSelection(ids = [], proxies = []) {
     }
     result.push(id);
   }
-  return result;
+  return sortWardrobeLayers(result, proxies);
 }
