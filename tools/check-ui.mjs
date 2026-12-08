@@ -179,3 +179,11 @@ if (!tattooEngine.includes('Object.freeze({})')) throw new Error('Low-quality pl
 if (!app.includes('Catálogo provisional retirado') || !app.includes('tattoo-source-links')) throw new Error('Tattoo editor must clearly retire placeholder art and show alternative sources.');
 if (!app.includes('image/png,image/webp') || !app.includes('getImageData(0,0,64,64)')) throw new Error('Tattoo editor must accept transparent PNG/WebP and verify alpha transparency.');
 console.log('Tattoo checks passed: placeholder catalog retired, transparent upload retained and alternative sources linked.');
+
+const resourceLibrary = readFileSync('resource-library.js','utf8');
+if (!html.includes('data-title="Recursos"') || !app.includes('renderResourceLibrary') || !resourceLibrary.includes('Quaternius')) throw new Error('External resource browser is not connected.');
+if (!html.includes('.fbx') || !app.includes("new FBXLoader().parse") || !app.includes("['glb','fbx'].includes(asset.format)")) throw new Error('FBX import and local project restoration are not connected.');
+if (!humanBase.includes('restoreFullBodySurface') || !humanBase.includes('avatar.fullIndex')) throw new Error('Full body skin triangles must remain visible under garments.');
+if (!smartFit.includes('mesh.getVertexPosition')) throw new Error('SmartFit must measure skinned garment vertices in their current deformed pose.');
+if (!humanBase.includes('vertexColors=true') || !humanBase.includes('swordStudioMakeupBaseColors')) throw new Error('Makeup must create localized face color layers instead of relying only on material names.');
+
