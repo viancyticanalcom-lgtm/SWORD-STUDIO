@@ -5,7 +5,7 @@ function canonicalRigBoneName(value) {
   let part='';
   if(/^root$/.test(name))part='root';
   else if(/hips|pelvis/.test(name))part='pelvis';
-  else if(/^spine(\\d*)/.test(name))part='spine'+(name.match(/^spine(\\d*)/)[1]||'');
+  else if(/^spine(\d*)/.test(name))part='spine'+(name.match(/^spine(\d*)/)[1]||'');
   else if(/chest|upperchest/.test(name))part='chest';
   else if(/neck/.test(name))part='neck';
   else if(/head/.test(name))part='head';
