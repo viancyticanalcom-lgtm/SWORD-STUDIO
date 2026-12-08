@@ -19,10 +19,23 @@ try {
   await page.locator('#createCharacterBtn').waitFor({ state: 'visible' });
   await page.locator('#createCharacterBtn').click();
 
-  await page.waitForFunction(() => {
-    const toast = document.querySelector('#toast')?.textContent || '';
-    return toast.includes('Personaje listo') || toast.includes('No se pudo') || toast.includes('Error');
-  }, null, { timeout: 120000 });
+  try {
+    await page.waitForFunction(() => {
+      const toast = document.querySelector('#toast')?.textContent || '';
+      const hint = document.querySelector('#viewportHint')?.textContent || '';
+      return toast.includes('Personaje listo') || toast.includes('No se pudo') || toast.includes('Error') || hint.includes('No se pudo cargar el personaje');
+    }, null, { timeout: 120000 });
+  } catch (error) {
+    await page.screenshot({ path: 'artifacts/sword-studio-load-timeout.png', fullPage: true }).catch(() => {});
+    const diagnostics = await page.evaluate(() => ({
+      toast: document.querySelector('#toast')?.textContent || '',
+      hint: document.querySelector('#viewportHint')?.innerText || '',
+      buttonDisabled: !!document.querySelector('#createCharacterBtn')?.disabled,
+      canvasCount: document.querySelectorAll('#viewport canvas').length,
+      humanControls: document.querySelector('#humanEditorControls')?.innerText || ''
+    })).catch(() => ({}));
+    throw new Error('Character creation timed out: ' + JSON.stringify(diagnostics) + ' | browserErrors=' + JSON.stringify(pageErrors) + ' | failedRequests=' + JSON.stringify(failedRequests) + ' | cause=' + error.message);
+  }
 
   const result = await page.locator('#toast').textContent();
   if (!result?.includes('Personaje listo')) {
