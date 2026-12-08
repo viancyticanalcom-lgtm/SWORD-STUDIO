@@ -38,6 +38,7 @@ const groups = [
       {name:'41 personajes · 1,249 animaciones',source:'MarrowRig',license:'Uso comercial gratuito según el sitio',format:'GLB',detail:'Biblioteca extensa para probar retargeting y extraer movimientos. Los personajes de ejemplo llevan ropa interior, no son bases anatómicas desnudas; revisar condiciones de cada recurso.',url:'https://marrowrig.com/characters/',status:'Exploratoria'}
     ]
   },
+  {
     title: 'Tatuajes',
     items: [
       {name:'PNGCUBE · tatuajes PNG',source:'PNGCUBE',license:'Uso comercial gratuito según su FAQ',format:'PNG transparente · hasta 4K',detail:'Catálogo amplio con PNG de 4K y transparencia real, sin registro. Uso personal/comercial permitido por su licencia, pero no se pueden redistribuir los PNG originales como archivos sueltos; se importan al proyecto local.',url:'https://pngcube.com/',status:'Fuente prioritaria'},
