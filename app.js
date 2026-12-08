@@ -583,6 +583,7 @@ document.querySelectorAll('.module').forEach(b=>b.onclick=()=>{
   else if(title==='Vestuario')showCatalog('wardrobe');
   else if(title==='Animación')showToolPanel('animation');
   else if(title==='Escena')showToolPanel('scene');
+   else if(title==='Recursos')showResourcePanel();
   else hideCatalog();
 });
 assetSearch.addEventListener('input',()=>{if(!catalogHost.hidden)renderAppearanceCatalog(catalogHost,assetSearch.value,catalogMode)});
