@@ -312,7 +312,20 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
   const defaultUnderwear = gender === 'female'
     ? ['punkduck_sport_bra', 'punkduck_sport_briefs'].filter(id => wardrobeIds.has(id))
     : [];
-  let config = normalize(savedConfig || { ...editor.initial, clothes: defaultUnderwear }, editor);
+  // New female characters always receive removable underwear overlays. If a saved
+  // project already has clothing, preserve it and add only missing underwear slots.
+  const initialConfig = savedConfig ? { ...savedConfig } : { ...editor.initial };
+  if (gender === 'female') {
+    const initialClothes = Array.isArray(initialConfig.clothes) ? [...initialConfig.clothes] : [];
+    const hasTop = initialClothes.some(id => pkg.manifest.proxies.find(proxy => proxy.id === id)?.category === 'underwearTop');
+    const hasBottom = initialClothes.some(id => pkg.manifest.proxies.find(proxy => proxy.id === id)?.category === 'underwearBottom');
+    if (!hasTop && defaultUnderwear[0]) initialClothes.push(defaultUnderwear[0]);
+    if (!hasBottom && defaultUnderwear[1]) initialClothes.push(defaultUnderwear[1]);
+    initialConfig.clothes = initialClothes;
+  } else if (!Array.isArray(initialConfig.clothes)) {
+    initialConfig.clothes = [];
+  }
+  let config = normalize(initialConfig, editor);
   let makeupTargetCount=0;
   const applyMakeup = () => {
     const makeup=config.makeup||{};
