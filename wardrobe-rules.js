@@ -68,13 +68,23 @@ export function sortWardrobeLayers(ids = [], proxies = []) {
 
 export function normalizeWardrobeSelection(ids = [], proxies = []) {
   const result = [];
+  const seen = new Set();
   for (const id of ids) {
+    if (!id || seen.has(id)) continue;
     const category = wardrobeCategory(id, proxies);
     const conflicts = CONFLICTS[category] || [];
     for (let i = result.length - 1; i >= 0; i--) {
-      if (conflicts.includes(wardrobeCategory(result[i], proxies))) result.splice(i, 1);
+      const previousCategory = wardrobeCategory(result[i], proxies);
+      const previousConflicts = CONFLICTS[previousCategory] || [];
+      // Resolve conflicts in both directions. This makes saved outfits deterministic
+      // even when their original IDs were serialized in a different order.
+      if (conflicts.includes(previousCategory) || previousConflicts.includes(category)) {
+        seen.delete(result[i]);
+        result.splice(i, 1);
+      }
     }
     result.push(id);
+    seen.add(id);
   }
   return sortWardrobeLayers(result, proxies);
 }
