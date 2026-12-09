@@ -597,7 +597,10 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     });
   };
   const applyHairAppearance = () => {
-    const tint = config.hairColor ? new Color(config.hairColor) : null;
+    const primary = new Color(config.hairColor || '#3b2a1e');
+    const secondary = new Color(config.hairColorSecondary || '#d16f9b');
+    const accent = new Color(config.hairColorAccent || '#7650a8');
+    const mode = ['solid','bicolor','multicolor'].includes(config.hairColorMode) ? config.hairColorMode : 'solid';
     let matched=0;
     const samples=[];
     avatar.group.traverse(object => {
@@ -606,28 +609,45 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
         .filter(Boolean).map(String);
       const isHair=tags.some(tag=>hairIds.has(tag)||/hair|cabello/i.test(tag));
       if(!isHair)return;
-      const hairColors=object.geometry?.getAttribute('color');
-      if(hairColors&&!object.geometry.userData.swordStudioNeutralHairColors){
-        const values=hairColors.array,itemSize=hairColors.itemSize;
-        for(let i=0;i<values.length;i+=itemSize){
-          const luminance=values[i]*.299+values[i+1]*.587+values[i+2]*.114;
-          const neutralValue=.72+Math.min(1,Math.max(0,luminance))*.28;
-          values[i]=values[i+1]=values[i+2]=neutralValue;
+      if(!object.userData.swordStudioHairGeometryClone){
+        object.geometry=object.geometry.clone();
+        object.userData.swordStudioHairGeometryClone=true;
+      }
+      const geometry=object.geometry;
+      const position=geometry.getAttribute('position');
+      if(position && mode!=='solid'){
+        geometry.computeBoundingBox();
+        const box=geometry.boundingBox;
+        const range=Math.max(.0001,box.max.y-box.min.y);
+        const values=new Float32Array(position.count*3);
+        const color=new Color();
+        for(let i=0;i<position.count;i++){
+          const t=Math.max(0,Math.min(1,(position.getY(i)-box.min.y)/range));
+          if(mode==='bicolor'){
+            const blend=Math.max(0,Math.min(1,(t-.42)/.16));
+            color.copy(secondary).lerp(primary,blend);
+          }else if(t<.5){
+            color.copy(secondary).lerp(accent,t*2);
+          }else{
+            color.copy(accent).lerp(primary,(t-.5)*2);
+          }
+          values[i*3]=color.r;values[i*3+1]=color.g;values[i*3+2]=color.b;
         }
-        object.geometry.userData.swordStudioNeutralHairColors=true;
-        hairColors.needsUpdate=true;
+        geometry.setAttribute('color',new Float32BufferAttribute(values,3));
+        geometry.getAttribute('color').needsUpdate=true;
       }
       const materials=Array.isArray(object.material)?object.material:[object.material];
       for(const material of materials){
         if(!material)continue;
         if(material.map)material.map=neutralizeHairTexture(material.map);
-        if(tint&&material.color)material.color.copy(tint);
+        material.vertexColors=mode!=='solid';
+        if(material.color)material.color.copy(mode==='solid'?primary:new Color('#ffffff'));
         material.needsUpdate=true;
         matched++;
-        if(samples.length<4)samples.push({mesh:object.name,color:material.color?.getHexString?.()||null,mapNeutral:!!material.map?.userData?.swordStudioNeutralHair,mapSize:material.map?.image?`${material.map.image.width||material.map.image.naturalWidth||0}x${material.map.image.height||material.map.image.naturalHeight||0}`:null,vertexColors:!!material.vertexColors,vertexColorsNeutral:!!object.geometry?.userData?.swordStudioNeutralHairColors,soft:!!object.userData?.softPass,transparent:!!material.transparent,depthWrite:!!material.depthWrite});
+        if(samples.length<6)samples.push({mesh:object.name,color:material.color?.getHexString?.()||null,mapNeutral:!!material.map?.userData?.swordStudioNeutralHair,vertexColors:!!material.vertexColors,mode,soft:!!object.userData?.softPass,transparent:!!material.transparent,depthWrite:!!material.depthWrite});
       }
     });
-    if(location.hostname==='127.0.0.1'||location.hostname==='localhost')console.info('SWORD_HAIR_DIAG',JSON.stringify({configColor:config.hairColor,avatarColor:avatar.getConfig?.().hairColor,matched,samples}));
+    if(location.hostname==='127.0.0.1'||location.hostname==='localhost')console.info('SWORD_HAIR_DIAG',JSON.stringify({configColor:config.hairColor,avatarColor:avatar.getConfig?.().hairColor,mode,secondary:config.hairColorSecondary,accent:config.hairColorAccent,matched,samples}));
   };
   await avatar.setConfig(config);
   try {
