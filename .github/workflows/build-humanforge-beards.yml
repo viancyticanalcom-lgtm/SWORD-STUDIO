@@ -73,7 +73,13 @@ jobs:
             license_suffix="cc0"
             if [ "$pack" = "underwear02" ] || [ "$pack" = "underwear03" ] || [ "$pack" = "jewelry02" ] || [ "$pack" = "bodyparts06" ] || [ "$pack" = "shirts02" ] || [ "$pack" = "shirts03" ] || [ "$pack" = "pants02" ] || [ "$pack" = "pants03" ] || [ "$pack" = "shoes02" ] || [ "$pack" = "shoes03" ] || [ "$pack" = "dress02" ] || [ "$pack" = "skirts02" ]; then license_suffix="cc-by"; fi
             if ! fetch_asset "${pack}/${pack}_${license_suffix}.zip" "/tmp/${pack}.zip"; then
-              if [ "$license_suffix" = "cc-by" ] && ! fetch_asset "${pack}/${pack}_cc_by.zip" "/tmp/${pack}.zip"; then
+              if [ "$license_suffix" = "cc-by" ]; then
+                if ! fetch_asset "${pack}/${pack}_ccby.zip" "/tmp/${pack}.zip"; then
+                  if ! fetch_asset "${pack}/${pack}_cc_by.zip" "/tmp/${pack}.zip"; then
+                    fetch_asset "${pack}/${pack}_cc0.zip" "/tmp/${pack}.zip"
+                  fi
+                fi
+              else
                 fetch_asset "${pack}/${pack}_cc0.zip" "/tmp/${pack}.zip"
               fi
             fi
