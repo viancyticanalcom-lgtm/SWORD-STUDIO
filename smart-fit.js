@@ -25,15 +25,16 @@ export class SmartFitEngine {
       if (object !== body && object.isMesh && object.userData?.swordStudioIntegratedSkin === true) fitSurfaces.push(object);
     });
     let sampledVertices = 0;
-    for (const surface of fitSurfaces) {
+    let fitSurfaceCount = 0;
+    const addSurfaceSamples = (surface, maxSamples=5000) => {
       surface.updateMatrixWorld(true);
       const geometry = surface.geometry;
       const position = geometry?.attributes?.position;
-      if (!position) continue;
+      if (!position) return;
       if (!geometry.attributes.normal) geometry.computeVertexNormals();
       const normals = geometry.attributes.normal;
       const normalMatrix = new THREE.Matrix3().getNormalMatrix(surface.matrixWorld);
-      const stride = Math.max(1, Math.ceil(position.count / (surface === body ? 30000 : 5000)));
+      const stride = Math.max(1, Math.ceil(position.count / maxSamples));
       for (let i=0;i<position.count;i+=stride) {
         if (surface.getVertexPosition) surface.getVertexPosition(i, bodyPoint);
         else bodyPoint.fromBufferAttribute(position,i);
@@ -45,7 +46,9 @@ export class SmartFitEngine {
         grid.get(k).push(sample);
         sampledVertices++;
       }
-    }
+      fitSurfaceCount++;
+    };
+    for (const surface of fitSurfaces) addSurfaceSamples(surface, surface===body ? 30000 : 5000);
     const proxyById = new Map(proxies.map(proxy => [proxy.id, proxy]));
     const meshById = new Map();
     this.avatar.group.traverse(object => {
@@ -119,6 +122,9 @@ export class SmartFitEngine {
       movedVertices+=corrected;
       penetratingBefore+=penetrating;
       results.push({id,status:'fitted',fit:intentionalOpenwork?'openwork-preserved':(elastic?'elastic-contour':'surface-conform'),category,vertices:position.count,corrected,penetrating,gapVertices,minDistance:Number.isFinite(minDistance)?minDistance:null});
+      // Later layers collide against the already fitted inner layers. In particular,
+      // footwear now checks stockings instead of fitting only against bare skin.
+      addSurfaceSamples(mesh,5000);
     }
     return {
       status: results.some(item=>item.status==='fitted')?'completed':'no-meshes',
@@ -126,7 +132,7 @@ export class SmartFitEngine {
       movedVertices,
       penetratingBefore,
       sampledBodyVertices:sampledVertices,
-      fitSurfaceCount:fitSurfaces.length,
+      fitSurfaceCount,
       results,
       message: results.some(item=>item.status==='fitted')
         ? 'Ajuste conservador completado: solo se corrigieron penetraciones claras sin atraer toda la prenda hacia la piel. Se conserva el volumen original; los huecos entre cuerpo y ropa requieren un ajuste de patrón/topología específico y no se falsean como corregidos.'
