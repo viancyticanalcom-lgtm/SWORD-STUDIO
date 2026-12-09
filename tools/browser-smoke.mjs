@@ -5,7 +5,14 @@ const page = await browser.newPage({ viewport: { width: 1440, height: 960 } });
 const pageErrors = [];
 const failedRequests = [];
 const badAssetResponses = [];
+const hairDiagnostics = [];
 page.on('pageerror', error => pageErrors.push(error.message));
+page.on('console', message => {
+  const value=message.text();
+  if(value.startsWith('SWORD_HAIR_DIAG ')){
+    try{hairDiagnostics.push(JSON.parse(value.slice('SWORD_HAIR_DIAG '.length)));}catch{}
+  }
+});
 page.on('console', message => { if (message.type() === 'error') pageErrors.push(message.text()); });
 page.on('requestfailed', request => {
   const url = request.url();
@@ -201,6 +208,8 @@ try {
   const selectedHairColor=await hairSwatches.last().getAttribute('title');
   await hairSwatches.last().click();
   await page.waitForFunction(color=>document.querySelector('#humanEditorControls input[type="color"]')?.value.toLowerCase()===color.toLowerCase(),selectedHairColor,{timeout:30000});
+  const hairDiagnostic=hairDiagnostics[hairDiagnostics.length-1];
+  if(!hairDiagnostic||hairDiagnostic.matched<1||String(hairDiagnostic.configColor).toLowerCase()!==String(selectedHairColor).toLowerCase())throw new Error('Hair material did not receive the selected color: '+JSON.stringify(hairDiagnostic));
   await page.screenshot({ path: 'artifacts/sword-studio-hair-tint.png', fullPage: true });
 
   if (await page.locator('.module[data-title="Rigging"]').count()) throw new Error('Manual rigging entry should be removed from the user interface.');
@@ -324,6 +333,7 @@ try {
     loadedScene: 'nightclub passed',
     failedRequests,
     badAssetResponses,
+    hairDiagnostics: hairDiagnostics.slice(-3),
   }, null, 2));
 } finally {
   await browser.close();
