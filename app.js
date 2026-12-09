@@ -386,7 +386,7 @@ function renderHumanEditor(){
       grid.append(button);
     }
     humanEditorHost.append(grid);
-    if(items.length && !['shoes','hats','glasses','gloves','headwear','facialHair','nails','jewelry'].includes(category)){
+    if(items.length && !['hats','glasses','gloves','headwear','facialHair','nails','jewelry','accessory'].includes(category)){
       const smartTitle=document.createElement('p');smartTitle.className='human-section-note';smartTitle.textContent='SMARTFIT · ajuste de toda la ropa equipada';humanEditorHost.append(smartTitle);
       const smartButton=document.createElement('button');smartButton.type='button';smartButton.className='rig-button';smartButton.textContent='Ajustar ropa al cuerpo';smartButton.addEventListener('click',()=>{
         smartButton.disabled=true;smartButton.textContent='Corrigiendo huecos y penetraciones…';
