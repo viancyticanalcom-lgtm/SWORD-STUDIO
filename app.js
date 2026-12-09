@@ -361,6 +361,8 @@ function renderHumanEditor(){
       const button=document.createElement('button');button.type='button';
       button.className='human-choice'+((choice.id?current.clothes.includes(choice.id):!current.clothes.some(id=>items.some(item=>item.id===id)))?' selected':'');
       button.title=choice.label;
+      button.dataset.fit=choice.id?String(choice.fit||'unisex'):'none';
+      button.dataset.category=category;
       if(choice.preview){const image=document.createElement('img');image.src=choice.preview;image.alt='';image.loading='lazy';button.append(image);}
       const caption=document.createElement('span');caption.textContent=choice.label;button.append(caption);
       button.addEventListener('click',()=>{
