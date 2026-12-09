@@ -207,8 +207,14 @@ export function installIntegratedAnatomy({ avatar, pkg, config, gender, models, 
         const target = template.start + i;
         const x = modelPositions[source * 3], y = modelPositions[source * 3 + 1], z = modelPositions[source * 3 + 2];
         position.setXYZ(target, x, y, z);
-        normal.setXYZ(target, modelNormals[source * 3], modelNormals[source * 3 + 1], modelNormals[source * 3 + 2]);
         const nearest = nearestBodyVertex(x, y, z, bodySpatial, position);
+        // Anatomy shares the body's skin material, so its UVs must sample the
+        // nearby body skin texel rather than the donor proxy's unrelated UV atlas.
+        uvAttribute.setXY(target, uvAttribute.getX(nearest), uvAttribute.getY(nearest));
+        let nx=modelNormals[source * 3],ny=modelNormals[source * 3 + 1],nz=modelNormals[source * 3 + 2];
+        const bodyNx=normal.getX(nearest),bodyNy=normal.getY(nearest),bodyNz=normal.getZ(nearest);
+        if(nx*bodyNx+ny*bodyNy+nz*bodyNz<0){nx=-nx;ny=-ny;nz=-nz;}
+        normal.setXYZ(target,nx,ny,nz);
         let weightTotal = 0;
         for (let slot = 0; slot < 4; slot++) {
           skinIndexArray[target * 4 + slot] = skinIndex.array[nearest * 4 + slot] || 0;
@@ -242,6 +248,7 @@ export function installIntegratedAnatomy({ avatar, pkg, config, gender, models, 
     lastInstalledIndexHash = hashIndex(geometry.index.array);
     position.needsUpdate = true;
     normal.needsUpdate = true;
+    uvAttribute.needsUpdate = true;
     skinIndex.needsUpdate = true;
     skinWeight.needsUpdate = true;
     geometry.computeBoundingBox();
