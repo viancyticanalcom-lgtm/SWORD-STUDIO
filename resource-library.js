@@ -82,7 +82,8 @@ groups.find(group=>group.title==='Ropa y accesorios')?.items.push(
 groups.find(group=>group.title==='Ropa y accesorios')?.items.push(
  {name:'Corpiño estructurado tipo corsé',source:'MakeHuman Community · shirts01',license:'CC0-1.0',format:'Proxy GLB · 1,944 triángulos',detail:'La prenda toigo_bodice-style_top ya forma parte del vestuario. Se separa de la categoría general de tops y se coloca entre la ropa interior y las prendas exteriores para permitir combinaciones por capas. Es un corpiño estructurado, no un corsé de cordones.',url:'https://static.makehumancommunity.org/assets/assetpacks/shirts01.html',status:'Reclasificado como corsé y preparado para su miniatura de vestuario'},
  {name:'Bodice · referencia adicional de corsé',source:'Innerscene 3D Parts Library',license:'CC0-1.0',format:'GLB · 1.6 MB',detail:'Modelo original de bodice con materiales PBR. Se conserva como referencia visual: no se incorpora como prenda porque la ficha no certifica ajuste al cuerpo ni pesos para el avatar.',url:'https://www.innerscene.com/tools/library/3d-parts/bodice-76deae42',status:'Referencia de diseño · adaptación al cuerpo no aprobada'}
-);\ngroups.find(group=>group.title==='Ropa y accesorios')?.items.push(
+);
+groups.find(group=>group.title==='Ropa y accesorios')?.items.push(
  {name:'245 prendas y accesorios realistas CC0',source:'Mint · Realistic Clothing',license:'CC0 1.0',format:'GLB · 16k–20k triángulos por pieza',detail:'Colección de prendas y accesorios con estética realista: vaqueros, shorts, uniformes, abrigos, botas, gafas y bolsos. Son props independientes, no prendas skinned ni ajustadas al personaje; sirven para ampliar el catálogo después de crearles pesos, anclajes o adaptación de malla. Descargas GLB sin registro.',url:'https://mint.gg/free-3d-models/style/realistic/clothing',status:'Fuente localizada · ajuste y transferencia de pesos pendientes'}
 );
 
