@@ -579,7 +579,7 @@ const categories = {
   "namuhekam_male_polo_shirt": "tops",
   "skalldyrssuppe_tube_top_funky_colors": "tops",
   "toigo_basic_tucked_t-shirt": "tops",
-  "toigo_bodice-style_top": "tops",
+  "toigo_bodice-style_top": "corsets",
   "toigo_camisole_top": "tops",
   "toigo_fisherman_sweater": "tops",
   "toigo_keyhole_tank_top": "tops",
