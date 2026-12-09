@@ -43,6 +43,7 @@ const LAYER_PRIORITY = {
   underwearTop: 10,
   stockings: 20,
   garters: 25,
+  corsets: 25,
   tops: 30,
   pants: 30,
   skirts: 30,
