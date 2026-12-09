@@ -5,6 +5,66 @@ const [builtAssets, output] = process.argv.slice(2);
 if (!builtAssets || !output) throw new Error('Usage: node tools/extract-wardrobe-overlay.mjs <built-assets> <output>');
 const manifest = JSON.parse(readFileSync(path.join(builtAssets, 'manifest.json'), 'utf8'));
 const metadata = {
+  "elvs_hooded_sweat_jacket1": ["shirts02", "Elvaerwyn", "CC-BY-4.0"],
+  "elvs_male_boho_top1": ["shirts02", "Elvaerwyn", "CC-BY-4.0"],
+  "elvs_male_shirt_tie_tucked1": ["shirts02", "Elvaerwyn", "CC-BY-4.0"],
+  "elvs_male_shirt_untucked_bd1": ["shirts02", "Elvaerwyn", "CC-BY-4.0"],
+  "ews_striped_shirt": ["shirts02", "EWS", "CC-BY-4.0"],
+  "mindfront_cardigan_long_open_front": ["shirts02", "Mindfront", "CC-BY-4.0"],
+  "mindfront_knitted_sweater_01": ["shirts02", "Mindfront", "CC-BY-4.0"],
+  "mindfront_knitted_sweater_02": ["shirts02", "Mindfront", "CC-BY-4.0"],
+  "punkduck_lace_up_blouse": ["shirts02", "punkduck", "CC-BY-4.0"],
+  "punkduck_off-shoulder_long-sleeve_top": ["shirts02", "punkduck", "CC-BY-4.0"],
+  "drednicolson_short-tail_camo_tee": ["shirts03", "DredNicolson", "CC-BY-4.0"],
+  "elvs_ladies_tank1": ["shirts03", "Elvaerwyn", "CC-BY-4.0"],
+  "elvs_lara_tank1": ["shirts03", "Elvaerwyn", "CC-BY-4.0"],
+  "elvs_male_athletic_tank1": ["shirts03", "Elvaerwyn", "CC-BY-4.0"],
+  "elvs_male_logo_tshirt1": ["shirts03", "Elvaerwyn", "CC-BY-4.0"],
+  "elvs_male_muscle_shirt1": ["shirts03", "Elvaerwyn", "CC-BY-4.0"],
+  "elvs_male_tankshirt1": ["shirts03", "Elvaerwyn", "CC-BY-4.0"],
+  "mindfront_tank_top_01": ["shirts03", "Mindfront", "CC-BY-4.0"],
+  "punkduck_high_neck_crop_top": ["shirts03", "punkduck", "CC-BY-4.0"],
+  "punkduck_retro_top": ["shirts03", "punkduck", "CC-BY-4.0"],
+  "punkduck_sleeveless_crop_top": ["shirts03", "punkduck", "CC-BY-4.0"],
+  "punkduck_sleeveless_shirt": ["shirts03", "punkduck", "CC-BY-4.0"],
+  "punkduck_spaghetti_strap_tank_top": ["shirts03", "punkduck", "CC-BY-4.0"],
+  "punkduck_tube_top": ["shirts03", "punkduck", "CC-BY-4.0"],
+  "punkduck_v_neck_top": ["shirts03", "punkduck", "CC-BY-4.0"],
+  "elvs_jeans_bootcut": ["pants02", "Elvaerwyn", "CC-BY-4.0"],
+  "elvs_jeans_straight_leg": ["pants02", "Elvaerwyn", "CC-BY-4.0"],
+  "elvs_male_trouser": ["pants02", "Elvaerwyn", "CC-BY-4.0"],
+  "elvs_male_trouser_with_chain": ["pants02", "Elvaerwyn", "CC-BY-4.0"],
+  "mindfront_female_trousers_1": ["pants02", "Mindfront", "CC-BY-4.0"],
+  "mindfront_male_trousers_1": ["pants02", "Mindfront", "CC-BY-4.0"],
+  "mindfront_male_trousers_2": ["pants02", "Mindfront", "CC-BY-4.0"],
+  "punkduck_female_tight_jeans": ["pants02", "punkduck", "CC-BY-4.0"],
+  "punkduck_male_classic_jeans": ["pants02", "punkduck", "CC-BY-4.0"],
+  "elvs_male_swim_shorts1": ["pants03", "Elvaerwyn", "CC-BY-4.0"],
+  "elvs_male_trouser_short_1": ["pants03", "Elvaerwyn", "CC-BY-4.0"],
+  "elvs_male_trouser_short_2": ["pants03", "Elvaerwyn", "CC-BY-4.0"],
+  "elvs_retro_girly_shorts1": ["pants03", "Elvaerwyn", "CC-BY-4.0"],
+  "mindfront_male_swimming_trunks_01": ["pants03", "Mindfront", "CC-BY-4.0"],
+  "mindfront_male_swimming_trunks_02": ["pants03", "Mindfront", "CC-BY-4.0"],
+  "mindfront_male_swimming_trunks_03": ["pants03", "Mindfront", "CC-BY-4.0"],
+  "punkduck_female_short_jeans": ["pants03", "punkduck", "CC-BY-4.0"],
+  "culturalibre_sneakers": ["shoes02", "culturalibre", "CC-BY-4.0"],
+  "dressupdoc_maryjane1": ["shoes02", "DressUpDoc", "CC-BY-4.0"],
+  "dressupdoc_sandals1": ["shoes02", "DressUpDoc", "CC-BY-4.0"],
+  "elvs_male_flip_flop_sandals1": ["shoes02", "Elvaerwyn", "CC-BY-4.0"],
+  "mindfront_shoes_oxford_female": ["shoes02", "Mindfront", "CC-BY-4.0"],
+  "mindfront_shoes_oxford_male": ["shoes02", "Mindfront", "CC-BY-4.0"],
+  "punkduck_comfortable_sneakers": ["shoes02", "punkduck", "CC-BY-4.0"],
+  "punkduck_running_shoes_01": ["shoes02", "punkduck", "CC-BY-4.0"],
+  "punkduck_tennis_shoes": ["shoes02", "punkduck", "CC-BY-4.0"],
+  "maciekg_leather_boots": ["shoes03", "MaciekG", "CC-BY-4.0"],
+  "madmanny_tight_leather_boots": ["shoes03", "madmanny", "CC-BY-4.0"],
+  "mindfront_shoes_biker_boots_female": ["shoes03", "Mindfront", "CC-BY-4.0"],
+  "mindfront_shoes_biker_boots_male": ["shoes03", "Mindfront", "CC-BY-4.0"],
+  "punkduck_female_half-boots": ["shoes03", "punkduck", "CC-BY-4.0"],
+  "punkduck_female_knee_boots": ["shoes03", "punkduck", "CC-BY-4.0"],
+  "punkduck_riding_boots": ["shoes03", "punkduck", "CC-BY-4.0"],
+  "punkduck_winter_boots": ["shoes03", "punkduck", "CC-BY-4.0"],
+  "scailman_low-heeled_boots": ["shoes03", "scailman", "CC-BY-4.0"],
   "elvs_bow_bottom_panty": ["underwear02", "Elvaerwyn", "CC-BY-4.0"],
   "elvs_bow_front_bra": ["underwear02", "Elvaerwyn", "CC-BY-4.0"],
   "elvs_crude_bootyshorts": ["underwear02", "Elvaerwyn", "CC-BY-4.0"],
@@ -611,6 +671,66 @@ const categories = {
   "punkduck_twisted_pearl_necklace": "jewelry",
   "wojackowl_belly_piercing": "jewelry",
 };
+categories["elvs_hooded_sweat_jacket1"] = "tops";
+categories["elvs_male_boho_top1"] = "tops";
+categories["elvs_male_shirt_tie_tucked1"] = "tops";
+categories["elvs_male_shirt_untucked_bd1"] = "tops";
+categories["ews_striped_shirt"] = "tops";
+categories["mindfront_cardigan_long_open_front"] = "tops";
+categories["mindfront_knitted_sweater_01"] = "tops";
+categories["mindfront_knitted_sweater_02"] = "tops";
+categories["punkduck_lace_up_blouse"] = "tops";
+categories["punkduck_off-shoulder_long-sleeve_top"] = "tops";
+categories["drednicolson_short-tail_camo_tee"] = "tops";
+categories["elvs_ladies_tank1"] = "tops";
+categories["elvs_lara_tank1"] = "tops";
+categories["elvs_male_athletic_tank1"] = "tops";
+categories["elvs_male_logo_tshirt1"] = "tops";
+categories["elvs_male_muscle_shirt1"] = "tops";
+categories["elvs_male_tankshirt1"] = "tops";
+categories["mindfront_tank_top_01"] = "tops";
+categories["punkduck_high_neck_crop_top"] = "tops";
+categories["punkduck_retro_top"] = "tops";
+categories["punkduck_sleeveless_crop_top"] = "tops";
+categories["punkduck_sleeveless_shirt"] = "tops";
+categories["punkduck_spaghetti_strap_tank_top"] = "tops";
+categories["punkduck_tube_top"] = "tops";
+categories["punkduck_v_neck_top"] = "tops";
+categories["elvs_jeans_bootcut"] = "pants";
+categories["elvs_jeans_straight_leg"] = "pants";
+categories["elvs_male_trouser"] = "pants";
+categories["elvs_male_trouser_with_chain"] = "pants";
+categories["mindfront_female_trousers_1"] = "pants";
+categories["mindfront_male_trousers_1"] = "pants";
+categories["mindfront_male_trousers_2"] = "pants";
+categories["punkduck_female_tight_jeans"] = "pants";
+categories["punkduck_male_classic_jeans"] = "pants";
+categories["elvs_male_swim_shorts1"] = "pants";
+categories["elvs_male_trouser_short_1"] = "pants";
+categories["elvs_male_trouser_short_2"] = "pants";
+categories["elvs_retro_girly_shorts1"] = "pants";
+categories["mindfront_male_swimming_trunks_01"] = "pants";
+categories["mindfront_male_swimming_trunks_02"] = "pants";
+categories["mindfront_male_swimming_trunks_03"] = "pants";
+categories["punkduck_female_short_jeans"] = "pants";
+categories["culturalibre_sneakers"] = "shoes";
+categories["dressupdoc_maryjane1"] = "shoes";
+categories["dressupdoc_sandals1"] = "shoes";
+categories["elvs_male_flip_flop_sandals1"] = "shoes";
+categories["mindfront_shoes_oxford_female"] = "shoes";
+categories["mindfront_shoes_oxford_male"] = "shoes";
+categories["punkduck_comfortable_sneakers"] = "shoes";
+categories["punkduck_running_shoes_01"] = "shoes";
+categories["punkduck_tennis_shoes"] = "shoes";
+categories["maciekg_leather_boots"] = "shoes";
+categories["madmanny_tight_leather_boots"] = "shoes";
+categories["mindfront_shoes_biker_boots_female"] = "shoes";
+categories["mindfront_shoes_biker_boots_male"] = "shoes";
+categories["punkduck_female_half-boots"] = "shoes";
+categories["punkduck_female_knee_boots"] = "shoes";
+categories["punkduck_riding_boots"] = "shoes";
+categories["punkduck_winter_boots"] = "shoes";
+categories["scailman_low-heeled_boots"] = "shoes";
 const ids = Object.keys(categories);
 const selected = manifest.proxies.filter(proxy => proxy.kind === 'clothes' && ids.includes(proxy.id));
 const missing = ids.filter(id => !selected.some(proxy => proxy.id === id));
