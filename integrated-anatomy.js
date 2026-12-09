@@ -219,18 +219,24 @@ export function installIntegratedAnatomy({ avatar, pkg, config, gender, models, 
         const target = template.start + i;
         const x = modelPositions[source * 3], y = modelPositions[source * 3 + 1], z = modelPositions[source * 3 + 2];
         const combinedLift = nextConfig.anatomyMode === 'both' && template === maleTemplate ? 0.045 : 0;
-        position.setXYZ(target, x, y + combinedLift, z);
-        const nearest = nearestBodyVertex(x, y, z, bodySpatial, position);
+        const nearest = nearestBodyVertex(x, y + combinedLift, z, bodySpatial, position);
+        const bodyNx=normal.getX(nearest),bodyNy=normal.getY(nearest),bodyNz=normal.getZ(nearest);
+        // Lift the fitted donor surface a few millimetres along the live skin
+        // normal. This prevents coplanar overlap/z-fighting with the retained
+        // body surface, especially on the male template's irregular pelvis seam.
+        const surfaceOffset = 0.0035;
+        position.setXYZ(target,
+          x + bodyNx * surfaceOffset,
+          y + combinedLift + bodyNy * surfaceOffset,
+          z + bodyNz * surfaceOffset
+        );
         // Donor genital atlases are not guaranteed to match the active HumanForge
-        // skin atlas. Sample the nearest live body UV for BOTH templates so the
-        // merged anatomy inherits the avatar's skin texture instead of rendering
-        // as a dark/black patch on either anatomy mode.
+        // skin atlas. Sample the nearest live body UV for BOTH templates.
         {
           const bodyUv=geometry.getAttribute('uv');
           uvAttribute.setXY(target,bodyUv.getX(nearest),bodyUv.getY(nearest));
         }
         let nx=modelNormals[source * 3],ny=modelNormals[source * 3 + 1],nz=modelNormals[source * 3 + 2];
-        const bodyNx=normal.getX(nearest),bodyNy=normal.getY(nearest),bodyNz=normal.getZ(nearest);
         if(nx*bodyNx+ny*bodyNy+nz*bodyNz<0){nx=-nx;ny=-ny;nz=-nz;}
         normal.setXYZ(target,nx,ny,nz);
         let weightTotal = 0;
