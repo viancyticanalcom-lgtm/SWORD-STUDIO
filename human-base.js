@@ -583,6 +583,8 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
   };
   const applyHairAppearance = () => {
     const tint = config.hairColor ? new Color(config.hairColor) : null;
+    let matched=0;
+    const samples=[];
     avatar.group.traverse(object => {
       if(!object.isMesh)return;
       const tags=[object.name,object.userData?.proxyId,object.userData?.assetId,object.userData?.id]
@@ -592,18 +594,13 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
       const materials=Array.isArray(object.material)?object.material:[object.material];
       for(const material of materials){
         if(!material)continue;
-        material.side=DoubleSide;
-        material.alphaTest=Math.max(Number(material.alphaTest)||0,.18);
-        material.transparent=false;
-        material.depthWrite=true;
-        if(tint&&material.color){
-          if(!material.userData)material.userData={};
-          if(!material.userData.swordStudioHairBaseColor)material.userData.swordStudioHairBaseColor=material.color.clone();
-          material.color.copy(tint);
-        }
+        if(tint&&material.color)material.color.copy(tint);
         material.needsUpdate=true;
+        matched++;
+        if(samples.length<4)samples.push({mesh:object.name,color:material.color?.getHexString?.()||null,soft:!!object.userData?.softPass,transparent:!!material.transparent,depthWrite:!!material.depthWrite});
       }
     });
+    console.info('SWORD_HAIR_DIAG',JSON.stringify({configColor:config.hairColor,avatarColor:avatar.getConfig?.().hairColor,matched,samples}));
   };
   await avatar.setConfig(config);
   try {
