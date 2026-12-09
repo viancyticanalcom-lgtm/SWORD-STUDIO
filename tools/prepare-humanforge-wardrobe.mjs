@@ -269,7 +269,7 @@ const items = {
   "toigo_bodice-style_top": [
     "shirts01",
     "MargaretToigo",
-    "tops"
+    "corsets"
   ],
   "toigo_camisole_top": [
     "shirts01",
@@ -652,7 +652,7 @@ const sources = {
   "underwear04": "https://www.makehumancommunity.org/assets/assetpacks/underwear04.html",
   "dress02": "https://www.makehumancommunity.org/assets/assetpacks/dress02.html"
 };
-const knownCategories = new Set(['glasses', 'hats', 'gloves', 'underwearTop', 'underwearBottom', 'stockings', 'garters', 'tops', 'pants', 'skirts', 'dresses', 'shoes', 'jewelry']);
+const knownCategories = new Set(['glasses', 'hats', 'gloves', 'underwearTop', 'underwearBottom', 'stockings', 'garters', 'corsets', 'tops', 'pants', 'skirts', 'dresses', 'shoes', 'jewelry']);
 for (const [id, [pack, author, third, fourth]] of Object.entries(items)) {
   const category = fourth || (knownCategories.has(third) ? third : undefined);
   const license = fourth ? third : (knownCategories.has(third) ? undefined : third);
