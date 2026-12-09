@@ -381,56 +381,73 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
         const colors=new Float32Array(base);
         const width=Math.max(.001,box.max.x-box.min.x);
         const height=Math.max(.001,box.max.y-box.min.y);
-        const headHeight=height*.16;
+        const headHeight=height*.19;
         const headBottom=box.max.y-headHeight;
-        const halfFaceWidth=width*.16;
         const centerX=(box.min.x+box.max.x)*.5;
         const faceNormals=geometry.getAttribute('normal')||(()=>{geometry.computeVertexNormals();return geometry.getAttribute('normal');})();
         let positiveFront=0,negativeFront=0;
         for(let i=0;i<position.count;i++){
           const y=(position.getY(i)-headBottom)/headHeight;
-          const x=(position.getX(i)-centerX)/halfFaceWidth;
-          if(y<.08||y>.94||Math.abs(x)>1.15)continue;
+          const x=(position.getX(i)-centerX)/width;
+          if(y<.06||y>.98||Math.abs(x)>.19)continue;
           const nz=faceNormals.getZ(i);
-          if(nz>.2)positiveFront+=nz;
-          else if(nz<-.2)negativeFront-=nz;
+          if(nz>.22)positiveFront+=nz;
+          else if(nz<-.22)negativeFront-=nz;
         }
         const frontSign=positiveFront>=negativeFront?1:-1;
-        let faceFrontExtent=-Infinity,faceBackExtent=Infinity;
+        const faceXs=[],faceYs=[];
         for(let i=0;i<position.count;i++){
           const y=(position.getY(i)-headBottom)/headHeight;
-          const x=(position.getX(i)-centerX)/halfFaceWidth;
-          if(y<.08||y>.94||Math.abs(x)>1.15)continue;
-          if(faceNormals.getZ(i)*frontSign<=.15)continue;
-          const z=position.getZ(i)*frontSign;
-          faceFrontExtent=Math.max(faceFrontExtent,z);
-          faceBackExtent=Math.min(faceBackExtent,z);
+          const x=(position.getX(i)-centerX)/width;
+          if(y<.06||y>.98||Math.abs(x)>.19)continue;
+          if(faceNormals.getZ(i)*frontSign<.30)continue;
+          faceXs.push(position.getX(i));
+          faceYs.push(position.getY(i));
         }
-        if(!Number.isFinite(faceFrontExtent)||!Number.isFinite(faceBackExtent)){makeupTargetCount=0;return 0;}
-        const faceDepth=Math.max(.001,faceFrontExtent-faceBackExtent);
+        const quantile=(values,q)=>{
+          if(!values.length)return NaN;
+          const sorted=[...values].sort((a,b)=>a-b);
+          return sorted[Math.min(sorted.length-1,Math.max(0,Math.floor((sorted.length-1)*q)))];
+        };
+        const faceLeft=quantile(faceXs,.035),faceRight=quantile(faceXs,.965);
+        const faceBottom=quantile(faceYs,.035),faceTop=quantile(faceYs,.965);
+        const faceCenterX=(faceLeft+faceRight)*.5;
+        const faceHalfWidth=Math.max(.001,(faceRight-faceLeft)*.5);
+        const faceHeight=Math.max(.001,faceTop-faceBottom);
+        const faceReady=Number.isFinite(faceLeft)&&Number.isFinite(faceRight)&&Number.isFinite(faceBottom)&&Number.isFinite(faceTop)&&faceRight-faceLeft>width*.035&&faceHeight>headHeight*.25;
         const smooth=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);};
         const gaussian=(v,center,spread)=>Math.exp(-Math.pow((v-center)/spread,2)*1.8);
+        const look=makeup.maskStyle||'natural';
+        const looks={
+          natural:{shadow:.50,liner:.58,blush:.27,lip:.70,lashes:.58,shadowWidth:.17,shadowHeight:.070,wing:.025},
+          rose:{shadow:.60,liner:.62,blush:.42,lip:.86,lashes:.68,shadowWidth:.18,shadowHeight:.075,wing:.035},
+          smoky:{shadow:.96,liner:.96,blush:.25,lip:.62,lashes:.96,shadowWidth:.23,shadowHeight:.105,wing:.065},
+          pinup:{shadow:.36,liner:1,blush:.24,lip:1,lashes:.92,shadowWidth:.16,shadowHeight:.060,wing:.12},
+          glam:{shadow:.88,liner:.90,blush:.34,lip:.90,lashes:.95,shadowWidth:.22,shadowHeight:.090,wing:.085}
+        };
+        const style=looks[look]||looks.natural;
         const products=[
-          // Tight masks keep color on the lips, eyelids and cheeks instead of washing
-          // across the whole face when the head proportions change.
-          ['lipstick',makeup.lipstick||'#a83e55',(x,y)=>gaussian(x,0,.20)*gaussian(y,.25,.045)*.88],
-          ['eyeshadow',makeup.eyeshadow||'#76506f',(x,y)=>Math.max(gaussian(x,-.34,.17),gaussian(x,.34,.17))*gaussian(y,.65,.075)*.72],
-          ['eyeliner',makeup.eyeliner||'#25212a',(x,y)=>Math.max(gaussian(x,-.34,.17),gaussian(x,.34,.17))*gaussian(y,.60,.022)*.82],
-          ['blush',makeup.blush||'#c87878',(x,y)=>Math.max(gaussian(x,-.53,.14),gaussian(x,.53,.14))*gaussian(y,.43,.09)*.38],
-          ['lashes',makeup.lashes||'#211d20',(x,y)=>Math.max(gaussian(x,-.34,.16),gaussian(x,.34,.16))*gaussian(y,.68,.025)*.78],
+          ['lipstick',makeup.lipstick||'#a83e55',(x,y)=>gaussian(x,0,.205)*gaussian(y,.245,.038)*style.lip],
+          ['eyeshadow',makeup.eyeshadow||'#76506f',(x,y)=>Math.max(gaussian(x,-.30,style.shadowWidth),gaussian(x,.30,style.shadowWidth))*gaussian(y,.665,style.shadowHeight)*style.shadow],
+          ['eyeliner',makeup.eyeliner||'#25212a',(x,y)=>Math.max(gaussian(x,-.30,.19),gaussian(x,.30,.19))*gaussian(y,.635,.014)*style.liner+Math.max(gaussian(x,-.49,.075),gaussian(x,.49,.075))*gaussian(y,.655,.018)*style.wing],
+          ['blush',makeup.blush||'#c87878',(x,y)=>Math.max(gaussian(x,-.53,.19),gaussian(x,.53,.19))*gaussian(y,.425,.105)*style.blush],
+          ['lashes',makeup.lashes||'#211d20',(x,y)=>Math.max(gaussian(x,-.30,.19),gaussian(x,.30,.19))*gaussian(y,.675,.018)*style.lashes],
         ];
         const productColors=products.map(([key,hex])=>[key,new Color(hex)]);
-        if(enabled){
+        if(enabled&&faceReady){
           for(let i=0;i<position.count;i++){
-            const x=(position.getX(i)-centerX)/halfFaceWidth;
-            const y=(position.getY(i)-headBottom)/headHeight;
-            if(y<.08||y>.94||Math.abs(x)>1.15)continue;
-            const z=position.getZ(i)*frontSign;
-            const front=smooth(faceFrontExtent-faceDepth*.32,faceFrontExtent-faceDepth*.10,z);
-            if(front<.05)continue;
+            const facing=faceNormals.getZ(i)*frontSign;
+            if(facing<.28)continue;
+            const x=(position.getX(i)-faceCenterX)/faceHalfWidth;
+            const y=(position.getY(i)-faceBottom)/faceHeight;
+            if(y<.08||y>.94||Math.abs(x)>1.08)continue;
+            const widthAtHeight=.62+.38*smooth(.10,.48,y)-.12*smooth(.84,.99,y);
+            if(Math.abs(x)>widthAtHeight)continue;
+            const front=smooth(.24,.62,facing);
+            if(front<.04)continue;
             let r=colors[i*3],g=colors[i*3+1],b=colors[i*3+2];
             for(let p=0;p<products.length;p++){
-              const [key,,mask]=products[p];
+              const [, ,mask]=products[p];
               const alpha=Math.min(.94,mask(x,y)*front*intensity);
               if(alpha<=.002)continue;
               const tint=productColors[p][1];
