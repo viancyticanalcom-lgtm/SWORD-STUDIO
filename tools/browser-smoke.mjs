@@ -177,6 +177,17 @@ try {
     await sectionSelect.selectOption('wardrobe:underwearBottom');
     await page.locator('#humanEditorControls .human-choice').first().click();
     await page.screenshot({path:'artifacts/sword-studio-female-anatomy.png',fullPage:true});
+    const anatomySelect=page.locator('#humanAnatomySelect');
+    if(!(await anatomySelect.count()))throw new Error('Integrated anatomy selector is missing.');
+    const anatomyOptions=await anatomySelect.locator('option').evaluateAll(items=>items.map(item=>item.value));
+    for(const mode of ['female','male','both','none']){
+      if(!anatomyOptions.includes(mode))throw new Error('Missing integrated anatomy mode: '+mode);
+    }
+    await anatomySelect.selectOption('both');
+    await page.waitForTimeout(700);
+    await page.screenshot({path:'artifacts/sword-studio-combined-anatomy.png',fullPage:true});
+    await anatomySelect.selectOption('female');
+    await page.waitForTimeout(500);
     await sectionSelect.selectOption('wardrobe:underwearTop');
     await page.locator('#humanEditorControls button[title*="Sujetador deportivo"]').click();
     await sectionSelect.selectOption('wardrobe:underwearBottom');
