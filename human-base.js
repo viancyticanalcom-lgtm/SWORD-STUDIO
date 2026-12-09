@@ -248,6 +248,33 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     geometry.computeBoundingSphere();
     return true;
   };
+  // Keep garment draw order consistent with the wardrobe stack. Depth testing stays
+  // enabled so the order never makes hidden surfaces paint over genuinely closer ones.
+  const wardrobeRenderPriority = {
+    underwearBottom: 10, underwearTop: 10, stockings: 20, garters: 25,
+    tops: 30, pants: 30, skirts: 30, dresses: 30, outfit: 30,
+    shoes: 40, gloves: 45, hats: 50, headwear: 50,
+    glasses: 60, facialHair: 60, jewelry: 70, nails: 80,
+  };
+  const applyWardrobeRenderLayers = () => {
+    const proxies=pkg.manifest.proxies||[];
+    avatar.group.traverse(object=>{
+      if(!object.isMesh || object===avatar.body) return;
+      const tags=[object.name,object.userData?.proxyId,object.userData?.assetId,object.userData?.id]
+        .filter(Boolean).map(String);
+      const proxy=proxies.find(item=>tags.some(tag=>tag===item.id || tag.toLowerCase().includes(item.id.toLowerCase())));
+      if(!proxy) return;
+      const priority=wardrobeRenderPriority[proxy.category];
+      if(priority===undefined) return;
+      object.renderOrder=10+priority;
+      const materials=Array.isArray(object.material)?object.material:[object.material];
+      for(const material of materials){
+        if(!material) continue;
+        material.depthTest=true;
+        material.needsUpdate=true;
+      }
+    });
+  };
   avatar.textureSize = '512';
   avatar.anisotropy = 1;
   avatar.normalMaps = false;
@@ -434,14 +461,28 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
   };
   const applyNailColor = () => {
     const color = config.nailsColor || '#e9bfc0';
+    const activeNailIds=(config.clothes||[]).filter(id=>{
+      const proxy=pkg.manifest.proxies.find(item=>item.id===id);
+      return proxy?.category==='nails';
+    });
     avatar.group.traverse(object => {
-      if (!object.isSkinnedMesh || !/nails/i.test(object.name)) return;
+      if (!object.isMesh) return;
+      const tags=[object.name,object.userData?.proxyId,object.userData?.assetId,object.userData?.id]
+        .filter(Boolean).map(String);
+      const isNailMesh=/nails?|fingernails?|toenails?/i.test(tags.join(' ')) ||
+        activeNailIds.some(id=>tags.some(tag=>tag===id || tag.toLowerCase().includes(id.toLowerCase())));
+      if(!isNailMesh) return;
       const materials = Array.isArray(object.material) ? object.material : [object.material];
-      for (const material of materials) if (material?.color) material.color.set(color);
+      for (const material of materials) {
+        if (!material?.color) continue;
+        material.color.set(color);
+        material.needsUpdate=true;
+      }
     });
   };
   await avatar.setConfig(config);
   restoreFullBodySurface();
+  applyWardrobeRenderLayers();
   applyNailColor();
   applyMakeup();
   await tattooManager.setLayers(config.tattoos);
@@ -458,6 +499,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     config = normalize({ ...config, gender: nextGender === 'male' ? 1 : 0, clothes: compatibleClothes }, editor);
     await avatar.setConfig(config);
     restoreFullBodySurface();
+    applyWardrobeRenderLayers();
     applyNailColor();
     applyMakeup();
     await tattooManager.setLayers(config.tattoos);
@@ -467,6 +509,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     config = normalize(nextConfig, editor);
     await avatar.setConfig(config);
     restoreFullBodySurface();
+    applyWardrobeRenderLayers();
     applyNailColor();
     applyMakeup();
     await tattooManager.setLayers(config.tattoos);
