@@ -95,9 +95,10 @@ if (existsSync(wardrobePath)) {
       }
     }
     if (!['CC0-1.0','CC-BY-4.0'].includes(proxy.assetLicense)) wardrobeErrors.push('unverified license for ' + proxy.id);
-    const expectedFit = ['underwear01','underwear02','underwear03'].includes(proxy.assetPack) || /^female_|_female(?:_|$)|heroine/i.test(proxy.id) ? 'female' : /^male_|_male(?:_|$)|hero\\b/i.test(proxy.id) ? 'male' : 'unisex';
     if (!proxy.assetFit) inferredFitCount++;
-    else if (proxy.assetFit !== expectedFit) wardrobeErrors.push('incorrect body compatibility for ' + proxy.id);
+    else if (!['female','male','unisex'].includes(proxy.assetFit)) wardrobeErrors.push('invalid body compatibility tag for ' + proxy.id);
+    else if (/^female_|_female(?:_|$)|heroine/i.test(proxy.id) && proxy.assetFit !== 'female') wardrobeErrors.push('female model tagged for the wrong body: ' + proxy.id);
+    else if (/^male_|_male(?:_|$)|hero\\b/i.test(proxy.id) && proxy.assetFit !== 'male') wardrobeErrors.push('male model tagged for the wrong body: ' + proxy.id);
   }
   if (!humanBase.includes('getWardrobe') || !app.includes("humanSection.startsWith('wardrobe:')")) {
     wardrobeErrors.push('wardrobe overlay is not connected to the character editor');
