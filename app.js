@@ -371,8 +371,14 @@ function renderHumanEditor(){
         // Use the same wardrobe conflict and layer rules as the model normalizer.
         // Innerwear remains equipped beneath outerwear; mutually exclusive outer slots
         // (top, bottom, skirt, dress, full outfit, shoes) are resolved consistently.
-        let clothes=currentConfig.clothes.filter(id=>!wardrobe.some(item=>item.id===id&&item.category===category));
-        if(choice.id)clothes.push(choice.id);
+        const multiSelect=['jewelry','accessory'].includes(category);
+        let clothes=multiSelect
+          ? [...currentConfig.clothes]
+          : currentConfig.clothes.filter(id=>!wardrobe.some(item=>item.id===id&&item.category===category));
+        if(choice.id){
+          if(multiSelect&&clothes.includes(choice.id))clothes=clothes.filter(id=>id!==choice.id);
+          else clothes.push(choice.id);
+        }
         clothes=normalizeWardrobeSelection(clothes,wardrobe);
         const nextConfig={...currentConfig,clothes};
         humanSession.setConfig(nextConfig).then(config=>{projectStore.setHumanConfig(config);renderHumanEditor();}).catch(error=>{console.error(error);say('No se pudo aplicar esa prenda.');});
