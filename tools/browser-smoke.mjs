@@ -4,12 +4,19 @@ const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage({ viewport: { width: 1440, height: 960 } });
 const pageErrors = [];
 const failedRequests = [];
+const badAssetResponses = [];
 page.on('pageerror', error => pageErrors.push(error.message));
 page.on('console', message => { if (message.type() === 'error') pageErrors.push(message.text()); });
 page.on('requestfailed', request => {
   const url = request.url();
   if (!url.includes('fonts.googleapis.com') && !url.includes('fonts.gstatic.com')) {
     failedRequests.push({ url, error: request.failure()?.errorText || 'request failed' });
+  }
+});
+page.on('response', response => {
+  const url=response.url();
+  if(url.includes('cdn.jsdelivr.net/gh/viancyticanalcom-lgtm/SWORD-STUDIO') && response.status()>=400){
+    badAssetResponses.push({url,status:response.status()});
   }
 });
 
@@ -209,6 +216,7 @@ try {
   if (await page.locator('#importedModelSection').isHidden()) throw new Error('Imported-model editing tools disappeared on mobile.');
   await page.screenshot({ path: 'artifacts/sword-studio-mobile.png', fullPage: true });
 
+  if (badAssetResponses.length) throw new Error('Wardrobe/hair asset downloads failed: ' + JSON.stringify(badAssetResponses));
   if (pageErrors.length) throw new Error('Browser JavaScript errors: ' + pageErrors.join(' | '));
   console.log(JSON.stringify({
     status: 'passed',
@@ -230,6 +238,7 @@ try {
     sceneNames,
     loadedScene: 'nightclub passed',
     failedRequests,
+    badAssetResponses,
   }, null, 2));
 } finally {
   await browser.close();
