@@ -553,7 +553,7 @@ function renderHumanEditor(){
     const colorLabel=document.createElement('div');colorLabel.className='human-control-head';
     const colorTitle=document.createElement('span');colorTitle.textContent='Color del cabello';colorLabel.append(colorTitle);colorGroup.append(colorLabel);
     const currentHairColor=config.hairColor||'#6b4730';
-    const hairColors=['#171313','#39251c','#6b4730','#a66b3f','#d5b77b','#e5d8c3','#8d263b','#5b3b87','#315d8a','#d16f9b'];
+    const hairColors=['#171313','#3b2a1e','#6b4730','#a66b3f','#d5b77b','#e5d8c3','#8d263b','#5b3b87','#315d8a','#d16f9b'];
     const swatches=document.createElement('div');swatches.className='human-swatches';
     for(const color of hairColors){
       const swatch=document.createElement('button');swatch.type='button';swatch.className='human-swatch'+(currentHairColor.toLowerCase()===color?' selected':'');swatch.style.background=color;swatch.title=color;swatch.setAttribute('aria-label','Cabello '+color);
