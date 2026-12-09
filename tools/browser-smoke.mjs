@@ -203,7 +203,7 @@ try {
     await extraHair.click();
     await page.waitForFunction(() => [...document.querySelectorAll('#humanEditorControls .human-choice')].some(el => el.title.includes('Cortu Shaggy Green Hair') && el.classList.contains('selected')), null, { timeout: 30000 });
   }
-  const hairSwatches = page.locator('#humanEditorControls .human-swatch');
+  const hairSwatches = page.locator('#hairColorPalette .human-swatch');
   if (await hairSwatches.count() < 4) throw new Error('Hair colour palette is missing.');
   const selectedHairColor=await hairSwatches.last().getAttribute('title');
   await hairSwatches.last().click();
