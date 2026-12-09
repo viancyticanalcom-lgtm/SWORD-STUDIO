@@ -229,6 +229,23 @@ export function installIntegratedAnatomy({ avatar, pkg, config, gender, models, 
 
     const active = nextGender === 'male' ? maleTemplate : femaleTemplate;
     const hidden = active.deleteVerts;
+    // The donor anatomy can have opposite face winding from the HumanForge body.
+    // Reorient each triangle to its fitted outward normals so FrontSide skin
+    // materials do not cull the genital surface and leave a black body opening.
+    const activeIndices=active.indices.slice();
+    for(let i=0;i<activeIndices.length;i+=3){
+      const a=activeIndices[i],b=activeIndices[i+1],c=activeIndices[i+2];
+      const abx=position.getX(b)-position.getX(a),aby=position.getY(b)-position.getY(a),abz=position.getZ(b)-position.getZ(a);
+      const acx=position.getX(c)-position.getX(a),acy=position.getY(c)-position.getY(a),acz=position.getZ(c)-position.getZ(a);
+      const crossX=aby*acz-abz*acy,crossY=abz*acx-abx*acz,crossZ=abx*acy-aby*acx;
+      const normalX=normal.getX(a)+normal.getX(b)+normal.getX(c);
+      const normalY=normal.getY(a)+normal.getY(b)+normal.getY(c);
+      const normalZ=normal.getZ(a)+normal.getZ(b)+normal.getZ(c);
+      if(crossX*normalX+crossY*normalY+crossZ*normalZ<0){
+        activeIndices[i+1]=c;
+        activeIndices[i+2]=b;
+      }
+    }
     const currentIndexAttribute = geometry.index;
     const currentIndexArray=currentIndexAttribute?.array;
     const currentIndexHash=currentIndexArray?hashIndex(currentIndexArray):null;
@@ -242,7 +259,7 @@ export function installIntegratedAnatomy({ avatar, pkg, config, gender, models, 
       if (!(hidden[a] || hidden[b] || hidden[c])) indices.push(currentIndex[i], currentIndex[i + 1], currentIndex[i + 2]);
     }
     const keptBodyIndexCount = indices.length;
-    indices.push(...active.indices);
+    indices.push(...activeIndices);
     geometry.setIndex(indices);
     lastInstalledIndexAttribute = geometry.index;
     lastInstalledIndexHash = hashIndex(geometry.index.array);
