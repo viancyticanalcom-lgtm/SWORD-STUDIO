@@ -253,7 +253,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
   const bagManager = new BagAccessoryManager(avatar, bagCatalog);
   const skinMaterial = avatar.body?.material;
   if (skinMaterial && !Array.isArray(skinMaterial)) { skinMaterial.roughness = 0.68; skinMaterial.metalness = 0; }
-  let integratedAnatomy = null;
+  let integratedAnatomy = null;\n  let anatomyDiagnostics = null;
   let currentGender = gender;
   const tattooManager = new TattooLayerManager(avatar);
   const smartFitEngine = new SmartFitEngine(avatar);
@@ -263,10 +263,16 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     const geometry=avatar.body?.geometry;
     if(!geometry) return false;
     if (integratedAnatomy) {
-      try { return integratedAnatomy.update(config, currentGender); }
+      try {
+        anatomyDiagnostics = integratedAnatomy.update(config, currentGender);
+        if (location.hostname === '127.0.0.1' || location.hostname === 'localhost') {
+          console.info('SWORD_ANATOMY_DIAG', JSON.stringify({ ...anatomyDiagnostics, bodyIndexCount: geometry.index?.count || 0, vertexCount: geometry.getAttribute('position')?.count || 0 }));
+        }
+        return anatomyDiagnostics;
+      }
       catch (error) {
         console.warn('SWORD STUDIO: fallo al actualizar la anatomía integrada; se conserva la malla base.', error);
-        integratedAnatomy = null;
+        integratedAnatomy = null;\n        anatomyDiagnostics = { error: error?.message || String(error) };
       }
     }
     geometry.computeBoundingBox();
@@ -360,6 +366,9 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     normalized.clothes = normalizeWardrobeSelection(requestedClothes, pkg.manifest.proxies);
     normalized.nailsColor = nextConfig.nailsColor || '#e9bfc0';
     normalized.hairColor = typeof nextConfig.hairColor === 'string' ? nextConfig.hairColor : (typeof normalized.hairColor === 'string' ? normalized.hairColor : '#3b2a1e');
+    normalized.hairColorMode = ['solid','bicolor','multicolor'].includes(nextConfig.hairColorMode) ? nextConfig.hairColorMode : 'solid';
+    normalized.hairColorSecondary = nextConfig.hairColorSecondary || '#d16f9b';
+    normalized.hairColorAccent = nextConfig.hairColorAccent || '#7650a8';
     normalized.accessories = Array.isArray(nextConfig.accessories) ? [...new Set(nextConfig.accessories)] : [];
     normalized.makeup = { enabled:true, maskStyle:'natural', lipstick:'#a83e55', eyeshadow:'#76506f', eyeliner:'#25212a', blush:'#c87878', lashes:'#211d20', intensity:.78, ...(nextConfig.makeup || normalized.makeup || {}) };
     normalized.anatomyMode = ['female','male','both','none'].includes(nextConfig.anatomyMode) ? nextConfig.anatomyMode : ((nextConfig.gender === 1 || nextConfig.gender === 'male') ? 'male' : 'female');
@@ -684,7 +693,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     getBagCatalog: () => bagCatalog.map(item => ({...item})),
     getEditor: () => editor,
     getConfig: () => config,
-    getMakeupTargetCount: () => makeupTargetCount,
+    getMakeupTargetCount: () => makeupTargetCount,\n    getAnatomyDiagnostics: () => anatomyDiagnostics,
     smartFit: () => smartFitEngine.analyzeAndFit(config.clothes, pkg.manifest.proxies),
     resetSmartFit: () => smartFitEngine.reset(config.clothes),
     setGender,
