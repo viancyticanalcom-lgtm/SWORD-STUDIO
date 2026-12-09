@@ -514,6 +514,23 @@ function renderHumanEditor(){
   }
   if(!section)return;
   const intro=document.createElement('p');intro.className='human-section-note';intro.textContent=sectionNames[section.id]||section.label;humanEditorHost.append(intro);
+  if(section.id==='hair'){
+    const colorGroup=document.createElement('div');colorGroup.className='human-control';
+    const colorLabel=document.createElement('div');colorLabel.className='human-control-head';
+    const colorTitle=document.createElement('span');colorTitle.textContent='Color del cabello';colorLabel.append(colorTitle);colorGroup.append(colorLabel);
+    const currentHairColor=config.hairColor||'#6b4730';
+    const hairColors=['#171313','#39251c','#6b4730','#a66b3f','#d5b77b','#e5d8c3','#8d263b','#5b3b87','#315d8a','#d16f9b'];
+    const swatches=document.createElement('div');swatches.className='human-swatches';
+    for(const color of hairColors){
+      const swatch=document.createElement('button');swatch.type='button';swatch.className='human-swatch'+(currentHairColor.toLowerCase()===color?' selected':'');swatch.style.background=color;swatch.title=color;swatch.setAttribute('aria-label','Cabello '+color);
+      swatch.addEventListener('click',()=>{humanSession.setConfig({...humanSession.getConfig(),hairColor:color}).then(next=>{projectStore.setHumanConfig(next);renderHumanEditor();}).catch(error=>{console.error(error);say('No se pudo cambiar el color del cabello.');});});
+      swatches.append(swatch);
+    }
+    colorGroup.append(swatches);
+    const customColor=document.createElement('input');customColor.type='color';customColor.value=currentHairColor;customColor.setAttribute('aria-label','Color personalizado del cabello');
+    customColor.addEventListener('change',()=>{humanSession.setConfig({...humanSession.getConfig(),hairColor:customColor.value}).then(next=>{projectStore.setHumanConfig(next);renderHumanEditor();}).catch(error=>{console.error(error);say('No se pudo cambiar el color del cabello.');});});
+    colorGroup.append(customColor);humanEditorHost.append(colorGroup);
+  }
   for(const control of section.controls){
     const group=document.createElement('div');group.className='human-control';
     const label=document.createElement('div');label.className='human-control-head';
