@@ -407,7 +407,15 @@ function renderHumanEditor(){
         }
         clothes=normalizeWardrobeSelection(clothes,wardrobe);
         const nextConfig={...currentConfig,clothes};
-        humanSession.setConfig(nextConfig).then(config=>{projectStore.setHumanConfig(config);renderHumanEditor();}).catch(error=>{console.error(error);say('No se pudo aplicar esa prenda.');});
+        humanSession.setConfig(nextConfig).then(config=>{
+          projectStore.setHumanConfig(config);
+          const shoesEquipped=config.clothes.some(id=>wardrobe.some(item=>item.id===id&&item.category==='shoes'));
+          if(category==='shoes'||(category==='stockings'&&shoesEquipped)){
+            const fitResult=humanSession.smartFit();
+            say(fitResult.status==='completed'?'Calzado y capas interiores revisados.':fitResult.message);
+          }
+          renderHumanEditor();
+        }).catch(error=>{console.error(error);say('No se pudo aplicar esa prenda.');});
       });
       grid.append(button);
     }
@@ -415,17 +423,17 @@ function renderHumanEditor(){
     if(items.length && !['hats','glasses','gloves','headwear','facialHair','nails','jewelry','accessory'].includes(category)){
       const smartTitle=document.createElement('p');smartTitle.className='human-section-note';smartTitle.textContent='SMARTFIT · ajuste de toda la ropa equipada';humanEditorHost.append(smartTitle);
       const smartButton=document.createElement('button');smartButton.type='button';smartButton.className='rig-button';smartButton.textContent='Ajustar ropa al cuerpo';smartButton.addEventListener('click',()=>{
-        smartButton.disabled=true;smartButton.textContent='Corrigiendo huecos y penetraciones…';
+        smartButton.disabled=true;smartButton.textContent='Comprobando capas y penetraciones…';
         try{
           const result=humanSession.smartFit();
           const report=document.createElement('p');report.className='editor-note';
           report.textContent=result.message+(result.garmentCount?(' Prendas procesadas: '+result.garmentCount+'. Vértices corregidos: '+result.movedVertices+'.'): '');
           const old=humanEditorHost.querySelector('[data-smartfit-report]');old?.remove();report.dataset.smartfitReport='true';humanEditorHost.insertBefore(report,smartButton.nextSibling);
-          say(result.status==='completed'?'SmartFit redujo huecos y corrigió penetraciones.':result.message);
+          say(result.status==='completed'?'SmartFit corrigió las penetraciones detectadas.':result.message);
         }catch(error){console.error(error);say('SmartFit no pudo analizar estas prendas.');}
         finally{smartButton.disabled=false;smartButton.textContent='Ajustar ropa al cuerpo';}
       });humanEditorHost.append(smartButton);
-      const smartNote=document.createElement('p');smartNote.className='editor-note';smartNote.textContent='Reduce separaciones entre piel y prenda y corrige penetraciones. El encaje y las mallas caladas se ajustan suavemente sin rellenar sus huecos intencionales. No simula presión física ni reconstruye agujeros reales de la malla.';humanEditorHost.append(smartNote);
+      const smartNote=document.createElement('p');smartNote.className='editor-note';smartNote.textContent='Corrige penetraciones claras y conserva el volumen original de cada prenda. El ajuste por capas comprueba también la ropa interior y las medias antes del calzado. No inventa tela para cerrar huecos reales de una malla dañada.';humanEditorHost.append(smartNote);
     }
     if(category==='nails'){
       const polishLabel=document.createElement('p');polishLabel.className='human-section-note';polishLabel.textContent='Color del esmalte';humanEditorHost.append(polishLabel);
