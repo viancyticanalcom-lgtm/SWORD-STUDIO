@@ -566,7 +566,22 @@ function renderHumanEditor(){
     colorGroup.append(swatches);
     const customColor=document.createElement('input');customColor.type='color';customColor.value=currentHairColor;customColor.setAttribute('aria-label','Color personalizado del cabello');
     customColor.addEventListener('change',()=>{humanSession.setConfig({...humanSession.getConfig(),hairColor:customColor.value}).then(next=>{projectStore.setHumanConfig(next);renderHumanEditor();}).catch(error=>{console.error(error);say('No se pudo cambiar el color del cabello.');});});
-    colorGroup.append(customColor);humanEditorHost.append(colorGroup);
+    colorGroup.append(customColor);
+    const hairModeLabel=document.createElement('label');hairModeLabel.className='human-field-label';hairModeLabel.textContent='Combinación de color';
+    const hairMode=document.createElement('select');hairMode.className='human-select';
+    for(const [value,label] of [['solid','Un solo color'],['bicolor','Bicolor'],['multicolor','Multicolor']]){const option=document.createElement('option');option.value=value;option.textContent=label;hairMode.append(option);}
+    hairMode.value=config.hairColorMode||'solid';
+    const secondaryWrap=document.createElement('label');secondaryWrap.className='human-field-label';secondaryWrap.textContent='Segundo tono';
+    const secondaryColor=document.createElement('input');secondaryColor.type='color';secondaryColor.value=config.hairColorSecondary||'#d16f9b';secondaryColor.setAttribute('aria-label','Segundo tono del cabello');secondaryWrap.append(secondaryColor);
+    const accentWrap=document.createElement('label');accentWrap.className='human-field-label';accentWrap.textContent='Tercer tono';
+    const accentColor=document.createElement('input');accentColor.type='color';accentColor.value=config.hairColorAccent||'#7650a8';accentWrap.append(accentColor);
+    const updateHairSetting=(key,value)=>{humanSession.setConfig({...humanSession.getConfig(),[key]:value}).then(next=>{projectStore.setHumanConfig(next);renderHumanEditor();}).catch(error=>{console.error(error);say('No se pudo actualizar el color del cabello.');});};
+    hairMode.addEventListener('change',()=>updateHairSetting('hairColorMode',hairMode.value));
+    secondaryColor.addEventListener('change',()=>updateHairSetting('hairColorSecondary',secondaryColor.value));
+    accentColor.addEventListener('change',()=>updateHairSetting('hairColorAccent',accentColor.value));
+    const syncHairColorFields=()=>{secondaryWrap.hidden=hairMode.value==='solid';accentWrap.hidden=hairMode.value!=='multicolor';};
+    hairMode.addEventListener('change',syncHairColorFields);syncHairColorFields();
+    colorGroup.append(hairModeLabel,hairMode,secondaryWrap,accentWrap);humanEditorHost.append(colorGroup);
   }
   for(const control of section.controls){
     const group=document.createElement('div');group.className='human-control';
