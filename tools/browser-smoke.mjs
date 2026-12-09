@@ -290,6 +290,12 @@ try {
   const femaleTitles = await choices.evaluateAll(items => items.slice(1).map(item => item.title));
   if (femaleTitles.some(title => /\bMale\b/i.test(title))) throw new Error('Male-only tops are visible on the female body.');
   if (!femaleTitles.some(title => /Female/i.test(title))) throw new Error('Female wardrobe item is missing from the female body catalog.');
+  if (!femaleTitles.some(title => /Cárdigan largo abierto|Camiseta de tirantes femenina|Top Lara/i.test(title))) {
+    throw new Error('New modern clothing packs are not visible in the female tops list: '+femaleTitles.join(', '));
+  }
+  const previewState=await choices.evaluateAll(items=>items.slice(1).map(item=>({title:item.title,src:item.querySelector('img')?.getAttribute('src')||null,loaded:!!item.querySelector('img')?.complete&&item.querySelector('img')?.naturalWidth>0})));
+  if(previewState.some(item=>item.src&&!item.loaded))throw new Error('One or more wardrobe thumbnails failed to load: '+JSON.stringify(previewState.filter(item=>item.src&&!item.loaded)));
+  if(previewState.filter(item=>item.src).length<2)throw new Error('Wardrobe list is missing visual thumbnails.');
   const newJacket=page.locator('#humanEditorControls .human-choice[title="Chaqueta deportiva con capucha"]');
   if(!(await newJacket.count()))throw new Error('New shirts02 jacket is missing from the visible tops list.');
   const jacketThumb=await newJacket.locator('img').evaluate(img=>({loaded:img.complete&&img.naturalWidth>0,src:img.currentSrc||img.src}));
