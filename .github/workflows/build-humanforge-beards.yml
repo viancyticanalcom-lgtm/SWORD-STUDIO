@@ -2,7 +2,7 @@ name: Build CC0/CC-BY facial-hair and modular wardrobe assets (nested material f
 
 on:
   push:
-    branches: [main]
+    branches: [main, integration/modern-wardrobe]
     paths:
       - '.github/workflows/build-humanforge-beards.yml'
       - 'tools/prepare-humanforge-beards.mjs'
@@ -36,6 +36,9 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+
+      - name: Run JavaScript syntax and UI/wardrobe checks
+        run: npm run check
 
       - name: Checkout pinned HumanForge builder
         run: |
