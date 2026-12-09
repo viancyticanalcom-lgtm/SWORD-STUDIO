@@ -196,6 +196,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
   const neutralHairCache = new WeakMap();
   const neutralizeHairTexture = texture => {
     if (!texture?.image || typeof document === 'undefined') return texture;
+    if (texture.userData?.swordStudioNeutralHair) return texture;
     if (neutralHairCache.has(texture)) return neutralHairCache.get(texture);
     const source = texture.image;
     const width = source.width || source.videoWidth || 0;
@@ -205,15 +206,18 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     canvas.width = width; canvas.height = height;
     const context = canvas.getContext('2d', { willReadFrequently: true });
     if (!context) return texture;
-    context.drawImage(source, 0, 0, width, height);
-    const pixels = context.getImageData(0, 0, width, height);
-    for (let i = 0; i < pixels.data.length; i += 4) {
-      const luminance = Math.round(pixels.data[i] * 0.299 + pixels.data[i + 1] * 0.587 + pixels.data[i + 2] * 0.114);
-      pixels.data[i] = pixels.data[i + 1] = pixels.data[i + 2] = luminance;
-    }
-    context.putImageData(pixels, 0, 0);
+    try{
+      context.drawImage(source, 0, 0, width, height);
+      const pixels = context.getImageData(0, 0, width, height);
+      for (let i = 0; i < pixels.data.length; i += 4) {
+        const luminance = Math.round(pixels.data[i] * 0.299 + pixels.data[i + 1] * 0.587 + pixels.data[i + 2] * 0.114);
+        pixels.data[i] = pixels.data[i + 1] = pixels.data[i + 2] = luminance;
+      }
+      context.putImageData(pixels, 0, 0);
+    }catch(error){console.warn('SWORD STUDIO: no se pudo neutralizar la textura del cabello.',error);return texture;}
     const neutral = texture.clone();
     neutral.image = canvas;
+    neutral.userData={...(texture.userData||{}),swordStudioNeutralHair:true};
     neutral.colorSpace = SRGBColorSpace;
     neutral.needsUpdate = true;
     neutralHairCache.set(texture, neutral);
