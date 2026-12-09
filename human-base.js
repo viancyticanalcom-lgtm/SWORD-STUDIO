@@ -210,8 +210,9 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
       context.drawImage(source, 0, 0, width, height);
       const pixels = context.getImageData(0, 0, width, height);
       for (let i = 0; i < pixels.data.length; i += 4) {
-        const luminance = Math.round(pixels.data[i] * 0.299 + pixels.data[i + 1] * 0.587 + pixels.data[i + 2] * 0.114);
-        pixels.data[i] = pixels.data[i + 1] = pixels.data[i + 2] = luminance;
+        const luminance = pixels.data[i] * 0.299 + pixels.data[i + 1] * 0.587 + pixels.data[i + 2] * 0.114;
+        const neutralValue=Math.round((.72+(luminance/255)*.28)*255);
+        pixels.data[i] = pixels.data[i + 1] = pixels.data[i + 2] = neutralValue;
       }
       context.putImageData(pixels, 0, 0);
     }catch(error){console.warn('SWORD STUDIO: no se pudo neutralizar la textura del cabello.',error);return texture;}
@@ -602,7 +603,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
         if(tint&&material.color)material.color.copy(tint);
         material.needsUpdate=true;
         matched++;
-        if(samples.length<4)samples.push({mesh:object.name,color:material.color?.getHexString?.()||null,soft:!!object.userData?.softPass,transparent:!!material.transparent,depthWrite:!!material.depthWrite});
+        if(samples.length<4)samples.push({mesh:object.name,color:material.color?.getHexString?.()||null,mapNeutral:!!material.map?.userData?.swordStudioNeutralHair,mapSize:material.map?.image?`${material.map.image.width||material.map.image.naturalWidth||0}x${material.map.image.height||material.map.image.naturalHeight||0}`:null,soft:!!object.userData?.softPass,transparent:!!material.transparent,depthWrite:!!material.depthWrite});
       }
     });
     if(location.hostname==='127.0.0.1'||location.hostname==='localhost')console.info('SWORD_HAIR_DIAG',JSON.stringify({configColor:config.hairColor,avatarColor:avatar.getConfig?.().hairColor,matched,samples}));
