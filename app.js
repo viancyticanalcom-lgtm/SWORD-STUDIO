@@ -409,10 +409,10 @@ function renderHumanEditor(){
         const nextConfig={...currentConfig,clothes};
         humanSession.setConfig(nextConfig).then(config=>{
           projectStore.setHumanConfig(config);
-          const shoesEquipped=config.clothes.some(id=>wardrobe.some(item=>item.id===id&&item.category==='shoes'));
-          if(category==='shoes'||(category==='stockings'&&shoesEquipped)){
+          const fitCategories=['underwearTop','underwearBottom','stockings','garters','tops','corsets','pants','skirts','dresses','shoes','outfit'];
+          if(fitCategories.includes(category)&&config.clothes.length>1){
             const fitResult=humanSession.smartFit();
-            say(fitResult.status==='completed'?'Calzado y capas interiores revisados.':fitResult.message);
+            say(fitResult.status==='completed'?'Capas de ropa revisadas y penetraciones corregidas.':fitResult.message);
           }
           renderHumanEditor();
         }).catch(error=>{console.error(error);say('No se pudo aplicar esa prenda.');});
