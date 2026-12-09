@@ -1,4 +1,5 @@
-import { SRGBColorSpace, Color, Float32BufferAttribute } from 'three';
+import { SRGBColorSpace, Color, Float32BufferAttribute, CanvasTexture, MeshStandardMaterial, Mesh, Vector3, Euler, Quaternion, DoubleSide } from 'three';
+import { DecalGeometry } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/geometries/DecalGeometry.js';
 import { loadIntegratedAnatomy } from './integrated-anatomy.js';
 
 const HUMANFORGE_SOURCE='https://esm.sh/gh/abdulrehman043/humanforge@b629cbc9106f0565c909c4fa15cd91e5c98b38cf/src/human/';
@@ -364,6 +365,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
   }
   let config = normalize(initialConfig, editor);
   let makeupTargetCount=0;
+  let makeupMesh=null;
   const applyMakeup = () => {
     const makeup=config.makeup||{};
     const body=avatar.body;
@@ -371,38 +373,43 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     const position=geometry?.getAttribute('position');
     let matched=0;
     const enabled=makeup.enabled!==false;
-    const intensity=Math.max(0,Math.min(1,Number(makeup.intensity??.72)));
-    if(position){
+    const intensity=Math.max(0,Math.min(1,Number(makeup.intensity??.78)));
+    if(makeupMesh){
+      avatar.group.remove(makeupMesh);
+      makeupMesh.geometry?.dispose();
+      makeupMesh.material?.map?.dispose();
+      makeupMesh.material?.dispose();
+      makeupMesh=null;
+    }
+    if(position&&body){
       geometry.computeBoundingBox();
       const box=geometry.boundingBox;
       if(box){
-        const base=geometry.userData.swordStudioMakeupBaseColors
-          || (()=>{const existing=geometry.getAttribute('color');const values=new Float32Array(position.count*3);for(let i=0;i<position.count;i++){if(existing){values[i*3]=existing.getX(i);values[i*3+1]=existing.getY(i);values[i*3+2]=existing.getZ(i);}else values[i*3]=values[i*3+1]=values[i*3+2]=1;}geometry.userData.swordStudioMakeupBaseColors=values;return values;})();
-        const colors=new Float32Array(base);
         const width=Math.max(.001,box.max.x-box.min.x);
         const height=Math.max(.001,box.max.y-box.min.y);
         const headHeight=height*.19;
         const headBottom=box.max.y-headHeight;
         const centerX=(box.min.x+box.max.x)*.5;
-        const faceNormals=geometry.getAttribute('normal')||(()=>{geometry.computeVertexNormals();return geometry.getAttribute('normal');})();
+        const normals=geometry.getAttribute('normal')||(()=>{geometry.computeVertexNormals();return geometry.getAttribute('normal');})();
         let positiveFront=0,negativeFront=0;
         for(let i=0;i<position.count;i++){
           const y=(position.getY(i)-headBottom)/headHeight;
           const x=(position.getX(i)-centerX)/width;
           if(y<.06||y>.98||Math.abs(x)>.19)continue;
-          const nz=faceNormals.getZ(i);
+          const nz=normals.getZ(i);
           if(nz>.22)positiveFront+=nz;
           else if(nz<-.22)negativeFront-=nz;
         }
         const frontSign=positiveFront>=negativeFront?1:-1;
-        const faceXs=[],faceYs=[];
+        const faceXs=[],faceYs=[],faceDepths=[];
         for(let i=0;i<position.count;i++){
           const y=(position.getY(i)-headBottom)/headHeight;
           const x=(position.getX(i)-centerX)/width;
-          if(y<.06||y>.98||Math.abs(x)>.19)continue;
-          if(faceNormals.getZ(i)*frontSign<.30)continue;
+          const facing=normals.getZ(i)*frontSign;
+          if(y<.06||y>.98||Math.abs(x)>.19||facing<.30)continue;
           faceXs.push(position.getX(i));
           faceYs.push(position.getY(i));
+          faceDepths.push(position.getZ(i)*frontSign);
         }
         const quantile=(values,q)=>{
           if(!values.length)return NaN;
@@ -412,11 +419,10 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
         const faceLeft=quantile(faceXs,.035),faceRight=quantile(faceXs,.965);
         const faceBottom=quantile(faceYs,.035),faceTop=quantile(faceYs,.965);
         const faceCenterX=(faceLeft+faceRight)*.5;
-        const faceHalfWidth=Math.max(.001,(faceRight-faceLeft)*.5);
         const faceHeight=Math.max(.001,faceTop-faceBottom);
-        const faceReady=Number.isFinite(faceLeft)&&Number.isFinite(faceRight)&&Number.isFinite(faceBottom)&&Number.isFinite(faceTop)&&faceRight-faceLeft>width*.035&&faceHeight>headHeight*.25;
-        const smooth=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);};
-        const gaussian=(v,center,spread)=>Math.exp(-Math.pow((v-center)/spread,2)*1.8);
+        const faceWidth=Math.max(.001,faceRight-faceLeft);
+        const faceFront=quantile(faceDepths,.98);
+        const faceReady=Number.isFinite(faceLeft)&&Number.isFinite(faceRight)&&Number.isFinite(faceBottom)&&Number.isFinite(faceTop)&&Number.isFinite(faceFront)&&faceWidth>width*.035&&faceHeight>headHeight*.25;
         const look=makeup.maskStyle||'natural';
         const looks={
           natural:{shadow:.50,liner:.58,blush:.27,lip:.70,lashes:.58,shadowWidth:.17,shadowHeight:.070,wing:.025},
@@ -426,87 +432,130 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
           glam:{shadow:.88,liner:.90,blush:.34,lip:.90,lashes:.95,shadowWidth:.22,shadowHeight:.090,wing:.085}
         };
         const style=looks[look]||looks.natural;
-        const products=[
-          ['lipstick',makeup.lipstick||'#a83e55',(x,y)=>gaussian(x,0,.205)*gaussian(y,.245,.038)*style.lip],
-          ['eyeshadow',makeup.eyeshadow||'#76506f',(x,y)=>Math.max(gaussian(x,-.30,style.shadowWidth),gaussian(x,.30,style.shadowWidth))*gaussian(y,.665,style.shadowHeight)*style.shadow],
-          ['eyeliner',makeup.eyeliner||'#25212a',(x,y)=>Math.max(gaussian(x,-.30,.19),gaussian(x,.30,.19))*gaussian(y,.635,.014)*style.liner+Math.max(gaussian(x,-.49,.075),gaussian(x,.49,.075))*gaussian(y,.655,.018)*style.wing],
-          ['blush',makeup.blush||'#c87878',(x,y)=>Math.max(gaussian(x,-.53,.19),gaussian(x,.53,.19))*gaussian(y,.425,.105)*style.blush],
-          ['lashes',makeup.lashes||'#211d20',(x,y)=>Math.max(gaussian(x,-.30,.19),gaussian(x,.30,.19))*gaussian(y,.675,.018)*style.lashes],
-        ];
-        const productColors=products.map(([key,hex])=>[key,new Color(hex)]);
         if(enabled&&faceReady){
-          for(let i=0;i<position.count;i++){
-            const facing=faceNormals.getZ(i)*frontSign;
-            if(facing<.28)continue;
-            const x=(position.getX(i)-faceCenterX)/faceHalfWidth;
-            const y=(position.getY(i)-faceBottom)/faceHeight;
-            if(y<.08||y>.94||Math.abs(x)>1.08)continue;
-            const widthAtHeight=.62+.38*smooth(.10,.48,y)-.12*smooth(.84,.99,y);
-            if(Math.abs(x)>widthAtHeight)continue;
-            const front=smooth(.24,.62,facing);
-            if(front<.04)continue;
-            let r=colors[i*3],g=colors[i*3+1],b=colors[i*3+2];
-            for(let p=0;p<products.length;p++){
-              const [, ,mask]=products[p];
-              const alpha=Math.min(.94,mask(x,y)*front*intensity);
-              if(alpha<=.002)continue;
-              const tint=productColors[p][1];
-              r=r*(1-alpha)+tint.r*alpha;
-              g=g*(1-alpha)+tint.g*alpha;
-              b=b*(1-alpha)+tint.b*alpha;
+          const canvas=document.createElement('canvas');
+          canvas.width=1024;canvas.height=1024;
+          const ctx=canvas.getContext('2d');
+          if(ctx){
+            const rgba=(hex,alpha)=>{
+              const raw=String(hex||'#805060').replace('#','');
+              const value=raw.length===3?raw.split('').map(x=>x+x).join(''):raw;
+              const number=parseInt(value,16)||0;
+              return 'rgba('+((number>>16)&255)+','+((number>>8)&255)+','+(number&255)+','+Math.max(0,Math.min(1,alpha))+')';
+            };
+            const mapX=x=>512+x*420;
+            const mapY=y=>1024*(.93-y*.86);
+            const softEllipse=(x,y,rx,ry,color,alpha)=>{
+              if(alpha<=.001)return;
+              const cx=mapX(x),cy=mapY(y);
+              ctx.save();ctx.translate(cx,cy);ctx.scale(rx,ry);
+              const gradient=ctx.createRadialGradient(0,0,.05,0,0,1);
+              gradient.addColorStop(0,rgba(color,alpha));
+              gradient.addColorStop(.55,rgba(color,alpha*.72));
+              gradient.addColorStop(1,rgba(color,0));
+              ctx.fillStyle=gradient;ctx.beginPath();ctx.arc(0,0,1,0,Math.PI*2);ctx.fill();ctx.restore();
+            };
+            // Soft, face-fitted cosmetic masks: the decal is projected onto the
+            // detected facial surface instead of painting body-wide vertex regions.
+            for(const side of [-1,1]){
+              const eyeX=side*.30,eyeY=.665;
+              softEllipse(eyeX,eyeY,style.shadowWidth*420,style.shadowHeight*420,makeup.eyeshadow||'#76506f',intensity*style.shadow*.76);
+              const ex=mapX(eyeX),ey=mapY(.635);
+              ctx.save();ctx.strokeStyle=rgba(makeup.eyeliner||'#25212a',intensity*style.liner);ctx.lineWidth=5;ctx.lineCap='round';ctx.lineJoin='round';
+              ctx.beginPath();ctx.moveTo(ex-62,ey+5);ctx.bezierCurveTo(ex-30,ey-7,ex+27,ey-8,ex+62,ey+2);ctx.stroke();
+              const wingLength=14+style.wing*250;
+              ctx.beginPath();ctx.moveTo(ex+side*58,ey+2);ctx.lineTo(ex+side*(58+wingLength),ey-7-style.wing*38);ctx.stroke();
+              ctx.strokeStyle=rgba(makeup.lashes||'#211d20',intensity*style.lashes);ctx.lineWidth=2.2;
+              for(let lash=-3;lash<=3;lash++){
+                const lx=ex+lash*15;
+                ctx.beginPath();ctx.moveTo(lx,ey+2);ctx.quadraticCurveTo(lx+side*2,ey-5,lx+side*(5+Math.abs(lash)*1.4),ey-13-Math.max(0,3-Math.abs(lash))*2);ctx.stroke();
+              }
+              ctx.restore();
+              softEllipse(side*.53,.425,72,56,makeup.blush||'#c87878',intensity*style.blush*.76);
             }
-            colors[i*3]=r;colors[i*3+1]=g;colors[i*3+2]=b;
-            matched++;
+            // Lip silhouette with a cupid's bow and a softer lower-lip highlight.
+            const lipX=mapX(0),lipY=mapY(.245);
+            ctx.save();ctx.fillStyle=rgba(makeup.lipstick||'#a83e55',intensity*style.lip);
+            ctx.beginPath();ctx.moveTo(lipX-82,lipY);
+            ctx.bezierCurveTo(lipX-55,lipY-24,lipX-28,lipY-31,lipX-9,lipY-17);
+            ctx.bezierCurveTo(lipX,lipY-11,lipX+9,lipY-17,lipX+28,lipY-31);
+            ctx.bezierCurveTo(lipX+55,lipY-24,lipX+75,lipY-12,lipX+82,lipY);
+            ctx.bezierCurveTo(lipX+58,lipY+28,lipX+25,lipY+31,lipX,lipY+23);
+            ctx.bezierCurveTo(lipX-25,lipY+31,lipX-58,lipY+28,lipX-82,lipY);ctx.closePath();ctx.fill();
+            ctx.fillStyle=rgba('#ffffff',intensity*.12);ctx.beginPath();ctx.ellipse(lipX,lipY+9,35,6,0,0,Math.PI*2);ctx.fill();ctx.restore();
+            const texture=new CanvasTexture(canvas);
+            texture.colorSpace=SRGBColorSpace;
+            texture.anisotropy=Math.min(4,avatar.anisotropy||1);
+            const material=new MeshStandardMaterial({map:texture,transparent:true,alphaTest:.003,depthWrite:false,side:DoubleSide,roughness:.82,metalness:0,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+            body.updateMatrixWorld(true);
+            const localPosition=new Vector3(faceCenterX,faceBottom+faceHeight*.5,frontSign*(faceFront+.008));
+            const worldPosition=body.localToWorld(localPosition);
+            const bodyQuaternion=body.getWorldQuaternion(new Quaternion());
+            const worldNormal=new Vector3(0,0,frontSign).applyQuaternion(bodyQuaternion).normalize();
+            const worldQuaternion=new Quaternion().setFromUnitVectors(new Vector3(0,0,1),worldNormal);
+            const rotation=new Euler().setFromQuaternion(worldQuaternion);
+            const worldScale=body.getWorldScale(new Vector3());
+            const size=new Vector3(faceWidth*1.12*worldScale.x,faceHeight*1.12*worldScale.y,Math.max(faceHeight*.55,height*.025)*worldScale.z);
+            const decalGeometry=new DecalGeometry(body,worldPosition,rotation,size);
+            makeupMesh=new Mesh(decalGeometry,material);
+            makeupMesh.name='SWORD-FACE-MAKEUP';
+            makeupMesh.renderOrder=5;
+            makeupMesh.frustumCulled=false;
+            makeupMesh.userData={swordStudioMakeup:true,maskStyle:look};
+            avatar.group.add(makeupMesh);
+            matched=5;
           }
         }
-        // Breast surface detail is independent from facial makeup. The previous
-        // implementation placed this mask inside the face-only vertex loop, so its
-        // body-space coordinates were rejected by the face bounds and it vanished
-        // whenever makeup was disabled. Keep the areola and nipple shading on the
-        // existing torso surface, where it follows the model and its lighting.
-        if(config.gender===0){
+        // Breast surface detail remains independent from face makeup and follows
+        // the female torso geometry even when cosmetic layers are disabled.
+        if(config.gender===0||config.gender==='female'){
+          const base=geometry.userData.swordStudioMakeupBaseColors||(()=>{
+            const existing=geometry.getAttribute('color');
+            const values=new Float32Array(position.count*3);
+            for(let i=0;i<position.count;i++){
+              if(existing){values[i*3]=existing.getX(i);values[i*3+1]=existing.getY(i);values[i*3+2]=existing.getZ(i);}
+              else values[i*3]=values[i*3+1]=values[i*3+2]=1;
+            }
+            geometry.userData.swordStudioMakeupBaseColors=values;
+            return values;
+          })();
+          const colors=new Float32Array(base);
           const areolaColor=new Color('#a66b68');
           const nippleColor=new Color('#87504e');
-          const breastY=.728;
-          const breastHalfWidth=.066;
-          const areolaRadiusX=.027;
-          const areolaRadiusY=.023;
+          const breastY=.728,breastHalfWidth=.066,areolaRadiusX=.027,areolaRadiusY=.023;
           const detailStrength=Math.max(.5,Math.min(1.4,Number(config.breastDetailIntensity??1.05)));
           for(let i=0;i<position.count;i++){
             const bodyY=(position.getY(i)-box.min.y)/height;
             if(bodyY<.665||bodyY>.795)continue;
             const bodyX=(position.getX(i)-centerX)/width;
-            const facing=Math.max(0,Math.min(1,(faceNormals.getZ(i)*frontSign-.12)/.58));
+            const facing=Math.max(0,Math.min(1,(normals.getZ(i)*frontSign-.12)/.58));
             if(facing<=.08)continue;
             let r=colors[i*3],g=colors[i*3+1],b=colors[i*3+2];
             for(const side of [-1,1]){
               const dx=(bodyX-side*breastHalfWidth)/areolaRadiusX;
               const dy=(bodyY-breastY)/areolaRadiusY;
               const radius=Math.sqrt(dx*dx+dy*dy);
+              const smooth=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);};
               const areola=smooth(1.25,.58,radius)*.34*detailStrength*facing;
               const center=smooth(.70,.10,radius)*.44*detailStrength*facing;
               const rim=Math.max(0,1-Math.abs(radius-.86)/.24)*.055*detailStrength*facing;
               const a=Math.min(.46,areola),n=Math.min(.52,center);
-              r=r*(1-a)+areolaColor.r*a;
-              g=g*(1-a)+areolaColor.g*a;
-              b=b*(1-a)+areolaColor.b*a;
-              r=r*(1-n)+nippleColor.r*n;
-              g=g*(1-n)+nippleColor.g*n;
-              b=b*(1-n)+nippleColor.b*n;
+              r=r*(1-a)+areolaColor.r*a;g=g*(1-a)+areolaColor.g*a;b=b*(1-a)+areolaColor.b*a;
+              r=r*(1-n)+nippleColor.r*n;g=g*(1-n)+nippleColor.g*n;b=b*(1-n)+nippleColor.b*n;
               r=Math.min(1,r+rim);g=Math.min(1,g+rim*.72);b=Math.min(1,b+rim*.68);
             }
             colors[i*3]=r;colors[i*3+1]=g;colors[i*3+2]=b;
           }
+          geometry.setAttribute('color',new Float32BufferAttribute(colors,3));
+          const materials=Array.isArray(body.material)?body.material:[body.material];
+          for(const material of materials){if(material){material.vertexColors=true;material.needsUpdate=true;}}
         }
-        geometry.setAttribute('color',new Float32BufferAttribute(colors,3));
-        const materials=Array.isArray(body.material)?body.material:[body.material];
-        for(const material of materials){if(material){material.vertexColors=true;material.needsUpdate=true;}}
       }
     }
-    // Preserve any dedicated facial materials supplied by imported base models.
+    // Preserve dedicated facial materials if a future base model supplies them.
     const targets=[['lipstick',/lip|labial|mouthcolor/i],['eyeshadow',/eyeshadow|eye.?shadow/i],['eyeliner',/eyeliner|eye.?liner/i],['blush',/blush|rouge/i],['lashes',/lash|eyelash/i]];
     avatar.group.traverse(object=>{
-      if(!object.isMesh||object===body)return;
+      if(!object.isMesh||object===body||object===makeupMesh)return;
       const meshName=String(object.name||'');
       const materials=Array.isArray(object.material)?object.material:[object.material];
       for(const material of materials){
