@@ -2,9 +2,9 @@ name: Browser runtime smoke test
 
 on:
   push:
-    branches: [main]
+    branches: [main, integration/modern-wardrobe]
   pull_request:
-    branches: [main]
+    branches: [main, integration/modern-wardrobe]
   workflow_dispatch:
 
 permissions:
