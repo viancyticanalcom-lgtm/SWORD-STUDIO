@@ -434,8 +434,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
             if(config.gender===0){
               const bodyX=(position.getX(i)-centerX)/width;
               const bodyY=(position.getY(i)-box.min.y)/height;
-              const bodyZ=position.getZ(i)*frontSign;
-              const chestFront=smooth(faceBackExtent+faceDepth*.46,faceFrontExtent-faceDepth*.08,bodyZ);
+              const chestFront=Math.max(0,Math.min(1,(faceNormals.getZ(i)*frontSign-.15)/.65));
               if(bodyY>.665 && bodyY<.795 && chestFront>.12){
                 const areolaColor=new Color('#a66b68');
                 const nippleColor=new Color('#87504e');
