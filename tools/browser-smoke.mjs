@@ -137,6 +137,10 @@ try {
   await page.locator('#toolPanel button').filter({ hasText: 'Quitar escenario' }).click();
 
   const wardrobeSelect = page.locator('#humanSectionSelect');
+  // The earlier makeup and animation checks intentionally use the male body.
+  // Restore female before asserting the female-only wardrobe catalog.
+  await genderSelect.selectOption('female');
+  await page.waitForFunction(() => (document.querySelector('#toast')?.textContent || '').includes('Tipo de cuerpo actualizado'), null, { timeout: 30000 });
   await wardrobeSelect.selectOption('wardrobe:tops');
   const choices = page.locator('#humanEditorControls .human-choice');
   await choices.first().waitFor({ state: 'visible' });
