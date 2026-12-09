@@ -155,7 +155,13 @@ export function installIntegratedAnatomy({ avatar, pkg, config, gender, models, 
   appendAttribute(geometry, 'uv', extraCount, 2);
   appendAttribute(geometry, 'skinIndex', extraCount, 4, Uint16Array);
   appendAttribute(geometry, 'skinWeight', extraCount, 4);
-  if (geometry.getAttribute('color')) appendAttribute(geometry, 'color', extraCount, 3);
+  if (geometry.getAttribute('color')) {
+    const oldColorCount = geometry.getAttribute('color').count;
+    appendAttribute(geometry, 'color', extraCount, 3);
+    const color = geometry.getAttribute('color');
+    color.array.fill(1, oldColorCount * 3);
+    color.needsUpdate = true;
+  }
   if (geometry.morphAttributes.position?.length) {
     geometry.morphAttributes.position = geometry.morphAttributes.position.map(attribute => {
       const Type = attribute.array.constructor;
