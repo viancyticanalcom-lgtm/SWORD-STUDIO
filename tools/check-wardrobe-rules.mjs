@@ -41,4 +41,15 @@ assert.deepEqual(
   ['bra', 'pants', 'top'],
   'duplicate garments are removed and underwear remains under outerwear'
 );
+assert.deepEqual(
+  normalizeWardrobeSelection(['top', 'bra', 'jewelry-a', 'jewelry-b', 'bag-a', 'bag-b'], [
+    ...proxies,
+    { id: 'jewelry-a', category: 'jewelry' },
+    { id: 'jewelry-b', category: 'jewelry' },
+    { id: 'bag-a', category: 'accessory' },
+    { id: 'bag-b', category: 'accessory' },
+  ]),
+  ['bra', 'top', 'jewelry-a', 'jewelry-b', 'bag-a', 'bag-b'],
+  'independent jewelry and accessories must stack without replacing each other'
+);
 console.log('Wardrobe layering checks passed.');
