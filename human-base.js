@@ -246,7 +246,13 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
   const applyBodySurfaceMasks = () => {
     const geometry=avatar.body?.geometry;
     if(!geometry) return false;
-    if (integratedAnatomy) return integratedAnatomy.update(config, currentGender);
+    if (integratedAnatomy) {
+      try { return integratedAnatomy.update(config, currentGender); }
+      catch (error) {
+        console.warn('SWORD STUDIO: fallo al actualizar la anatomía integrada; se conserva la malla base.', error);
+        integratedAnatomy = null;
+      }
+    }
     geometry.computeBoundingBox();
     geometry.computeBoundingSphere();
     return true;
@@ -526,10 +532,11 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
   await avatar.setConfig(config);
   try {
     integratedAnatomy = await loadIntegratedAnatomy({ avatar, pkg, config, gender, evaluateShape });
+    applyBodySurfaceMasks();
   } catch (error) {
+    integratedAnatomy = null;
     console.warn('SWORD STUDIO: no se pudo integrar la anatomía hm08; se conserva el cuerpo base.', error);
   }
-  applyBodySurfaceMasks();
   applyWardrobeRenderLayers();
   applyNailColor();
   applyMakeup();
