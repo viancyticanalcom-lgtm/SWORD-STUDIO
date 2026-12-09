@@ -102,6 +102,18 @@ try {
     await sectionSelect.selectOption('wardrobe:shoes');
     await page.locator('#humanEditorControls .human-choice').first().click();
   }
+  for(const category of ['pants','skirts','dresses']){
+    if(!initialSections.includes('wardrobe:'+category))throw new Error('New wardrobe category is missing: '+category);
+    await sectionSelect.selectOption('wardrobe:'+category);
+    const categoryChoices=page.locator('#humanEditorControls .human-choice');
+    await categoryChoices.first().waitFor({state:'visible'});
+    if(await categoryChoices.count()<3)throw new Error('New wardrobe assets are not visible in '+category+'.');
+    const item=categoryChoices.nth(1);
+    const itemTitle=await item.getAttribute('title');
+    await item.click();
+    await page.waitForFunction(title=>[...document.querySelectorAll('#humanEditorControls .human-choice')].some(choice=>choice.title===title&&choice.classList.contains('selected')),itemTitle,{timeout:30000});
+    await page.locator('#humanEditorControls .human-choice').first().click();
+  }
   if(initialSections.includes('wardrobe:bags')){
     const meshesBeforeBags=Number(await page.locator('#objectCount').textContent());
     await sectionSelect.selectOption('wardrobe:bags');
