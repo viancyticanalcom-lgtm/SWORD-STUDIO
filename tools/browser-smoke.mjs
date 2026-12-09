@@ -214,6 +214,10 @@ try {
   // Restore female before asserting the female-only wardrobe catalog.
   await genderSelect.selectOption('female');
   await page.waitForFunction(() => (document.querySelector('#toast')?.textContent || '').includes('Tipo de cuerpo actualizado'), null, { timeout: 30000 });
+  await wardrobeSelect.selectOption('makeup');
+  const rosePreset=page.locator('#humanEditorControls button').filter({hasText:'Rosa suave'});
+  if(await rosePreset.count())await rosePreset.click();
+  await page.screenshot({path:'artifacts/sword-studio-female-makeup.png',fullPage:true});
   await wardrobeSelect.selectOption('wardrobe:tops');
   const choices = page.locator('#humanEditorControls .human-choice');
   await choices.first().waitFor({ state: 'visible' });
