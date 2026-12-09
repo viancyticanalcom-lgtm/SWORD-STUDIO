@@ -93,7 +93,7 @@ jobs:
         working-directory: /tmp/humanforge
         run: |
           EXTRA_ARGS=()
-          for pack in bodyparts04 bodyparts05 bodyparts06 underwear01 underwear02 underwear03 underwear04 shirts01 shirts02 shirts03 pants01 pants02 pants03 shoes01 shoes02 shoes03 hats01 glasses01 gloves01 skirts01 dress01 hair01 jewelry01 jewelry02 suits05; do
+          for pack in bodyparts04 bodyparts05 bodyparts06 underwear01 underwear02 underwear03 underwear04 shirts01 shirts02 shirts03 pants01 pants02 pants03 shoes01 shoes02 shoes03 hats01 glasses01 gloves01 skirts01 dress01 dress02 hair01 jewelry01 jewelry02 suits05; do
             ASSET_DIR="$(find "/tmp/assetpacks/${pack}" -type d -name clothes -print -quit)"
             if [ -z "$ASSET_DIR" ]; then
               ASSET_DIR="$(find "/tmp/assetpacks/${pack}" -type d -name hair -print -quit)"
