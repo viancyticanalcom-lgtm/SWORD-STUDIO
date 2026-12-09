@@ -111,21 +111,17 @@ jobs:
       - name: Prepare fitting-aware previews for overlays
         run: node tools/prepare-humanforge-preview-overlays.mjs /tmp/humanforge
 
-      - name: Generate previews for clothing and accessory models
+      - name: Install Chrome for 3D preview renders
+        id: chrome
+        uses: browser-actions/setup-chrome@v1
+
+      - name: Render previews for all clothing, accessories and hair
         working-directory: /tmp/humanforge
-        continue-on-error: true
+        env:
+          CHROME_PATH: ${{ steps.chrome.outputs.chrome-path }}
         run: |
-          CHROME_PATH="$(command -v google-chrome || command -v chromium || true)"
-          if [ -n "$CHROME_PATH" ]; then
-            CHROME_PATH="$CHROME_PATH" npm run build:previews -- clothes
-          else
-            echo "Chrome is not available on this runner; preview images will be omitted."
-          fi
-          if [ -n "$CHROME_PATH" ]; then
-            CHROME_PATH="$CHROME_PATH" npm run build:previews -- hair
-          else
-            echo "Chrome is not available on this runner; hairstyle preview images will be omitted."
-          fi
+          npm run build:previews -- clothes
+          npm run build:previews -- hair
 
       - name: Extract compact facial-hair, hairstyle, nails, underwear and wardrobe overlays
         run: |
