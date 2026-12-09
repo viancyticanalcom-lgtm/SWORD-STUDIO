@@ -208,9 +208,8 @@ export function installIntegratedAnatomy({ avatar, pkg, config, gender, models, 
         const x = modelPositions[source * 3], y = modelPositions[source * 3 + 1], z = modelPositions[source * 3 + 2];
         position.setXYZ(target, x, y, z);
         const nearest = nearestBodyVertex(x, y, z, bodySpatial, position);
-        // Anatomy shares the body's skin material, so its UVs must sample the
-        // nearby body skin texel rather than the donor proxy's unrelated UV atlas.
-        uvAttribute.setXY(target, uvAttribute.getX(nearest), uvAttribute.getY(nearest));
+        // Keep the donor proxy's original hm08 UV coordinates; they are authored
+        // for the HumanForge skin atlas and should not be replaced by nearest-vertex UVs.
         let nx=modelNormals[source * 3],ny=modelNormals[source * 3 + 1],nz=modelNormals[source * 3 + 2];
         const bodyNx=normal.getX(nearest),bodyNy=normal.getY(nearest),bodyNz=normal.getZ(nearest);
         if(nx*bodyNx+ny*bodyNy+nz*bodyNz<0){nx=-nx;ny=-ny;nz=-nz;}
