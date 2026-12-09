@@ -1,4 +1,5 @@
 import { SRGBColorSpace, Color, Float32BufferAttribute } from 'three';
+import { loadIntegratedAnatomy } from './integrated-anatomy.js';
 
 const HUMANFORGE_SOURCE='https://esm.sh/gh/abdulrehman043/humanforge@b629cbc9106f0565c909c4fa15cd91e5c98b38cf/src/human/';
 let humanRuntimePromise=null;
@@ -30,7 +31,7 @@ export const WARDROBE_ASSET_BASE = 'https://cdn.jsdelivr.net/gh/viancyticanalcom
 
 const fitForId = id => /^female_|_female(?:_|$)/i.test(id) ? 'female' : /^male_|_male(?:_|$)/i.test(id) ? 'male' : 'unisex';
 
-const WARDROBE_CATEGORY_LABELS = { tops:'Camisetas y tops', pants:'Pantalones', skirts:'Faldas', dresses:'Vestidos', shoes:'Zapatos y botas', hats:'Sombreros', glasses:'Gafas', gloves:'Guantes', underwearTop:'Ropa interior superior', underwearBottom:'Ropa interior inferior', stockings:'Medias y pantimedias', garters:'Ligas y ligueros', jewelry:'Joyas y piercings', nails:'Uñas' };
+const WARDROBE_CATEGORY_LABELS = { corsets:'Corsés y corpiños', tops:'Camisetas y tops', pants:'Pantalones', skirts:'Faldas', dresses:'Vestidos', shoes:'Zapatos y botas', hats:'Sombreros', glasses:'Gafas', gloves:'Guantes', underwearTop:'Ropa interior superior', underwearBottom:'Ropa interior inferior', stockings:'Medias y pantimedias', garters:'Ligas y ligueros', jewelry:'Joyas y piercings', nails:'Uñas' };
 
 const WARDROBE_LABELS = {
   punkduck_sport_bra: 'Sujetador deportivo',
@@ -134,7 +135,7 @@ const FACEHAIR_LABELS = {
 };
 
 export async function loadHumanBase({ gender = 'female', config: savedConfig = null } = {}) {
-  const { HumanAvatar, loadHumanPackage, createHumanEditor } = await loadHumanForgeModules();
+  const { HumanAvatar, loadHumanPackage, createHumanEditor, evaluateShape } = await loadHumanForgeModules();
   const pkg = await loadHumanPackage(HUMAN_ASSET_BASE, {
     textureFormat: 'webp',
     fetch: async (url) => {
@@ -242,8 +243,8 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     const geometry=avatar.body?.geometry;
     const fullIndex=avatar.fullIndex;
     if(!geometry || !fullIndex?.length) return false;
+    if (integratedAnatomy) return integratedAnatomy.update(config, currentGender);
     geometry.setIndex(Array.from(fullIndex));
-    geometry.computeVertexNormals();
     geometry.computeBoundingBox();
     geometry.computeBoundingSphere();
     return true;
@@ -520,6 +521,11 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     });
   };
   await avatar.setConfig(config);
+  try {
+    integratedAnatomy = await loadIntegratedAnatomy({ avatar, pkg, config, gender, evaluateShape });
+  } catch (error) {
+    console.warn('SWORD STUDIO: no se pudo integrar la anatomía hm08; se conserva el cuerpo base.', error);
+  }
   restoreFullBodySurface();
   applyWardrobeRenderLayers();
   applyNailColor();
@@ -535,6 +541,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
       if (!hasUnderwearTop && wardrobeIds.has('wolgade_female_top_01')) compatibleClothes.push('wolgade_female_top_01');
       if (!hasUnderwearBottom && wardrobeIds.has('wolgade_female_panties_01')) compatibleClothes.push('wolgade_female_panties_01');
     }
+    currentGender = nextGender;
     config = normalize({ ...config, gender: nextGender === 'male' ? 1 : 0, clothes: compatibleClothes }, editor);
     await avatar.setConfig(config);
     restoreFullBodySurface();
