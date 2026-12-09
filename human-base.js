@@ -24,6 +24,7 @@ async function loadHumanForgeModules(){
 import { TattooLayerManager } from './tattoo-engine.js';
 import { normalizeWardrobeSelection } from './wardrobe-rules.js';
 import { SmartFitEngine } from './smart-fit.js';
+import { BagAccessoryManager } from './bag-accessories.js';
 
 export const HUMAN_ASSET_BASE = 'https://cdn.jsdelivr.net/gh/abdulrehman043/humanforge@b629cbc9106f0565c909c4fa15cd91e5c98b38cf/assets/human';
 export const HAIR_ASSET_BASE = 'https://cdn.jsdelivr.net/gh/viancyticanalcom-lgtm/SWORD-STUDIO@c106709ce4f28826d6d92f6fa730b8fdf8d6023b/assets/hair';
@@ -145,6 +146,14 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
       return response.arrayBuffer();
     },
   });
+  let bagCatalog=[];
+  try{
+    const response=await fetch('./assets/accessories/manifest.json',{cache:'force-cache'});
+    if(response.ok){
+      const accessoryManifest=await response.json();
+      if(Array.isArray(accessoryManifest.proxies))bagCatalog=accessoryManifest.proxies;
+    }
+  }catch(error){console.warn('SWORD STUDIO: no se pudo cargar el catálogo de bolsos.',error);}
   const faceHairIds = new Set();
   const wardrobeIds = new Set();
   const hairIds = new Set();
@@ -236,6 +245,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
   const overlayIds = new Set([...faceHairIds, ...wardrobeIds]);
   const editorPackage = { ...pkg, manifest: { ...pkg.manifest, proxies: pkg.manifest.proxies.filter(proxy => !overlayIds.has(proxy.id)) } };
   const avatar = new HumanAvatar(pkg);
+  const bagManager = new BagAccessoryManager(avatar, bagCatalog);
   const skinMaterial = avatar.body?.material;
   if (skinMaterial && !Array.isArray(skinMaterial)) { skinMaterial.roughness = 0.68; skinMaterial.metalness = 0; }
   let integratedAnatomy = null;
@@ -342,6 +352,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     const requestedClothes = Array.isArray(nextConfig.clothes) ? nextConfig.clothes : normalized.clothes;
     normalized.clothes = normalizeWardrobeSelection(requestedClothes, pkg.manifest.proxies);
     normalized.nailsColor = nextConfig.nailsColor || '#e9bfc0';
+    normalized.accessories = Array.isArray(nextConfig.accessories) ? [...new Set(nextConfig.accessories)] : [];
     normalized.makeup = { enabled:true, maskStyle:'natural', lipstick:'#a83e55', eyeshadow:'#76506f', eyeliner:'#25212a', blush:'#c87878', lashes:'#211d20', intensity:.78, ...(nextConfig.makeup || normalized.makeup || {}) };
     normalized.tattoos = (Array.isArray(nextConfig.tattoos) ? nextConfig.tattoos : (Array.isArray(normalized.tattoos) ? normalized.tattoos : [])).filter(layer => !!layer?.image || !!layer?.design || !!layer?.imageRef);
     return normalized;
@@ -596,6 +607,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     integratedAnatomy = null;
     console.warn('SWORD STUDIO: no se pudo integrar la anatomía hm08; se conserva el cuerpo base.', error);
   }
+  await bagManager.setAccessories(config.accessories);
   applyWardrobeRenderLayers();
   applyNailColor();
   applyHairAppearance();
@@ -615,6 +627,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     config = normalize({ ...config, gender: nextGender === 'male' ? 1 : 0, clothes: compatibleClothes }, editor);
     await avatar.setConfig(config);
     applyBodySurfaceMasks();
+    await bagManager.setAccessories(config.accessories);
     applyWardrobeRenderLayers();
     applyNailColor();
     applyHairAppearance();
@@ -626,6 +639,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     config = normalize(nextConfig, editor);
     await avatar.setConfig(config);
     applyBodySurfaceMasks();
+    await bagManager.setAccessories(config.accessories);
     applyWardrobeRenderLayers();
     applyNailColor();
     applyMakeup();
@@ -639,6 +653,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     manifest: pkg.manifest,
     getFacialHair: () => pkg.manifest.proxies.filter(proxy => faceHairIds.has(proxy.id)).map(proxy => ({ ...proxy, label: FACEHAIR_LABELS[proxy.id] || proxy.id, preview: proxy.preview ? `${FACEHAIR_ASSET_BASE}/${(proxy.preview.startsWith('facehair/') ? proxy.preview.slice(9) : proxy.preview)}` : null })),
     getWardrobe: () => pkg.manifest.proxies.filter(proxy => wardrobeIds.has(proxy.id)).map(proxy => ({ ...proxy, categoryLabel: WARDROBE_CATEGORY_LABELS[proxy.category] || 'Accesorios', label: WARDROBE_LABELS[proxy.id] || proxy.label || proxy.id, fit: proxy.assetFit || fitForId(proxy.id), preview: proxy.preview ? `${WARDROBE_ASSET_BASE}/${(proxy.preview.startsWith('wardrobe/') ? proxy.preview.slice(9) : proxy.preview)}` : null })),
+    getBagCatalog: () => bagCatalog.map(item => ({...item})),
     getEditor: () => editor,
     getConfig: () => config,
     getMakeupTargetCount: () => makeupTargetCount,
