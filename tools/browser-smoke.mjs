@@ -162,6 +162,17 @@ try {
   } else {
     console.log('Underwear overlay is not installed in this build yet; skipping underwear-default assertion.');
   }
+  if(initialSections.includes('wardrobe:underwearTop')&&initialSections.includes('wardrobe:underwearBottom')){
+    await sectionSelect.selectOption('wardrobe:underwearTop');
+    await page.locator('#humanEditorControls .human-choice').first().click();
+    await sectionSelect.selectOption('wardrobe:underwearBottom');
+    await page.locator('#humanEditorControls .human-choice').first().click();
+    await page.screenshot({path:'artifacts/sword-studio-female-anatomy.png',fullPage:true});
+    await sectionSelect.selectOption('wardrobe:underwearTop');
+    await page.locator('#humanEditorControls button[title*="Sujetador deportivo"]').click();
+    await sectionSelect.selectOption('wardrobe:underwearBottom');
+    await page.locator('#humanEditorControls button[title*="Braguita deportiva"]').click();
+  }
   await genderSelect.selectOption('male');
   await page.waitForFunction(() => (document.querySelector('#toast')?.textContent || '').includes('Tipo de cuerpo actualizado'), null, { timeout: 30000 });
   await sectionSelect.selectOption('tattoos');
