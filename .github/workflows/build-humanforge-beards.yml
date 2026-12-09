@@ -9,6 +9,7 @@ on:
       - 'tools/prepare-humanforge-hair.mjs'
       - 'tools/extract-hair-overlay.mjs'
       - 'human-base.js'
+      - 'resource-library.js'
       - 'tools/extract-facehair-overlay.mjs'
       - 'tools/prepare-humanforge-wardrobe.mjs'
       - 'tools/patch-humanforge-fit.mjs'
