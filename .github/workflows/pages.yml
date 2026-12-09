@@ -2,7 +2,7 @@ name: Deploy SWORD STUDIO to GitHub Pages
 
 on:
   push:
-    branches: [main]
+    branches: [main, integration/modern-wardrobe]
   workflow_dispatch:
 
 permissions:
