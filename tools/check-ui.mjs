@@ -18,6 +18,7 @@ if (missing.length || missingImports.length) {
 console.log('UI consistency check passed: ' + selectors.length + ' selectors and ' + imports.length + ' local imports resolved.');
 
 const humanBase = readFileSync('human-base.js', 'utf8');
+const bagAccessories = readFileSync('bag-accessories.js','utf8');
 const tattooEngine = readFileSync('tattoo-engine.js', 'utf8');
 const tattooChecks = [];
 if (!tattooEngine.includes('morphAttributes.position') || !tattooEngine.includes('body.morphTargetInfluences')) tattooChecks.push('tattoo decals must inherit body morph targets');
@@ -195,4 +196,5 @@ if (!smartFit.includes('mesh.getVertexPosition') || !smartFit.includes('surface-
 if (!humanBase.includes('vertexColors=true') || !humanBase.includes('swordStudioMakeupBaseColors')) throw new Error('Makeup must create localized face color layers instead of relying only on material names.');
 if (!humanBase.includes('breastCenters') || !humanBase.includes('faceReady&&enabled') || !humanBase.includes('applyHairAppearance') || !app.includes("section.id==='hair'")) throw new Error('Facial makeup, anatomy landmarks and hair color controls must be attached to the body and hair surfaces.');
 if (!humanBase.includes('SWORD-STUDIO@c106709ce4f28826d6d92f6fa730b8fdf8d6023b/assets/wardrobe') || !humanBase.includes('SWORD-STUDIO@c106709ce4f28826d6d92f6fa730b8fdf8d6023b/assets/hair')) throw new Error('Wardrobe and hair assets must load from the resource commit, not the old main branch.');
+if (!humanBase.includes('BagAccessoryManager') || !humanBase.includes('getBagCatalog') || !bagAccessories.includes('setAccessories') || !app.includes("humanSection==='wardrobe:bags'")) throw new Error('CC0 bags must load as independent multi-select character accessories.');
 
