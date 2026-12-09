@@ -27,9 +27,9 @@ import { SmartFitEngine } from './smart-fit.js';
 import { BagAccessoryManager } from './bag-accessories.js';
 
 export const HUMAN_ASSET_BASE = 'https://cdn.jsdelivr.net/gh/abdulrehman043/humanforge@b629cbc9106f0565c909c4fa15cd91e5c98b38cf/assets/human';
-export const HAIR_ASSET_BASE = 'https://cdn.jsdelivr.net/gh/viancyticanalcom-lgtm/SWORD-STUDIO@c106709ce4f28826d6d92f6fa730b8fdf8d6023b/assets/hair';
-export const FACEHAIR_ASSET_BASE = 'https://cdn.jsdelivr.net/gh/viancyticanalcom-lgtm/SWORD-STUDIO@c106709ce4f28826d6d92f6fa730b8fdf8d6023b/assets/facehair';
-export const WARDROBE_ASSET_BASE = 'https://cdn.jsdelivr.net/gh/viancyticanalcom-lgtm/SWORD-STUDIO@c106709ce4f28826d6d92f6fa730b8fdf8d6023b/assets/wardrobe';
+export const HAIR_ASSET_BASE = './assets/hair';
+export const FACEHAIR_ASSET_BASE = './assets/facehair';
+export const WARDROBE_ASSET_BASE = './assets/wardrobe';
 
 const fitForId = id => /toigo_bodice-style_top/i.test(id) || /^female_|_female(?:_|$)/i.test(id) ? 'female' : /^male_|_male(?:_|$)/i.test(id) ? 'male' : 'unisex';
 
