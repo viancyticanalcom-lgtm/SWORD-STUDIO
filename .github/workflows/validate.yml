@@ -2,9 +2,9 @@ name: Validate SWORD STUDIO source
 
 on:
   push:
-    branches: [main]
+    branches: [main, integration/modern-wardrobe]
   pull_request:
-    branches: [main]
+    branches: [main, integration/modern-wardrobe]
   workflow_dispatch:
 
 permissions:
