@@ -33,7 +33,7 @@ assert.deepEqual(
 );
 assert.deepEqual(
   normalizeWardrobeSelection(['top', 'pants', 'skirt'], proxies),
-  ['skirt'],
+  ['top', 'skirt'],
   'the last selected lower outer garment replaces the previous lower slot'
 );
 assert.deepEqual(
