@@ -44,27 +44,32 @@ export class BagAccessoryManager {
     const normal=geometry.getAttribute('normal');
     const width=Math.max(.001,box.max.x-box.min.x);
     const height=Math.max(.001,box.max.y-box.min.y);
+    const depth=Math.max(.001,box.max.z-box.min.z);
     const targetX=box.min.x+width*xRatio;
     const targetY=box.min.y+height*yRatio;
+    const targetZ=box.min.z+depth*(facing>0?.86:.14);
     let best=-1,bestScore=Infinity;
-    const stride=Math.max(1,Math.floor(position.count/30000));
+    const stride=Math.max(1,Math.floor(position.count/50000));
     for(let i=0;i<position.count;i+=stride){
-      const x=position.getX(i),y=position.getY(i);
+      const x=position.getX(i),y=position.getY(i),z=position.getZ(i);
       const nx=normal?.getX(i)||0,ny=normal?.getY(i)||0,nz=normal?.getZ(i)||0;
-      if(facing && nz*facing<.12)continue;
-      const dx=(x-targetX)/Math.max(.01,width*.18);
-      const dy=(y-targetY)/Math.max(.01,height*.11);
-      const score=dx*dx+dy*dy+Math.abs(ny)*.15;
+      if(facing && nz*facing<.08)continue;
+      const dx=(x-targetX)/Math.max(.01,width*.13);
+      const dy=(y-targetY)/Math.max(.01,height*.09);
+      const dz=(z-targetZ)/Math.max(.01,depth*.24);
+      const score=dx*dx+dy*dy+dz*dz+Math.abs(ny)*.12;
       if(score<bestScore){bestScore=score;best=i;}
     }
     if(best<0){
       for(let i=0;i<position.count;i+=stride){
-        const dx=(position.getX(i)-targetX)/Math.max(.01,width*.18);
-        const dy=(position.getY(i)-targetY)/Math.max(.01,height*.11);
-        const score=dx*dx+dy*dy;
+        const dx=(position.getX(i)-targetX)/Math.max(.01,width*.13);
+        const dy=(position.getY(i)-targetY)/Math.max(.01,height*.09);
+        const dz=(position.getZ(i)-targetZ)/Math.max(.01,depth*.24);
+        const score=dx*dx+dy*dy+dz*dz;
         if(score<bestScore){bestScore=score;best=i;}
       }
     }
+    if(best<0)throw new Error('No se encontró una superficie corporal para fijar el accesorio.');
     const point=new THREE.Vector3(position.getX(best),position.getY(best),position.getZ(best));
     const direction=new THREE.Vector3(normal?.getX(best)||0,normal?.getY(best)||0,normal?.getZ(best)||facing||1).normalize();
     return {point,direction};
@@ -118,7 +123,7 @@ export class BagAccessoryManager {
             object.rotation.y=front>0?Math.PI:0;
             break;
           }
-          case 'hand': {
+          case 'shoulder': {\n            const side=front>0?.78:.22;\n            const found=this.surfaceAnchor(body,box,side,.72,front);\n            outward=found.direction;\n            anchorLocal=this.toAvatarLocal(body,found.point.clone().addScaledVector(outward,bagDepth*.2+.018));\n            object.rotation.y=front>0?0:Math.PI;\n            object.rotation.z=front>0?-.08:.08;\n            break;\n          }\n          case 'hand': {
             const found=this.surfaceAnchor(body,box,front>0?.84:.16,.43,front);
             outward=found.direction;
             anchorLocal=this.toAvatarLocal(body,found.point.clone().addScaledVector(outward,bagDepth*.22+.025));
