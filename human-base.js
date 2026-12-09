@@ -711,7 +711,11 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     pkg,
     manifest: pkg.manifest,
     getFacialHair: () => pkg.manifest.proxies.filter(proxy => faceHairIds.has(proxy.id)).map(proxy => ({ ...proxy, label: FACEHAIR_LABELS[proxy.id] || proxy.id, preview: proxy.preview ? `${FACEHAIR_ASSET_BASE}/${(proxy.preview.startsWith('facehair/') ? proxy.preview.slice(9) : proxy.preview)}` : null })),
-    getWardrobe: () => pkg.manifest.proxies.filter(proxy => wardrobeIds.has(proxy.id)).map(proxy => ({ ...proxy, categoryLabel: WARDROBE_CATEGORY_LABELS[proxy.category] || 'Accesorios', label: WARDROBE_LABELS[proxy.id] || proxy.label || proxy.id, fit: proxy.assetFit || fitForId(proxy.id), preview: proxy.preview ? `${WARDROBE_ASSET_BASE}/${(proxy.preview.startsWith('wardrobe/') ? proxy.preview.slice(9) : proxy.preview)}` : null })),
+    getWardrobe: () => {
+      const newPackPriority = new Map([['shirts02',0],['shirts03',1],['pants02',0],['pants03',1],['shoes02',0],['shoes03',1],['dress02',0],['skirts02',0],['underwear04',0]]);
+      return pkg.manifest.proxies.filter(proxy => wardrobeIds.has(proxy.id)).map(proxy => ({ ...proxy, categoryLabel: WARDROBE_CATEGORY_LABELS[proxy.category] || 'Accesorios', label: WARDROBE_LABELS[proxy.id] || proxy.label || proxy.id, fit: proxy.assetFit || fitForId(proxy.id), preview: proxy.preview ? `${WARDROBE_ASSET_BASE}/${(proxy.preview.startsWith('wardrobe/') ? proxy.preview.slice(9) : proxy.preview)}` : null }))
+        .sort((a,b)=>(newPackPriority.get(a.assetPack)??100)-(newPackPriority.get(b.assetPack)??100));
+    },
     getBagCatalog: () => bagCatalog.map(item => ({...item})),
     getEditor: () => editor,
     getConfig: () => config,
