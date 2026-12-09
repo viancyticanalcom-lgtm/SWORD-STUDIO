@@ -145,6 +145,7 @@ export function installIntegratedAnatomy({ avatar, pkg, config, gender, models, 
     if (maxReference >= pkg.manifest.vertexCount) throw new Error('La malla anatómica no coincide con la topología hm08 cargada.');
   }
   const bodyVertexCount = geometry.getAttribute('position').count;
+  if (bodyVertexCount !== mh.length || fullIndex.length % 3 !== 0) throw new Error('La geometría visible no coincide con el índice hm08.');
   const maleTemplate = makeTemplate(models.male, bodyVertexCount);
   const femaleTemplate = makeTemplate(models.female, bodyVertexCount + maleTemplate.sources.length);
   const templates = [maleTemplate, femaleTemplate];
