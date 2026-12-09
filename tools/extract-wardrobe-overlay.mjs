@@ -490,6 +490,30 @@ const metadata = {
   "culturalibre_heroine_suit_3": ["suits05", "culturalibre", "CC0-1.0"],
   "culturalibre_heroine_suit_4": ["suits05", "culturalibre", "CC0-1.0"],
 };
+Object.assign(metadata, {
+  "elvs_crochet_baby_doll": ["dress02", "Elvaerwyn", "CC-BY-4.0"],
+  "elvs_double_handkerchief_halter_dress": ["dress02", "Elvaerwyn", "CC-BY-4.0"],
+  "elvs_frilled_party_dress": ["dress02", "Elvaerwyn", "CC-BY-4.0"],
+  "elvs_fringe_leather_dress": ["dress02", "Elvaerwyn", "CC-BY-4.0"],
+  "elvs_fringe_off_shoulder_dress": ["dress02", "Elvaerwyn", "CC-BY-4.0"],
+  "elvs_halter_dress_knee_length": ["dress02", "Elvaerwyn", "CC-BY-4.0"],
+  "elvs_halter_dress_mini": ["dress02", "Elvaerwyn", "CC-BY-4.0"],
+  "elvs_ladies_apron": ["dress02", "Elvaerwyn", "CC-BY-4.0"],
+  "elvs_sarong_cover_up": ["dress02", "Elvaerwyn", "CC-BY-4.0"],
+  "elvs_simple_60s_dress": ["dress02", "Elvaerwyn", "CC-BY-4.0"],
+  "elvs_simple_fashion_dress_1": ["dress02", "Elvaerwyn", "CC-BY-4.0"],
+  "elvs_simple_fashion_dress_2": ["dress02", "Elvaerwyn", "CC-BY-4.0"],
+  "callharvey3d_harvey_pskirt01": ["skirts02", "callharvey3d", "CC-BY-4.0"],
+  "elvs_asymmetrical_skirt": ["skirts02", "Elvaerwyn", "CC-BY-4.0"],
+  "elvs_gored_midi_skirt": ["skirts02", "Elvaerwyn", "CC-BY-4.0"],
+  "elvs_pencil_skirt": ["skirts02", "Elvaerwyn", "CC-BY-4.0"],
+  "elvs_pleated_plaid_mini_skirt": ["skirts02", "Elvaerwyn", "CC-BY-4.0"],
+  "mtknife_low_mini_skirt": ["skirts02", "mtknife", "CC-BY-4.0"],
+  "mtknife_pleated_mini_skirt": ["skirts02", "mtknife", "CC-BY-4.0"],
+  "punkduck_black_mini_skirt": ["skirts02", "punkduck", "CC-BY-4.0"],
+  "punkduck_jeans_skirt": ["skirts02", "punkduck", "CC-BY-4.0"],
+  "scsouza_mini_denin_skirt": ["skirts02", "scsouza", "CC-BY-4.0"]
+});
 const fitFor = id => {
   const pack = metadata[id]?.[0];
   if (['underwear01','underwear02','underwear03','dress02','skirts02'].includes(pack) || /toigo_bodice-style_top|^female_|_female(?:_|$)|heroine/i.test(id)) return 'female';
