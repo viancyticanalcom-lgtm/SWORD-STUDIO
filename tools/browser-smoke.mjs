@@ -82,6 +82,41 @@ try {
     throw new Error('The shoe slot could not be cleared: ' + clearedShoeTitles.join(', '));
   }
   const initialSections = await sectionSelect.locator('option').evaluateAll(items => items.map(item => item.value));
+  if(initialSections.includes('wardrobe:stockings')){
+    await sectionSelect.selectOption('wardrobe:stockings');
+    const stockingChoices=page.locator('#humanEditorControls .human-choice');
+    await stockingChoices.nth(1).click();
+    const stockingTitle=await stockingChoices.nth(1).getAttribute('title');
+    await page.waitForFunction(title=>[...document.querySelectorAll('#humanEditorControls .human-choice')].some(item=>item.title===title&&item.classList.contains('selected')),stockingTitle,{timeout:30000});
+    await sectionSelect.selectOption('wardrobe:shoes');
+    const shoesForFit=page.locator('#humanEditorControls .human-choice');
+    const shoeForFitTitle=await shoesForFit.nth(1).getAttribute('title');
+    await shoesForFit.nth(1).click();
+    await page.waitForFunction(title=>[...document.querySelectorAll('#humanEditorControls .human-choice')].some(item=>item.title===title&&item.classList.contains('selected')),shoeForFitTitle,{timeout:30000});
+    if(!(await page.locator('#humanEditorControls button').filter({hasText:'Ajustar ropa al cuerpo'}).count()))throw new Error('Footwear fitting action is missing when stockings are equipped.');
+    await page.locator('#humanEditorControls button').filter({hasText:'Ajustar ropa al cuerpo'}).click();
+    const footwearReport=await page.locator('[data-smartfit-report]').textContent();
+    if(!footwearReport||!/Prendas procesadas: [2-9]\d*/.test(footwearReport))throw new Error('SmartFit did not process shoes and inner layers together: '+footwearReport);
+    await sectionSelect.selectOption('wardrobe:stockings');
+    await page.locator('#humanEditorControls .human-choice').first().click();
+    await sectionSelect.selectOption('wardrobe:shoes');
+    await page.locator('#humanEditorControls .human-choice').first().click();
+  }
+  if(initialSections.includes('wardrobe:jewelry')){
+    await sectionSelect.selectOption('wardrobe:jewelry');
+    const jewelryChoices=page.locator('#humanEditorControls .human-choice');
+    await jewelryChoices.nth(1).click();
+    const firstJewelry=await jewelryChoices.nth(1).getAttribute('title');
+    await page.waitForFunction(title=>[...document.querySelectorAll('#humanEditorControls .human-choice')].some(item=>item.title===title&&item.classList.contains('selected')),firstJewelry,{timeout:30000});
+    await jewelryChoices.nth(2).click();
+    const secondJewelry=await jewelryChoices.nth(2).getAttribute('title');
+    await page.waitForFunction(title=>[...document.querySelectorAll('#humanEditorControls .human-choice')].some(item=>item.title===title&&item.classList.contains('selected')),secondJewelry,{timeout:30000});
+    const selectedJewelry=await page.locator('#humanEditorControls .human-choice.selected').evaluateAll(items=>items.map(item=>item.title).filter(title=>!/^Sin /i.test(title)));
+    if(selectedJewelry.length<2)throw new Error('Jewelry selection still replaces the previous accessory: '+selectedJewelry.join(', '));
+    await page.locator('#humanEditorControls .human-choice').first().click();
+    const clearedJewelry=await page.locator('#humanEditorControls .human-choice.selected').evaluateAll(items=>items.map(item=>item.title));
+    if(clearedJewelry.length!==1||!/^Sin /i.test(clearedJewelry[0]))throw new Error('The multi-accessory category could not be cleared.');
+  }
   if (initialSections.includes('wardrobe:underwearTop') && initialSections.includes('wardrobe:underwearBottom')) {
     await sectionSelect.selectOption('wardrobe:underwearTop');
     const underwearTopTitles = await page.locator('#humanEditorControls .human-choice.selected').evaluateAll(items => items.map(item => item.title));
