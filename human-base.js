@@ -428,34 +428,47 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
               g=g*(1-alpha)+tint.g*alpha;
               b=b*(1-alpha)+tint.b*alpha;
             }
-            // Natural breast details: soft areola transition plus a smaller central
-            // nipple tint. These are vertex-color details on the existing body surface,
-            // not floating decals, so they follow the body mesh and its lighting.
-            if(config.gender===0){
-              const bodyX=(position.getX(i)-centerX)/width;
-              const bodyY=(position.getY(i)-box.min.y)/height;
-              const chestFront=Math.max(0,Math.min(1,(faceNormals.getZ(i)*frontSign-.15)/.65));
-              if(bodyY>.665 && bodyY<.795 && chestFront>.12){
-                const areolaColor=new Color('#a66b68');
-                const nippleColor=new Color('#87504e');
-                for(const side of [-1,1]){
-                  const dx=(bodyX-side*.066)/.025;
-                  const dy=(bodyY-.728)/.021;
-                  const radius=Math.sqrt(dx*dx+dy*dy);
-                  const areola=smooth(1.18,.58,radius)*.24*intensity*chestFront;
-                  const center=smooth(.62,.08,radius)*.32*intensity*chestFront;
-                  const a=Math.min(.32,areola),n=Math.min(.38,center);
-                  r=r*(1-a)+areolaColor.r*a;
-                  g=g*(1-a)+areolaColor.g*a;
-                  b=b*(1-a)+areolaColor.b*a;
-                  r=r*(1-n)+nippleColor.r*n;
-                  g=g*(1-n)+nippleColor.g*n;
-                  b=b*(1-n)+nippleColor.b*n;
-                }
-              }
-            }
             colors[i*3]=r;colors[i*3+1]=g;colors[i*3+2]=b;
             matched++;
+          }
+        }
+        // Breast surface detail is independent from facial makeup. The previous
+        // implementation placed this mask inside the face-only vertex loop, so its
+        // body-space coordinates were rejected by the face bounds and it vanished
+        // whenever makeup was disabled. Keep the areola and nipple shading on the
+        // existing torso surface, where it follows the model and its lighting.
+        if(config.gender===0){
+          const areolaColor=new Color('#a66b68');
+          const nippleColor=new Color('#87504e');
+          const breastY=.728;
+          const breastHalfWidth=.066;
+          const areolaRadiusX=.025;
+          const areolaRadiusY=.021;
+          const detailStrength=Math.max(.35,Math.min(1.25,Number(config.breastDetailIntensity??.95)));
+          for(let i=0;i<position.count;i++){
+            const bodyY=(position.getY(i)-box.min.y)/height;
+            if(bodyY<.665||bodyY>.795)continue;
+            const bodyX=(position.getX(i)-centerX)/width;
+            const facing=Math.max(0,Math.min(1,(faceNormals.getZ(i)*frontSign-.12)/.58));
+            if(facing<=.08)continue;
+            let r=colors[i*3],g=colors[i*3+1],b=colors[i*3+2];
+            for(const side of [-1,1]){
+              const dx=(bodyX-side*breastHalfWidth)/areolaRadiusX;
+              const dy=(bodyY-breastY)/areolaRadiusY;
+              const radius=Math.sqrt(dx*dx+dy*dy);
+              const areola=smooth(1.28,.62,radius)*.31*detailStrength*facing;
+              const center=smooth(.66,.12,radius)*.40*detailStrength*facing;
+              const rim=Math.max(0,1-Math.abs(radius-.88)/.22)*.045*detailStrength*facing;
+              const a=Math.min(.42,areola),n=Math.min(.48,center);
+              r=r*(1-a)+areolaColor.r*a;
+              g=g*(1-a)+areolaColor.g*a;
+              b=b*(1-a)+areolaColor.b*a;
+              r=r*(1-n)+nippleColor.r*n;
+              g=g*(1-n)+nippleColor.g*n;
+              b=b*(1-n)+nippleColor.b*n;
+              r=Math.min(1,r+rim);g=Math.min(1,g+rim*.72);b=Math.min(1,b+rim*.68);
+            }
+            colors[i*3]=r;colors[i*3+1]=g;colors[i*3+2]=b;
           }
         }
         geometry.setAttribute('color',new Float32BufferAttribute(colors,3));
