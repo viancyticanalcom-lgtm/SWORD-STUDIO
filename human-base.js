@@ -645,6 +645,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     await bagManager.setAccessories(config.accessories);
     applyWardrobeRenderLayers();
     applyNailColor();
+    applyHairAppearance();
     applyMakeup();
     await tattooManager.setLayers(config.tattoos);
     return config;
