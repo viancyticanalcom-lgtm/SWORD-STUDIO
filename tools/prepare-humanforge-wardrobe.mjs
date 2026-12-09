@@ -625,7 +625,17 @@ const items = {
   "elvs_sarong_cover_up": ["dress02", "Elvaerwyn", "CC-BY-4.0", "dresses"],
   "elvs_simple_60s_dress": ["dress02", "Elvaerwyn", "CC-BY-4.0", "dresses"],
   "elvs_simple_fashion_dress_1": ["dress02", "Elvaerwyn", "CC-BY-4.0", "dresses"],
-  "elvs_simple_fashion_dress_2": ["dress02", "Elvaerwyn", "CC-BY-4.0", "dresses"]
+  "elvs_simple_fashion_dress_2": ["dress02", "Elvaerwyn", "CC-BY-4.0", "dresses"],
+  "callharvey3d_harvey_pskirt01": ["skirts02", "callharvey3d", "CC-BY-4.0", "skirts"],
+  "elvs_asymmetrical_skirt": ["skirts02", "Elvaerwyn", "CC-BY-4.0", "skirts"],
+  "elvs_gored_midi_skirt": ["skirts02", "Elvaerwyn", "CC-BY-4.0", "skirts"],
+  "elvs_pencil_skirt": ["skirts02", "Elvaerwyn", "CC-BY-4.0", "skirts"],
+  "elvs_pleated_plaid_mini_skirt": ["skirts02", "Elvaerwyn", "CC-BY-4.0", "skirts"],
+  "mtknife_low_mini_skirt": ["skirts02", "MTKnife", "CC-BY-4.0", "skirts"],
+  "mtknife_pleated_mini_skirt": ["skirts02", "MTKnife", "CC-BY-4.0", "skirts"],
+  "punkduck_black_mini_skirt": ["skirts02", "punkduck", "CC-BY-4.0", "skirts"],
+  "punkduck_jeans_skirt": ["skirts02", "punkduck", "CC-BY-4.0", "skirts"],
+  "scsouza_mini_denin_skirt": ["skirts02", "scsouza", "CC-BY-4.0", "skirts"]
 };
 const sources = {
   "bodyparts04": "https://www.makehumancommunity.org/assets/assetpacks/bodyparts04.html",
@@ -650,7 +660,8 @@ const sources = {
   "shoes02": "https://www.makehumancommunity.org/assets/assetpacks/shoes02.html",
   "shoes03": "https://www.makehumancommunity.org/assets/assetpacks/shoes03.html",
   "underwear04": "https://www.makehumancommunity.org/assets/assetpacks/underwear04.html",
-  "dress02": "https://www.makehumancommunity.org/assets/assetpacks/dress02.html"
+  "dress02": "https://www.makehumancommunity.org/assets/assetpacks/dress02.html",
+  "skirts02": "https://www.makehumancommunity.org/assets/assetpacks/skirts02.html"
 };
 const knownCategories = new Set(['glasses', 'hats', 'gloves', 'underwearTop', 'underwearBottom', 'stockings', 'garters', 'corsets', 'tops', 'pants', 'skirts', 'dresses', 'shoes', 'jewelry']);
 for (const [id, [pack, author, third, fourth]] of Object.entries(items)) {
