@@ -109,7 +109,7 @@ const buildSpatialGrid = (position, count, cellSize = 0.035) => {
 const nearestBodyVertex = (x, y, z, spatial, position) => {
   const gx = Math.floor(x / spatial.cellSize), gy = Math.floor(y / spatial.cellSize), gz = Math.floor(z / spatial.cellSize);
   let nearest = 0, best = Infinity;
-  for (let radius = 1; radius <= 2 && !Number.isFinite(best) || radius === 1; radius++) {
+  for (let radius = 1; radius <= 2; radius++) {
     for (let dx = -radius; dx <= radius; dx++) for (let dy = -radius; dy <= radius; dy++) for (let dz = -radius; dz <= radius; dz++) {
       const bucket = spatial.grid.get(spatial.key((gx + dx) * spatial.cellSize, (gy + dy) * spatial.cellSize, (gz + dz) * spatial.cellSize));
       if (!bucket) continue;
@@ -184,11 +184,15 @@ export function installIntegratedAnatomy({ avatar, pkg, config, gender, models, 
         position.setXYZ(target, x, y, z);
         normal.setXYZ(target, modelNormals[source * 3], modelNormals[source * 3 + 1], modelNormals[source * 3 + 2]);
         const nearest = nearestBodyVertex(x, y, z, bodySpatial, position);
+        let weightTotal = 0;
         for (let slot = 0; slot < 4; slot++) {
           skinIndexArray[target * 4 + slot] = skinIndex.array[nearest * 4 + slot] || 0;
-          skinWeightArray[target * 4 + slot] = skinWeight.array[nearest * 4 + slot] || (slot === 0 ? 1 : 0);
+          const weight = skinWeight.array[nearest * 4 + slot] || 0;
+          skinWeightArray[target * 4 + slot] = weight;
+          weightTotal += weight;
         }
-        if (skinWeightArray[target * 4] === 0) skinWeightArray[target * 4] = 1;
+        if (weightTotal <= 1e-6) skinWeightArray[target * 4] = 1;
+        else for (let slot = 0; slot < 4; slot++) skinWeightArray[target * 4 + slot] /= weightTotal;
       }
     }
 
@@ -199,6 +203,7 @@ export function installIntegratedAnatomy({ avatar, pkg, config, gender, models, 
       const a = mh[fullIndex[i]], b = mh[fullIndex[i + 1]], c = mh[fullIndex[i + 2]];
       if (!(hidden[a] || hidden[b] || hidden[c])) indices.push(fullIndex[i], fullIndex[i + 1], fullIndex[i + 2]);
     }
+    const keptBodyIndexCount = indices.length;
     indices.push(...active.indices);
     geometry.setIndex(indices);
     position.needsUpdate = true;
@@ -208,7 +213,7 @@ export function installIntegratedAnatomy({ avatar, pkg, config, gender, models, 
     geometry.computeBoundingBox();
     geometry.computeBoundingSphere();
     body.frustumCulled = false;
-    return { gender: nextGender, mergedVertices: active.sources.length, removedBodyTriangles: (fullIndex.length - indices.length + active.indices.length) / 3 };
+    return { gender: nextGender, mergedVertices: active.sources.length, removedBodyTriangles: (fullIndex.length - keptBodyIndexCount) / 3 };
   };
 
   const result = update(config, gender);
