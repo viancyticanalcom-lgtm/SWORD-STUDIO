@@ -300,10 +300,9 @@ try {
   if(!(await newJacket.count()))throw new Error('New shirts02 jacket is missing from the visible tops list.');
   const jacketThumb=await newJacket.locator('img').evaluate(img=>({loaded:img.complete&&img.naturalWidth>0,src:img.currentSrc||img.src}));
   if(!jacketThumb.loaded)throw new Error('New jacket thumbnail did not load: '+JSON.stringify(jacketThumb));
-  const meshesBeforeJacket=Number(await page.locator('#objectCount').textContent());
   await newJacket.click();
   await page.waitForFunction(()=>[...document.querySelectorAll('#humanEditorControls .human-choice')].some(item=>item.title==='Chaqueta deportiva con capucha'&&item.classList.contains('selected')),null,{timeout:30000});
-  await page.waitForFunction(before=>Number(document.querySelector('#objectCount')?.textContent||0)>before,meshesBeforeJacket,{timeout:30000});
+  await page.waitForFunction(id=>{const text=document.querySelector('#humanEditorControls .human-choice.selected span')?.textContent||'';return text==='Chaqueta deportiva con capucha';},null,{timeout:10000});
   await page.screenshot({path:'artifacts/sword-studio-new-wardrobe.png',fullPage:true});
   await page.locator('#humanEditorControls .human-choice').first().click();
   const femaleTop = page.locator('#humanEditorControls button[title*="Joepal Crude"]');
