@@ -231,39 +231,34 @@ export function installIntegratedAnatomy({ avatar, pkg, config, gender, models, 
       }
     }
 
-    const active = nextGender === 'male' ? maleTemplate : femaleTemplate;
-    const hidden = active.deleteVerts;
-    // The donor anatomy can have opposite face winding from the HumanForge body.
-    // Reorient each triangle to its fitted outward normals so FrontSide skin
-    // materials do not cull the genital surface and leave a black body opening.
-    const activeIndices=active.indices.slice();
-    for(let i=0;i<activeIndices.length;i+=3){
-      const a=activeIndices[i],b=activeIndices[i+1],c=activeIndices[i+2];
-      const abx=position.getX(b)-position.getX(a),aby=position.getY(b)-position.getY(a),abz=position.getZ(b)-position.getZ(a);
-      const acx=position.getX(c)-position.getX(a),acy=position.getY(c)-position.getY(a),acz=position.getZ(c)-position.getZ(a);
-      const crossX=aby*acz-abz*acy,crossY=abz*acx-abx*acz,crossZ=abx*acy-aby*acx;
-      const normalX=normal.getX(a)+normal.getX(b)+normal.getX(c);
-      const normalY=normal.getY(a)+normal.getY(b)+normal.getY(c);
-      const normalZ=normal.getZ(a)+normal.getZ(b)+normal.getZ(c);
-      if(crossX*normalX+crossY*normalY+crossZ*normalZ<0){
-        activeIndices[i+1]=c;
-        activeIndices[i+2]=b;
-      }
+    const mode = ['female','male','both','none'].includes(nextConfig.anatomyMode) ? nextConfig.anatomyMode : (nextGender === 'male' ? 'male' : 'female');
+    const activeTemplates = mode === 'none' ? [] : mode === 'both' ? [maleTemplate, femaleTemplate] : [mode === 'male' ? maleTemplate : femaleTemplate];
+    const hidden = new Uint8Array(pkg.manifest.vertexCount);
+    for (const template of activeTemplates) {
+      for (let i = 0; i < hidden.length; i++) if (template.deleteVerts[i]) hidden[i] = 1;
     }
-    const currentIndexAttribute = geometry.index;
-    const currentIndexArray=currentIndexAttribute?.array;
-    const currentIndexHash=currentIndexArray?hashIndex(currentIndexArray):null;
-    if (currentIndexArray && (currentIndexAttribute !== lastInstalledIndexAttribute || currentIndexHash !== lastInstalledIndexHash)) {
-      currentBodyIndex = currentIndexArray.slice();
-    }
-    const currentIndex = currentBodyIndex;
     const indices = [];
     for (let i = 0; i < currentIndex.length; i += 3) {
       const a = mh[currentIndex[i]], b = mh[currentIndex[i + 1]], c = mh[currentIndex[i + 2]];
       if (!(hidden[a] || hidden[b] || hidden[c])) indices.push(currentIndex[i], currentIndex[i + 1], currentIndex[i + 2]);
     }
     const keptBodyIndexCount = indices.length;
-    indices.push(...activeIndices);
+    for (const template of activeTemplates) {
+      const activeIndices = template.indices.slice();
+      for (let i = 0; i < activeIndices.length; i += 3) {
+        const a=activeIndices[i], b=activeIndices[i+1], c=activeIndices[i+2];
+        const abx=position.getX(b)-position.getX(a), aby=position.getY(b)-position.getY(a), abz=position.getZ(b)-position.getZ(a);
+        const acx=position.getX(c)-position.getX(a), acy=position.getY(c)-position.getY(a), acz=position.getZ(c)-position.getZ(a);
+        const crossX=aby*acz-abz*acy, crossY=abz*acx-abx*acz, crossZ=abx*acy-aby*acx;
+        const normalX=normal.getX(a)+normal.getX(b)+normal.getX(c);
+        const normalY=normal.getY(a)+normal.getY(b)+normal.getY(c);
+        const normalZ=normal.getZ(a)+normal.getZ(b)+normal.getZ(c);
+        if (crossX*normalX+crossY*normalY+crossZ*normalZ<0) {
+          activeIndices[i+1]=c; activeIndices[i+2]=b;
+        }
+      }
+      indices.push(...activeIndices);
+    }
     geometry.setIndex(indices);
     lastInstalledIndexAttribute = geometry.index;
     lastInstalledIndexHash = hashIndex(geometry.index.array);
@@ -275,7 +270,7 @@ export function installIntegratedAnatomy({ avatar, pkg, config, gender, models, 
     geometry.computeBoundingBox();
     geometry.computeBoundingSphere();
     body.frustumCulled = false;
-    return { gender: nextGender, mergedVertices: active.sources.length, removedBodyTriangles: (currentIndex.length - keptBodyIndexCount) / 3 };
+    return { gender: nextGender, anatomyMode: mode, mergedVertices: activeTemplates.reduce((sum, item) => sum + item.sources.length, 0), removedBodyTriangles: (currentIndex.length - keptBodyIndexCount) / 3 };
   };
 
   return { update, result: null, bodyVertexCount, addedVertices: extraCount };
