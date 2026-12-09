@@ -5,6 +5,10 @@ const [builtAssets, output] = process.argv.slice(2);
 if (!builtAssets || !output) throw new Error('Usage: node tools/extract-wardrobe-overlay.mjs <built-assets> <output>');
 const manifest = JSON.parse(readFileSync(path.join(builtAssets, 'manifest.json'), 'utf8'));
 const metadata = {
+  "joepal_crude_high_socks": ["underwear04", "Joel Palmius", "CC0-1.0"],
+  "joepal_crude_low_socks": ["underwear04", "Joel Palmius", "CC0-1.0"],
+  "toigo_lace_frill_socks": ["underwear04", "MargaretToigo", "CC0-1.0"],
+  "toigo_leg_warmer_socks": ["underwear04", "MargaretToigo", "CC0-1.0"],
   "elvs_hooded_sweat_jacket1": ["shirts02", "Elvaerwyn", "CC-BY-4.0"],
   "elvs_male_boho_top1": ["shirts02", "Elvaerwyn", "CC-BY-4.0"],
   "elvs_male_shirt_tie_tucked1": ["shirts02", "Elvaerwyn", "CC-BY-4.0"],
@@ -731,6 +735,10 @@ categories["punkduck_female_knee_boots"] = "shoes";
 categories["punkduck_riding_boots"] = "shoes";
 categories["punkduck_winter_boots"] = "shoes";
 categories["scailman_low-heeled_boots"] = "shoes";
+categories.joepal_crude_high_socks = 'stockings';
+categories.joepal_crude_low_socks = 'stockings';
+categories.toigo_lace_frill_socks = 'stockings';
+categories.toigo_leg_warmer_socks = 'stockings';
 const ids = Object.keys(categories);
 const selected = manifest.proxies.filter(proxy => proxy.kind === 'clothes' && ids.includes(proxy.id));
 const missing = ids.filter(id => !selected.some(proxy => proxy.id === id));
@@ -878,6 +886,12 @@ Object.assign(labels, {
   "punkduck_riding_boots": "Botas de montar",
   "punkduck_winter_boots": "Botas de invierno",
   "scailman_low-heeled_boots": "Botas de tacón bajo"
+});
+Object.assign(labels, {
+  joepal_crude_high_socks: 'Medias altas',
+  joepal_crude_low_socks: 'Medias cortas',
+  toigo_lace_frill_socks: 'Medias con volantes de encaje',
+  toigo_leg_warmer_socks: 'Calentadores de piernas'
 });
 const labelFor = id => labels[id] || id.replace(/[_-]+/g, ' ').replace(/\b[a-z]/g, letter => letter.toUpperCase());
 const proxies = selected.map(proxy => {
