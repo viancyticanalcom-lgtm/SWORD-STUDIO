@@ -97,6 +97,7 @@ try {
     await page.locator('#humanEditorControls button').filter({hasText:'Ajustar ropa al cuerpo'}).click();
     const footwearReport=await page.locator('[data-smartfit-report]').textContent();
     if(!footwearReport||!/Prendas procesadas: [2-9]\d*/.test(footwearReport))throw new Error('SmartFit did not process shoes and inner layers together: '+footwearReport);
+    await page.screenshot({path:'artifacts/sword-studio-shoes-stockings.png',fullPage:true});
     await sectionSelect.selectOption('wardrobe:stockings');
     await page.locator('#humanEditorControls .human-choice').first().click();
     await sectionSelect.selectOption('wardrobe:shoes');
@@ -129,6 +130,7 @@ try {
     if(selectedBags.length!==2)throw new Error('Bag accessories do not stay equipped simultaneously: '+selectedBags.join(', '));
     const meshesWithBags=Number(await page.locator('#objectCount').textContent());
     if(meshesWithBags<=meshesBeforeBags)throw new Error('Selected bag GLBs did not add visible meshes to the character.');
+    await page.screenshot({path:'artifacts/sword-studio-bags.png',fullPage:true});
     await page.locator('#humanEditorControls .human-choice').first().click();
     const clearedBags=await page.locator('#humanEditorControls .human-choice.selected').evaluateAll(items=>items.map(item=>item.title));
     if(clearedBags.length!==1||!/^Sin /i.test(clearedBags[0]))throw new Error('The bag category could not clear all selected models.');
