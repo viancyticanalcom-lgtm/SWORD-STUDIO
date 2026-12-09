@@ -36,7 +36,7 @@ const rigEngine = readFileSync('rig-animation.js','utf8');
 if (!rigEngine.includes('retargetClip(clip)') || !rigEngine.includes('canonicalRigBoneName') || !rigEngine.includes('compatibleClip') || !rigEngine.includes('lastRetargetSummary')) throw new Error('Animation panel must retarget compatible humanoid clips and reject low-match clips.');
 if (!rigEngine.includes("part='root'") || rigEngine.indexOf('forearm|lowerarm') > rigEngine.indexOf('upperarm') || !rigEngine.includes('rotation.premultiply(correction)') || !rigEngine.includes('this.originalPose.get(bone.uuid)')) throw new Error('Humanoid retargeting must distinguish bones and compensate rest-pose differences.');
 if (html.includes('data-title="Rigging"') || app.includes("title==='Rigging'")) throw new Error('Manual rigging entry must remain removed from the interface.');
-if (!smartFit.includes('elastic-contour') || !smartFit.includes('conformDistance')) throw new Error('SmartFit must provide a dedicated elastic garment contour fit mode.');
+if (!smartFit.includes('elastic-contour') || !smartFit.includes('maxContactDistance') || !smartFit.includes('signedDepth < -0.003') || smartFit.includes('world.lerp(target,influence)')) throw new Error('SmartFit must conservatively correct penetrations without collapsing garment volume.');
 
 
 const overlayPath = 'assets/facehair/manifest.json';
@@ -80,7 +80,7 @@ const wardrobePath = 'assets/wardrobe/manifest.json';
 if (existsSync(wardrobePath)) {
   const wardrobe = JSON.parse(readFileSync(wardrobePath, 'utf8'));
   const wardrobeIds = wardrobe.proxies.map(proxy => proxy.id);
-  const categories = new Set(['tops', 'pants', 'skirts', 'dresses', 'shoes', 'hats', 'glasses', 'gloves', 'underwearTop', 'underwearBottom', 'stockings', 'garters', 'jewelry', 'nails']);
+  const categories = new Set(['tops', 'corsets', 'pants', 'skirts', 'dresses', 'shoes', 'hats', 'glasses', 'gloves', 'underwearTop', 'underwearBottom', 'stockings', 'garters', 'jewelry', 'nails']);
   const wardrobeErrors = [];
   let inferredFitCount = 0;
   if (!['CC0-1.0','CC0-1.0 + CC-BY-4.0'].includes(wardrobe.license)) wardrobeErrors.push('wardrobe license metadata is invalid');
@@ -191,6 +191,8 @@ if (!app.includes('cacheTattooAsset') || !app.includes('hydrateHumanConfig') || 
 if (!app.includes("title==='Recursos'") || !app.includes('showResourcePanel')) throw new Error('The Recursos navigation tab must open its source browser.');
 const integratedAnatomy = readFileSync('integrated-anatomy.js','utf8');
 if (!humanBase.includes('applyBodySurfaceMasks') || !humanBase.includes('integratedAnatomy.update(config, currentGender)') || !integratedAnatomy.includes('geometry.index?.array || fullIndex') || !integratedAnatomy.includes('bodyVertexCount + extraCount')) throw new Error('Integrated anatomy must preserve the active garment surface mask and append anatomy to the same body geometry.');
-if (!smartFit.includes('mesh.getVertexPosition') || !smartFit.includes('surface-conform') || !smartFit.includes('gapVertices') || !smartFit.includes('conformDistance=intentionalOpenwork ? 0.022 : (elastic ? 0.06 : 0.04)')) throw new Error('SmartFit must measure skinned garment vertices and close small accidental gaps.');
+if (!smartFit.includes('mesh.getVertexPosition') || !smartFit.includes('surface-conform') || !smartFit.includes('gapVertices') || !smartFit.includes('addSurfaceSamples(mesh,5000)')) throw new Error('SmartFit must measure garment vertices and fit outer layers against inner layers.');
 if (!humanBase.includes('vertexColors=true') || !humanBase.includes('swordStudioMakeupBaseColors')) throw new Error('Makeup must create localized face color layers instead of relying only on material names.');
+if (!humanBase.includes('breastCenters') || !humanBase.includes('faceReady&&enabled') || !humanBase.includes('applyHairAppearance') || !app.includes("section.id==='hair'")) throw new Error('Facial makeup, anatomy landmarks and hair color controls must be attached to the body and hair surfaces.');
+if (!humanBase.includes('SWORD-STUDIO@c106709ce4f28826d6d92f6fa730b8fdf8d6023b/assets/wardrobe') || !humanBase.includes('SWORD-STUDIO@c106709ce4f28826d6d92f6fa730b8fdf8d6023b/assets/hair')) throw new Error('Wardrobe and hair assets must load from the resource commit, not the old main branch.');
 
