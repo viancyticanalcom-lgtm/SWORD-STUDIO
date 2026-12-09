@@ -253,7 +253,8 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
   const bagManager = new BagAccessoryManager(avatar, bagCatalog);
   const skinMaterial = avatar.body?.material;
   if (skinMaterial && !Array.isArray(skinMaterial)) { skinMaterial.roughness = 0.68; skinMaterial.metalness = 0; }
-  let integratedAnatomy = null;\n  let anatomyDiagnostics = null;
+  let integratedAnatomy = null;
+  let anatomyDiagnostics = null;
   let currentGender = gender;
   const tattooManager = new TattooLayerManager(avatar);
   const smartFitEngine = new SmartFitEngine(avatar);
@@ -272,7 +273,8 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
       }
       catch (error) {
         console.warn('SWORD STUDIO: fallo al actualizar la anatomía integrada; se conserva la malla base.', error);
-        integratedAnatomy = null;\n        anatomyDiagnostics = { error: error?.message || String(error) };
+        integratedAnatomy = null;
+        anatomyDiagnostics = { error: error?.message || String(error) };
       }
     }
     geometry.computeBoundingBox();
@@ -713,7 +715,8 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     getBagCatalog: () => bagCatalog.map(item => ({...item})),
     getEditor: () => editor,
     getConfig: () => config,
-    getMakeupTargetCount: () => makeupTargetCount,\n    getAnatomyDiagnostics: () => anatomyDiagnostics,
+    getMakeupTargetCount: () => makeupTargetCount,
+    getAnatomyDiagnostics: () => anatomyDiagnostics,
     smartFit: () => smartFitEngine.analyzeAndFit(config.clothes, pkg.manifest.proxies),
     resetSmartFit: () => smartFitEngine.reset(config.clothes),
     setGender,
