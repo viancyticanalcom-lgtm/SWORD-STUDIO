@@ -208,8 +208,13 @@ export function installIntegratedAnatomy({ avatar, pkg, config, gender, models, 
         const x = modelPositions[source * 3], y = modelPositions[source * 3 + 1], z = modelPositions[source * 3 + 2];
         position.setXYZ(target, x, y, z);
         const nearest = nearestBodyVertex(x, y, z, bodySpatial, position);
-        // Keep the donor proxy's original hm08 UV coordinates; they are authored
-        // for the HumanForge skin atlas and should not be replaced by nearest-vertex UVs.
+        // The female donor UVs match the skin atlas. The male donor atlas does
+        // not match this HumanForge body variant, so sample the nearest body-skin
+        // texel for male anatomy to avoid a dark/black pelvis patch.
+        if(template===maleTemplate){
+          const bodyUv=geometry.getAttribute('uv');
+          uvAttribute.setXY(target,bodyUv.getX(nearest),bodyUv.getY(nearest));
+        }
         let nx=modelNormals[source * 3],ny=modelNormals[source * 3 + 1],nz=modelNormals[source * 3 + 2];
         const bodyNx=normal.getX(nearest),bodyNy=normal.getY(nearest),bodyNz=normal.getZ(nearest);
         if(nx*bodyNx+ny*bodyNy+nz*bodyNz<0){nx=-nx;ny=-ny;nz=-nz;}
