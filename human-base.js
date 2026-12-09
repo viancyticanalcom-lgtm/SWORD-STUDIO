@@ -291,6 +291,8 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
       for(const material of materials){
         if(!material) continue;
         material.depthTest=true;
+        material.depthWrite=true;
+        if(material.transparent)material.alphaTest=Math.max(Number(material.alphaTest)||0,.02);
         material.needsUpdate=true;
       }
     });
