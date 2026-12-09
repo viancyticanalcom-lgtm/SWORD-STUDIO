@@ -31,7 +31,7 @@ const smartFit = readFileSync('smart-fit.js','utf8');
 if (!humanBase.includes('SmartFitEngine') || !humanBase.includes('smartFit: () =>')) throw new Error('SmartFit engine is not connected to the HumanForge character session.');
 if (!app.includes('Ajustar ropa al cuerpo') || !app.includes('humanSession.smartFit()')) throw new Error('SmartFit controls are missing from wardrobe customization.');
 if (!smartFit.includes('computeVertexNormals') || !smartFit.includes('skinWeight') && !smartFit.includes('geometry.clone()')) throw new Error('SmartFit must preserve mesh data and refresh geometry normals.');
-console.log('Body-surface and SmartFit checks passed: full skin restoration and local garment correction workflow.');
+console.log('Body-surface and SmartFit checks passed: active garment masks preserved on the integrated body mesh and local garment correction workflow.');
 const rigEngine = readFileSync('rig-animation.js','utf8');
 if (!rigEngine.includes('retargetClip(clip)') || !rigEngine.includes('canonicalRigBoneName') || !rigEngine.includes('compatibleClip') || !rigEngine.includes('lastRetargetSummary')) throw new Error('Animation panel must retarget compatible humanoid clips and reject low-match clips.');
 if (!rigEngine.includes("part='root'") || rigEngine.indexOf('forearm|lowerarm') > rigEngine.indexOf('upperarm') || !rigEngine.includes('rotation.premultiply(correction)') || !rigEngine.includes('this.originalPose.get(bone.uuid)')) throw new Error('Humanoid retargeting must distinguish bones and compensate rest-pose differences.');
@@ -189,7 +189,8 @@ if (!projectStore.includes('saveLocal()') || projectStore.includes('download()')
 if (!projectStore.includes('copy.imageRef') || !projectStore.includes('delete copy.image')) throw new Error('Tattoo image binaries must stay in IndexedDB while project metadata keeps only references.');
 if (!app.includes('cacheTattooAsset') || !app.includes('hydrateHumanConfig') || !app.includes('imageRef')) throw new Error('Tattoo assets must survive project reloads without bloating localStorage.');
 if (!app.includes("title==='Recursos'") || !app.includes('showResourcePanel')) throw new Error('The Recursos navigation tab must open its source browser.');
-if (!humanBase.includes('restoreFullBodySurface') || !humanBase.includes('avatar.fullIndex')) throw new Error('Full body skin triangles must remain visible under garments.');
+const integratedAnatomy = readFileSync('integrated-anatomy.js','utf8');
+if (!humanBase.includes('applyBodySurfaceMasks') || !humanBase.includes('integratedAnatomy.update(config, currentGender)') || !integratedAnatomy.includes('geometry.index?.array || fullIndex') || !integratedAnatomy.includes('bodyVertexCount + extraCount')) throw new Error('Integrated anatomy must preserve the active garment surface mask and append anatomy to the same body geometry.');
 if (!smartFit.includes('mesh.getVertexPosition') || !smartFit.includes('surface-conform') || !smartFit.includes('gapVertices') || !smartFit.includes('conformDistance=intentionalOpenwork ? 0.022 : (elastic ? 0.06 : 0.04)')) throw new Error('SmartFit must measure skinned garment vertices and close small accidental gaps.');
 if (!humanBase.includes('vertexColors=true') || !humanBase.includes('swordStudioMakeupBaseColors')) throw new Error('Makeup must create localized face color layers instead of relying only on material names.');
 
