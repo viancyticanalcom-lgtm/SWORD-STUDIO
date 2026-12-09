@@ -211,10 +211,11 @@ export function installIntegratedAnatomy({ avatar, pkg, config, gender, models, 
 
     const active = nextGender === 'male' ? maleTemplate : femaleTemplate;
     const hidden = active.deleteVerts;
+    const currentIndex = geometry.index?.array || fullIndex;
     const indices = [];
-    for (let i = 0; i < fullIndex.length; i += 3) {
-      const a = mh[fullIndex[i]], b = mh[fullIndex[i + 1]], c = mh[fullIndex[i + 2]];
-      if (!(hidden[a] || hidden[b] || hidden[c])) indices.push(fullIndex[i], fullIndex[i + 1], fullIndex[i + 2]);
+    for (let i = 0; i < currentIndex.length; i += 3) {
+      const a = mh[currentIndex[i]], b = mh[currentIndex[i + 1]], c = mh[currentIndex[i + 2]];
+      if (!(hidden[a] || hidden[b] || hidden[c])) indices.push(currentIndex[i], currentIndex[i + 1], currentIndex[i + 2]);
     }
     const keptBodyIndexCount = indices.length;
     indices.push(...active.indices);
@@ -226,11 +227,10 @@ export function installIntegratedAnatomy({ avatar, pkg, config, gender, models, 
     geometry.computeBoundingBox();
     geometry.computeBoundingSphere();
     body.frustumCulled = false;
-    return { gender: nextGender, mergedVertices: active.sources.length, removedBodyTriangles: (fullIndex.length - keptBodyIndexCount) / 3 };
+    return { gender: nextGender, mergedVertices: active.sources.length, removedBodyTriangles: (currentIndex.length - keptBodyIndexCount) / 3 };
   };
 
-  const result = update(config, gender);
-  return { update, result, bodyVertexCount, addedVertices: extraCount };
+  return { update, result: null, bodyVertexCount, addedVertices: extraCount };
 }
 
 export async function loadIntegratedAnatomy({ avatar, pkg, config, gender, evaluateShape }) {
