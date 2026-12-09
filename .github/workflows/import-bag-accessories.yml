@@ -1,0 +1,47 @@
+name: Import free CC0 bag accessories
+
+on:
+  push:
+    branches: [integration/modern-wardrobe]
+    paths:
+      - '.github/workflows/import-bag-accessories.yml'
+      - 'assets/accessories/manifest.json'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sword-studio-bag-accessories
+  cancel-in-progress: true
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout integration branch
+        uses: actions/checkout@v4
+        with:
+          ref: integration/modern-wardrobe
+          fetch-depth: 0
+      - name: Download CC0 GLB accessories
+        run: |
+          set -euo pipefail
+          mkdir -p assets/accessories
+          curl --fail --location --retry 3 --retry-all-errors --connect-timeout 20 --max-time 180 https://grab3d.com/dl/handbag/handbag.glb --output assets/accessories/handbag.glb
+          curl --fail --location --retry 3 --retry-all-errors --connect-timeout 20 --max-time 180 https://grab3d.com/dl/backpack/backpack.glb --output assets/accessories/backpack.glb
+          curl --fail --location --retry 3 --retry-all-errors --connect-timeout 20 --max-time 180 https://grab3d.com/dl/duffel-bag/duffel-bag.glb --output assets/accessories/duffel-bag.glb
+          curl --fail --location --retry 3 --retry-all-errors --connect-timeout 20 --max-time 180 https://grab3d.com/dl/suitcase/suitcase.glb --output assets/accessories/suitcase.glb
+      - name: Validate downloaded GLB assets
+        run: node tools/check-accessories.mjs
+      - name: Commit downloaded assets
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/accessories/*.glb
+          if git diff --cached --quiet; then
+            echo "Bag assets are already current."
+          else
+            git commit -m "Add free CC0 bag and luggage accessories"
+            git push origin HEAD:integration/modern-wardrobe
+          fi
