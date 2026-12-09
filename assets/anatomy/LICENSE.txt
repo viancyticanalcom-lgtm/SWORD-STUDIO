@@ -1,0 +1,16 @@
+SWORD SEXI STUDIO · INTEGRATED ANATOMY ASSETS
+
+The files penis2.mxa and vulva2.mxa are sourced from:
+https://github.com/makehumancommunity/mhx2-makehuman-exchange
+Original author: Manuel Bastioni
+Asset license declared in each source file: AGPL-3.0
+Original asset homepage: http://www.makehuman.org/
+
+These are MakeHuman hm08 fitted anatomy meshes. Their fitting data and
+delete_verts masks are retained. SWORD SEXI STUDIO converts their fitted
+vertices into the existing body geometry and masks the corresponding
+underlying body faces so the result is integrated rather than a floating
+clothing-style overlay.
+
+The MHX2 importer code is not copied into SWORD SEXI STUDIO by this
+asset integration. The mesh data remains under its declared license.
