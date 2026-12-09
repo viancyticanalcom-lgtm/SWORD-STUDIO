@@ -136,7 +136,7 @@ try {
     const selectedBags=await page.locator('#humanEditorControls .human-choice.selected').evaluateAll(items=>items.map(item=>item.title).filter(title=>!/^Sin /i.test(title)));
     if(selectedBags.length!==2)throw new Error('Bag accessories do not stay equipped simultaneously: '+selectedBags.join(', '));
     const meshesWithBags=Number(await page.locator('#objectCount').textContent());
-    if(meshesWithBags<=meshesBeforeBags)throw new Error('Selected bag GLBs did not add visible meshes to the character.');
+    if(meshesWithBags<meshesBeforeBags+2)throw new Error('Both selected bag GLBs must add visible meshes to the character.');
     await page.screenshot({path:'artifacts/sword-studio-bags.png',fullPage:true});
     await page.locator('#humanEditorControls .human-choice').first().click();
     const clearedBags=await page.locator('#humanEditorControls .human-choice.selected').evaluateAll(items=>items.map(item=>item.title));
