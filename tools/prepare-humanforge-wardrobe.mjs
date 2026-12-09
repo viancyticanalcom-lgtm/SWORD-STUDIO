@@ -19,6 +19,7 @@ data.packs.shirts02 = { url: 'https://files.makehumancommunity.org/asset_packs/s
 data.packs.shirts03 = { url: 'https://files.makehumancommunity.org/asset_packs/shirts03/shirts03_cc-by.zip', license: 'CC-BY-4.0' };
 data.packs.shoes02 = { url: 'https://files.makehumancommunity.org/asset_packs/shoes02/shoes02_cc-by.zip', license: 'CC-BY-4.0' };
 data.packs.shoes03 = { url: 'https://files.makehumancommunity.org/asset_packs/shoes03/shoes03_cc-by.zip', license: 'CC-BY-4.0' };
+data.packs.underwear04 = { url: 'https://files.makehumancommunity.org/asset_packs/underwear04/underwear04_cc0.zip', license: 'CC0-1.0' };
 const items = {
   "elvs_bow_bottom_panty": ["underwear02", "Elvaerwyn", "underwearBottom"],
   "elvs_bow_front_bra": ["underwear02", "Elvaerwyn", "underwearTop"],
@@ -608,7 +609,11 @@ const items = {
   "punkduck_female_knee_boots": ["shoes03", "punkduck", "CC-BY-4.0", "shoes"],
   "punkduck_riding_boots": ["shoes03", "punkduck", "CC-BY-4.0", "shoes"],
   "punkduck_winter_boots": ["shoes03", "punkduck", "CC-BY-4.0", "shoes"],
-  "scailman_low-heeled_boots": ["shoes03", "scailman", "CC-BY-4.0", "shoes"]
+  "scailman_low-heeled_boots": ["shoes03", "scailman", "CC-BY-4.0", "shoes"],
+  "joepal_crude_high_socks": ["underwear04", "Joel Palmius", "CC0-1.0", "stockings"],
+  "joepal_crude_low_socks": ["underwear04", "Joel Palmius", "CC0-1.0", "stockings"],
+  "toigo_lace_frill_socks": ["underwear04", "MargaretToigo", "CC0-1.0", "stockings"],
+  "toigo_leg_warmer_socks": ["underwear04", "MargaretToigo", "CC0-1.0", "stockings"]
 };
 const sources = {
   "bodyparts04": "https://www.makehumancommunity.org/assets/assetpacks/bodyparts04.html",
@@ -631,7 +636,8 @@ const sources = {
   "shirts02": "https://www.makehumancommunity.org/assets/assetpacks/shirts02.html",
   "shirts03": "https://www.makehumancommunity.org/assets/assetpacks/shirts03.html",
   "shoes02": "https://www.makehumancommunity.org/assets/assetpacks/shoes02.html",
-  "shoes03": "https://www.makehumancommunity.org/assets/assetpacks/shoes03.html"
+  "shoes03": "https://www.makehumancommunity.org/assets/assetpacks/shoes03.html",
+  "underwear04": "https://www.makehumancommunity.org/assets/assetpacks/underwear04.html"
 };
 const knownCategories = new Set(['glasses', 'hats', 'gloves', 'underwearTop', 'underwearBottom', 'stockings', 'garters', 'tops', 'pants', 'skirts', 'dresses', 'shoes', 'jewelry']);
 for (const [id, [pack, author, third, fourth]] of Object.entries(items)) {
