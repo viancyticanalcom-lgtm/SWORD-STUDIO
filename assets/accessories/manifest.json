@@ -1,0 +1,51 @@
+{
+  "format": "sword-studio-bag-accessories",
+  "license": "CC0-1.0",
+  "source": "Grab3D",
+  "proxies": [
+    {
+      "id": "grab3d_handbag",
+      "label": "Bolso de mano",
+      "file": "handbag.glb",
+      "attachment": "shoulder",
+      "targetHeightRatio": 0.2,
+      "triangles": 8348,
+      "assetAuthor": "Grab3D",
+      "assetLicense": "CC0-1.0",
+      "sourceUrl": "https://grab3d.com/es/models/props/handbag/"
+    },
+    {
+      "id": "grab3d_backpack",
+      "label": "Mochila",
+      "file": "backpack.glb",
+      "attachment": "back",
+      "targetHeightRatio": 0.3,
+      "triangles": 19344,
+      "assetAuthor": "Grab3D",
+      "assetLicense": "CC0-1.0",
+      "sourceUrl": "https://grab3d.com/es/models/props/backpack/"
+    },
+    {
+      "id": "grab3d_duffel_bag",
+      "label": "Bolsa de viaje",
+      "file": "duffel-bag.glb",
+      "attachment": "hand",
+      "targetHeightRatio": 0.22,
+      "triangles": 14608,
+      "assetAuthor": "Grab3D",
+      "assetLicense": "CC0-1.0",
+      "sourceUrl": "https://grab3d.com/es/models/props/duffel-bag/"
+    },
+    {
+      "id": "grab3d_vintage_suitcase",
+      "label": "Maletas vintage",
+      "file": "suitcase.glb",
+      "attachment": "ground",
+      "targetHeightRatio": 0.23,
+      "triangles": 18084,
+      "assetAuthor": "Grab3D",
+      "assetLicense": "CC0-1.0",
+      "sourceUrl": "https://grab3d.com/es/models/props/suitcase/"
+    }
+  ]
+}
