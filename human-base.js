@@ -496,14 +496,20 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
             const rotation=new Euler().setFromQuaternion(worldQuaternion);
             const worldScale=body.getWorldScale(new Vector3());
             const size=new Vector3(faceWidth*1.12*worldScale.x,faceHeight*1.12*worldScale.y,Math.max(faceHeight*.55,height*.025)*worldScale.z);
-            const decalGeometry=new DecalGeometry(body,worldPosition,rotation,size);
-            makeupMesh=new Mesh(decalGeometry,material);
-            makeupMesh.name='SWORD-FACE-MAKEUP';
-            makeupMesh.renderOrder=5;
-            makeupMesh.frustumCulled=false;
-            makeupMesh.userData={swordStudioMakeup:true,maskStyle:look};
-            avatar.group.add(makeupMesh);
-            matched=5;
+            try {
+              const decalGeometry=new DecalGeometry(body,worldPosition,rotation,size);
+              makeupMesh=new Mesh(decalGeometry,material);
+              makeupMesh.name='SWORD-FACE-MAKEUP';
+              makeupMesh.renderOrder=5;
+              makeupMesh.frustumCulled=false;
+              makeupMesh.userData={swordStudioMakeup:true,maskStyle:look};
+              avatar.group.add(makeupMesh);
+              matched=5;
+            } catch(error) {
+              texture.dispose();
+              material.dispose();
+              console.warn('SWORD STUDIO: no se pudo proyectar la máscara de maquillaje sobre este rostro.',error);
+            }
           }
         }
         // Breast surface detail remains independent from face makeup and follows
