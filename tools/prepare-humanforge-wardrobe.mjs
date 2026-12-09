@@ -613,7 +613,19 @@ const items = {
   "joepal_crude_high_socks": ["underwear04", "Joel Palmius", "CC0-1.0", "stockings"],
   "joepal_crude_low_socks": ["underwear04", "Joel Palmius", "CC0-1.0", "stockings"],
   "toigo_lace_frill_socks": ["underwear04", "MargaretToigo", "CC0-1.0", "stockings"],
-  "toigo_leg_warmer_socks": ["underwear04", "MargaretToigo", "CC0-1.0", "stockings"]
+  "toigo_leg_warmer_socks": ["underwear04", "MargaretToigo", "CC0-1.0", "stockings"],
+  "elvs_crochet_baby_doll": ["dress02", "Elvaerwyn", "CC-BY-4.0", "dresses"],
+  "elvs_double_handkerchief_halter_dress": ["dress02", "Elvaerwyn", "CC-BY-4.0", "dresses"],
+  "elvs_frilled_party_dress": ["dress02", "Elvaerwyn", "CC-BY-4.0", "dresses"],
+  "elvs_fringe_leather_dress": ["dress02", "Elvaerwyn", "CC-BY-4.0", "dresses"],
+  "elvs_fringe_off_shoulder_dress": ["dress02", "Elvaerwyn", "CC-BY-4.0", "dresses"],
+  "elvs_halter_dress_knee_length": ["dress02", "Elvaerwyn", "CC-BY-4.0", "dresses"],
+  "elvs_halter_dress_mini": ["dress02", "Elvaerwyn", "CC-BY-4.0", "dresses"],
+  "elvs_ladies_apron": ["dress02", "Elvaerwyn", "CC-BY-4.0", "dresses"],
+  "elvs_sarong_cover_up": ["dress02", "Elvaerwyn", "CC-BY-4.0", "dresses"],
+  "elvs_simple_60s_dress": ["dress02", "Elvaerwyn", "CC-BY-4.0", "dresses"],
+  "elvs_simple_fashion_dress_1": ["dress02", "Elvaerwyn", "CC-BY-4.0", "dresses"],
+  "elvs_simple_fashion_dress_2": ["dress02", "Elvaerwyn", "CC-BY-4.0", "dresses"]
 };
 const sources = {
   "bodyparts04": "https://www.makehumancommunity.org/assets/assetpacks/bodyparts04.html",
@@ -637,7 +649,8 @@ const sources = {
   "shirts03": "https://www.makehumancommunity.org/assets/assetpacks/shirts03.html",
   "shoes02": "https://www.makehumancommunity.org/assets/assetpacks/shoes02.html",
   "shoes03": "https://www.makehumancommunity.org/assets/assetpacks/shoes03.html",
-  "underwear04": "https://www.makehumancommunity.org/assets/assetpacks/underwear04.html"
+  "underwear04": "https://www.makehumancommunity.org/assets/assetpacks/underwear04.html",
+  "dress02": "https://www.makehumancommunity.org/assets/assetpacks/dress02.html"
 };
 const knownCategories = new Set(['glasses', 'hats', 'gloves', 'underwearTop', 'underwearBottom', 'stockings', 'garters', 'tops', 'pants', 'skirts', 'dresses', 'shoes', 'jewelry']);
 for (const [id, [pack, author, third, fourth]] of Object.entries(items)) {
