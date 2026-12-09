@@ -315,6 +315,7 @@ async function importFiles(selection){
 const humanEditorHost=document.querySelector('#humanEditorControls');
 const humanSectionSelect=document.querySelector('#humanSectionSelect');
 const humanGenderSelect=document.querySelector('#humanGenderSelect');
+const humanAnatomySelect=document.querySelector('#humanAnatomySelect');
 const sectionNames={body:'Cuerpo',face:'Rostro',skin:'Piel',eyes:'Ojos',brows:'Cejas',nose:'Nariz',mouth:'Boca',ears:'Orejas',hair:'Cabello',outfit:'Ropa',shoes:'Calzado',hat:'Sombreros',headwear:'Accesorios',facialHair:'Barba y bigote',tops:'Camisetas y tops',pants:'Pantalones',skirts:'Faldas',dresses:'Vestidos',glasses:'Gafas',gloves:'Guantes',hats:'Sombreros',underwearTop:'Ropa interior superior',underwearBottom:'Ropa interior inferior',stockings:'Medias y pantimedias',garters:'Ligas y ligueros',jewelry:'Joyas y piercings',nails:'Uñas',bags:'Bolsos y equipaje',tattoos:'Tatuajes y marcas',makeup:'Maquillaje'};
 function applyHumanControl(control,value){
   if(!humanSession)return;
@@ -328,10 +329,12 @@ function renderHumanEditor(){
   document.querySelector('.inspector-empty').hidden=!!humanSession;
   if(!humanSession){
     humanEditorHost.innerHTML='<p class="editor-empty-note">Crea una base humana para activar la personalización.</p>';
-    humanGenderSelect.disabled=true;humanSectionSelect.disabled=true;return;
+    humanGenderSelect.disabled=true;humanAnatomySelect.disabled=true;humanSectionSelect.disabled=true;return;
   }
   const editor=humanSession.getEditor(),config=humanSession.getConfig();
   humanGenderSelect.disabled=false;humanGenderSelect.value=config.gender>=.5?'male':'female';
+  humanAnatomySelect.disabled=false;humanAnatomySelect.value=config.anatomyMode|| (config.gender>=.5?'male':'female');
+  [...humanAnatomySelect.options].forEach(option=>{option.disabled=config.gender>=.5 && !['male','none'].includes(option.value);});
   humanSectionSelect.disabled=false;
   const previous=humanSection;
   const sectionOptions=editor.sections.map(section=>{
@@ -604,6 +607,17 @@ function renderHumanEditor(){
   }
 }
 humanSectionSelect.addEventListener('change',()=>{humanSection=humanSectionSelect.value;renderHumanEditor();});
+humanAnatomySelect.addEventListener('change',async()=>{
+  if(!humanSession)return;
+  humanAnatomySelect.disabled=true;
+  try{
+    await humanSession.setAnatomyMode(humanAnatomySelect.value);
+    projectStore.setHumanConfig(humanSession.getConfig());
+    renderHumanEditor();
+    say('Anatomía íntima actualizada.');
+  }catch(error){console.error(error);say(error.message||'No se pudo cambiar la anatomía íntima.');}
+  finally{humanAnatomySelect.disabled=false;}
+});
 humanGenderSelect.addEventListener('change',async()=>{
   if(!humanSession)return;
   humanGenderSelect.disabled=true;
@@ -613,7 +627,7 @@ humanGenderSelect.addEventListener('change',async()=>{
     if(model)fit(model);
     renderHumanEditor();say('Tipo de cuerpo actualizado.');
   }catch(error){console.error(error);say(error.message||'No se pudo cambiar el tipo de cuerpo.');}
-  finally{humanGenderSelect.disabled=false;}
+  finally{humanGenderSelect.disabled=false;humanAnatomySelect.disabled=false;}
 });
 
 document.querySelector('#importBtn').onclick=()=>document.querySelector('#fileInput').click();
