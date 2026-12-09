@@ -893,6 +893,7 @@ Object.assign(labels, {
   toigo_lace_frill_socks: 'Medias con volantes de encaje',
   toigo_leg_warmer_socks: 'Calentadores de piernas'
 });
+Object.assign(labels, { 'toigo_bodice-style_top': 'Corpiño estructurado tipo corsé' });
 const labelFor = id => labels[id] || id.replace(/[_-]+/g, ' ').replace(/\b[a-z]/g, letter => letter.toUpperCase());
 const proxies = selected.map(proxy => {
   const item = { ...proxy, category: categories[proxy.id], label: labelFor(proxy.id), assetLicense: metadata[proxy.id][2] || 'CC0-1.0', assetAuthor: metadata[proxy.id][1], assetPack: metadata[proxy.id][0], assetFit: fitFor(proxy.id) };
