@@ -215,6 +215,7 @@ try {
   if(!hairDiagnostic||hairDiagnostic.matched<1||String(hairDiagnostic.configColor).toLowerCase()!==String(selectedHairColor).toLowerCase()||!appliedHairTint)throw new Error('Hair material did not receive the selected color: '+JSON.stringify(hairDiagnostic));
   if(hairCore&&(hairCore.transparent||!hairCore.depthWrite))throw new Error('Hair core lost its alpha-tested depth-writing pass: '+JSON.stringify(hairCore));
   if(hairCore?.mapSize&&!hairCore.mapNeutral)throw new Error('Hair albedo texture was not neutralized for tinting: '+JSON.stringify(hairCore));
+  if(hairCore?.vertexColors&&!hairCore.vertexColorsNeutral)throw new Error('Hair vertex colors still override the selected tint: '+JSON.stringify(hairCore));
   if(hairSoft&&(!hairSoft.transparent||hairSoft.depthWrite))throw new Error('Hair soft-tip blend pass was disabled: '+JSON.stringify(hairSoft));
   await page.screenshot({ path: 'artifacts/sword-studio-hair-tint.png', fullPage: true });
 
