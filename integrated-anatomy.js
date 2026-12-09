@@ -1,0 +1,229 @@
+import { BufferAttribute } from 'three';
+
+const readShape = (pkg, config, evaluateShape) => {
+  const P = evaluateShape(pkg, config, new Float32Array(pkg.base.length));
+  let ground = 0;
+  for (const index of pkg.manifest.groundVerts || []) ground += P[index * 3 + 1];
+  ground /= Math.max(1, pkg.manifest.groundVerts?.length || 0);
+  for (let i = 1; i < P.length; i += 3) P[i] -= ground;
+  return P;
+};
+
+const scaleFor = (P, box) => [box.x, box.y, box.z].map((axis, k) => {
+  const distance = Math.abs(P[axis[0] * 3 + k] - P[axis[1] * 3 + k]);
+  return distance / Math.max(1e-5, Math.abs(axis[2]));
+});
+
+const fittedPositions = (model, P) => {
+  const fitting = model.proxy.fitting;
+  const scale = scaleFor(P, model.proxy.bounding_box);
+  const result = new Float32Array(fitting.length * 3);
+  for (let i = 0; i < fitting.length; i++) {
+    const [refs, weights, offset] = fitting[i];
+    for (let k = 0; k < 3; k++) {
+      result[i * 3 + k] =
+        P[refs[0] * 3 + k] * weights[0] +
+        P[refs[1] * 3 + k] * weights[1] +
+        P[refs[2] * 3 + k] * weights[2] +
+        offset[k] * scale[k];
+    }
+  }
+  return result;
+};
+
+const faceTriangles = face => {
+  if (face.length === 3) return [[0, 1, 2]];
+  const triangles = [];
+  for (let i = 1; i < face.length - 1; i++) triangles.push([0, i, i + 1]);
+  return triangles;
+};
+
+const smoothNormals = (faces, positions, vertexCount) => {
+  const sums = new Float32Array(vertexCount * 3);
+  for (const face of faces) {
+    for (const tri of faceTriangles(face)) {
+      const a = face[tri[0]], b = face[tri[1]], c = face[tri[2]];
+      const ax = positions[a * 3], ay = positions[a * 3 + 1], az = positions[a * 3 + 2];
+      const ux = positions[b * 3] - ax, uy = positions[b * 3 + 1] - ay, uz = positions[b * 3 + 2] - az;
+      const vx = positions[c * 3] - ax, vy = positions[c * 3 + 1] - ay, vz = positions[c * 3 + 2] - az;
+      const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+      for (const id of [a, b, c]) {
+        sums[id * 3] += nx; sums[id * 3 + 1] += ny; sums[id * 3 + 2] += nz;
+      }
+    }
+  }
+  for (let i = 0; i < vertexCount; i++) {
+    const o = i * 3, length = Math.hypot(sums[o], sums[o + 1], sums[o + 2]) || 1;
+    sums[o] /= length; sums[o + 1] /= length; sums[o + 2] /= length;
+  }
+  return sums;
+};
+
+const makeTemplate = (model, start) => {
+  const sources = [];
+  const uvs = [];
+  const indices = [];
+  const faces = model.mesh.faces;
+  const uvFaces = model.mesh.uv_faces || faces;
+  for (let f = 0; f < faces.length; f++) {
+    const face = faces[f], uvFace = uvFaces[f] || face;
+    for (const tri of faceTriangles(face)) {
+      for (const corner of tri) {
+        sources.push(face[corner]);
+        const uv = model.mesh.uv_coordinates[uvFace[corner]];
+        uvs.push(uv[0], uv[1]);
+        indices.push(start + sources.length - 1);
+      }
+    }
+  }
+  return {
+    model,
+    start,
+    sources: Uint32Array.from(sources),
+    uvs: Float32Array.from(uvs),
+    indices,
+    deleteVerts: model.proxy.delete_verts || [],
+  };
+};
+
+const appendAttribute = (geometry, name, extraCount, itemSize, Type = Float32Array) => {
+  const old = geometry.getAttribute(name);
+  const oldArray = old?.array;
+  const ArrayType = oldArray?.constructor || Type;
+  const next = new ArrayType(((old?.count || 0) + extraCount) * itemSize);
+  if (oldArray) next.set(oldArray);
+  geometry.setAttribute(name, new BufferAttribute(next, itemSize, !!old?.normalized));
+};
+
+const buildSpatialGrid = (position, count, cellSize = 0.035) => {
+  const grid = new Map();
+  const key = (x, y, z) => Math.floor(x / cellSize) + ',' + Math.floor(y / cellSize) + ',' + Math.floor(z / cellSize);
+  for (let i = 0; i < count; i++) {
+    const k = key(position.getX(i), position.getY(i), position.getZ(i));
+    if (!grid.has(k)) grid.set(k, []);
+    grid.get(k).push(i);
+  }
+  return { grid, key, cellSize };
+};
+
+const nearestBodyVertex = (x, y, z, spatial, position) => {
+  const gx = Math.floor(x / spatial.cellSize), gy = Math.floor(y / spatial.cellSize), gz = Math.floor(z / spatial.cellSize);
+  let nearest = 0, best = Infinity;
+  for (let radius = 1; radius <= 2 && !Number.isFinite(best) || radius === 1; radius++) {
+    for (let dx = -radius; dx <= radius; dx++) for (let dy = -radius; dy <= radius; dy++) for (let dz = -radius; dz <= radius; dz++) {
+      const bucket = spatial.grid.get(spatial.key((gx + dx) * spatial.cellSize, (gy + dy) * spatial.cellSize, (gz + dz) * spatial.cellSize));
+      if (!bucket) continue;
+      for (const i of bucket) {
+        const ax = position.getX(i) - x, ay = position.getY(i) - y, az = position.getZ(i) - z;
+        const d = ax * ax + ay * ay + az * az;
+        if (d < best) { best = d; nearest = i; }
+      }
+    }
+    if (Number.isFinite(best)) break;
+  }
+  return nearest;
+};
+
+/**
+ * Merge the MHX2 hm08 anatomy meshes into the avatar's existing body geometry.
+ * The fitted vertices follow the live MakeHuman shape; body faces marked by the
+ * original delete_verts masks are removed so there is no second floating proxy.
+ */
+export function installIntegratedAnatomy({ avatar, pkg, config, gender, models, evaluateShape }) {
+  const body = avatar.body;
+  const geometry = body?.geometry;
+  const mh = avatar.mh;
+  const fullIndex = avatar.fullIndex;
+  if (!geometry || !mh?.length || !fullIndex?.length || !evaluateShape) {
+    throw new Error('La malla base no expone los datos hm08 necesarios para integrar la anatomía.');
+  }
+  const bodyVertexCount = geometry.getAttribute('position').count;
+  const maleTemplate = makeTemplate(models.male, bodyVertexCount);
+  const femaleTemplate = makeTemplate(models.female, bodyVertexCount + maleTemplate.sources.length);
+  const templates = [maleTemplate, femaleTemplate];
+  const extraCount = templates.reduce((sum, item) => sum + item.sources.length, 0);
+
+  appendAttribute(geometry, 'position', extraCount, 3);
+  appendAttribute(geometry, 'normal', extraCount, 3);
+  appendAttribute(geometry, 'uv', extraCount, 2);
+  appendAttribute(geometry, 'skinIndex', extraCount, 4, Uint16Array);
+  appendAttribute(geometry, 'skinWeight', extraCount, 4);
+  if (geometry.getAttribute('color')) appendAttribute(geometry, 'color', extraCount, 3);
+  if (geometry.morphAttributes.position?.length) {
+    geometry.morphAttributes.position = geometry.morphAttributes.position.map(attribute => {
+      const Type = attribute.array.constructor;
+      const next = new Type((bodyVertexCount + extraCount) * 3);
+      next.set(attribute.array);
+      return new BufferAttribute(next, 3, !!attribute.normalized);
+    });
+  }
+
+  const uvAttribute = geometry.getAttribute('uv');
+  for (const template of templates) {
+    for (let i = 0; i < template.uvs.length; i++) uvAttribute.array[(template.start * 2) + i] = template.uvs[i];
+  }
+  uvAttribute.needsUpdate = true;
+
+  const update = (nextConfig = config, nextGender = gender) => {
+    const P = readShape(pkg, nextConfig, evaluateShape);
+    const position = geometry.getAttribute('position');
+    const normal = geometry.getAttribute('normal');
+    const skinIndex = geometry.getAttribute('skinIndex');
+    const skinWeight = geometry.getAttribute('skinWeight');
+    const bodySpatial = buildSpatialGrid(position, bodyVertexCount);
+    const skinIndexArray = skinIndex.array;
+    const skinWeightArray = skinWeight.array;
+
+    for (const template of templates) {
+      const modelPositions = fittedPositions(template.model, P);
+      const modelNormals = smoothNormals(template.model.mesh.faces, modelPositions, template.model.mesh.vertices.length);
+      for (let i = 0; i < template.sources.length; i++) {
+        const source = template.sources[i];
+        const target = template.start + i;
+        const x = modelPositions[source * 3], y = modelPositions[source * 3 + 1], z = modelPositions[source * 3 + 2];
+        position.setXYZ(target, x, y, z);
+        normal.setXYZ(target, modelNormals[source * 3], modelNormals[source * 3 + 1], modelNormals[source * 3 + 2]);
+        const nearest = nearestBodyVertex(x, y, z, bodySpatial, position);
+        for (let slot = 0; slot < 4; slot++) {
+          skinIndexArray[target * 4 + slot] = skinIndex.array[nearest * 4 + slot] || 0;
+          skinWeightArray[target * 4 + slot] = skinWeight.array[nearest * 4 + slot] || (slot === 0 ? 1 : 0);
+        }
+        if (skinWeightArray[target * 4] === 0) skinWeightArray[target * 4] = 1;
+      }
+    }
+
+    const active = nextGender === 'male' ? maleTemplate : femaleTemplate;
+    const hidden = active.deleteVerts;
+    const indices = [];
+    for (let i = 0; i < fullIndex.length; i += 3) {
+      const a = mh[fullIndex[i]], b = mh[fullIndex[i + 1]], c = mh[fullIndex[i + 2]];
+      if (!(hidden[a] || hidden[b] || hidden[c])) indices.push(fullIndex[i], fullIndex[i + 1], fullIndex[i + 2]);
+    }
+    indices.push(...active.indices);
+    geometry.setIndex(indices);
+    position.needsUpdate = true;
+    normal.needsUpdate = true;
+    skinIndex.needsUpdate = true;
+    skinWeight.needsUpdate = true;
+    geometry.computeBoundingBox();
+    geometry.computeBoundingSphere();
+    body.frustumCulled = false;
+    return { gender: nextGender, mergedVertices: active.sources.length, removedBodyTriangles: (fullIndex.length - indices.length + active.indices.length) / 3 };
+  };
+
+  const result = update(config, gender);
+  return { update, result, bodyVertexCount, addedVertices: extraCount };
+}
+
+export async function loadIntegratedAnatomy({ avatar, pkg, config, gender, evaluateShape }) {
+  const load = async path => {
+    const response = await fetch(path, { cache: 'force-cache' });
+    if (!response.ok) throw new Error('No se pudo cargar anatomía integrada (' + response.status + '): ' + path);
+    return response.json();
+  };
+  const [male, female] = await Promise.all([
+    load('./assets/anatomy/penis2.mxa'),
+    load('./assets/anatomy/vulva2.mxa'),
+  ]);
+  return installIntegratedAnatomy({ avatar, pkg, config, gender, models: { male, female }, evaluateShape });
+}
