@@ -209,7 +209,8 @@ try {
   await hairSwatches.last().click();
   await page.waitForFunction(color=>document.querySelector('#humanEditorControls input[type="color"]')?.value.toLowerCase()===color.toLowerCase(),selectedHairColor,{timeout:30000});
   const hairDiagnostic=hairDiagnostics[hairDiagnostics.length-1];
-  if(!hairDiagnostic||hairDiagnostic.matched<1||String(hairDiagnostic.configColor).toLowerCase()!==String(selectedHairColor).toLowerCase())throw new Error('Hair material did not receive the selected color: '+JSON.stringify(hairDiagnostic));
+  const appliedHairTint=hairDiagnostic?.samples?.some(sample=>String(sample.color).toLowerCase()===String(selectedHairColor).replace('#','').toLowerCase());
+  if(!hairDiagnostic||hairDiagnostic.matched<1||String(hairDiagnostic.configColor).toLowerCase()!==String(selectedHairColor).toLowerCase()||!appliedHairTint)throw new Error('Hair material did not receive the selected color: '+JSON.stringify(hairDiagnostic));
   await page.screenshot({ path: 'artifacts/sword-studio-hair-tint.png', fullPage: true });
 
   if (await page.locator('.module[data-title="Rigging"]').count()) throw new Error('Manual rigging entry should be removed from the user interface.');
