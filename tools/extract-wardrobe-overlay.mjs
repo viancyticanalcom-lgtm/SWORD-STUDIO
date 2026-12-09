@@ -492,7 +492,7 @@ const metadata = {
 };
 const fitFor = id => {
   const pack = metadata[id]?.[0];
-  if (['underwear01','underwear02','underwear03'].includes(pack) || /toigo_bodice-style_top|^female_|_female(?:_|$)|heroine/i.test(id)) return 'female';
+  if (['underwear01','underwear02','underwear03','dress02'].includes(pack) || /toigo_bodice-style_top|^female_|_female(?:_|$)|heroine/i.test(id)) return 'female';
   if (/^male_|_male(?:_|$)|hero\\b/i.test(id)) return 'male';
   return 'unisex';
 };
@@ -739,6 +739,18 @@ categories.joepal_crude_high_socks = 'stockings';
 categories.joepal_crude_low_socks = 'stockings';
 categories.toigo_lace_frill_socks = 'stockings';
 categories.toigo_leg_warmer_socks = 'stockings';
+categories['elvs_crochet_baby_doll'] = 'dresses';
+categories['elvs_double_handkerchief_halter_dress'] = 'dresses';
+categories['elvs_frilled_party_dress'] = 'dresses';
+categories['elvs_fringe_leather_dress'] = 'dresses';
+categories['elvs_fringe_off_shoulder_dress'] = 'dresses';
+categories['elvs_halter_dress_knee_length'] = 'dresses';
+categories['elvs_halter_dress_mini'] = 'dresses';
+categories['elvs_ladies_apron'] = 'dresses';
+categories['elvs_sarong_cover_up'] = 'dresses';
+categories['elvs_simple_60s_dress'] = 'dresses';
+categories['elvs_simple_fashion_dress_1'] = 'dresses';
+categories['elvs_simple_fashion_dress_2'] = 'dresses';
 const ids = Object.keys(categories);
 const selected = manifest.proxies.filter(proxy => proxy.kind === 'clothes' && ids.includes(proxy.id));
 const missing = ids.filter(id => !selected.some(proxy => proxy.id === id));
@@ -893,7 +905,20 @@ Object.assign(labels, {
   toigo_lace_frill_socks: 'Medias con volantes de encaje',
   toigo_leg_warmer_socks: 'Calentadores de piernas'
 });
-Object.assign(labels, { 'toigo_bodice-style_top': 'Corpiño estructurado tipo corsé' });
+Object.assign(labels, { 'toigo_bodice-style_top': 'Corpiño estructurado tipo corsé',
+  'elvs_crochet_baby_doll': 'Vestido lencero de crochet',
+  'elvs_double_handkerchief_halter_dress': 'Vestido halter de pañuelo',
+  'elvs_frilled_party_dress': 'Vestido de fiesta con volantes',
+  'elvs_fringe_leather_dress': 'Vestido de cuero con flecos',
+  'elvs_fringe_off_shoulder_dress': 'Vestido de hombros descubiertos con flecos',
+  'elvs_halter_dress_knee_length': 'Vestido halter hasta la rodilla',
+  'elvs_halter_dress_mini': 'Vestido halter corto',
+  'elvs_ladies_apron': 'Delantal femenino',
+  'elvs_sarong_cover_up': 'Pareo de playa',
+  'elvs_simple_60s_dress': 'Vestido sencillo estilo años 60',
+  'elvs_simple_fashion_dress_1': 'Vestido moderno 01',
+  'elvs_simple_fashion_dress_2': 'Vestido moderno 02'
+});
 const labelFor = id => labels[id] || id.replace(/[_-]+/g, ' ').replace(/\b[a-z]/g, letter => letter.toUpperCase());
 const proxies = selected.map(proxy => {
   const item = { ...proxy, category: categories[proxy.id], label: labelFor(proxy.id), assetLicense: metadata[proxy.id][2] || 'CC0-1.0', assetAuthor: metadata[proxy.id][1], assetPack: metadata[proxy.id][0], assetFit: fitFor(proxy.id) };
