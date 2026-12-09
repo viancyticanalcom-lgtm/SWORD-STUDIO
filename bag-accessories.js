@@ -123,7 +123,16 @@ export class BagAccessoryManager {
             object.rotation.y=front>0?Math.PI:0;
             break;
           }
-          case 'shoulder': {\n            const side=front>0?.78:.22;\n            const found=this.surfaceAnchor(body,box,side,.72,front);\n            outward=found.direction;\n            anchorLocal=this.toAvatarLocal(body,found.point.clone().addScaledVector(outward,bagDepth*.2+.018));\n            object.rotation.y=front>0?0:Math.PI;\n            object.rotation.z=front>0?-.08:.08;\n            break;\n          }\n          case 'hand': {
+          case 'shoulder': {
+            const side=front>0?.78:.22;
+            const found=this.surfaceAnchor(body,box,side,.72,front);
+            outward=found.direction;
+            anchorLocal=this.toAvatarLocal(body,found.point.clone().addScaledVector(outward,bagDepth*.2+.018));
+            object.rotation.y=front>0?0:Math.PI;
+            object.rotation.z=front>0?-.08:.08;
+            break;
+          }
+          case 'hand': {
             const found=this.surfaceAnchor(body,box,front>0?.84:.16,.43,front);
             outward=found.direction;
             anchorLocal=this.toAvatarLocal(body,found.point.clone().addScaledVector(outward,bagDepth*.22+.025));
