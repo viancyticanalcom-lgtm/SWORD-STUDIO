@@ -137,6 +137,13 @@ export function installIntegratedAnatomy({ avatar, pkg, config, gender, models, 
   if (!geometry || !mh?.length || !fullIndex?.length || !evaluateShape) {
     throw new Error('La malla base no expone los datos hm08 necesarios para integrar la anatomía.');
   }
+  if (pkg.manifest.vertexCount !== 19158 || pkg.manifest.body?.vertexCount !== 14517) {
+    throw new Error('La anatomía MHX2 requiere la topología hm08 exacta (19158 vértices base / 14517 visibles).');
+  }
+  for (const model of [models.male, models.female]) {
+    const maxReference = model.proxy.fitting.reduce((max, item) => Math.max(max, ...item[0]), 0);
+    if (maxReference >= pkg.manifest.vertexCount) throw new Error('La malla anatómica no coincide con la topología hm08 cargada.');
+  }
   const bodyVertexCount = geometry.getAttribute('position').count;
   const maleTemplate = makeTemplate(models.male, bodyVertexCount);
   const femaleTemplate = makeTemplate(models.female, bodyVertexCount + maleTemplate.sources.length);
