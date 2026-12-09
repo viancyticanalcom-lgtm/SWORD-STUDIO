@@ -375,7 +375,9 @@ function renderHumanEditor(){
         let clothes=multiSelect
           ? [...currentConfig.clothes]
           : currentConfig.clothes.filter(id=>!wardrobe.some(item=>item.id===id&&item.category===category));
-        if(choice.id){
+        if(!choice.id&&multiSelect){
+          clothes=clothes.filter(id=>!wardrobe.some(item=>item.id===id&&item.category===category));
+        }else if(choice.id){
           if(multiSelect&&clothes.includes(choice.id))clothes=clothes.filter(id=>id!==choice.id);
           else clothes.push(choice.id);
         }
