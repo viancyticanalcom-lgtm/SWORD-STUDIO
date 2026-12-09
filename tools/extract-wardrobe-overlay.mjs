@@ -492,7 +492,7 @@ const metadata = {
 };
 const fitFor = id => {
   const pack = metadata[id]?.[0];
-  if (['underwear01','underwear02','underwear03'].includes(pack) || /^female_|_female(?:_|$)|heroine/i.test(id)) return 'female';
+  if (['underwear01','underwear02','underwear03'].includes(pack) || /toigo_bodice-style_top|^female_|_female(?:_|$)|heroine/i.test(id)) return 'female';
   if (/^male_|_male(?:_|$)|hero\\b/i.test(id)) return 'male';
   return 'unisex';
 };
