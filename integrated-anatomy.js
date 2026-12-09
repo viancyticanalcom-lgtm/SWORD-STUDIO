@@ -154,7 +154,7 @@ export function installIntegratedAnatomy({ avatar, pkg, config, gender, models, 
   // triangles again, which progressively duplicated geometry and removed body faces.
   let lastInstalledIndexAttribute = null;
   let lastInstalledIndexHash = null;
-  let currentBodyIndex = fullIndex.slice ? fullIndex.slice() : Array.from(fullIndex);
+  let currentBodyIndex = geometry.index?.array ? Array.from(geometry.index.array).filter(index => index < bodyVertexCount) : Array.from(fullIndex);
   const hashIndex = array => {
     let hash=2166136261;
     for(let i=0;i<array.length;i++){hash^=array[i];hash=Math.imul(hash,16777619);}
@@ -195,6 +195,18 @@ export function installIntegratedAnatomy({ avatar, pkg, config, gender, models, 
     const normal = geometry.getAttribute('normal');
     const skinIndex = geometry.getAttribute('skinIndex');
     const skinWeight = geometry.getAttribute('skinWeight');
+    // Refresh HumanForge's outfit mask after garment changes, excluding appended anatomy vertices.
+    const liveIndexAttribute = geometry.index;
+    const liveIndexArray = liveIndexAttribute?.array;
+    const liveIndexHash = liveIndexArray ? hashIndex(liveIndexArray) : null;
+    if (liveIndexArray && (liveIndexAttribute !== lastInstalledIndexAttribute || liveIndexHash !== lastInstalledIndexHash)) {
+      const bodyOnly = [];
+      for (let i = 0; i + 2 < liveIndexArray.length; i += 3) {
+        const a = liveIndexArray[i], b = liveIndexArray[i + 1], c = liveIndexArray[i + 2];
+        if (a < bodyVertexCount && b < bodyVertexCount && c < bodyVertexCount) bodyOnly.push(a, b, c);
+      }
+      if (bodyOnly.length) currentBodyIndex = bodyOnly;
+    }
     const bodySpatial = buildSpatialGrid(position, bodyVertexCount);
     const skinIndexArray = skinIndex.array;
     const skinWeightArray = skinWeight.array;
@@ -239,7 +251,7 @@ export function installIntegratedAnatomy({ avatar, pkg, config, gender, models, 
       for (let i = 0; i < hidden.length; i++) if (template.deleteVerts[i]) hidden[i] = 1;
     }
     const indices = [];
-    for (let i = 0; i < currentIndex.length; i += 3) {
+    for (let i = 0; i < currentBodyIndex.length; i += 3) {
       const a = mh[currentIndex[i]], b = mh[currentIndex[i + 1]], c = mh[currentIndex[i + 2]];
       if (!(hidden[a] || hidden[b] || hidden[c])) indices.push(currentIndex[i], currentIndex[i + 1], currentIndex[i + 2]);
     }
