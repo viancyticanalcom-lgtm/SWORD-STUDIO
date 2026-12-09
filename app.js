@@ -405,6 +405,21 @@ function renderHumanEditor(){
         polish.append(swatch);
       }
       humanEditorHost.append(polish);
+      const customPolish=document.createElement('label');
+      customPolish.className='human-section-note';
+      customPolish.textContent='Color personalizado';
+      const colorInput=document.createElement('input');
+      colorInput.type='color';
+      colorInput.value=currentColor;
+      colorInput.setAttribute('aria-label','Elegir color personalizado de esmalte');
+      colorInput.addEventListener('input',()=>{
+        humanSession.setConfig({...humanSession.getConfig(),nailsColor:colorInput.value}).then(config=>{
+          projectStore.setHumanConfig(config);
+          polish.querySelectorAll('.human-swatch').forEach(swatch=>swatch.classList.toggle('selected',swatch.title.toLowerCase()===colorInput.value.toLowerCase()));
+        }).catch(error=>{console.error(error);say('No se pudo aplicar el esmalte personalizado.');});
+      });
+      customPolish.append(colorInput);
+      humanEditorHost.append(customPolish);
     }
     return;
   }
