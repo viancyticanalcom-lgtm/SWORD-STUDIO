@@ -401,7 +401,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
           else if(nz<-.22)negativeFront-=nz;
         }
         const frontSign=positiveFront>=negativeFront?1:-1;
-        const faceXs=[],faceYs=[],faceDepths=[];
+        const faceXs=[],faceYs=[];
         for(let i=0;i<position.count;i++){
           const y=(position.getY(i)-headBottom)/headHeight;
           const x=(position.getX(i)-centerX)/width;
@@ -409,7 +409,6 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
           if(y<.06||y>.98||Math.abs(x)>.19||facing<.30)continue;
           faceXs.push(position.getX(i));
           faceYs.push(position.getY(i));
-          faceDepths.push(position.getZ(i)*frontSign);
         }
         const quantile=(values,q)=>{
           if(!values.length)return NaN;
@@ -421,144 +420,108 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
         const faceCenterX=(faceLeft+faceRight)*.5;
         const faceHeight=Math.max(.001,faceTop-faceBottom);
         const faceWidth=Math.max(.001,faceRight-faceLeft);
-        const faceFront=quantile(faceDepths,.98);
-        const faceReady=Number.isFinite(faceLeft)&&Number.isFinite(faceRight)&&Number.isFinite(faceBottom)&&Number.isFinite(faceTop)&&Number.isFinite(faceFront)&&faceWidth>width*.035&&faceHeight>headHeight*.25;
-        const look=makeup.maskStyle||'natural';
-        const looks={
-          natural:{shadow:.50,liner:.58,blush:.27,lip:.70,lashes:.58,shadowWidth:.17,shadowHeight:.070,wing:.025},
-          rose:{shadow:.60,liner:.62,blush:.42,lip:.86,lashes:.68,shadowWidth:.18,shadowHeight:.075,wing:.035},
-          smoky:{shadow:.96,liner:.96,blush:.25,lip:.62,lashes:.96,shadowWidth:.23,shadowHeight:.105,wing:.065},
-          pinup:{shadow:.36,liner:1,blush:.24,lip:1,lashes:.92,shadowWidth:.16,shadowHeight:.060,wing:.12},
-          glam:{shadow:.88,liner:.90,blush:.34,lip:.90,lashes:.95,shadowWidth:.22,shadowHeight:.090,wing:.085}
-        };
-        const style=looks[look]||looks.natural;
-        if(enabled&&faceReady){
-          const canvas=document.createElement('canvas');
-          canvas.width=1024;canvas.height=1024;
-          const ctx=canvas.getContext('2d');
-          if(ctx){
-            const rgba=(hex,alpha)=>{
-              const raw=String(hex||'#805060').replace('#','');
-              const value=raw.length===3?raw.split('').map(x=>x+x).join(''):raw;
-              const number=parseInt(value,16)||0;
-              return 'rgba('+((number>>16)&255)+','+((number>>8)&255)+','+(number&255)+','+Math.max(0,Math.min(1,alpha))+')';
-            };
-            const mapX=x=>512+x*420;
-            const mapY=y=>1024*(.93-y*.86);
-            const softEllipse=(x,y,rx,ry,color,alpha)=>{
-              if(alpha<=.001)return;
-              const cx=mapX(x),cy=mapY(y);
-              ctx.save();ctx.translate(cx,cy);ctx.scale(rx,ry);
-              const gradient=ctx.createRadialGradient(0,0,.05,0,0,1);
-              gradient.addColorStop(0,rgba(color,alpha));
-              gradient.addColorStop(.55,rgba(color,alpha*.72));
-              gradient.addColorStop(1,rgba(color,0));
-              ctx.fillStyle=gradient;ctx.beginPath();ctx.arc(0,0,1,0,Math.PI*2);ctx.fill();ctx.restore();
-            };
-            // Soft, face-fitted cosmetic masks: the decal is projected onto the
-            // detected facial surface instead of painting body-wide vertex regions.
-            for(const side of [-1,1]){
-              const eyeX=side*.30,eyeY=.665;
-              softEllipse(eyeX,eyeY,style.shadowWidth*420,style.shadowHeight*420,makeup.eyeshadow||'#76506f',intensity*style.shadow*.76);
-              const ex=mapX(eyeX),ey=mapY(.635);
-              ctx.save();ctx.strokeStyle=rgba(makeup.eyeliner||'#25212a',intensity*style.liner);ctx.lineWidth=5;ctx.lineCap='round';ctx.lineJoin='round';
-              ctx.beginPath();ctx.moveTo(ex-62,ey+5);ctx.bezierCurveTo(ex-30,ey-7,ex+27,ey-8,ex+62,ey+2);ctx.stroke();
-              const wingLength=14+style.wing*250;
-              ctx.beginPath();ctx.moveTo(ex+side*58,ey+2);ctx.lineTo(ex+side*(58+wingLength),ey-7-style.wing*38);ctx.stroke();
-              ctx.strokeStyle=rgba(makeup.lashes||'#211d20',intensity*style.lashes);ctx.lineWidth=2.2;
-              for(let lash=-3;lash<=3;lash++){
-                const lx=ex+lash*15;
-                ctx.beginPath();ctx.moveTo(lx,ey+2);ctx.quadraticCurveTo(lx+side*2,ey-5,lx+side*(5+Math.abs(lash)*1.4),ey-13-Math.max(0,3-Math.abs(lash))*2);ctx.stroke();
-              }
-              ctx.restore();
-              softEllipse(side*.53,.425,72,56,makeup.blush||'#c87878',intensity*style.blush*.76);
-            }
-            // Lip silhouette with a cupid's bow and a softer lower-lip highlight.
-            const lipX=mapX(0),lipY=mapY(.245);
-            ctx.save();ctx.fillStyle=rgba(makeup.lipstick||'#a83e55',intensity*style.lip);
-            ctx.beginPath();ctx.moveTo(lipX-82,lipY);
-            ctx.bezierCurveTo(lipX-55,lipY-24,lipX-28,lipY-31,lipX-9,lipY-17);
-            ctx.bezierCurveTo(lipX,lipY-11,lipX+9,lipY-17,lipX+28,lipY-31);
-            ctx.bezierCurveTo(lipX+55,lipY-24,lipX+75,lipY-12,lipX+82,lipY);
-            ctx.bezierCurveTo(lipX+58,lipY+28,lipX+25,lipY+31,lipX,lipY+23);
-            ctx.bezierCurveTo(lipX-25,lipY+31,lipX-58,lipY+28,lipX-82,lipY);ctx.closePath();ctx.fill();
-            ctx.fillStyle=rgba('#ffffff',intensity*.12);ctx.beginPath();ctx.ellipse(lipX,lipY+9,35,6,0,0,Math.PI*2);ctx.fill();ctx.restore();
-            const texture=new CanvasTexture(canvas);
-            texture.colorSpace=SRGBColorSpace;
-            texture.anisotropy=Math.min(4,avatar.anisotropy||1);
-            const material=new MeshStandardMaterial({map:texture,transparent:true,alphaTest:.003,depthWrite:false,side:DoubleSide,roughness:.82,metalness:0,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
-            body.updateMatrixWorld(true);
-            const localPosition=new Vector3(faceCenterX,faceBottom+faceHeight*.5,frontSign*(faceFront+.008));
-            const worldPosition=body.localToWorld(localPosition);
-            const bodyQuaternion=body.getWorldQuaternion(new Quaternion());
-            const worldNormal=new Vector3(0,0,frontSign).applyQuaternion(bodyQuaternion).normalize();
-            const worldQuaternion=new Quaternion().setFromUnitVectors(new Vector3(0,0,1),worldNormal);
-            const rotation=new Euler().setFromQuaternion(worldQuaternion);
-            const worldScale=body.getWorldScale(new Vector3());
-            const size=new Vector3(faceWidth*1.12*worldScale.x,faceHeight*1.12*worldScale.y,Math.max(faceHeight*.55,height*.025)*worldScale.z);
-            try {
-              const decalGeometry=new DecalGeometry(body,worldPosition,rotation,size);
-              makeupMesh=new Mesh(decalGeometry,material);
-              makeupMesh.name='SWORD-FACE-MAKEUP';
-              makeupMesh.renderOrder=5;
-              makeupMesh.frustumCulled=false;
-              makeupMesh.userData={swordStudioMakeup:true,maskStyle:look};
-              avatar.group.add(makeupMesh);
-              matched=5;
-            } catch(error) {
-              texture.dispose();
-              material.dispose();
-              console.warn('SWORD STUDIO: no se pudo proyectar la máscara de maquillaje sobre este rostro.',error);
-            }
+        const faceReady=Number.isFinite(faceLeft)&&Number.isFinite(faceRight)&&Number.isFinite(faceBottom)&&Number.isFinite(faceTop)&&faceWidth>width*.035&&faceHeight>headHeight*.25;
+        const base=geometry.userData.swordStudioMakeupBaseColors||(()=>{
+          const existing=geometry.getAttribute('color');
+          const values=new Float32Array(position.count*3);
+          for(let i=0;i<position.count;i++){
+            if(existing){values[i*3]=existing.getX(i);values[i*3+1]=existing.getY(i);values[i*3+2]=existing.getZ(i);}
+            else values[i*3]=values[i*3+1]=values[i*3+2]=1;
           }
-        }
-        // Breast surface detail remains independent from face makeup and follows
-        // the female torso geometry even when cosmetic layers are disabled.
-        if(config.gender===0||config.gender==='female'){
-          const base=geometry.userData.swordStudioMakeupBaseColors||(()=>{
-            const existing=geometry.getAttribute('color');
-            const values=new Float32Array(position.count*3);
-            for(let i=0;i<position.count;i++){
-              if(existing){values[i*3]=existing.getX(i);values[i*3+1]=existing.getY(i);values[i*3+2]=existing.getZ(i);}
-              else values[i*3]=values[i*3+1]=values[i*3+2]=1;
+          geometry.userData.swordStudioMakeupBaseColors=values;
+          return values;
+        })();
+        const colors=new Float32Array(base);
+        const blend=(index,color,alpha)=>{
+          const a=Math.max(0,Math.min(.82,alpha));
+          if(a<=.001)return;
+          const offset=index*3;
+          colors[offset]=colors[offset]*(1-a)+color.r*a;
+          colors[offset+1]=colors[offset+1]*(1-a)+color.g*a;
+          colors[offset+2]=colors[offset+2]*(1-a)+color.b*a;
+        };
+        const lipstickColor=new Color(makeup.lipstick||'#a83e55');
+        const eyeshadowColor=new Color(makeup.eyeshadow||'#76506f');
+        const eyelinerColor=new Color(makeup.eyeliner||'#25212a');
+        const blushColor=new Color(makeup.blush||'#c87878');
+        const lashesColor=new Color(makeup.lashes||'#211d20');
+        const breastCenters=[[],[]];
+        if(faceReady&&enabled){
+          for(let i=0;i<position.count;i++){
+            const facing=Math.max(0,Math.min(1,(normals.getZ(i)*frontSign-.12)/.58));
+            if(facing<.08)continue;
+            const x=(position.getX(i)-faceCenterX)/(faceWidth*.5);
+            const y=(position.getY(i)-faceBottom)/faceHeight;
+            if(y<.08||y>.96||Math.abs(x)>.88)continue;
+            const falloff=(dx,dy,rx,ry)=>Math.exp(-1.7*((dx/rx)**2+(dy/ry)**2));
+            for(const side of [-1,1]){
+              const eye=falloff(x-side*.30,y-.665,.19,.085);
+              blend(i,eyeshadowColor,eye*intensity*.58*facing);
+              const eyeLine=Math.exp(-1.9*(((Math.abs(x)-.30)/.17)**2+((y-.635)/.018)**2));
+              blend(i,eyelinerColor,eyeLine*intensity*.74*facing);
+              const lashes=Math.exp(-1.8*(((Math.abs(x)-.30)/.18)**2+((y-.612)/.025)**2));
+              blend(i,lashesColor,lashes*intensity*.56*facing);
+              const cheek=falloff(x-side*.53,y-.425,.19,.13);
+              blend(i,blushColor,cheek*intensity*.38*facing);
             }
-            geometry.userData.swordStudioMakeupBaseColors=values;
-            return values;
-          })();
-          const colors=new Float32Array(base);
-          const areolaColor=new Color('#a66b68');
-          const nippleColor=new Color('#87504e');
-          const breastY=.728,breastHalfWidth=.066,areolaRadiusX=.027,areolaRadiusY=.023;
-          const detailStrength=Math.max(.5,Math.min(1.4,Number(config.breastDetailIntensity??1.05)));
+            const lip=falloff(x,y-.245,.25,.075);
+            blend(i,lipstickColor,lip*intensity*.82*facing);
+          }
+          matched=5;
+        }
+        // Find the forward-most breast surface on each side instead of assuming
+        // one fixed vertical coordinate for every body shape and bust setting.
+        if(config.gender===0||config.gender==='female'){
           for(let i=0;i<position.count;i++){
             const bodyY=(position.getY(i)-box.min.y)/height;
-            if(bodyY<.665||bodyY>.795)continue;
+            const bodyX=(position.getX(i)-centerX)/width;
+            const facing=Math.max(0,Math.min(1,(normals.getZ(i)*frontSign-.12)/.58));
+            if(bodyY<.68||bodyY>.84||facing<.35)continue;
+            for(let sideIndex=0;sideIndex<2;sideIndex++){
+              const side=sideIndex===0?-1:1;
+              if(side*bodyX<.025||side*bodyX>.145)continue;
+              breastCenters[sideIndex].push({x:bodyX,y:bodyY,depth:position.getZ(i)*frontSign});
+            }
+          }
+          const smooth=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);};
+          const areolaColor=new Color('#a66b68');
+          const nippleColor=new Color('#87504e');
+          const detailStrength=Math.max(.5,Math.min(1.4,Number(config.breastDetailIntensity??1.05)));
+          const centers=breastCenters.map((samples,index)=>{
+            if(!samples.length)return {x:(index===0?-1:1)*.066,y:.765};
+            samples.sort((a,b)=>b.depth-a.depth);
+            const count=Math.max(3,Math.ceil(samples.length*.025));
+            const top=samples.slice(0,count);
+            return {x:top.reduce((sum,p)=>sum+p.x,0)/count,y:top.reduce((sum,p)=>sum+p.y,0)/count};
+          });
+          for(let i=0;i<position.count;i++){
+            const bodyY=(position.getY(i)-box.min.y)/height;
+            if(bodyY<.665||bodyY>.86)continue;
             const bodyX=(position.getX(i)-centerX)/width;
             const facing=Math.max(0,Math.min(1,(normals.getZ(i)*frontSign-.12)/.58));
             if(facing<=.08)continue;
-            let r=colors[i*3],g=colors[i*3+1],b=colors[i*3+2];
-            for(const side of [-1,1]){
-              const dx=(bodyX-side*breastHalfWidth)/areolaRadiusX;
-              const dy=(bodyY-breastY)/areolaRadiusY;
+            for(let sideIndex=0;sideIndex<2;sideIndex++){
+              const center=centers[sideIndex];
+              const dx=(bodyX-center.x)/.027;
+              const dy=(bodyY-center.y)/.024;
               const radius=Math.sqrt(dx*dx+dy*dy);
-              const smooth=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);};
               const areola=smooth(1.25,.58,radius)*.34*detailStrength*facing;
-              const center=smooth(.70,.10,radius)*.44*detailStrength*facing;
+              const centerShade=smooth(.70,.10,radius)*.44*detailStrength*facing;
               const rim=Math.max(0,1-Math.abs(radius-.86)/.24)*.055*detailStrength*facing;
-              const a=Math.min(.46,areola),n=Math.min(.52,center);
-              r=r*(1-a)+areolaColor.r*a;g=g*(1-a)+areolaColor.g*a;b=b*(1-a)+areolaColor.b*a;
-              r=r*(1-n)+nippleColor.r*n;g=g*(1-n)+nippleColor.g*n;b=b*(1-n)+nippleColor.b*n;
-              r=Math.min(1,r+rim);g=Math.min(1,g+rim*.72);b=Math.min(1,b+rim*.68);
+              blend(i,areolaColor,areola);
+              blend(i,nippleColor,centerShade);
+              const offset=i*3;
+              colors[offset]=Math.min(1,colors[offset]+rim);
+              colors[offset+1]=Math.min(1,colors[offset+1]+rim*.72);
+              colors[offset+2]=Math.min(1,colors[offset+2]+rim*.68);
             }
-            colors[i*3]=r;colors[i*3+1]=g;colors[i*3+2]=b;
           }
-          geometry.setAttribute('color',new Float32BufferAttribute(colors,3));
-          const materials=Array.isArray(body.material)?body.material:[body.material];
-          for(const material of materials){if(material){material.vertexColors=true;material.needsUpdate=true;}}
         }
+        geometry.setAttribute('color',new Float32BufferAttribute(colors,3));
+        const materials=Array.isArray(body.material)?body.material:[body.material];
+        for(const material of materials){if(material){material.vertexColors=true;material.needsUpdate=true;}}
       }
     }
-    // Preserve dedicated facial materials if a future base model supplies them.
     const targets=[['lipstick',/lip|labial|mouthcolor/i],['eyeshadow',/eyeshadow|eye.?shadow/i],['eyeliner',/eyeliner|eye.?liner/i],['blush',/blush|rouge/i],['lashes',/lash|eyelash/i]];
     avatar.group.traverse(object=>{
       if(!object.isMesh||object===body||object===makeupMesh)return;
