@@ -568,7 +568,7 @@ function renderHumanEditor(){
     customColor.addEventListener('change',()=>{humanSession.setConfig({...humanSession.getConfig(),hairColor:customColor.value}).then(next=>{projectStore.setHumanConfig(next);renderHumanEditor();}).catch(error=>{console.error(error);say('No se pudo cambiar el color del cabello.');});});
     colorGroup.append(customColor);
     const hairModeLabel=document.createElement('label');hairModeLabel.className='human-field-label';hairModeLabel.textContent='Combinación de color';
-    const hairMode=document.createElement('select');hairMode.className='human-select';
+    const hairMode=document.createElement('select');hairMode.className='human-select';hairMode.id='hairColorModeSelect';
     for(const [value,label] of [['solid','Un solo color'],['bicolor','Bicolor'],['multicolor','Multicolor']]){const option=document.createElement('option');option.value=value;option.textContent=label;hairMode.append(option);}
     hairMode.value=config.hairColorMode||'solid';
     const secondaryWrap=document.createElement('label');secondaryWrap.className='human-field-label';secondaryWrap.textContent='Segundo tono';
