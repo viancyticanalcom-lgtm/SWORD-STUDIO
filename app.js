@@ -315,7 +315,7 @@ async function importFiles(selection){
 const humanEditorHost=document.querySelector('#humanEditorControls');
 const humanSectionSelect=document.querySelector('#humanSectionSelect');
 const humanGenderSelect=document.querySelector('#humanGenderSelect');
-const sectionNames={body:'Cuerpo',face:'Rostro',skin:'Piel',eyes:'Ojos',brows:'Cejas',nose:'Nariz',mouth:'Boca',ears:'Orejas',hair:'Cabello',outfit:'Ropa',shoes:'Calzado',hat:'Sombreros',headwear:'Accesorios',facialHair:'Barba y bigote',tops:'Camisetas y tops',pants:'Pantalones',skirts:'Faldas',dresses:'Vestidos',glasses:'Gafas',gloves:'Guantes',hats:'Sombreros',underwearTop:'Ropa interior superior',underwearBottom:'Ropa interior inferior',stockings:'Medias y pantimedias',garters:'Ligas y ligueros',jewelry:'Joyas y piercings',nails:'Uñas',tattoos:'Tatuajes y marcas',makeup:'Maquillaje'};
+const sectionNames={body:'Cuerpo',face:'Rostro',skin:'Piel',eyes:'Ojos',brows:'Cejas',nose:'Nariz',mouth:'Boca',ears:'Orejas',hair:'Cabello',outfit:'Ropa',shoes:'Calzado',hat:'Sombreros',headwear:'Accesorios',facialHair:'Barba y bigote',tops:'Camisetas y tops',pants:'Pantalones',skirts:'Faldas',dresses:'Vestidos',glasses:'Gafas',gloves:'Guantes',hats:'Sombreros',underwearTop:'Ropa interior superior',underwearBottom:'Ropa interior inferior',stockings:'Medias y pantimedias',garters:'Ligas y ligueros',jewelry:'Joyas y piercings',nails:'Uñas',bags:'Bolsos y equipaje',tattoos:'Tatuajes y marcas',makeup:'Maquillaje'};
 function applyHumanControl(control,value){
   if(!humanSession)return;
   const next=control.apply(humanSession.getConfig(),value);
@@ -340,16 +340,40 @@ function renderHumanEditor(){
   const facialHair=humanSession.getFacialHair();
   const bodyType=config.gender>=.5?'male':'female';
   const wardrobe=humanSession.getWardrobe().filter(item=>item.fit==='unisex'||item.fit===bodyType);
+  const bagCatalog=humanSession.getBagCatalog();
   if(facialHair.length){const option=document.createElement('option');option.value='facialHair';option.textContent=sectionNames.facialHair;sectionOptions.push(option);}
   {const option=document.createElement('option');option.value='tattoos';option.textContent=sectionNames.tattoos;sectionOptions.push(option);}
   {const option=document.createElement('option');option.value='makeup';option.textContent=sectionNames.makeup;sectionOptions.push(option);}
   const wardrobeCategories=[...new Set(wardrobe.map(item=>item.category))];
   for(const category of wardrobeCategories){const option=document.createElement('option');option.value='wardrobe:'+category;option.textContent=sectionNames[category]||wardrobe.find(item=>item.category===category)?.categoryLabel||category;sectionOptions.push(option);}
+  if(bagCatalog.length){const option=document.createElement('option');option.value='wardrobe:bags';option.textContent=sectionNames.bags;sectionOptions.push(option);}
   humanSectionSelect.replaceChildren(...sectionOptions);
-  humanSection=editor.sections.some(section=>section.id===previous)?previous:(previous==='facialHair'&&facialHair.length?'facialHair':(['tattoos','makeup'].includes(previous)?previous:(previous.startsWith('wardrobe:')&&wardrobeCategories.includes(previous.slice(9))?previous:editor.sections[0]?.id||'body')));
+  humanSection=editor.sections.some(section=>section.id===previous)?previous:(previous==='facialHair'&&facialHair.length?'facialHair':(['tattoos','makeup'].includes(previous)?previous:(previous.startsWith('wardrobe:')&&(wardrobeCategories.includes(previous.slice(9))||(previous==='wardrobe:bags'&&bagCatalog.length))?previous:editor.sections[0]?.id||'body')));
   humanSectionSelect.value=humanSection;
   const section=editor.sections.find(item=>item.id===humanSection);
   humanEditorHost.replaceChildren();
+  if(humanSection==='wardrobe:bags'){
+    const intro=document.createElement('p');intro.className='human-section-note';intro.textContent='Bolsos y equipaje CC0 · accesorios 3D independientes que puedes combinar entre sí.';humanEditorHost.append(intro);
+    const grid=document.createElement('div');grid.className='human-choice-grid';
+    const currentAccessories=config.accessories||[];
+    const choices=[{id:null,label:'Sin bolsos'},...bagCatalog];
+    for(const choice of choices){
+      const button=document.createElement('button');button.type='button';
+      button.className='human-choice'+((choice.id?currentAccessories.includes(choice.id):currentAccessories.length===0)?' selected':'');
+      button.title=choice.label||choice.id;
+      const caption=document.createElement('span');caption.textContent=choice.label||choice.id;button.append(caption);
+      button.addEventListener('click',()=>{
+        const current=humanSession.getConfig();
+        const accessories=choice.id
+          ? (current.accessories||[]).includes(choice.id)?(current.accessories||[]).filter(id=>id!==choice.id):[...(current.accessories||[]),choice.id]
+          : [];
+        humanSession.setConfig({...current,accessories}).then(next=>{projectStore.setHumanConfig(next);renderHumanEditor();}).catch(error=>{console.error(error);say('No se pudo aplicar el bolso.');});
+      });
+      grid.append(button);
+    }
+    humanEditorHost.append(grid);
+    return;
+  }
   if(humanSection.startsWith('wardrobe:')){
     const category=humanSection.slice(9);
     const items=wardrobe.filter(item=>item.category===category);
