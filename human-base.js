@@ -241,14 +241,12 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
   let currentGender = gender;
   const tattooManager = new TattooLayerManager(avatar);
   const smartFitEngine = new SmartFitEngine(avatar);
-  // HumanForge deletes skin triangles under worn proxies. Restore the full skin surface;
-  // only the hm08 anatomy cutout is masked when its fitted mesh is merged.
-  const restoreFullBodySurface = () => {
+  // Keep HumanForge's clothing occlusion mask. The anatomy updater removes only its own
+  // seam triangles and appends the fitted anatomy to this same body geometry.
+  const applyBodySurfaceMasks = () => {
     const geometry=avatar.body?.geometry;
-    const fullIndex=avatar.fullIndex;
-    if(!geometry || !fullIndex?.length) return false;
+    if(!geometry) return false;
     if (integratedAnatomy) return integratedAnatomy.update(config, currentGender);
-    geometry.setIndex(Array.from(fullIndex));
     geometry.computeBoundingBox();
     geometry.computeBoundingSphere();
     return true;
@@ -531,7 +529,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
   } catch (error) {
     console.warn('SWORD STUDIO: no se pudo integrar la anatomía hm08; se conserva el cuerpo base.', error);
   }
-  restoreFullBodySurface();
+  applyBodySurfaceMasks();
   applyWardrobeRenderLayers();
   applyNailColor();
   applyMakeup();
@@ -549,7 +547,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     currentGender = nextGender;
     config = normalize({ ...config, gender: nextGender === 'male' ? 1 : 0, clothes: compatibleClothes }, editor);
     await avatar.setConfig(config);
-    restoreFullBodySurface();
+    applyBodySurfaceMasks();
     applyWardrobeRenderLayers();
     applyNailColor();
     applyMakeup();
@@ -559,7 +557,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
   const setConfig = async (nextConfig) => {
     config = normalize(nextConfig, editor);
     await avatar.setConfig(config);
-    restoreFullBodySurface();
+    applyBodySurfaceMasks();
     applyWardrobeRenderLayers();
     applyNailColor();
     applyMakeup();
