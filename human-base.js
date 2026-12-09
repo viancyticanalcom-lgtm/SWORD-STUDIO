@@ -448,9 +448,9 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
           const nippleColor=new Color('#87504e');
           const breastY=.728;
           const breastHalfWidth=.066;
-          const areolaRadiusX=.025;
-          const areolaRadiusY=.021;
-          const detailStrength=Math.max(.35,Math.min(1.25,Number(config.breastDetailIntensity??.95)));
+          const areolaRadiusX=.027;
+          const areolaRadiusY=.023;
+          const detailStrength=Math.max(.5,Math.min(1.4,Number(config.breastDetailIntensity??1.05)));
           for(let i=0;i<position.count;i++){
             const bodyY=(position.getY(i)-box.min.y)/height;
             if(bodyY<.665||bodyY>.795)continue;
@@ -462,10 +462,10 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
               const dx=(bodyX-side*breastHalfWidth)/areolaRadiusX;
               const dy=(bodyY-breastY)/areolaRadiusY;
               const radius=Math.sqrt(dx*dx+dy*dy);
-              const areola=smooth(1.28,.62,radius)*.31*detailStrength*facing;
-              const center=smooth(.66,.12,radius)*.40*detailStrength*facing;
-              const rim=Math.max(0,1-Math.abs(radius-.88)/.22)*.045*detailStrength*facing;
-              const a=Math.min(.42,areola),n=Math.min(.48,center);
+              const areola=smooth(1.25,.58,radius)*.34*detailStrength*facing;
+              const center=smooth(.70,.10,radius)*.44*detailStrength*facing;
+              const rim=Math.max(0,1-Math.abs(radius-.86)/.24)*.055*detailStrength*facing;
+              const a=Math.min(.46,areola),n=Math.min(.52,center);
               r=r*(1-a)+areolaColor.r*a;
               g=g*(1-a)+areolaColor.g*a;
               b=b*(1-a)+areolaColor.b*a;
