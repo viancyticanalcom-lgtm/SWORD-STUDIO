@@ -492,7 +492,7 @@ const metadata = {
 };
 const fitFor = id => {
   const pack = metadata[id]?.[0];
-  if (['underwear01','underwear02','underwear03','dress02'].includes(pack) || /toigo_bodice-style_top|^female_|_female(?:_|$)|heroine/i.test(id)) return 'female';
+  if (['underwear01','underwear02','underwear03','dress02','skirts02'].includes(pack) || /toigo_bodice-style_top|^female_|_female(?:_|$)|heroine/i.test(id)) return 'female';
   if (/^male_|_male(?:_|$)|hero\\b/i.test(id)) return 'male';
   return 'unisex';
 };
@@ -751,6 +751,16 @@ categories['elvs_sarong_cover_up'] = 'dresses';
 categories['elvs_simple_60s_dress'] = 'dresses';
 categories['elvs_simple_fashion_dress_1'] = 'dresses';
 categories['elvs_simple_fashion_dress_2'] = 'dresses';
+categories['callharvey3d_harvey_pskirt01'] = 'skirts';
+categories['elvs_asymmetrical_skirt'] = 'skirts';
+categories['elvs_gored_midi_skirt'] = 'skirts';
+categories['elvs_pencil_skirt'] = 'skirts';
+categories['elvs_pleated_plaid_mini_skirt'] = 'skirts';
+categories['mtknife_low_mini_skirt'] = 'skirts';
+categories['mtknife_pleated_mini_skirt'] = 'skirts';
+categories['punkduck_black_mini_skirt'] = 'skirts';
+categories['punkduck_jeans_skirt'] = 'skirts';
+categories['scsouza_mini_denin_skirt'] = 'skirts';
 const ids = Object.keys(categories);
 const selected = manifest.proxies.filter(proxy => proxy.kind === 'clothes' && ids.includes(proxy.id));
 const missing = ids.filter(id => !selected.some(proxy => proxy.id === id));
@@ -917,7 +927,17 @@ Object.assign(labels, { 'toigo_bodice-style_top': 'Corpiño estructurado tipo co
   'elvs_sarong_cover_up': 'Pareo de playa',
   'elvs_simple_60s_dress': 'Vestido sencillo estilo años 60',
   'elvs_simple_fashion_dress_1': 'Vestido moderno 01',
-  'elvs_simple_fashion_dress_2': 'Vestido moderno 02'
+  'elvs_simple_fashion_dress_2': 'Vestido moderno 02',
+  'callharvey3d_harvey_pskirt01': 'Falda casual Harvey',
+  'elvs_asymmetrical_skirt': 'Falda asimétrica',
+  'elvs_gored_midi_skirt': 'Falda midi acampanada',
+  'elvs_pencil_skirt': 'Falda lápiz',
+  'elvs_pleated_plaid_mini_skirt': 'Minifalda plisada a cuadros',
+  'mtknife_low_mini_skirt': 'Minifalda de cintura baja',
+  'mtknife_pleated_mini_skirt': 'Minifalda plisada',
+  'punkduck_black_mini_skirt': 'Minifalda negra',
+  'punkduck_jeans_skirt': 'Falda vaquera',
+  'scsouza_mini_denin_skirt': 'Minifalda vaquera corta'
 });
 const labelFor = id => labels[id] || id.replace(/[_-]+/g, ' ').replace(/\b[a-z]/g, letter => letter.toUpperCase());
 const proxies = selected.map(proxy => {
