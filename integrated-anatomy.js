@@ -206,7 +206,8 @@ export function installIntegratedAnatomy({ avatar, pkg, config, gender, models, 
         const source = template.sources[i];
         const target = template.start + i;
         const x = modelPositions[source * 3], y = modelPositions[source * 3 + 1], z = modelPositions[source * 3 + 2];
-        position.setXYZ(target, x, y, z);
+        const combinedLift = nextConfig.anatomyMode === 'both' && template === maleTemplate ? 0.045 : 0;
+        position.setXYZ(target, x, y + combinedLift, z);
         const nearest = nearestBodyVertex(x, y, z, bodySpatial, position);
         // The female donor UVs match the skin atlas. The male donor atlas does
         // not match this HumanForge body variant, so sample the nearest body-skin
