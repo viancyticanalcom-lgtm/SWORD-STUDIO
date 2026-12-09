@@ -396,6 +396,9 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
       geometry.computeBoundingBox();
       const box=geometry.boundingBox;
       if(box){
+        // Exclude the appended genital vertex blocks from facial and breast
+        // landmark detection. They share this BufferGeometry but are not torso skin.
+        const surfaceVertexCount=integratedAnatomy?.bodyVertexCount||position.count;
         const width=Math.max(.001,box.max.x-box.min.x);
         const height=Math.max(.001,box.max.y-box.min.y);
         const headHeight=height*.19;
@@ -403,7 +406,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
         const centerX=(box.min.x+box.max.x)*.5;
         const normals=geometry.getAttribute('normal')||(()=>{geometry.computeVertexNormals();return geometry.getAttribute('normal');})();
         let positiveFront=0,negativeFront=0;
-        for(let i=0;i<position.count;i++){
+        for(let i=0;i<surfaceVertexCount;i++){
           const y=(position.getY(i)-headBottom)/headHeight;
           const x=(position.getX(i)-centerX)/width;
           if(y<.06||y>.98||Math.abs(x)>.19)continue;
@@ -413,7 +416,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
         }
         const frontSign=positiveFront>=negativeFront?1:-1;
         const faceXs=[],faceYs=[];
-        for(let i=0;i<position.count;i++){
+        for(let i=0;i<surfaceVertexCount;i++){
           const y=(position.getY(i)-headBottom)/headHeight;
           const x=(position.getX(i)-centerX)/width;
           const facing=normals.getZ(i)*frontSign;
@@ -435,7 +438,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
         const base=geometry.userData.swordStudioMakeupBaseColors||(()=>{
           const existing=geometry.getAttribute('color');
           const values=new Float32Array(position.count*3);
-          for(let i=0;i<position.count;i++){
+          for(let i=0;i<surfaceVertexCount;i++){
             if(existing){values[i*3]=existing.getX(i);values[i*3+1]=existing.getY(i);values[i*3+2]=existing.getZ(i);}
             else values[i*3]=values[i*3+1]=values[i*3+2]=1;
           }
@@ -458,7 +461,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
         const lashesColor=new Color(makeup.lashes||'#211d20');
         const breastCenters=[[],[]];
         if(faceReady&&enabled){
-          for(let i=0;i<position.count;i++){
+          for(let i=0;i<surfaceVertexCount;i++){
             const facing=Math.max(0,Math.min(1,(normals.getZ(i)*frontSign-.12)/.58));
             if(facing<.08)continue;
             const x=(position.getX(i)-faceCenterX)/(faceWidth*.5);
@@ -483,7 +486,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
         // Find the forward-most breast surface on each side instead of assuming
         // one fixed vertical coordinate for every body shape and bust setting.
         if(config.gender===0||config.gender==='female'){
-          for(let i=0;i<position.count;i++){
+          for(let i=0;i<surfaceVertexCount;i++){
             const bodyY=(position.getY(i)-box.min.y)/height;
             const bodyX=(position.getX(i)-centerX)/width;
             const facing=Math.max(0,Math.min(1,(normals.getZ(i)*frontSign-.12)/.58));
@@ -505,7 +508,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
             const top=samples.slice(0,count);
             return {x:top.reduce((sum,p)=>sum+p.x,0)/count,y:top.reduce((sum,p)=>sum+p.y,0)/count};
           });
-          for(let i=0;i<position.count;i++){
+          for(let i=0;i<surfaceVertexCount;i++){
             const bodyY=(position.getY(i)-box.min.y)/height;
             if(bodyY<.665||bodyY>.86)continue;
             const bodyX=(position.getX(i)-centerX)/width;
