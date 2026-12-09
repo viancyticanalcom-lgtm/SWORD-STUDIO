@@ -64,9 +64,9 @@ jobs:
           fetch_asset makehuman_system_assets/makehuman_system_assets_cc0.zip /tmp/makehuman_system_assets_cc0.zip
           mkdir -p /tmp/mh_assets /tmp/assetpacks
           unzip -q /tmp/makehuman_system_assets_cc0.zip -d /tmp/mh_assets
-          for pack in bodyparts04 bodyparts05 bodyparts06 underwear01 underwear02 underwear03 shirts01 pants01 shoes01 hats01 glasses01 gloves01 skirts01 dress01 hair01 jewelry01 jewelry02 suits05; do
+          for pack in bodyparts04 bodyparts05 bodyparts06 underwear01 underwear02 underwear03 shirts01 shirts02 shirts03 pants01 pants02 pants03 shoes01 shoes02 shoes03 hats01 glasses01 gloves01 skirts01 dress01 hair01 jewelry01 jewelry02 suits05; do
             license_suffix="cc0"
-            if [ "$pack" = "underwear02" ] || [ "$pack" = "underwear03" ] || [ "$pack" = "jewelry02" ] || [ "$pack" = "bodyparts06" ]; then license_suffix="cc-by"; fi
+            if [ "$pack" = "underwear02" ] || [ "$pack" = "underwear03" ] || [ "$pack" = "jewelry02" ] || [ "$pack" = "bodyparts06" ] || [ "$pack" = "shirts02" ] || [ "$pack" = "shirts03" ] || [ "$pack" = "pants02" ] || [ "$pack" = "pants03" ] || [ "$pack" = "shoes02" ] || [ "$pack" = "shoes03" ]; then license_suffix="cc-by"; fi
             if ! fetch_asset "${pack}/${pack}_${license_suffix}.zip" "/tmp/${pack}.zip"; then
               if [ "$license_suffix" = "cc-by" ] && ! fetch_asset "${pack}/${pack}_cc_by.zip" "/tmp/${pack}.zip"; then
                 fetch_asset "${pack}/${pack}_cc0.zip" "/tmp/${pack}.zip"
@@ -93,7 +93,7 @@ jobs:
         working-directory: /tmp/humanforge
         run: |
           EXTRA_ARGS=()
-          for pack in bodyparts04 bodyparts05 bodyparts06 underwear01 underwear02 underwear03 shirts01 pants01 shoes01 hats01 glasses01 gloves01 skirts01 dress01 hair01 jewelry01 jewelry02 suits05; do
+          for pack in bodyparts04 bodyparts05 bodyparts06 underwear01 underwear02 underwear03 shirts01 shirts02 shirts03 pants01 pants02 pants03 shoes01 shoes02 shoes03 hats01 glasses01 gloves01 skirts01 dress01 hair01 jewelry01 jewelry02 suits05; do
             ASSET_DIR="$(find "/tmp/assetpacks/${pack}" -type d -name clothes -print -quit)"
             if [ -z "$ASSET_DIR" ]; then
               ASSET_DIR="$(find "/tmp/assetpacks/${pack}" -type d -name hair -print -quit)"
