@@ -15,7 +15,7 @@ page.on('requestfailed', request => {
 });
 page.on('response', response => {
   const url=response.url();
-  if(url.includes('cdn.jsdelivr.net/gh/viancyticanalcom-lgtm/SWORD-STUDIO') && response.status()>=400){
+  if((url.includes('cdn.jsdelivr.net/gh/viancyticanalcom-lgtm/SWORD-STUDIO')||url.includes('/assets/accessories/')) && response.status()>=400){
     badAssetResponses.push({url,status:response.status()});
   }
 });
@@ -101,6 +101,25 @@ try {
     await page.locator('#humanEditorControls .human-choice').first().click();
     await sectionSelect.selectOption('wardrobe:shoes');
     await page.locator('#humanEditorControls .human-choice').first().click();
+  }
+  if(initialSections.includes('wardrobe:bags')){
+    const meshesBeforeBags=Number(await page.locator('#objectCount').textContent());
+    await sectionSelect.selectOption('wardrobe:bags');
+    const bagChoices=page.locator('#humanEditorControls .human-choice');
+    if(await bagChoices.count()<5)throw new Error('The bag catalog must expose four GLB assets plus the clear option.');
+    await bagChoices.nth(1).click();
+    const firstBag=await bagChoices.nth(1).getAttribute('title');
+    await page.waitForFunction(title=>[...document.querySelectorAll('#humanEditorControls .human-choice')].some(item=>item.title===title&&item.classList.contains('selected')),firstBag,{timeout:30000});
+    await bagChoices.nth(2).click();
+    const secondBag=await bagChoices.nth(2).getAttribute('title');
+    await page.waitForFunction(title=>[...document.querySelectorAll('#humanEditorControls .human-choice')].some(item=>item.title===title&&item.classList.contains('selected')),secondBag,{timeout:30000});
+    const selectedBags=await page.locator('#humanEditorControls .human-choice.selected').evaluateAll(items=>items.map(item=>item.title).filter(title=>!/^Sin /i.test(title)));
+    if(selectedBags.length!==2)throw new Error('Bag accessories do not stay equipped simultaneously: '+selectedBags.join(', '));
+    const meshesWithBags=Number(await page.locator('#objectCount').textContent());
+    if(meshesWithBags<=meshesBeforeBags)throw new Error('Selected bag GLBs did not add visible meshes to the character.');
+    await page.locator('#humanEditorControls .human-choice').first().click();
+    const clearedBags=await page.locator('#humanEditorControls .human-choice.selected').evaluateAll(items=>items.map(item=>item.title));
+    if(clearedBags.length!==1||!/^Sin /i.test(clearedBags[0]))throw new Error('The bag category could not clear all selected models.');
   }
   if(initialSections.includes('wardrobe:jewelry')){
     await sectionSelect.selectOption('wardrobe:jewelry');
