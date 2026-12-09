@@ -153,7 +153,13 @@ export function installIntegratedAnatomy({ avatar, pkg, config, gender, models, 
   // Reuse it on every update instead of filtering the previously appended anatomy
   // triangles again, which progressively duplicated geometry and removed body faces.
   let lastInstalledIndexAttribute = null;
-  let currentBodyIndex = fullIndex;
+  let lastInstalledIndexHash = null;
+  let currentBodyIndex = fullIndex.slice ? fullIndex.slice() : Array.from(fullIndex);
+  const hashIndex = array => {
+    let hash=2166136261;
+    for(let i=0;i<array.length;i++){hash^=array[i];hash=Math.imul(hash,16777619);}
+    return hash>>>0;
+  };
   const extraCount = templates.reduce((sum, item) => sum + item.sources.length, 0);
 
   appendAttribute(geometry, 'position', extraCount, 3);
@@ -218,8 +224,10 @@ export function installIntegratedAnatomy({ avatar, pkg, config, gender, models, 
     const active = nextGender === 'male' ? maleTemplate : femaleTemplate;
     const hidden = active.deleteVerts;
     const currentIndexAttribute = geometry.index;
-    if (currentIndexAttribute && currentIndexAttribute !== lastInstalledIndexAttribute) {
-      currentBodyIndex = currentIndexAttribute.array || fullIndex;
+    const currentIndexArray=currentIndexAttribute?.array;
+    const currentIndexHash=currentIndexArray?hashIndex(currentIndexArray):null;
+    if (currentIndexArray && (currentIndexAttribute !== lastInstalledIndexAttribute || currentIndexHash !== lastInstalledIndexHash)) {
+      currentBodyIndex = currentIndexArray.slice();
     }
     const currentIndex = currentBodyIndex;
     const indices = [];
@@ -231,6 +239,7 @@ export function installIntegratedAnatomy({ avatar, pkg, config, gender, models, 
     indices.push(...active.indices);
     geometry.setIndex(indices);
     lastInstalledIndexAttribute = geometry.index;
+    lastInstalledIndexHash = hashIndex(geometry.index.array);
     position.needsUpdate = true;
     normal.needsUpdate = true;
     skinIndex.needsUpdate = true;
