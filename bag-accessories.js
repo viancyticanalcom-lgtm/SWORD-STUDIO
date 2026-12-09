@@ -143,7 +143,7 @@ export class BagAccessoryManager {
         if(item.attachment!=='ground' && unique.length>1){
           anchorLocal.x+=(index-(unique.length-1)*.5)*Math.min(.035,width*.025);
         }
-        object.position.copy(anchorLocal);
+        object.position.add(anchorLocal);
         object.name=item.label||item.id;
         object.traverse(child=>{
           if(!child.isMesh)return;
