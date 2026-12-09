@@ -582,7 +582,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
         if(tint&&material.color){
           if(!material.userData)material.userData={};
           if(!material.userData.swordStudioHairBaseColor)material.userData.swordStudioHairBaseColor=material.color.clone();
-          material.color.copy(material.userData.swordStudioHairBaseColor).multiply(tint);
+          material.color.copy(tint);
         }
         material.needsUpdate=true;
       }
@@ -617,6 +617,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     applyBodySurfaceMasks();
     applyWardrobeRenderLayers();
     applyNailColor();
+    applyHairAppearance();
     applyMakeup();
     await tattooManager.setLayers(config.tattoos);
     return { editor, config };
