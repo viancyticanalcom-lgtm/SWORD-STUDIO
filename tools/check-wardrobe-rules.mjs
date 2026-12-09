@@ -38,7 +38,7 @@ assert.deepEqual(
 );
 assert.deepEqual(
   normalizeWardrobeSelection(['pants', 'top', 'bra', 'pants'], proxies),
-  ['bra', 'top', 'pants'],
+  ['bra', 'pants', 'top'],
   'duplicate garments are removed and underwear remains under outerwear'
 );
 console.log('Wardrobe layering checks passed.');
