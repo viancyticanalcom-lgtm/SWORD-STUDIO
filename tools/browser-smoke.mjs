@@ -185,7 +185,9 @@ try {
   }
   const hairSwatches = page.locator('#humanEditorControls .human-swatch');
   if (await hairSwatches.count() < 4) throw new Error('Hair colour palette is missing.');
+  const selectedHairColor=await hairSwatches.last().getAttribute('title');
   await hairSwatches.last().click();
+  await page.waitForFunction(color=>document.querySelector('#humanEditorControls input[type="color"]')?.value.toLowerCase()===color.toLowerCase(),selectedHairColor,{timeout:30000});
   await page.screenshot({ path: 'artifacts/sword-studio-hair-tint.png', fullPage: true });
 
   if (await page.locator('.module[data-title="Rigging"]').count()) throw new Error('Manual rigging entry should be removed from the user interface.');
