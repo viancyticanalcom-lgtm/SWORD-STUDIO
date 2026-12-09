@@ -15,6 +15,7 @@ on:
       - 'tools/patch-humanforge-fit.mjs'
       - 'tools/extract-wardrobe-overlay.mjs'
       - 'tools/prepare-humanforge-preview-overlays.mjs'
+      - 'tools/check-ui.mjs'
   workflow_dispatch:
 
 concurrency:
