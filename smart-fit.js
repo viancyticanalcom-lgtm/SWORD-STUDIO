@@ -77,8 +77,10 @@ export class SmartFitEngine {
       // nearest-vertex attraction collapses structured fabric and tears thin areas.
       // First-pass fitting is deliberately conservative: correct only clear
       // penetrations close to the body and preserve the garment's original volume.
-      const maxContactDistance = intentionalOpenwork ? 0.035 : 0.055;
-      const targetClearance=elastic?.004:clearance;
+      const footwear=category==='shoes';
+      const maxContactDistance = footwear ? 0.085 : (intentionalOpenwork ? 0.035 : 0.055);
+      const targetClearance=footwear ? .006 : (elastic?.004:clearance);
+      const maxCorrection=footwear ? .025 : .012;
       if(!this.originals.has(mesh))this.originals.set(mesh,mesh.geometry.clone());
       mesh.geometry=this.originals.get(mesh).clone();
       mesh.updateMatrixWorld(true);
@@ -106,7 +108,7 @@ export class SmartFitEngine {
         const signedDepth=world.clone().sub(nearest.point).dot(nearest.normal);
         if(distance<=maxContactDistance && signedDepth < -0.003){
           penetrating++;
-          const correction=Math.min(targetClearance-signedDepth,0.012);
+          const correction=Math.min(targetClearance-signedDepth,maxCorrection);
           world.addScaledVector(nearest.normal,correction);
           mesh.worldToLocal(world);
           position.setXYZ(i,world.x,world.y,world.z);
