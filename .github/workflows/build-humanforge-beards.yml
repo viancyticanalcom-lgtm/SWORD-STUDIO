@@ -47,6 +47,10 @@ jobs:
           git clone --filter=blob:none https://github.com/abdulrehman043/humanforge.git /tmp/humanforge
           git -C /tmp/humanforge checkout b629cbc9106f0565c909c4fa15cd91e5c98b38cf
 
+      - name: Configure Chrome for headless GitHub Actions
+        run: |
+          node --input-type=module -e "import fs from 'node:fs'; const p='/tmp/humanforge/tools/build-previews.mts'; let s=fs.readFileSync(p,'utf8'); const before=\"args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],\"; const after=\"args: ['--no-sandbox', '--disable-setuid-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],\"; if (!s.includes(before)) throw new Error('Expected Puppeteer launch args were not found'); fs.writeFileSync(p,s.replace(before,after));"
+
       - name: Prepare MakeHuman source data
         run: |
           git clone --depth 1 --filter=blob:none --sparse https://github.com/makehumancommunity/mpfb2.git /tmp/mpfb2
