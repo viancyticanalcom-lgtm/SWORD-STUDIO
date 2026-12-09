@@ -367,7 +367,7 @@ function renderHumanEditor(){
         const accessories=choice.id
           ? (current.accessories||[]).includes(choice.id)?(current.accessories||[]).filter(id=>id!==choice.id):[...(current.accessories||[]),choice.id]
           : [];
-        humanSession.setConfig({...current,accessories}).then(next=>{projectStore.setHumanConfig(next);renderHumanEditor();}).catch(error=>{console.error(error);say('No se pudo aplicar el bolso.');});
+        humanSession.setConfig({...current,accessories}).then(next=>{projectStore.setHumanConfig(next);stats();renderHumanEditor();}).catch(error=>{console.error(error);say('No se pudo aplicar el bolso.');});
       });
       grid.append(button);
     }
