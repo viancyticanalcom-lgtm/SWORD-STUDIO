@@ -280,7 +280,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
       }
     });
   };
-  const veryLowMemory = typeof navigator !== 'undefined' && Number(navigator.deviceMemory || 0) > 0 && Number(navigator.deviceMemory) <= 2;
+  const veryLowMemory = typeof navigator !== 'undefined' && Number(navigator.deviceMemory || 0) > 0 && Number(navigator.deviceMemory) <= 1;
   avatar.textureSize = veryLowMemory ? '512' : '1k';
   avatar.anisotropy = veryLowMemory ? 1 : 2;
   avatar.normalMaps = true;
