@@ -600,7 +600,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
         if(samples.length<4)samples.push({mesh:object.name,color:material.color?.getHexString?.()||null,soft:!!object.userData?.softPass,transparent:!!material.transparent,depthWrite:!!material.depthWrite});
       }
     });
-    console.info('SWORD_HAIR_DIAG',JSON.stringify({configColor:config.hairColor,avatarColor:avatar.getConfig?.().hairColor,matched,samples}));
+    if(location.hostname==='127.0.0.1'||location.hostname==='localhost')console.info('SWORD_HAIR_DIAG',JSON.stringify({configColor:config.hairColor,avatarColor:avatar.getConfig?.().hairColor,matched,samples}));
   };
   await avatar.setConfig(config);
   try {
