@@ -17,10 +17,11 @@ export function wardrobeCategory(id, proxies = []) {
 
 const CONFLICTS = {
   tops: ['tops', 'outfit', 'dresses'],
+  corsets: ['corsets', 'outfit', 'dresses'],
   pants: ['pants', 'skirts', 'outfit', 'dresses'],
   skirts: ['skirts', 'pants', 'outfit', 'dresses'],
-  dresses: ['dresses', 'outfit', 'tops', 'pants', 'skirts'],
-  outfit: ['outfit', 'dresses', 'tops', 'pants', 'skirts'],
+  dresses: ['dresses', 'outfit', 'tops', 'pants', 'skirts', 'corsets'],
+  outfit: ['outfit', 'dresses', 'tops', 'pants', 'skirts', 'corsets'],
   shoes: ['shoes'],
   hats: ['hats'],
   glasses: ['glasses'],
