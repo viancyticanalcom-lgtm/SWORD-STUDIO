@@ -235,6 +235,8 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
   const overlayIds = new Set([...faceHairIds, ...wardrobeIds]);
   const editorPackage = { ...pkg, manifest: { ...pkg.manifest, proxies: pkg.manifest.proxies.filter(proxy => !overlayIds.has(proxy.id)) } };
   const avatar = new HumanAvatar(pkg);
+  let integratedAnatomy = null;
+  let currentGender = gender;
   const tattooManager = new TattooLayerManager(avatar);
   const smartFitEngine = new SmartFitEngine(avatar);
   // HumanForge deletes skin triangles under worn proxies. Keep the complete body
@@ -252,7 +254,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
   // Keep garment draw order consistent with the wardrobe stack. Depth testing stays
   // enabled so the order never makes hidden surfaces paint over genuinely closer ones.
   const wardrobeRenderPriority = {
-    underwearBottom: 10, underwearTop: 10, stockings: 20, garters: 25,
+    underwearBottom: 10, underwearTop: 10, stockings: 20, garters: 25, corsets: 25,
     tops: 30, pants: 30, skirts: 30, dresses: 30, outfit: 30,
     shoes: 40, gloves: 45, hats: 50, headwear: 50,
     glasses: 60, facialHair: 60, jewelry: 70, nails: 80,
@@ -276,9 +278,10 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
       }
     });
   };
-  avatar.textureSize = '512';
-  avatar.anisotropy = 1;
-  avatar.normalMaps = false;
+  const veryLowMemory = typeof navigator !== 'undefined' && Number(navigator.deviceMemory || 0) > 0 && Number(navigator.deviceMemory) <= 2;
+  avatar.textureSize = veryLowMemory ? '512' : '1k';
+  avatar.anisotropy = veryLowMemory ? 1 : 2;
+  avatar.normalMaps = true;
   const labels = {
     body: 'Cuerpo', face: 'Rostro', skin: 'Piel', eyes: 'Ojos', brows: 'Cejas',
     nose: 'Nariz', mouth: 'Boca', ears: 'Orejas', hair: 'Cabello',
