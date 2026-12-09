@@ -210,7 +210,11 @@ try {
   await page.waitForFunction(color=>document.querySelector('#humanEditorControls input[type="color"]')?.value.toLowerCase()===color.toLowerCase(),selectedHairColor,{timeout:30000});
   const hairDiagnostic=hairDiagnostics[hairDiagnostics.length-1];
   const appliedHairTint=hairDiagnostic?.samples?.some(sample=>String(sample.color).toLowerCase()===String(selectedHairColor).replace('#','').toLowerCase());
+  const hairCore=hairDiagnostic?.samples?.find(sample=>!sample.soft);
+  const hairSoft=hairDiagnostic?.samples?.find(sample=>sample.soft);
   if(!hairDiagnostic||hairDiagnostic.matched<1||String(hairDiagnostic.configColor).toLowerCase()!==String(selectedHairColor).toLowerCase()||!appliedHairTint)throw new Error('Hair material did not receive the selected color: '+JSON.stringify(hairDiagnostic));
+  if(hairCore&&(hairCore.transparent||!hairCore.depthWrite))throw new Error('Hair core lost its alpha-tested depth-writing pass: '+JSON.stringify(hairCore));
+  if(hairSoft&&(!hairSoft.transparent||hairSoft.depthWrite))throw new Error('Hair soft-tip blend pass was disabled: '+JSON.stringify(hairSoft));
   await page.screenshot({ path: 'artifacts/sword-studio-hair-tint.png', fullPage: true });
 
   if (await page.locator('.module[data-title="Rigging"]').count()) throw new Error('Manual rigging entry should be removed from the user interface.');
