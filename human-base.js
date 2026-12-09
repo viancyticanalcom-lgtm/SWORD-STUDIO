@@ -564,6 +564,30 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
       }
     });
   };
+  const applyHairAppearance = () => {
+    const tint = config.hairColor ? new Color(config.hairColor) : null;
+    avatar.group.traverse(object => {
+      if(!object.isMesh)return;
+      const tags=[object.name,object.userData?.proxyId,object.userData?.assetId,object.userData?.id]
+        .filter(Boolean).map(String);
+      const isHair=tags.some(tag=>hairIds.has(tag)||/hair|cabello/i.test(tag));
+      if(!isHair)return;
+      const materials=Array.isArray(object.material)?object.material:[object.material];
+      for(const material of materials){
+        if(!material)continue;
+        material.side=DoubleSide;
+        material.alphaTest=Math.max(Number(material.alphaTest)||0,.18);
+        material.transparent=false;
+        material.depthWrite=true;
+        if(tint&&material.color){
+          if(!material.userData)material.userData={};
+          if(!material.userData.swordStudioHairBaseColor)material.userData.swordStudioHairBaseColor=material.color.clone();
+          material.color.copy(material.userData.swordStudioHairBaseColor).multiply(tint);
+        }
+        material.needsUpdate=true;
+      }
+    });
+  };
   await avatar.setConfig(config);
   try {
     integratedAnatomy = await loadIntegratedAnatomy({ avatar, pkg, config, gender, evaluateShape });
@@ -574,6 +598,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
   }
   applyWardrobeRenderLayers();
   applyNailColor();
+  applyHairAppearance();
   applyMakeup();
   await tattooManager.setLayers(config.tattoos);
   const setGender = async (nextGender) => {
