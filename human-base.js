@@ -362,6 +362,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     normalized.hairColor = typeof nextConfig.hairColor === 'string' ? nextConfig.hairColor : (typeof normalized.hairColor === 'string' ? normalized.hairColor : '#3b2a1e');
     normalized.accessories = Array.isArray(nextConfig.accessories) ? [...new Set(nextConfig.accessories)] : [];
     normalized.makeup = { enabled:true, maskStyle:'natural', lipstick:'#a83e55', eyeshadow:'#76506f', eyeliner:'#25212a', blush:'#c87878', lashes:'#211d20', intensity:.78, ...(nextConfig.makeup || normalized.makeup || {}) };
+    normalized.anatomyMode = ['female','male','both','none'].includes(nextConfig.anatomyMode) ? nextConfig.anatomyMode : ((nextConfig.gender === 1 || nextConfig.gender === 'male') ? 'male' : 'female');
     normalized.tattoos = (Array.isArray(nextConfig.tattoos) ? nextConfig.tattoos : (Array.isArray(normalized.tattoos) ? normalized.tattoos : [])).filter(layer => !!layer?.image || !!layer?.design || !!layer?.imageRef);
     return normalized;
   };
@@ -644,7 +645,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
       if (!hasUnderwearBottom && wardrobeIds.has('wolgade_female_panties_01')) compatibleClothes.push('wolgade_female_panties_01');
     }
     currentGender = nextGender;
-    config = normalize({ ...config, gender: nextGender === 'male' ? 1 : 0, clothes: compatibleClothes }, editor);
+    config = normalize({ ...config, gender: nextGender === 'male' ? 1 : 0, anatomyMode: nextGender === 'male' ? 'male' : 'female', clothes: compatibleClothes }, editor);
     await avatar.setConfig(config);
     applyBodySurfaceMasks();
     await bagManager.setAccessories(config.accessories);
@@ -654,6 +655,12 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     applyMakeup();
     await tattooManager.setLayers(config.tattoos);
     return { editor, config };
+  };
+  const setAnatomyMode = async (mode) => {
+    if (!['female','male','both','none'].includes(mode)) throw new Error('Modo de anatomía no válido.');
+    config = normalize({ ...config, anatomyMode: mode }, editor);
+    applyBodySurfaceMasks();
+    return config;
   };
   const setConfig = async (nextConfig) => {
     config = normalize(nextConfig, editor);
@@ -681,6 +688,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     smartFit: () => smartFitEngine.analyzeAndFit(config.clothes, pkg.manifest.proxies),
     resetSmartFit: () => smartFitEngine.reset(config.clothes),
     setGender,
+    setAnatomyMode,
     setConfig,
     addTattoo: async (layer) => { const next = { ...config, tattoos: [...(config.tattoos || []), { ...layer, id: layer.id || 'tattoo-' + Date.now() }] }; await setConfig(next); return config.tattoos; },
     setTattooLocked: async (id, locked) => { await setConfig({ ...config, tattoos: (config.tattoos || []).map(layer => layer.id === id ? { ...layer, locked: !!locked } : layer) }); return config.tattoos; },
