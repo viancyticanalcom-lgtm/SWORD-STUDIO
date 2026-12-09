@@ -6,11 +6,15 @@ const pageErrors = [];
 const failedRequests = [];
 const badAssetResponses = [];
 const hairDiagnostics = [];
+const anatomyDiagnostics = [];
 page.on('pageerror', error => pageErrors.push(error.message));
 page.on('console', message => {
   const value=message.text();
   if(value.startsWith('SWORD_HAIR_DIAG ')){
     try{hairDiagnostics.push(JSON.parse(value.slice('SWORD_HAIR_DIAG '.length)));}catch{}
+  }
+  if(value.startsWith('SWORD_ANATOMY_DIAG ')){
+    try{anatomyDiagnostics.push(JSON.parse(value.slice('SWORD_ANATOMY_DIAG '.length)));}catch{}
   }
 });
 page.on('console', message => { if (message.type() === 'error') pageErrors.push(message.text()); });
@@ -183,11 +187,20 @@ try {
     for(const mode of ['female','male','both','none']){
       if(!anatomyOptions.includes(mode))throw new Error('Missing integrated anatomy mode: '+mode);
     }
+    for(const mode of ['female','male','both','none']){
+      const before=anatomyDiagnostics.length;
+      await anatomySelect.selectOption(mode);
+      for(let attempt=0;attempt<30&&anatomyDiagnostics.length===before;attempt++)await page.waitForTimeout(100);
+      const diagnostic=anatomyDiagnostics[anatomyDiagnostics.length-1];
+      if(anatomyDiagnostics.length===before||diagnostic?.anatomyMode!==mode||diagnostic?.error)throw new Error('Integrated anatomy update failed for '+mode+': '+JSON.stringify(diagnostic));
+      if(mode!=='none'&&(!diagnostic.mergedVertices||diagnostic.mergedVertices<100))throw new Error('Anatomy mesh was not merged into the body for '+mode+': '+JSON.stringify(diagnostic));
+      if(!diagnostic.bodyIndexCount||diagnostic.bodyIndexCount<1000)throw new Error('Body surface index was lost in anatomy mode '+mode+': '+JSON.stringify(diagnostic));
+    }
     await anatomySelect.selectOption('both');
-    await page.waitForTimeout(700);
+    await page.waitForTimeout(400);
     await page.screenshot({path:'artifacts/sword-studio-combined-anatomy.png',fullPage:true});
     await anatomySelect.selectOption('female');
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(300);
     await sectionSelect.selectOption('wardrobe:underwearTop');
     await page.locator('#humanEditorControls button[title*="Sujetador deportivo"]').click();
     await sectionSelect.selectOption('wardrobe:underwearBottom');
@@ -226,8 +239,17 @@ try {
   if(!hairDiagnostic||hairDiagnostic.matched<1||String(hairDiagnostic.configColor).toLowerCase()!==String(selectedHairColor).toLowerCase()||!appliedHairTint)throw new Error('Hair material did not receive the selected color: '+JSON.stringify(hairDiagnostic));
   if(hairCore&&(hairCore.transparent||!hairCore.depthWrite))throw new Error('Hair core lost its alpha-tested depth-writing pass: '+JSON.stringify(hairCore));
   if(hairCore?.mapSize&&!hairCore.mapNeutral)throw new Error('Hair albedo texture was not neutralized for tinting: '+JSON.stringify(hairCore));
-  if(hairCore?.vertexColors&&!hairCore.vertexColorsNeutral)throw new Error('Hair vertex colors still override the selected tint: '+JSON.stringify(hairCore));
+  if(hairCore?.vertexColors&&hairDiagnostic.mode==='solid')throw new Error('Solid hair mode unexpectedly uses vertex color gradients: '+JSON.stringify(hairCore));
   if(hairSoft&&(!hairSoft.transparent||hairSoft.depthWrite))throw new Error('Hair soft-tip blend pass was disabled: '+JSON.stringify(hairSoft));
+  const hairModeSelect=page.locator('#hairColorModeSelect');
+  if(!(await hairModeSelect.count()))throw new Error('Bicolor/multicolor hair selector is missing.');
+  for(const mode of ['bicolor','multicolor']){
+    const before=hairDiagnostics.length;
+    await hairModeSelect.selectOption(mode);
+    for(let attempt=0;attempt<30&&hairDiagnostics.length===before;attempt++)await page.waitForTimeout(100);
+    const diagnostic=hairDiagnostics[hairDiagnostics.length-1];
+    if(hairDiagnostics.length===before||diagnostic?.mode!==mode||!diagnostic.samples?.some(sample=>sample.vertexColors))throw new Error('Hair '+mode+' mode did not create a multi-tone vertex gradient: '+JSON.stringify(diagnostic));
+  }
   await page.screenshot({ path: 'artifacts/sword-studio-hair-tint.png', fullPage: true });
 
   if (await page.locator('.module[data-title="Rigging"]').count()) throw new Error('Manual rigging entry should be removed from the user interface.');
@@ -268,6 +290,16 @@ try {
   const femaleTitles = await choices.evaluateAll(items => items.slice(1).map(item => item.title));
   if (femaleTitles.some(title => /\bMale\b/i.test(title))) throw new Error('Male-only tops are visible on the female body.');
   if (!femaleTitles.some(title => /Female/i.test(title))) throw new Error('Female wardrobe item is missing from the female body catalog.');
+  const newJacket=page.locator('#humanEditorControls .human-choice[title="Chaqueta deportiva con capucha"]');
+  if(!(await newJacket.count()))throw new Error('New shirts02 jacket is missing from the visible tops list.');
+  const jacketThumb=await newJacket.locator('img').evaluate(img=>({loaded:img.complete&&img.naturalWidth>0,src:img.currentSrc||img.src}));
+  if(!jacketThumb.loaded)throw new Error('New jacket thumbnail did not load: '+JSON.stringify(jacketThumb));
+  const meshesBeforeJacket=Number(await page.locator('#objectCount').textContent());
+  await newJacket.click();
+  await page.waitForFunction(()=>[...document.querySelectorAll('#humanEditorControls .human-choice')].some(item=>item.title==='Chaqueta deportiva con capucha'&&item.classList.contains('selected')),null,{timeout:30000});
+  await page.waitForFunction(before=>Number(document.querySelector('#objectCount')?.textContent||0)>before,meshesBeforeJacket,{timeout:30000});
+  await page.screenshot({path:'artifacts/sword-studio-new-wardrobe.png',fullPage:true});
+  await page.locator('#humanEditorControls .human-choice').first().click();
   const femaleTop = page.locator('#humanEditorControls button[title*="Joepal Crude"]');
   if (!(await femaleTop.count())) throw new Error('Expected female CC0 top was not found.');
   await femaleTop.click();
