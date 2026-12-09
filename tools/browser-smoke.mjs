@@ -22,7 +22,7 @@ page.on('requestfailed', request => {
 });
 page.on('response', response => {
   const url=response.url();
-  if((url.includes('/assets/wardrobe/')||url.includes('/assets/hair/')||url.includes('/assets/facehair/')||url.includes('/assets/accessories/')) && response.status()>=400){
+  if((url.includes('/assets/wardrobe/')||url.includes('/assets/hair/')||url.includes('/assets/facehair/')||url.includes('/assets/accessories/')||url.includes('cdn.jsdelivr.net/gh/abdulrehman043/humanforge')||url.includes('esm.sh/gh/abdulrehman043/humanforge')) && response.status()>=400){
     badAssetResponses.push({url,status:response.status()});
   }
 });
