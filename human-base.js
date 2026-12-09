@@ -519,12 +519,12 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
             if(facing<=.08)continue;
             for(let sideIndex=0;sideIndex<2;sideIndex++){
               const center=centers[sideIndex];
-              const dx=(bodyX-center.x)/.027;
-              const dy=(bodyY-center.y)/.024;
+              const dx=(bodyX-center.x)/.034;
+              const dy=(bodyY-center.y)/.030;
               const radius=Math.sqrt(dx*dx+dy*dy);
-              const areola=smooth(1.25,.58,radius)*.34*detailStrength*facing;
-              const centerShade=smooth(.70,.10,radius)*.44*detailStrength*facing;
-              const rim=Math.max(0,1-Math.abs(radius-.86)/.24)*.055*detailStrength*facing;
+              const areola=smooth(1.25,.58,radius)*.40*detailStrength*facing;
+              const centerShade=smooth(.70,.10,radius)*.50*detailStrength*facing;
+              const rim=Math.max(0,1-Math.abs(radius-.86)/.24)*.065*detailStrength*facing;
               blend(i,areolaColor,areola);
               blend(i,nippleColor,centerShade);
               const offset=i*3;
