@@ -239,7 +239,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
       }
       request = texture;
     }
-    const isHairTexture = key.startsWith('hair/') || key.startsWith('textures/hair-');
+    const isHairTexture = /hair|cabello/i.test(key);
     return isHairTexture ? request.then(neutralizeHairTexture) : request;
   };
   const overlayIds = new Set([...faceHairIds, ...wardrobeIds]);
@@ -594,6 +594,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
       const materials=Array.isArray(object.material)?object.material:[object.material];
       for(const material of materials){
         if(!material)continue;
+        if(material.map)material.map=neutralizeHairTexture(material.map);
         if(tint&&material.color)material.color.copy(tint);
         material.needsUpdate=true;
         matched++;
