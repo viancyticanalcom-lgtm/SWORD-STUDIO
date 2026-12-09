@@ -596,6 +596,17 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
         .filter(Boolean).map(String);
       const isHair=tags.some(tag=>hairIds.has(tag)||/hair|cabello/i.test(tag));
       if(!isHair)return;
+      const hairColors=object.geometry?.getAttribute('color');
+      if(hairColors&&!object.geometry.userData.swordStudioNeutralHairColors){
+        const values=hairColors.array,itemSize=hairColors.itemSize;
+        for(let i=0;i<values.length;i+=itemSize){
+          const luminance=values[i]*.299+values[i+1]*.587+values[i+2]*.114;
+          const neutralValue=.72+Math.min(1,Math.max(0,luminance))*.28;
+          values[i]=values[i+1]=values[i+2]=neutralValue;
+        }
+        object.geometry.userData.swordStudioNeutralHairColors=true;
+        hairColors.needsUpdate=true;
+      }
       const materials=Array.isArray(object.material)?object.material:[object.material];
       for(const material of materials){
         if(!material)continue;
@@ -603,7 +614,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
         if(tint&&material.color)material.color.copy(tint);
         material.needsUpdate=true;
         matched++;
-        if(samples.length<4)samples.push({mesh:object.name,color:material.color?.getHexString?.()||null,mapNeutral:!!material.map?.userData?.swordStudioNeutralHair,mapSize:material.map?.image?`${material.map.image.width||material.map.image.naturalWidth||0}x${material.map.image.height||material.map.image.naturalHeight||0}`:null,soft:!!object.userData?.softPass,transparent:!!material.transparent,depthWrite:!!material.depthWrite});
+        if(samples.length<4)samples.push({mesh:object.name,color:material.color?.getHexString?.()||null,mapNeutral:!!material.map?.userData?.swordStudioNeutralHair,mapSize:material.map?.image?`${material.map.image.width||material.map.image.naturalWidth||0}x${material.map.image.height||material.map.image.naturalHeight||0}`:null,vertexColors:!!material.vertexColors,vertexColorsNeutral:!!object.geometry?.userData?.swordStudioNeutralHairColors,soft:!!object.userData?.softPass,transparent:!!material.transparent,depthWrite:!!material.depthWrite});
       }
     });
     if(location.hostname==='127.0.0.1'||location.hostname==='localhost')console.info('SWORD_HAIR_DIAG',JSON.stringify({configColor:config.hairColor,avatarColor:avatar.getConfig?.().hairColor,matched,samples}));
