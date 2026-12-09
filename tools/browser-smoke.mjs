@@ -195,6 +195,10 @@ try {
       if(anatomyDiagnostics.length===before||diagnostic?.anatomyMode!==mode||diagnostic?.error)throw new Error('Integrated anatomy update failed for '+mode+': '+JSON.stringify(diagnostic));
       if(mode!=='none'&&(!diagnostic.mergedVertices||diagnostic.mergedVertices<100))throw new Error('Anatomy mesh was not merged into the body for '+mode+': '+JSON.stringify(diagnostic));
       if(!diagnostic.bodyIndexCount||diagnostic.bodyIndexCount<1000)throw new Error('Body surface index was lost in anatomy mode '+mode+': '+JSON.stringify(diagnostic));
+      if(mode==='male'){
+        await page.waitForTimeout(350);
+        await page.screenshot({path:'artifacts/sword-studio-male-anatomy.png',fullPage:true});
+      }
     }
     await anatomySelect.selectOption('both');
     await page.waitForTimeout(400);
