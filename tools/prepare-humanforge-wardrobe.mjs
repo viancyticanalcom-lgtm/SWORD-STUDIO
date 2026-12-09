@@ -13,6 +13,12 @@ data.packs.underwear03 = { url: 'https://files.makehumancommunity.org/asset_pack
 data.packs.jewelry01 = { url: 'https://files.makehumancommunity.org/asset_packs/jewelry01/jewelry01_cc0.zip', license: 'CC0-1.0' };
 data.packs.jewelry02 = { url: 'https://files.makehumancommunity.org/asset_packs/jewelry02/jewelry02_cc-by.zip', license: 'CC-BY-4.0' };
 data.packs.suits05 = { url: 'https://files.makehumancommunity.org/asset_packs/suits05/suits05_cc0.zip', license: 'CC0-1.0' };
+data.packs.pants02 = { url: 'https://files.makehumancommunity.org/asset_packs/pants02/pants02_cc-by.zip', license: 'CC-BY-4.0' };
+data.packs.pants03 = { url: 'https://files.makehumancommunity.org/asset_packs/pants03/pants03_cc-by.zip', license: 'CC-BY-4.0' };
+data.packs.shirts02 = { url: 'https://files.makehumancommunity.org/asset_packs/shirts02/shirts02_cc-by.zip', license: 'CC-BY-4.0' };
+data.packs.shirts03 = { url: 'https://files.makehumancommunity.org/asset_packs/shirts03/shirts03_cc-by.zip', license: 'CC-BY-4.0' };
+data.packs.shoes02 = { url: 'https://files.makehumancommunity.org/asset_packs/shoes02/shoes02_cc-by.zip', license: 'CC-BY-4.0' };
+data.packs.shoes03 = { url: 'https://files.makehumancommunity.org/asset_packs/shoes03/shoes03_cc-by.zip', license: 'CC-BY-4.0' };
 const items = {
   "elvs_bow_bottom_panty": ["underwear02", "Elvaerwyn", "underwearBottom"],
   "elvs_bow_front_bra": ["underwear02", "Elvaerwyn", "underwearTop"],
@@ -542,6 +548,67 @@ const items = {
   "punkduck_spike_collar": ["jewelry02", "punkduck", "CC-BY-4.0", "jewelry"],
   "punkduck_twisted_pearl_necklace": ["jewelry02", "punkduck", "CC-BY-4.0", "jewelry"],
   "wojackowl_belly_piercing": ["jewelry02", "WojackOWL", "CC-BY-4.0", "jewelry"]
+,
+  "elvs_hooded_sweat_jacket1": ["shirts02", "Elvaerwyn", "CC-BY-4.0", "tops"],
+  "elvs_male_boho_top1": ["shirts02", "Elvaerwyn", "CC-BY-4.0", "tops"],
+  "elvs_male_shirt_tie_tucked1": ["shirts02", "Elvaerwyn", "CC-BY-4.0", "tops"],
+  "elvs_male_shirt_untucked_bd1": ["shirts02", "Elvaerwyn", "CC-BY-4.0", "tops"],
+  "ews_striped_shirt": ["shirts02", "EWS", "CC-BY-4.0", "tops"],
+  "mindfront_cardigan_long_open_front": ["shirts02", "Mindfront", "CC-BY-4.0", "tops"],
+  "mindfront_knitted_sweater_01": ["shirts02", "Mindfront", "CC-BY-4.0", "tops"],
+  "mindfront_knitted_sweater_02": ["shirts02", "Mindfront", "CC-BY-4.0", "tops"],
+  "punkduck_lace_up_blouse": ["shirts02", "punkduck", "CC-BY-4.0", "tops"],
+  "punkduck_off-shoulder_long-sleeve_top": ["shirts02", "punkduck", "CC-BY-4.0", "tops"],
+  "drednicolson_short-tail_camo_tee": ["shirts03", "DredNicolson", "CC-BY-4.0", "tops"],
+  "elvs_ladies_tank1": ["shirts03", "Elvaerwyn", "CC-BY-4.0", "tops"],
+  "elvs_lara_tank1": ["shirts03", "Elvaerwyn", "CC-BY-4.0", "tops"],
+  "elvs_male_athletic_tank1": ["shirts03", "Elvaerwyn", "CC-BY-4.0", "tops"],
+  "elvs_male_logo_tshirt1": ["shirts03", "Elvaerwyn", "CC-BY-4.0", "tops"],
+  "elvs_male_muscle_shirt1": ["shirts03", "Elvaerwyn", "CC-BY-4.0", "tops"],
+  "elvs_male_tankshirt1": ["shirts03", "Elvaerwyn", "CC-BY-4.0", "tops"],
+  "mindfront_tank_top_01": ["shirts03", "Mindfront", "CC-BY-4.0", "tops"],
+  "punkduck_high_neck_crop_top": ["shirts03", "punkduck", "CC-BY-4.0", "tops"],
+  "punkduck_retro_top": ["shirts03", "punkduck", "CC-BY-4.0", "tops"],
+  "punkduck_sleeveless_crop_top": ["shirts03", "punkduck", "CC-BY-4.0", "tops"],
+  "punkduck_sleeveless_shirt": ["shirts03", "punkduck", "CC-BY-4.0", "tops"],
+  "punkduck_spaghetti_strap_tank_top": ["shirts03", "punkduck", "CC-BY-4.0", "tops"],
+  "punkduck_tube_top": ["shirts03", "punkduck", "CC-BY-4.0", "tops"],
+  "punkduck_v_neck_top": ["shirts03", "punkduck", "CC-BY-4.0", "tops"],
+  "elvs_jeans_bootcut": ["pants02", "Elvaerwyn", "CC-BY-4.0", "pants"],
+  "elvs_jeans_straight_leg": ["pants02", "Elvaerwyn", "CC-BY-4.0", "pants"],
+  "elvs_male_trouser": ["pants02", "Elvaerwyn", "CC-BY-4.0", "pants"],
+  "elvs_male_trouser_with_chain": ["pants02", "Elvaerwyn", "CC-BY-4.0", "pants"],
+  "mindfront_female_trousers_1": ["pants02", "Mindfront", "CC-BY-4.0", "pants"],
+  "mindfront_male_trousers_1": ["pants02", "Mindfront", "CC-BY-4.0", "pants"],
+  "mindfront_male_trousers_2": ["pants02", "Mindfront", "CC-BY-4.0", "pants"],
+  "punkduck_female_tight_jeans": ["pants02", "punkduck", "CC-BY-4.0", "pants"],
+  "punkduck_male_classic_jeans": ["pants02", "punkduck", "CC-BY-4.0", "pants"],
+  "elvs_male_swim_shorts1": ["pants03", "Elvaerwyn", "CC-BY-4.0", "pants"],
+  "elvs_male_trouser_short_1": ["pants03", "Elvaerwyn", "CC-BY-4.0", "pants"],
+  "elvs_male_trouser_short_2": ["pants03", "Elvaerwyn", "CC-BY-4.0", "pants"],
+  "elvs_retro_girly_shorts1": ["pants03", "Elvaerwyn", "CC-BY-4.0", "pants"],
+  "mindfront_male_swimming_trunks_01": ["pants03", "Mindfront", "CC-BY-4.0", "pants"],
+  "mindfront_male_swimming_trunks_02": ["pants03", "Mindfront", "CC-BY-4.0", "pants"],
+  "mindfront_male_swimming_trunks_03": ["pants03", "Mindfront", "CC-BY-4.0", "pants"],
+  "punkduck_female_short_jeans": ["pants03", "punkduck", "CC-BY-4.0", "pants"],
+  "culturalibre_sneakers": ["shoes02", "culturalibre", "CC-BY-4.0", "shoes"],
+  "dressupdoc_maryjane1": ["shoes02", "DressUpDoc", "CC-BY-4.0", "shoes"],
+  "dressupdoc_sandals1": ["shoes02", "DressUpDoc", "CC-BY-4.0", "shoes"],
+  "elvs_male_flip_flop_sandals1": ["shoes02", "Elvaerwyn", "CC-BY-4.0", "shoes"],
+  "mindfront_shoes_oxford_female": ["shoes02", "Mindfront", "CC-BY-4.0", "shoes"],
+  "mindfront_shoes_oxford_male": ["shoes02", "Mindfront", "CC-BY-4.0", "shoes"],
+  "punkduck_comfortable_sneakers": ["shoes02", "punkduck", "CC-BY-4.0", "shoes"],
+  "punkduck_running_shoes_01": ["shoes02", "punkduck", "CC-BY-4.0", "shoes"],
+  "punkduck_tennis_shoes": ["shoes02", "punkduck", "CC-BY-4.0", "shoes"],
+  "maciekg_leather_boots": ["shoes03", "MaciekG", "CC-BY-4.0", "shoes"],
+  "madmanny_tight_leather_boots": ["shoes03", "madmanny", "CC-BY-4.0", "shoes"],
+  "mindfront_shoes_biker_boots_female": ["shoes03", "Mindfront", "CC-BY-4.0", "shoes"],
+  "mindfront_shoes_biker_boots_male": ["shoes03", "Mindfront", "CC-BY-4.0", "shoes"],
+  "punkduck_female_half-boots": ["shoes03", "punkduck", "CC-BY-4.0", "shoes"],
+  "punkduck_female_knee_boots": ["shoes03", "punkduck", "CC-BY-4.0", "shoes"],
+  "punkduck_riding_boots": ["shoes03", "punkduck", "CC-BY-4.0", "shoes"],
+  "punkduck_winter_boots": ["shoes03", "punkduck", "CC-BY-4.0", "shoes"],
+  "scailman_low-heeled_boots": ["shoes03", "scailman", "CC-BY-4.0", "shoes"]
 };
 const sources = {
   "bodyparts04": "https://www.makehumancommunity.org/assets/assetpacks/bodyparts04.html",
@@ -558,7 +625,13 @@ const sources = {
   "dress01": "https://www.makehumancommunity.org/assets/assetpacks/dress01.html",
   "suits05": "https://static.makehumancommunity.org/assets/assetpacks/suits05.html",
   "jewelry01": "https://static.makehumancommunity.org/assets/assetpacks/jewelry01.html",
-  "jewelry02": "https://static.makehumancommunity.org/assets/assetpacks/jewelry02.html"
+  "jewelry02": "https://static.makehumancommunity.org/assets/assetpacks/jewelry02.html",
+  "pants02": "https://www.makehumancommunity.org/assets/assetpacks/pants02.html",
+  "pants03": "https://www.makehumancommunity.org/assets/assetpacks/pants03.html",
+  "shirts02": "https://www.makehumancommunity.org/assets/assetpacks/shirts02.html",
+  "shirts03": "https://www.makehumancommunity.org/assets/assetpacks/shirts03.html",
+  "shoes02": "https://www.makehumancommunity.org/assets/assetpacks/shoes02.html",
+  "shoes03": "https://www.makehumancommunity.org/assets/assetpacks/shoes03.html"
 };
 const knownCategories = new Set(['glasses', 'hats', 'gloves', 'underwearTop', 'underwearBottom', 'stockings', 'garters', 'tops', 'pants', 'skirts', 'dresses', 'shoes', 'jewelry']);
 for (const [id, [pack, author, third, fourth]] of Object.entries(items)) {
