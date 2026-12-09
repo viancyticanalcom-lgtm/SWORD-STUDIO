@@ -241,8 +241,8 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
   let currentGender = gender;
   const tattooManager = new TattooLayerManager(avatar);
   const smartFitEngine = new SmartFitEngine(avatar);
-  // HumanForge deletes skin triangles under worn proxies. Keep the complete body
-  // surface so imperfect garments cannot expose artificial holes in the skin.
+  // HumanForge deletes skin triangles under worn proxies. Restore the full skin surface;
+  // only the hm08 anatomy cutout is masked when its fitted mesh is merged.
   const restoreFullBodySurface = () => {
     const geometry=avatar.body?.geometry;
     const fullIndex=avatar.fullIndex;
