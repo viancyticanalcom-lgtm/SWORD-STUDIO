@@ -5,6 +5,7 @@ import { loadHumanBase } from './human-base.js';
 import { TATTOO_ZONES, prepareTattooImage } from './tattoo-engine.js';
 import { renderAppearanceCatalog } from './appearance-library.js';
 import { renderResourceLibrary } from './resource-library.js';
+import { normalizeWardrobeSelection } from './wardrobe-rules.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
@@ -367,12 +368,12 @@ function renderHumanEditor(){
       const caption=document.createElement('span');caption.textContent=choice.label;button.append(caption);
       button.addEventListener('click',()=>{
         const currentConfig=humanSession.getConfig();
-        const conflicts={tops:['tops','dresses','outfit'],pants:['pants','skirts','dresses','outfit'],skirts:['skirts','pants','dresses','outfit'],dresses:['dresses','outfit','tops','pants','skirts'],outfit:['outfit','dresses','tops','pants','skirts'],underwearTop:['underwearTop'],underwearBottom:['underwearBottom'],stockings:['stockings'],garters:['garters']};
-        const removeCategories=new Set([category,...(choice.id?(conflicts[category]||[]):[])]);
-        let clothes=currentConfig.clothes.filter(id=>!wardrobe.some(item=>item.id===id&&removeCategories.has(item.category)));
-        if(choice.id&&['tops','pants','skirts','dresses'].includes(category))clothes=clothes.filter(id=>!/^(female|male)_(casualsuit|elegantsuit|sportsuit)/.test(id));
-        if(category==='shoes')clothes=clothes.filter(id=>!/(shoes?|footwear)/i.test(String(id)));
+        // Use the same wardrobe conflict and layer rules as the model normalizer.
+        // Innerwear remains equipped beneath outerwear; mutually exclusive outer slots
+        // (top, bottom, skirt, dress, full outfit, shoes) are resolved consistently.
+        let clothes=currentConfig.clothes.filter(id=>!wardrobe.some(item=>item.id===id&&item.category===category));
         if(choice.id)clothes.push(choice.id);
+        clothes=normalizeWardrobeSelection(clothes,wardrobe);
         const nextConfig={...currentConfig,clothes};
         humanSession.setConfig(nextConfig).then(config=>{projectStore.setHumanConfig(config);renderHumanEditor();}).catch(error=>{console.error(error);say('No se pudo aplicar esa prenda.');});
       });
