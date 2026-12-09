@@ -221,10 +221,11 @@ export function installIntegratedAnatomy({ avatar, pkg, config, gender, models, 
         const combinedLift = nextConfig.anatomyMode === 'both' && template === maleTemplate ? 0.045 : 0;
         position.setXYZ(target, x, y + combinedLift, z);
         const nearest = nearestBodyVertex(x, y, z, bodySpatial, position);
-        // The female donor UVs match the skin atlas. The male donor atlas does
-        // not match this HumanForge body variant, so sample the nearest body-skin
-        // texel for male anatomy to avoid a dark/black pelvis patch.
-        if(template===maleTemplate){
+        // Donor genital atlases are not guaranteed to match the active HumanForge
+        // skin atlas. Sample the nearest live body UV for BOTH templates so the
+        // merged anatomy inherits the avatar's skin texture instead of rendering
+        // as a dark/black patch on either anatomy mode.
+        {
           const bodyUv=geometry.getAttribute('uv');
           uvAttribute.setXY(target,bodyUv.getX(nearest),bodyUv.getY(nearest));
         }
