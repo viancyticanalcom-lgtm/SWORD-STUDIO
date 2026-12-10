@@ -28,9 +28,11 @@ export class SmartFitEngine {
       const width=Math.max(.001,bodyBox.max.x-bodyBox.min.x);
       if(y>.88)return 'head';
       if(y<.08)return 'feet';
+      // Classify the upper limbs before the pelvis/leg bands so outstretched
+      // arms are not mistaken for hip or thigh surfaces.
+      if(ax/width>.29 && y>.48 && y<.82)return 'arms';
       if(y<.43)return 'legs';
       if(y<.57)return 'pelvis';
-      if(ax/width>.29 && y>.38 && y<.82)return 'arms';
       return 'torso';
     };
     const fitSurfaces = [body];
@@ -114,18 +116,25 @@ export class SmartFitEngine {
         garmentNormal.fromBufferAttribute(garmentNormals,i).applyMatrix3(garmentNormalMatrix).normalize();
         const gx=Math.floor(world.x/cellSize),gy=Math.floor(world.y/cellSize),gz=Math.floor(world.z/cellSize);
         let nearest=null,best=Infinity;
-        for(let dx=-2;dx<=2;dx++)for(let dy=-2;dy<=2;dy++)for(let dz=-2;dz<=2;dz++){
-          const bucket=grid.get((gx+dx)+','+(gy+dy)+','+(gz+dz));
-          if(!bucket)continue;
-          for(const sample of bucket){
-            const d=world.distanceToSquared(sample.point);
-            // Prefer the same outward-facing body surface. Distance-only matching
-            // can jump across a thigh fold or pelvis and pull fabric through the body.
-            const facing=Math.max(-1,Math.min(1,garmentNormal.dot(sample.normal)));
-            const score=d+(1-facing)*.000018;
-            if(score<best){best=score;nearest=sample;}
+        const searchRadius=radius=>{
+          for(let dx=-radius;dx<=radius;dx++)for(let dy=-radius;dy<=radius;dy++)for(let dz=-radius;dz<=radius;dz++){
+            const bucket=grid.get((gx+dx)+','+(gy+dy)+','+(gz+dz));
+            if(!bucket)continue;
+            for(const sample of bucket){
+              const d=world.distanceToSquared(sample.point);
+              // Prefer the same outward-facing body surface. Distance-only matching
+              // can jump across a thigh fold or pelvis and pull fabric through the body.
+              const facing=Math.max(-1,Math.min(1,garmentNormal.dot(sample.normal)));
+              const score=d+(1-facing)*.000018;
+              if(score<best){best=score;nearest=sample;}
+            }
           }
-        }
+        };
+        // Most garment vertices find their contact surface in the 3x3x3
+        // neighborhood. Expand to 5x5x5 only when that local neighborhood is
+        // empty or too far away, reducing work on mobile without shrinking reach.
+        searchRadius(1);
+        if(!nearest || world.distanceToSquared(nearest.point)>.000625)searchRadius(2);
         if(!nearest)continue;
         const distance=world.distanceTo(nearest.point);
         minDistance=Math.min(minDistance,distance);
