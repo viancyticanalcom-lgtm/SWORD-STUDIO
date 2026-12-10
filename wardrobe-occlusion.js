@@ -58,7 +58,7 @@ export class WardrobeOcclusionEngine {
     this.originals = new WeakMap();
     this.lastReport = { status: 'idle', hiddenTriangles: 0, comparedMeshes: 0 };
     this.cell = .035;
-    this.maxDistance = .055;
+    this.maxDistance = .065;
   }
 
   restore(mesh) {
