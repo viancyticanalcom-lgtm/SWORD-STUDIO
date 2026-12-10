@@ -20,6 +20,19 @@ export class SmartFitEngine {
     const grid = new Map();
     const key = (x,y,z) => Math.floor(x/cellSize)+','+Math.floor(y/cellSize)+','+Math.floor(z/cellSize);
     const bodyPoint = new THREE.Vector3();
+    const bodyBox = new THREE.Box3().setFromObject(body);
+    const bodyHeight = Math.max(.001, bodyBox.max.y-bodyBox.min.y);
+    const classifyRegion = point => {
+      const y=(point.y-bodyBox.min.y)/bodyHeight;
+      const ax=Math.abs(point.x-(bodyBox.min.x+bodyBox.max.x)*.5);
+      const width=Math.max(.001,bodyBox.max.x-bodyBox.min.x);
+      if(y>.88)return 'head';
+      if(y<.08)return 'feet';
+      if(y<.43)return 'legs';
+      if(y<.57)return 'pelvis';
+      if(ax/width>.29 && y>.38 && y<.82)return 'arms';
+      return 'torso';
+    };
     const fitSurfaces = [body];
     this.avatar.group.traverse(object => {
       if (object !== body && object.isMesh && object.userData?.swordStudioIntegratedSkin === true) fitSurfaces.push(object);
@@ -40,7 +53,7 @@ export class SmartFitEngine {
         else bodyPoint.fromBufferAttribute(position,i);
         surface.localToWorld(bodyPoint);
         const normal = new THREE.Vector3().fromBufferAttribute(normals,i).applyMatrix3(normalMatrix).normalize();
-        const sample={point:bodyPoint.clone(),normal,source:surface.name||'body'};
+        const sample={point:bodyPoint.clone(),normal,source:surface.name||'body',region:classifyRegion(bodyPoint)};
         const k=key(bodyPoint.x,bodyPoint.y,bodyPoint.z);
         if(!grid.has(k))grid.set(k,[]);
         grid.get(k).push(sample);
@@ -86,34 +99,51 @@ export class SmartFitEngine {
       mesh.updateMatrixWorld(true);
       const geometry=mesh.geometry;
       const position=geometry.attributes.position;
+      if(!geometry.attributes.normal)geometry.computeVertexNormals();
+      const garmentNormals=geometry.attributes.normal;
+      const garmentNormalMatrix=new THREE.Matrix3().getNormalMatrix(mesh.matrixWorld);
       const world=new THREE.Vector3();
+      const garmentNormal=new THREE.Vector3();
       const local=new THREE.Vector3();
       let corrected=0,penetrating=0,gapVertices=0,minDistance=Infinity;
+      const regionCounts={};
       for(let i=0;i<position.count;i++) {
         if(mesh.getVertexPosition) mesh.getVertexPosition(i,world);
         else world.fromBufferAttribute(position,i);
         mesh.localToWorld(world);
+        garmentNormal.fromBufferAttribute(garmentNormals,i).applyMatrix3(garmentNormalMatrix).normalize();
         const gx=Math.floor(world.x/cellSize),gy=Math.floor(world.y/cellSize),gz=Math.floor(world.z/cellSize);
         let nearest=null,best=Infinity;
         for(let dx=-2;dx<=2;dx++)for(let dy=-2;dy<=2;dy++)for(let dz=-2;dz<=2;dz++){
           const bucket=grid.get((gx+dx)+','+(gy+dy)+','+(gz+dz));
           if(!bucket)continue;
-          for(const sample of bucket){const d=world.distanceToSquared(sample.point);if(d<best){best=d;nearest=sample;}}
+          for(const sample of bucket){
+            const d=world.distanceToSquared(sample.point);
+            // Prefer the same outward-facing body surface. Distance-only matching
+            // can jump across a thigh fold or pelvis and pull fabric through the body.
+            const facing=Math.max(-1,Math.min(1,garmentNormal.dot(sample.normal)));
+            const score=d+(1-facing)*.000018;
+            if(score<best){best=score;nearest=sample;}
+          }
         }
         if(!nearest)continue;
-        const distance=Math.sqrt(best);
+        const distance=world.distanceTo(nearest.point);
         minDistance=Math.min(minDistance,distance);
-        // Use the body's outward surface normal, not the vector to the nearest
-        // vertex. That vector is often tangential and can push fabric sideways.
+        const region=nearest.region||'unknown';
+        regionCounts[region]=(regionCounts[region]||0)+1;
+        const regionClearance=region==='feet'||region==='head'?.003:(region==='pelvis'?.005:targetClearance);
+        // Signed distance against the anatomically matched surface normal detects
+        // actual penetration; it does not mistake a nearby opposite limb surface
+        // for the contact surface.
         const signedDepth=world.clone().sub(nearest.point).dot(nearest.normal);
         if(distance<=maxContactDistance && signedDepth < -0.003){
           penetrating++;
-          const correction=Math.min(targetClearance-signedDepth,maxCorrection);
+          const correction=Math.min(regionClearance-signedDepth,maxCorrection);
           world.addScaledVector(nearest.normal,correction);
           mesh.worldToLocal(world);
           position.setXYZ(i,world.x,world.y,world.z);
           corrected++;
-        }
+        } else if(distance>maxContactDistance) gapVertices++;
       }
       if(corrected){
         position.needsUpdate=true;
@@ -123,7 +153,7 @@ export class SmartFitEngine {
       }
       movedVertices+=corrected;
       penetratingBefore+=penetrating;
-      results.push({id,status:'fitted',fit:intentionalOpenwork?'openwork-preserved':(elastic?'elastic-contour':'surface-conform'),category,vertices:position.count,corrected,penetrating,gapVertices,minDistance:Number.isFinite(minDistance)?minDistance:null});
+      results.push({id,status:'fitted',fit:intentionalOpenwork?'openwork-preserved':(elastic?'elastic-contour':'anatomical-surface-conform'),category,vertices:position.count,corrected,penetrating,gapVertices,regionCounts,minDistance:Number.isFinite(minDistance)?minDistance:null});
       // Later layers collide against the already fitted inner layers. In particular,
       // footwear now checks stockings instead of fitting only against bare skin.
       addSurfaceSamples(mesh,5000);
