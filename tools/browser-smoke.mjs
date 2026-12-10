@@ -225,11 +225,17 @@ try {
   await hairChoices.first().waitFor({ state: 'visible' });
   const hairChoiceCount = await hairChoices.count();
   if (hairChoiceCount < 16) throw new Error('Expected at least 16 gender-compatible built-in hair styles, found ' + hairChoiceCount);
-  const extraHair = page.locator('#humanEditorControls button[title*="Cortu Shaggy Green Hair"]');
-  const extraHairAvailable = await extraHair.count() > 0;
-  if (extraHairAvailable) {
-    await extraHair.click();
-    await page.waitForFunction(() => [...document.querySelectorAll('#humanEditorControls .human-choice')].some(el => el.title.includes('Cortu Shaggy Green Hair') && el.classList.contains('selected')), null, { timeout: 30000 });
+  const selectedHairBefore = await page.locator('#humanEditorControls .human-choice.selected').first().getAttribute('title');
+  const alternateHair = hairChoices.filter({ hasNot: page.locator('.selected') }).first();
+  if (!(await alternateHair.count())) throw new Error('Hair catalog has no alternate selectable hairstyle.');
+  const alternateHairTitle = await alternateHair.getAttribute('title');
+  if (!alternateHairTitle || alternateHairTitle === selectedHairBefore) throw new Error('Alternate hairstyle is not distinct from the current selection.');
+  const hairDiagnosticBeforeSelection = hairDiagnostics.length;
+  await alternateHair.click();
+  await page.waitForFunction(title => [...document.querySelectorAll('#humanEditorControls .human-choice')].some(el => el.title === title && el.classList.contains('selected')), alternateHairTitle, { timeout: 30000 });
+  for (let attempt=0; attempt<30 && hairDiagnostics.length===hairDiagnosticBeforeSelection; attempt++) await page.waitForTimeout(100);
+  if (hairDiagnostics.length===hairDiagnosticBeforeSelection || hairDiagnostics[hairDiagnostics.length-1]?.matched<1) {
+    throw new Error('Changing hairstyle did not update the rendered hair mesh/material diagnostics.');
   }
   const hairSwatches = page.locator('#hairColorPalette .human-swatch');
   if (await hairSwatches.count() < 4) throw new Error('Hair colour palette is missing.');
