@@ -131,7 +131,7 @@ export class SmartFitEngine {
         minDistance=Math.min(minDistance,distance);
         const region=nearest.region||'unknown';
         regionCounts[region]=(regionCounts[region]||0)+1;
-        const regionClearance=region==='feet'||region==='head'?.003:(region==='pelvis'?.005:targetClearance);
+        const regionClearance=(region==='feet'||region==='head') ? .003 : (region==='pelvis' ? .005 : targetClearance);
         // Signed distance against the anatomically matched surface normal detects
         // actual penetration; it does not mistake a nearby opposite limb surface
         // for the contact surface.
