@@ -121,3 +121,16 @@ Implementation rule from this point:
 5. Do not claim any HumanForge asset is already integrated until the files are actually hosted and loaded by SWORD STUDIO.
 
 The separate Forge2D cartoon/fashion avatar module is not a substitute for the 3D pipeline and is not being adopted as the main character system.
+
+## Runtime audit correction (2026-12-10)
+
+A direct inspection of the two files currently referenced by `integrated-anatomy.js` found a release-blocking mismatch with the earlier decision above:
+
+- `assets/anatomy/penis2.mxa` embeds license metadata identifying Manuel Bastioni and **AGPL3**. It contains 620 vertices, 604 polygon faces, 30 boundary edges, and 40 marked delete vertices.
+- `assets/anatomy/vulva2.mxa` embeds the same **AGPL3** license metadata. It contains 319 vertices, 304 polygon faces, 28 boundary edges, and 27 marked delete vertices.
+- Both files declare `base_mesh: hm08`, so their fitting references target the current HumanForge-compatible hm08 vertex layout. This establishes topology-reference compatibility, not a correct stitched surface.
+- The runtime removes a body triangle whenever any of its three hm08 vertices is marked, then appends the triangulated donor surface. The donor meshes are not welded to the body's resulting cutout boundary. The observed dark seams and jagged gaps are therefore consistent with an unstitched open-boundary join.
+- **Correction:** the earlier statement that no genital asset was bundled was inaccurate. These two AGPL3 files are present in the branch and are actively loaded by the browser app. They must not be represented as MIT assets. Do not ship them in a release until the asset licensing/distribution decision is resolved or they are replaced by approved CC0 geometry.
+
+The We Are Beautiful male and female surface STL candidates remain separate, promising CC0 1.0 sources. Their file pages confirm the CC0 dedication, but the actual STL geometry has not yet passed local integrity, scale, fit, topology-join, or deformation tests. License metadata alone is not production approval.
+
