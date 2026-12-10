@@ -251,8 +251,54 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
   const editorPackage = { ...pkg, manifest: { ...pkg.manifest, proxies: pkg.manifest.proxies.filter(proxy => !overlayIds.has(proxy.id)) } };
   const avatar = new HumanAvatar(pkg);
   const bagManager = new BagAccessoryManager(avatar, bagCatalog);
-  const skinMaterial = avatar.body?.material;
-  if (skinMaterial && !Array.isArray(skinMaterial)) { skinMaterial.roughness = 0.68; skinMaterial.metalness = 0; }
+  const skinMaterials = (Array.isArray(avatar.body?.material) ? avatar.body.material : [avatar.body?.material]).filter(Boolean);
+  // Subtle procedural micro-relief: fine, irregular pores and low-amplitude grain.
+  // It deliberately avoids large/high-contrast dots so the skin never reads as
+  // strawberry texture. The small 256px map is cheap enough for mobile previews.
+  const makeSkinMicrodetail = () => {
+    if (typeof document === 'undefined') return null;
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 256;
+    const context = canvas.getContext('2d');
+    if (!context) return null;
+    const image = context.createImageData(256, 256);
+    let seed = 0x51a7;
+    const random = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+    for (let i = 0; i < image.data.length; i += 4) {
+      const grain = Math.round((random() - .5) * 7);
+      const value = 128 + grain;
+      image.data[i] = image.data[i + 1] = image.data[i + 2] = value;
+      image.data[i + 3] = 255;
+    }
+    context.putImageData(image, 0, 0);
+    // Sparse, tiny pore depressions with softened edges, not polka-dot spots.
+    for (let i = 0; i < 520; i++) {
+      const x = random() * 256, y = random() * 256;
+      const radius = .35 + random() * .65;
+      const shade = 119 + Math.round(random() * 8);
+      const gradient = context.createRadialGradient(x, y, 0, x, y, radius * 1.8);
+      gradient.addColorStop(0, `rgba(${shade},${shade},${shade},.42)`);
+      gradient.addColorStop(1, `rgba(128,128,128,0)`);
+      context.fillStyle = gradient;
+      context.beginPath(); context.arc(x, y, radius * 1.8, 0, Math.PI * 2); context.fill();
+    }
+    const texture = new CanvasTexture(canvas);
+    texture.wrapS = texture.wrapT = 1000;
+    texture.repeat.set(3, 3);
+    texture.generateMipmaps = true;
+    texture.needsUpdate = true;
+    return texture;
+  };
+  const skinMicrodetail = makeSkinMicrodetail();
+  for (const material of skinMaterials) {
+    material.roughness = Math.max(Number(material.roughness) || 0, .74);
+    material.metalness = 0;
+    if (skinMicrodetail && !material.bumpMap) {
+      material.bumpMap = skinMicrodetail;
+      material.bumpScale = .0018;
+    }
+    material.needsUpdate = true;
+  }
   let integratedAnatomy = null;
   let anatomyDiagnostics = null;
   let currentGender = gender;
