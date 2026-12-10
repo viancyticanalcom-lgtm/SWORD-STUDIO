@@ -12,7 +12,7 @@ const TAGS = object => [object.name, object.userData?.proxyId, object.userData?.
   .filter(Boolean).map(String);
 const materialList = object => Array.isArray(object.material) ? object.material : [object.material];
 const isOpenwork = object => object.userData?.swordStudioIntentionalOpenwork === true ||
-  materialList(object).some(m => m && (m.transparent || m.opacity < .98 || m.alphaMap || m.transmission > 0)) ||
+  materialList(object).some(m => m && (m.transparent || m.opacity < .98 || m.alphaMap || m.alphaTest > 0 || m.transmission > 0)) ||
   OPENWORK.test([object.name, ...TAGS(object)].join(' '));
 
 export class WardrobeOcclusionEngine {
@@ -94,7 +94,6 @@ export class WardrobeOcclusionEngine {
   }
 
   hideCoveredTriangles(mesh, surfaces) {
-    if (isOpenwork(mesh)) return 0;
     const source=this.originals.get(mesh)||mesh.geometry.clone();
     if(!this.originals.has(mesh))this.originals.set(mesh,source.clone());
     const position=source.attributes.position;

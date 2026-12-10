@@ -25,6 +25,7 @@ import { TattooLayerManager } from './tattoo-engine.js';
 import { normalizeWardrobeSelection } from './wardrobe-rules.js';
 import { SmartFitEngine } from './smart-fit.js';
 import { BagAccessoryManager } from './bag-accessories.js';
+import { WardrobeOcclusionEngine } from './wardrobe-occlusion.js';
 
 export const HUMAN_ASSET_BASE = 'https://cdn.jsdelivr.net/gh/abdulrehman043/humanforge@b629cbc9106f0565c909c4fa15cd91e5c98b38cf/assets/human';
 export const HAIR_ASSET_BASE = './assets/hair';
@@ -304,6 +305,8 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
   let currentGender = gender;
   const tattooManager = new TattooLayerManager(avatar);
   const smartFitEngine = new SmartFitEngine(avatar);
+  const occlusionEngine = new WardrobeOcclusionEngine(avatar, tattooManager, bagManager);
+  const applyWardrobeOcclusion = () => occlusionEngine.apply(config.clothes, pkg.manifest.proxies);
   // Keep HumanForge's clothing occlusion mask. The anatomy updater removes only its own
   // seam triangles and appends the fitted anatomy to this same body geometry.
   const applyBodySurfaceMasks = () => {
@@ -749,6 +752,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
   applyHairAppearance();
   applyMakeup();
   await tattooManager.setLayers(config.tattoos);
+  applyWardrobeOcclusion();
   const setGender = async (nextGender) => {
     editor = makeEditor(nextGender);
     const compatibleWardrobe = new Set(pkg.manifest.proxies.filter(proxy => wardrobeIds.has(proxy.id) && ((proxy.assetFit || fitForId(proxy.id)) === 'unisex' || (proxy.assetFit || fitForId(proxy.id)) === nextGender)).map(proxy => proxy.id));
@@ -769,6 +773,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     applyHairAppearance();
     applyMakeup();
     await tattooManager.setLayers(config.tattoos);
+    applyWardrobeOcclusion();
     return { editor, config };
   };
   const setAnatomyMode = async (mode) => {
@@ -787,6 +792,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     applyHairAppearance();
     applyMakeup();
     await tattooManager.setLayers(config.tattoos);
+    applyWardrobeOcclusion();
     return config;
   };
   return {
@@ -815,6 +821,8 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     setTattooLocked: async (id, locked) => { await setConfig({ ...config, tattoos: (config.tattoos || []).map(layer => layer.id === id ? { ...layer, locked: !!locked } : layer) }); return config.tattoos; },
     removeTattoo: async (id) => { const layer=(config.tattoos||[]).find(item=>item.id===id); if(layer?.locked) return config.tattoos; await setConfig({ ...config, tattoos: (config.tattoos || []).filter(layer => layer.id !== id) }); return config.tattoos; },
     getTattoos: () => config.tattoos || [],
+    getTattooDiagnostics: () => tattooManager.getDiagnostics(),
+    getOcclusionDiagnostics: () => occlusionEngine.getDiagnostics(),
     getTattooDiagnostics: () => tattooManager.getDiagnostics(),
   };
 }
