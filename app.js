@@ -333,6 +333,7 @@ function applyHumanControl(control,value){
   }).catch(error=>{console.error(error);say('No se pudo aplicar ese ajuste.');});
 }
 function renderHumanEditor(){
+  if(humanSection!=='tattoos'&&tattooMoveAbort){tattooMoveAbort.abort();tattooMoveAbort=null;activeTattooId=null;controls.enabled=true;}
   document.querySelector('.inspector-empty').hidden=!!humanSession;
   if(!humanSession){
     humanEditorHost.innerHTML='<p class="editor-empty-note">Crea una base humana para activar la personalización.</p>';
