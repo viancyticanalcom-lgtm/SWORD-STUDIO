@@ -307,8 +307,8 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
   const smartFitEngine = new SmartFitEngine(avatar);
   const occlusionEngine = new WardrobeOcclusionEngine(avatar, tattooManager, bagManager);
   const applyWardrobeOcclusion = () => occlusionEngine.apply(config.clothes, pkg.manifest.proxies);
-  // Keep HumanForge's clothing occlusion mask. The anatomy updater removes only its own
-  // seam triangles and appends the fitted anatomy to this same body geometry.
+  // The anatomy updater edits only its seam triangles and appends fitted anatomy
+  // to the body geometry. Garment occlusion is handled separately by WardrobeOcclusionEngine.
   const applyBodySurfaceMasks = () => {
     const geometry=avatar.body?.geometry;
     if(!geometry) return false;
