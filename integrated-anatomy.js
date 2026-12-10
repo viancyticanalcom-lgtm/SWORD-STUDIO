@@ -70,7 +70,9 @@ const makeTemplate = (model, start) => {
       for (const corner of tri) {
         const source = face[corner];
         const uvIndex = uvFace[corner] ?? source;
-        const key = source + ':' + uvIndex;
+        // Donor UVs are replaced by live body UVs after fitting, so keep one
+        // actual mesh vertex per source vertex. This also closes UV seams on the rim.
+        const key = String(source);
         let local = vertexMap.get(key);
         if (local === undefined) {
           local = sources.length;
