@@ -7,13 +7,48 @@ const LAYER = Object.freeze({
   corsets: 25, tops: 30, pants: 30, skirts: 30, dresses: 35,
   shoes: 45, gloves: 45,
 });
-const OPENWORK = /lace|encaje|openwork|guipure|fishnet|netting|tulle|mesh|transparent|sheer|netted/i;
+const texturePixels = new WeakMap();
 const TAGS = object => [object.name, object.userData?.proxyId, object.userData?.assetId, object.userData?.id]
   .filter(Boolean).map(String);
 const materialList = object => Array.isArray(object.material) ? object.material : [object.material];
-const isOpenwork = object => object.userData?.swordStudioIntentionalOpenwork === true ||
-  materialList(object).some(m => m && (m.transparent || m.opacity < .98 || m.alphaMap || m.alphaTest > 0 || m.transmission > 0)) ||
-  OPENWORK.test([object.name, ...TAGS(object)].join(' '));
+const textureCoverage = (texture, uv, channel='alpha') => {
+  if(!texture?.image || !uv || typeof document==='undefined')return 1;
+  let pixels=texturePixels.get(texture);
+  if(!pixels){
+    try{
+      const image=texture.image;
+      const canvas=document.createElement('canvas');canvas.width=canvas.height=256;
+      const context=canvas.getContext('2d',{willReadFrequently:true});
+      if(!context)return 1;
+      context.drawImage(image,0,0,256,256);
+      pixels=context.getImageData(0,0,256,256).data;
+      texturePixels.set(texture,pixels);
+    }catch(error){return null;}
+  }
+  const point=uv.clone();
+  texture.transformUv(point);
+  const x=Math.max(0,Math.min(255,Math.floor(point.x*255)));
+  const y=Math.max(0,Math.min(255,Math.floor((1-point.y)*255)));
+  const offset=(y*256+x)*4;
+  return pixels[offset+(channel==='green'?1:3)]/255;
+};
+const materialCoverage = (material, uv) => {
+  if(!material)return 1;
+  let alpha=Math.max(0,Math.min(1,Number(material.opacity??1)));
+  if(material.transmission>0)alpha*=1-Math.min(.95,material.transmission);
+  if(material.map){
+    const mapAlpha=textureCoverage(material.map,uv,'alpha');
+    if(mapAlpha===null && (material.transparent || material.alphaTest>0))return 0;
+    if(mapAlpha!==null)alpha*=mapAlpha;
+  }
+  if(material.alphaMap){
+    const mapAlpha=textureCoverage(material.alphaMap,uv,'green');
+    if(mapAlpha===null)return 0;
+    alpha*=mapAlpha;
+  }
+  if(material.alphaTest>0 && alpha<material.alphaTest)return 0;
+  return alpha;
+};
 
 export class WardrobeOcclusionEngine {
   constructor(avatar, tattooManager, accessoryManager) {
@@ -61,6 +96,18 @@ export class WardrobeOcclusionEngine {
     if (!position) return null;
     if (!geometry.attributes.normal) geometry.computeVertexNormals();
     const normal = geometry.attributes.normal;
+    const uv = geometry.attributes.uv;
+    const vertexMaterials = new Uint16Array(position.count);
+    const index = geometry.index;
+    const total = index ? index.count : position.count;
+    for(const group of (geometry.groups.length?geometry.groups:[{start:0,count:total,materialIndex:0}])){
+      const end=Math.min(total,group.start+group.count);
+      for(let offset=group.start;offset<end;offset++){
+        const vertex=index?index.getX(offset):offset;
+        vertexMaterials[vertex]=group.materialIndex||0;
+      }
+    }
+    const materials=materialList(mesh);
     const normalMatrix = new THREE.Matrix3().getNormalMatrix(mesh.matrixWorld);
     const point = new THREE.Vector3();
     const grid = new Map();
@@ -69,6 +116,9 @@ export class WardrobeOcclusionEngine {
     const keyCell = (x,y,z) => x+','+y+','+z;
     const stride = Math.max(1, Math.ceil(position.count / 4500));
     for (let i=0;i<position.count;i+=stride) {
+      const material=materials[vertexMaterials[i]]||materials[0];
+      const vertexUv=uv?new THREE.Vector2(uv.getX(i),uv.getY(i)):null;
+      if(materialCoverage(material,vertexUv)<.78)continue;
       if (mesh.isSkinnedMesh && mesh.getVertexPosition) mesh.getVertexPosition(i, point);
       else point.fromBufferAttribute(position, i);
       mesh.localToWorld(point);
@@ -156,7 +206,7 @@ export class WardrobeOcclusionEngine {
     const ordered=[...garments].sort((a,b)=>a.layer-b.layer);
     for(let i=0;i<ordered.length;i++){
       const lower=ordered[i];
-      const outer=ordered.slice(i+1).filter(item=>item.layer>lower.layer && !isOpenwork(item.mesh));
+      const outer=ordered.slice(i+1).filter(item=>item.layer>lower.layer);
       if(!outer.length)continue;
       const surfaces=outer.map(item=>this.buildSurface(item.mesh)).filter(Boolean);
       if(!surfaces.length)continue;
@@ -167,7 +217,7 @@ export class WardrobeOcclusionEngine {
     }
     // Tattoos are always the lowest layer. Their decals disappear only where an
     // opaque garment surface actually sits over the same skin location.
-    const clothingSurfaces=ordered.filter(item=>!isOpenwork(item.mesh)).map(item=>this.buildSurface(item.mesh)).filter(Boolean);
+    const clothingSurfaces=ordered.map(item=>this.buildSurface(item.mesh)).filter(Boolean);
     if(clothingSurfaces.length){
       const merged={grid:new Map(),cell:this.cell,keyCell:(x,y,z)=>x+','+y+','+z};
       for(const surface of clothingSurfaces)for(const [k,items] of surface.grid){if(!merged.grid.has(k))merged.grid.set(k,[]);merged.grid.get(k).push(...items);}
@@ -179,7 +229,7 @@ export class WardrobeOcclusionEngine {
       // Bag/accessory models are occluded only when they intersect clothing.
       const root=this.accessoryManager?.root;
       root?.traverse(object=>{
-        if(!object.isMesh||!object.geometry?.attributes?.position||isOpenwork(object))return;
+        if(!object.isMesh||!object.geometry?.attributes?.position)return;
         if(!this.originals.has(object))this.originals.set(object,object.geometry.clone());
         hiddenTriangles+=this.hideCoveredTriangles(object,merged);
         comparedMeshes++;
