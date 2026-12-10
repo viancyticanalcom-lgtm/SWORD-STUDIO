@@ -257,6 +257,7 @@ export function installIntegratedAnatomy({ avatar, pkg, config, gender, models, 
     for (const template of templates) {
       const modelPositions = fittedPositions(template.model, P);
       const modelNormals = smoothNormals(template.model.mesh.faces, modelPositions, template.model.mesh.vertices.length);
+      const donorBoundary = new Set(boundaryVerticesFromFaces(template.model.mesh.faces));
       for (let i = 0; i < template.sources.length; i++) {
         const source = template.sources[i];
         const target = template.start + i;
@@ -282,6 +283,12 @@ export function installIntegratedAnatomy({ avatar, pkg, config, gender, models, 
         }
         let nx=modelNormals[source * 3],ny=modelNormals[source * 3 + 1],nz=modelNormals[source * 3 + 2];
         if(nx*bodyNx+ny*bodyNy+nz*bodyNz<0){nx=-nx;ny=-ny;nz=-nz;}
+        // Ease the shading transition only along the open donor rim. Geometry
+        // remains untouched until seam diagnostics can guide a true weld.
+        if (donorBoundary.has(source)) {
+          nx=nx*.72+bodyNx*.28; ny=ny*.72+bodyNy*.28; nz=nz*.72+bodyNz*.28;
+          const length=Math.hypot(nx,ny,nz)||1; nx/=length; ny/=length; nz/=length;
+        }
         normal.setXYZ(target,nx,ny,nz);
         let weightTotal = 0;
         for (let slot = 0; slot < 4; slot++) {
