@@ -259,6 +259,9 @@ try {
     for(let attempt=0;attempt<30&&hairDiagnostics.length===before;attempt++)await page.waitForTimeout(100);
     const diagnostic=hairDiagnostics[hairDiagnostics.length-1];
     if(hairDiagnostics.length===before||diagnostic?.mode!==mode||!diagnostic.samples?.some(sample=>sample.vertexColors))throw new Error('Hair '+mode+' mode did not create a multi-tone vertex gradient: '+JSON.stringify(diagnostic));
+     const directional=diagnostic.samples.flatMap(sample=>sample.directionalSamples||[]);
+     const angularCoverage=directional.length?Math.max(...directional.map(sample=>sample.around))-Math.min(...directional.map(sample=>sample.around)):0;
+     if(directional.length<4||angularCoverage<.55)throw new Error('Hair '+mode+' color distribution is not spread around the full head: '+JSON.stringify({angularCoverage,directional}));
   }
   await page.screenshot({ path: 'artifacts/sword-studio-hair-tint.png', fullPage: true });
 
