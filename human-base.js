@@ -625,22 +625,33 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
         geometry.computeBoundingBox();
         const box=geometry.boundingBox;
         const range=Math.max(.0001,box.max.y-box.min.y);
+        const centerX=(box.min.x+box.max.x)*.5;
+        const centerZ=(box.min.z+box.max.z)*.5;
         const values=new Float32Array(position.count*3);
         const color=new Color();
+        const directionalSamples=[];
         for(let i=0;i<position.count;i++){
           const t=Math.max(0,Math.min(1,(position.getY(i)-box.min.y)/range));
+          // Distribute dye around the full scalp perimeter, not just along the
+          // vertical axis/front camera. The angular wave follows the local XZ
+          // footprint, so streaks remain visible when the character turns.
+          const angle=Math.atan2(position.getZ(i)-centerZ,position.getX(i)-centerX);
+          const around=(angle+Math.PI)/(Math.PI*2);
+          const wave=.5+.5*Math.sin(angle*2.0+t*1.35);
+          if(i%Math.max(1,Math.floor(position.count/12))===0)directionalSamples.push({around:Number(around.toFixed(3)),wave:Number(wave.toFixed(3))});
           if(mode==='bicolor'){
-            const blend=Math.max(0,Math.min(1,(t-.42)/.16));
+            const blend=Math.max(0,Math.min(1,(wave-.40)/.20));
             color.copy(secondary).lerp(primary,blend);
-          }else if(t<.5){
-            color.copy(secondary).lerp(accent,t*2);
           }else{
-            color.copy(accent).lerp(primary,(t-.5)*2);
+            const palette=Math.max(0,Math.min(1,(wave*.72+t*.28)));
+            if(palette<.5)color.copy(secondary).lerp(accent,palette*2);
+            else color.copy(accent).lerp(primary,(palette-.5)*2);
           }
           values[i*3]=color.r;values[i*3+1]=color.g;values[i*3+2]=color.b;
         }
         geometry.setAttribute('color',new Float32BufferAttribute(values,3));
         geometry.getAttribute('color').needsUpdate=true;
+        geometry.userData.swordStudioHairColorDistribution={mode,directionalSamples};
       }
       const materials=Array.isArray(object.material)?object.material:[object.material];
       for(const material of materials){
