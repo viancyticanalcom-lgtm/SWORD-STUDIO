@@ -194,12 +194,30 @@ export class TattooLayerManager {
       raycaster.far=worldHeight*2.5;
       raycaster.set(origin,direction);
       const hit=raycaster.intersectObject(body,false)[0];
-      if(!hit?.face){this.diagnostics.push({id:layer.id,zone:layer.zone,status:'no-surface-hit'});continue;}
-      const normal=hit.face.normal.clone().applyMatrix3(normalMatrix).normalize();
+      let decalPoint, normal, usedFallback=false;
+      if(hit?.face){
+        normal=hit.face.normal.clone().applyMatrix3(normalMatrix).normalize();
+        decalPoint=hit.point.clone();
+      }else{
+        // A nearest-surface fallback prevents valid body zones from silently
+        // failing when a ray misses a deformed/skinned contour or an unusual pose.
+        const target=new THREE.Vector3(x,y,front?box.max.z:box.min.z);
+        const candidates=findNearest(target);
+        const normals=geometry.getAttribute('normal')||(()=>{geometry.computeVertexNormals();return geometry.getAttribute('normal');})();
+        const best=candidates.map(item=>{
+          const n=new THREE.Vector3().fromBufferAttribute(normals,item.index);
+          const facingScore=n.z*(front?1:-1);
+          return {...item,normal:n,score:item.distance+(facingScore<.15?.02:0)};
+        }).sort((a,b)=>a.score-b.score)[0];
+        if(!best){report({id:layer.id,zone:layer.zone,status:'no-surface-hit'});continue;}
+        decalPoint=new THREE.Vector3().fromBufferAttribute(bodyPos,best.index).applyMatrix4(body.matrixWorld);
+        normal=best.normal.applyMatrix3(normalMatrix).normalize();
+        usedFallback=true;
+      }
       const orientation=new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,0,1),normal));
       orientation.z+=Number(layer.rotation||0);
       const width=worldHeight*Math.max(.025,Math.min(.24,Number(layer.scale||.12)));
-      const decal=new DecalGeometry(body,hit.point.clone().addScaledVector(normal,.0015),orientation,new THREE.Vector3(width,width*1.25,size.y*.08));
+      const decal=new DecalGeometry(body,decalPoint.clone().addScaledVector(normal,.0015),orientation,new THREE.Vector3(width,width*1.25,worldHeight*.08));
       const pos=decal.getAttribute('position');
       const skinIndices=new Uint16Array(pos.count*4),skinWeights=new Float32Array(pos.count*4);
       const morphBuffers=morphSources.map(()=>new Float32Array(pos.count*3));
@@ -256,7 +274,9 @@ export class TattooLayerManager {
       decal.computeVertexNormals();
       const source=layer.image||TATTOO_DESIGNS[layer.design]?.url;
       if(!source){decal.dispose();this.diagnostics.push({id:layer.id,zone:layer.zone,status:'missing-image'});continue;}
-      const texture=await new THREE.TextureLoader().loadAsync(source);
+      let texture;
+      try{texture=await new THREE.TextureLoader().loadAsync(source);}
+      catch(error){decal.dispose();report({id:layer.id,zone:layer.zone,status:'image-load-failed',message:error?.message||String(error)});continue;}
       texture.colorSpace=THREE.SRGBColorSpace;
       texture.anisotropy=Math.min(4,this.avatar.anisotropy||1);
       const material=new THREE.MeshStandardMaterial({map:texture,transparent:true,alphaTest:.015,depthWrite:false,side:THREE.DoubleSide,roughness:.9,metalness:0,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
@@ -273,7 +293,7 @@ export class TattooLayerManager {
       mesh.scale.copy(body.scale);
       mesh.frustumCulled=false;mesh.renderOrder=6;mesh.userData={swordStudioTattooId:layer.id,locked:!!layer.locked};
       this.avatar.group.add(mesh);this.meshes.push(mesh);
-      this.diagnostics.push({id:layer.id,zone:layer.zone,status:'projected',vertices:pos.count,worldScale:{x:worldScale.x,y:worldScale.y,z:worldScale.z}});
+      report({id:layer.id,zone:layer.zone,status:usedFallback?'projected-nearest-fallback':'projected',vertices:pos.count,worldScale:{x:worldScale.x,y:worldScale.y,z:worldScale.z}});
     }
   }
   getDiagnostics(){return this.diagnostics.map(item=>({...item}));}

@@ -547,7 +547,7 @@ function renderHumanEditor(){
     });
     const currentTattoos=humanSession.getTattoos();
     const tattooDiagnostics=humanSession.getTattooDiagnostics?.()||[];
-    const projectedCount=tattooDiagnostics.filter(item=>item.status==='projected').length;
+    const projectedCount=tattooDiagnostics.filter(item=>String(item.status).startsWith('projected')).length;
     const failedCount=tattooDiagnostics.filter(item=>item.status!=='projected').length;
     const tattooStatus=document.createElement('p');tattooStatus.className='editor-note';
     tattooStatus.textContent=currentTattoos.length?(projectedCount+' de '+currentTattoos.length+' tatuaje(s) proyectado(s)'+(failedCount?' · '+failedCount+' necesita(n) revisar la zona o la imagen.':'')):'Todavía no hay tatuajes aplicados.';
