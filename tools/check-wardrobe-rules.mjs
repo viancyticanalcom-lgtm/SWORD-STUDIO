@@ -59,7 +59,7 @@ assert.deepEqual(
 );
 assert.deepEqual(
   normalizeWardrobeSelection(['bikiniTop', 'bikiniBottom', 'shorts', 'shirt'], proxies),
-  ['shirt', 'shorts'],
+  ['shorts', 'shirt'],
   'a bikini set must not remain visible with a casual shirt and shorts outfit'
 );
 assert.deepEqual(
