@@ -458,6 +458,10 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
         const base=geometry.userData.swordStudioMakeupBaseColors||(()=>{
           const existing=geometry.getAttribute('color');
           const values=new Float32Array(position.count*3);
+          // Anatomy vertices are appended to this geometry after the original body.
+          // Initialize their vertex-color multiplier to white; zero-filled entries
+          // turn the integrated skin completely black whenever makeup enables vertexColors.
+          values.fill(1);
           for(let i=0;i<surfaceVertexCount;i++){
             if(existing){values[i*3]=existing.getX(i);values[i*3+1]=existing.getY(i);values[i*3+2]=existing.getZ(i);}
             else values[i*3]=values[i*3+1]=values[i*3+2]=1;
