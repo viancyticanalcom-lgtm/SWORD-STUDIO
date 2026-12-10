@@ -106,22 +106,28 @@ const buildSpatialGrid = (position, count, cellSize = 0.035) => {
   return { grid, key, cellSize };
 };
 
-const nearestBodyVertex = (x, y, z, spatial, position) => {
+const nearestBodyVertex = (x, y, z, expectedNormal, spatial, position, bodyNormals) => {
   const gx = Math.floor(x / spatial.cellSize), gy = Math.floor(y / spatial.cellSize), gz = Math.floor(z / spatial.cellSize);
-  let nearest = 0, best = Infinity;
+  let nearest = -1, best = Infinity;
   for (let radius = 1; radius <= 2; radius++) {
     for (let dx = -radius; dx <= radius; dx++) for (let dy = -radius; dy <= radius; dy++) for (let dz = -radius; dz <= radius; dz++) {
       const bucket = spatial.grid.get(spatial.key((gx + dx) * spatial.cellSize, (gy + dy) * spatial.cellSize, (gz + dz) * spatial.cellSize));
       if (!bucket) continue;
       for (const i of bucket) {
         const ax = position.getX(i) - x, ay = position.getY(i) - y, az = position.getZ(i) - z;
-        const d = ax * ax + ay * ay + az * az;
-        if (d < best) { best = d; nearest = i; }
+        const distance2 = ax * ax + ay * ay + az * az;
+        const nx=bodyNormals.getX(i),ny=bodyNormals.getY(i),nz=bodyNormals.getZ(i);
+        const alignment=Math.abs(nx*expectedNormal[0]+ny*expectedNormal[1]+nz*expectedNormal[2]);
+        // Prefer the same local skin surface, not a nearby vertex on the opposite
+        // side of a thin fold. A small normal penalty prevents atlas UVs jumping
+        // to the back/inner pelvis and producing dark texture islands.
+        const score=distance2+(1-alignment)*0.000025;
+        if (score < best) { best = score; nearest = i; }
       }
     }
-    if (Number.isFinite(best)) break;
+    if (nearest >= 0) break;
   }
-  return nearest;
+  return nearest >= 0 ? nearest : 0;
 };
 
 /**
@@ -219,7 +225,8 @@ export function installIntegratedAnatomy({ avatar, pkg, config, gender, models, 
         const target = template.start + i;
         const x = modelPositions[source * 3], y = modelPositions[source * 3 + 1], z = modelPositions[source * 3 + 2];
         const combinedLift = nextConfig.anatomyMode === 'both' && template === maleTemplate ? 0.045 : 0;
-        const nearest = nearestBodyVertex(x, y + combinedLift, z, bodySpatial, position);
+        const expectedNormal=[modelNormals[source*3],modelNormals[source*3+1],modelNormals[source*3+2]];
+        const nearest = nearestBodyVertex(x, y + combinedLift, z, expectedNormal, bodySpatial, position, normal);
         const bodyNx=normal.getX(nearest),bodyNy=normal.getY(nearest),bodyNz=normal.getZ(nearest);
         // Lift the fitted donor surface a few millimetres along the live skin
         // normal. This prevents coplanar overlap/z-fighting with the retained
