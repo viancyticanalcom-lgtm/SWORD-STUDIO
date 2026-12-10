@@ -102,6 +102,7 @@ export class WardrobeOcclusionEngine {
     const index=source.index;
     const total=index?index.count:position.count;
     const groups=source.groups.length?source.groups:[{start:0,count:total,materialIndex:0}];
+    if(!source.attributes.normal)source.computeVertexNormals();
     const normal=source.attributes.normal;
     const normalMatrix=new THREE.Matrix3().getNormalMatrix(mesh.matrixWorld);
     const worldPoint=new THREE.Vector3(), worldNormal=new THREE.Vector3(), centroid=new THREE.Vector3();
