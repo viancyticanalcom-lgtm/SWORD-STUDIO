@@ -5,7 +5,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 const LAYER = Object.freeze({
   underwearTop: 10, underwearBottom: 10, stockings: 15, garters: 20,
   corsets: 25, tops: 30, pants: 30, skirts: 30, dresses: 35,
-  shoes: 45, gloves: 45, hats: 50, glasses: 55, jewelry: 60, nails: 70,
+  shoes: 45, gloves: 45,
 });
 const OPENWORK = /lace|encaje|openwork|guipure|fishnet|netting|tulle|mesh|transparent|sheer|netted/i;
 const TAGS = object => [object.name, object.userData?.proxyId, object.userData?.assetId, object.userData?.id]
@@ -66,7 +66,8 @@ export class WardrobeOcclusionEngine {
     const grid = new Map();
     const cell = this.cell;
     const key = (x,y,z) => Math.floor(x/cell)+','+Math.floor(y/cell)+','+Math.floor(z/cell);
-    const stride = Math.max(1, Math.ceil(position.count / 9000));
+    const keyCell = (x,y,z) => x+','+y+','+z;
+    const stride = Math.max(1, Math.ceil(position.count / 4500));
     for (let i=0;i<position.count;i+=stride) {
       if (mesh.isSkinnedMesh && mesh.getVertexPosition) mesh.getVertexPosition(i, point);
       else point.fromBufferAttribute(position, i);
@@ -76,15 +77,15 @@ export class WardrobeOcclusionEngine {
       if (!grid.has(k)) grid.set(k,[]);
       grid.get(k).push({ point: point.clone(), normal: n });
     }
-    return { grid, key, cell };
+    return { grid, key, keyCell, cell };
   }
 
   covered(point, normal, surfaces) {
-    const {grid,key,cell}=surfaces;
+    const {grid,keyCell,cell}=surfaces;
     const gx=Math.floor(point.x/cell), gy=Math.floor(point.y/cell), gz=Math.floor(point.z/cell);
     let best=Infinity, bestDot=-1;
     for(let x=-2;x<=2;x++)for(let y=-2;y<=2;y++)for(let z=-2;z<=2;z++){
-      const bucket=grid.get(key((gx+x)*cell,(gy+y)*cell,(gz+z)*cell))||[];
+      const bucket=grid.get(keyCell(gx+x,gy+y,gz+z))||[];
       for(const sample of bucket){
         const distance=point.distanceTo(sample.point);
         if(distance<best){best=distance;bestDot=normal.dot(sample.normal);}
@@ -131,7 +132,6 @@ export class WardrobeOcclusionEngine {
         if(covered===3 || (covered>=2 && centerCovered)){hidden++;continue;}
         filtered.push(...ids);
       }
-      source.groups[group.materialIndex===undefined?0:group.materialIndex];
       group._newStart=outputStart;
       group._newCount=filtered.length-outputStart;
     }
@@ -159,7 +159,7 @@ export class WardrobeOcclusionEngine {
       if(!outer.length)continue;
       const surfaces=outer.map(item=>this.buildSurface(item.mesh)).filter(Boolean);
       if(!surfaces.length)continue;
-      const merged={grid:new Map(),cell:this.cell,key:(x,y,z)=>Math.floor(x/this.cell)+','+Math.floor(y/this.cell)+','+Math.floor(z/this.cell)};
+      const merged={grid:new Map(),cell:this.cell,keyCell:(x,y,z)=>x+','+y+','+z};
       for(const surface of surfaces)for(const [k,items] of surface.grid){if(!merged.grid.has(k))merged.grid.set(k,[]);merged.grid.get(k).push(...items);}
       hiddenTriangles+=this.hideCoveredTriangles(lower.mesh,merged);
       comparedMeshes++;
@@ -168,7 +168,7 @@ export class WardrobeOcclusionEngine {
     // opaque garment surface actually sits over the same skin location.
     const clothingSurfaces=ordered.filter(item=>!isOpenwork(item.mesh)).map(item=>this.buildSurface(item.mesh)).filter(Boolean);
     if(clothingSurfaces.length){
-      const merged={grid:new Map(),cell:this.cell,key:(x,y,z)=>Math.floor(x/this.cell)+','+Math.floor(y/this.cell)+','+Math.floor(z/this.cell)};
+      const merged={grid:new Map(),cell:this.cell,keyCell:(x,y,z)=>x+','+y+','+z};
       for(const surface of clothingSurfaces)for(const [k,items] of surface.grid){if(!merged.grid.has(k))merged.grid.set(k,[]);merged.grid.get(k).push(...items);}
       for(const tattoo of this.tattooManager?.meshes||[]){
         if(!this.originals.has(tattoo))this.originals.set(tattoo,tattoo.geometry.clone());
