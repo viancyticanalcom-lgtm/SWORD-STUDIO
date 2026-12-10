@@ -10,6 +10,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
 import { FBXLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/FBXLoader.js';
+import { BVHLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/BVHLoader.js';
 import { GLTFExporter } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/exporters/GLTFExporter.js';
 const projectStore=new ProjectStore();
 const characterEditor=new CharacterEditor(document.querySelector('#characterControls'), values=>projectStore.setCharacterState(values));
@@ -124,7 +125,12 @@ async function parseAnimationAsset(blob,name){
     const gltf=await new GLTFLoader().parseAsync(await blob.arrayBuffer(),'');
     return gltf.animations||[];
   }
-  throw new Error('La animación debe estar en FBX o GLB.');
+  if(extension==='bvh'){
+    const source=new TextDecoder().decode(await blob.arrayBuffer());
+    const parsed=new BVHLoader().parse(source);
+    return parsed?.clip ? [parsed.clip] : [];
+  }
+  throw new Error('La animación debe estar en FBX, GLB o BVH.');
 }
 async function restoreSavedAnimationAssets(){
   const assets=projectStore.project.character?.animationAssets||[];
