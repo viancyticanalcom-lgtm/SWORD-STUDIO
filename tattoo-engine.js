@@ -124,7 +124,7 @@ export async function prepareTattooImage(file) {
 }
 
 export class TattooLayerManager {
-  constructor(avatar){this.avatar=avatar;this.meshes=[];}
+  constructor(avatar){this.avatar=avatar;this.meshes=[];this.diagnostics=[];}
   clear(){
     for(const mesh of this.meshes){
       this.avatar.group.remove(mesh);
@@ -134,11 +134,13 @@ export class TattooLayerManager {
       else if(material){material.map?.dispose();material.dispose();}
     }
     this.meshes=[];
+    this.diagnostics=[];
   }
   async setLayers(layers=[]){
     this.clear();
     const body=this.avatar.body;
     if(!body?.geometry||!layers.length)return;
+    this.avatar.group.updateMatrixWorld(true);
     body.updateMatrixWorld(true);
     const geometry=body.geometry;
     const bodyPos=geometry.getAttribute('position');
@@ -157,6 +159,9 @@ export class TattooLayerManager {
     }
     const inverse=new THREE.Matrix4().copy(body.matrixWorld).invert();
     const raycaster=new THREE.Raycaster();
+    const normalMatrix=new THREE.Matrix3().getNormalMatrix(body.matrixWorld);
+    const worldScale=new THREE.Vector3().setFromMatrixScale(body.matrixWorld);
+    const worldHeight=size.y*Math.max(worldScale.x,worldScale.y,worldScale.z);
     const morphSources=geometry.morphAttributes?.position||[];
     const morphRelative=!!geometry.morphTargetsRelative;
     const morphNames=body.morphTargetDictionary||{};
@@ -182,14 +187,18 @@ export class TattooLayerManager {
     for(const layer of layers){
       const zone=ZONES[layer.zone];if(!zone)continue;
       const x=center.x+zone[0]*size.x,y=box.min.y+zone[1]*size.y,front=zone[2]>0;
-      const origin=new THREE.Vector3(x,y,front?box.max.z+size.y*.6:box.min.z-size.y*.6);
-      raycaster.set(origin,new THREE.Vector3(0,0,front?-1:1));
+      // Raycaster needs world-space coordinates; zones are defined in body-local space.
+      const origin=new THREE.Vector3(x,y,front?box.max.z+size.y*.6:box.min.z-size.y*.6).applyMatrix4(body.matrixWorld);
+      const direction=new THREE.Vector3(0,0,front?-1:1).transformDirection(body.matrixWorld);
+      raycaster.near=0;
+      raycaster.far=worldHeight*2.5;
+      raycaster.set(origin,direction);
       const hit=raycaster.intersectObject(body,false)[0];
-      if(!hit)continue;
-      const normal=hit.face.normal.clone().transformDirection(body.matrixWorld).normalize();
+      if(!hit?.face){this.diagnostics.push({id:layer.id,zone:layer.zone,status:'no-surface-hit'});continue;}
+      const normal=hit.face.normal.clone().applyMatrix3(normalMatrix).normalize();
       const orientation=new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,0,1),normal));
       orientation.z+=Number(layer.rotation||0);
-      const width=size.y*Math.max(.025,Math.min(.24,Number(layer.scale||.12)));
+      const width=worldHeight*Math.max(.025,Math.min(.24,Number(layer.scale||.12)));
       const decal=new DecalGeometry(body,hit.point.clone().addScaledVector(normal,.0015),orientation,new THREE.Vector3(width,width*1.25,size.y*.08));
       const pos=decal.getAttribute('position');
       const skinIndices=new Uint16Array(pos.count*4),skinWeights=new Float32Array(pos.count*4);
@@ -246,7 +255,7 @@ export class TattooLayerManager {
       }
       decal.computeVertexNormals();
       const source=layer.image||TATTOO_DESIGNS[layer.design]?.url;
-      if(!source){decal.dispose();continue;}
+      if(!source){decal.dispose();this.diagnostics.push({id:layer.id,zone:layer.zone,status:'missing-image'});continue;}
       const texture=await new THREE.TextureLoader().loadAsync(source);
       texture.colorSpace=THREE.SRGBColorSpace;
       texture.anisotropy=Math.min(4,this.avatar.anisotropy||1);
@@ -258,8 +267,10 @@ export class TattooLayerManager {
         mesh.morphTargetDictionary={...(body.morphTargetDictionary||{})};
         mesh.morphTargetInfluences=[...(body.morphTargetInfluences||[])];
       }
-      mesh.frustumCulled=false;mesh.renderOrder=4;mesh.userData={swordStudioTattooId:layer.id,locked:!!layer.locked};
+      mesh.frustumCulled=false;mesh.renderOrder=6;mesh.userData={swordStudioTattooId:layer.id,locked:!!layer.locked};
       this.avatar.group.add(mesh);this.meshes.push(mesh);
+      this.diagnostics.push({id:layer.id,zone:layer.zone,status:'projected',vertices:pos.count,worldScale:{x:worldScale.x,y:worldScale.y,z:worldScale.z}});
     }
   }
+  getDiagnostics(){return this.diagnostics.map(item=>({...item}));}
 }
