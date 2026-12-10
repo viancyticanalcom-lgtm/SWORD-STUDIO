@@ -86,6 +86,43 @@ const makeTemplate = (model, start) => {
   };
 };
 
+const boundaryVerticesFromFaces = faces => {
+  const edges = new Map();
+  const add = (a,b) => {
+    const key = a < b ? a + ',' + b : b + ',' + a;
+    const item = edges.get(key);
+    if (item) item.count++;
+    else edges.set(key,{a,b,count:1});
+  };
+  for (const face of faces) {
+    for (let i=0;i<face.length;i++) add(face[i],face[(i+1)%face.length]);
+  }
+  const boundary = new Set();
+  for (const edge of edges.values()) if(edge.count===1){boundary.add(edge.a);boundary.add(edge.b);}
+  return [...boundary];
+};
+
+const seamDistanceReport = (donorPoints, bodyPoints) => {
+  if(!donorPoints.length || !bodyPoints.length) return {
+    donorBoundaryVertices:donorPoints.length,
+    bodyBoundaryVertices:bodyPoints.length,
+    matched:0,mean:null,max:null
+  };
+  let total=0,max=0,matched=0;
+  for(const point of donorPoints){
+    let best=Infinity;
+    for(const candidate of bodyPoints) best=Math.min(best,point.distanceTo(candidate));
+    if(Number.isFinite(best)){total+=best;max=Math.max(max,best);matched++;}
+  }
+  return {
+    donorBoundaryVertices:donorPoints.length,
+    bodyBoundaryVertices:bodyPoints.length,
+    matched,
+    mean:Number((total/Math.max(1,matched)).toFixed(5)),
+    max:Number(max.toFixed(5))
+  };
+};
+
 const appendAttribute = (geometry, name, extraCount, itemSize, Type = Float32Array) => {
   const old = geometry.getAttribute(name);
   const oldArray = old?.array;
@@ -270,6 +307,34 @@ export function installIntegratedAnatomy({ avatar, pkg, config, gender, models, 
       if (!(hidden[a] || hidden[b] || hidden[c])) indices.push(currentBodyIndex[i], currentBodyIndex[i + 1], currentBodyIndex[i + 2]);
     }
     const keptBodyIndexCount = indices.length;
+    // Diagnose the actual open boundary left by the body cutout against each
+    // donor's open edge. This measures the seam instead of assuming that matching
+    // vertex UVs or adding a small surface offset has welded the two surfaces.
+    const bodyEdgeUse = new Map();
+    for(let i=0;i<indices.length;i+=3){
+      const tri=[indices[i],indices[i+1],indices[i+2]];
+      for(let e=0;e<3;e++){
+        const a=tri[e],b=tri[(e+1)%3],key=a<b?a+','+b:b+','+a;
+        bodyEdgeUse.set(key,(bodyEdgeUse.get(key)||0)+1);
+      }
+    }
+    const bodyBoundaryIds=new Set();
+    for(const [key,count] of bodyEdgeUse)if(count===1){
+      const [a,b]=key.split(',').map(Number);bodyBoundaryIds.add(a);bodyBoundaryIds.add(b);
+    }
+    const bodyBoundaryPoints=[...bodyBoundaryIds].map(id=>new (position.array.constructor===Float32Array?Object.getPrototypeOf(position):Object)());
+    const bodyBoundaryVectors=[...bodyBoundaryIds].map(id=>({x:position.getX(id),y:position.getY(id),z:position.getZ(id)}));
+    const seamReports=activeTemplates.map(template=>{
+      const ids=boundaryVerticesFromFaces(template.model.mesh.faces);
+      const points=ids.map(id=>{
+        const p=new (globalThis.__SwordVector3 || class {constructor(x,y,z){this.x=x;this.y=y;this.z=z;} distanceTo(q){return Math.hypot(this.x-q.x,this.y-q.y,this.z-q.z);}})(
+          template.model.mesh.vertices[id][0],template.model.mesh.vertices[id][1],template.model.mesh.vertices[id][2]
+        );
+        return p;
+      });
+      const candidates=bodyBoundaryVectors.map(p=>({x:p.x,y:p.y,z:p.z,distanceTo(q){return Math.hypot(this.x-q.x,this.y-q.y,this.z-q.z);}}));
+      return {name:template.model.proxy?.name||'donor',...seamDistanceReport(points,candidates)};
+    });
     for (const template of activeTemplates) {
       const activeIndices = template.indices.slice();
       for (let i = 0; i < activeIndices.length; i += 3) {
@@ -297,7 +362,7 @@ export function installIntegratedAnatomy({ avatar, pkg, config, gender, models, 
     geometry.computeBoundingBox();
     geometry.computeBoundingSphere();
     body.frustumCulled = false;
-    return { gender: nextGender, anatomyMode: mode, mergedVertices: activeTemplates.reduce((sum, item) => sum + item.sources.length, 0), removedBodyTriangles: (currentBodyIndex.length - keptBodyIndexCount) / 3 };
+    return { gender: nextGender, anatomyMode: mode, mergedVertices: activeTemplates.reduce((sum, item) => sum + item.sources.length, 0), removedBodyTriangles: (currentBodyIndex.length - keptBodyIndexCount) / 3, seamReports };
   };
 
   return { update, result: null, bodyVertexCount, addedVertices: extraCount };
