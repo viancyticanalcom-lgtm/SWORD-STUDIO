@@ -9,6 +9,11 @@ const proxies = [
   { id: 'skirt', category: 'skirts' },
   { id: 'shoes', category: 'shoes' },
   { id: 'stockings', category: 'stockings' },
+  { id: 'bikiniTop', category: 'underwearTop' },
+  { id: 'bikiniBottom', category: 'underwearBottom' },
+  { id: 'thong', category: 'underwearBottom' },
+  { id: 'shorts', category: 'pants' },
+  { id: 'shirt', category: 'tops' },
 ];
 
 assert.deepEqual(
@@ -51,5 +56,30 @@ assert.deepEqual(
   ]),
   ['bra', 'top', 'jewelry-a', 'jewelry-b', 'bag-a', 'bag-b'],
   'independent jewelry and accessories must stack without replacing each other'
+);
+assert.deepEqual(
+  normalizeWardrobeSelection(['bikiniTop', 'bikiniBottom', 'shorts', 'shirt'], proxies),
+  ['shirt', 'shorts'],
+  'a bikini set must not remain visible with a casual shirt and shorts outfit'
+);
+assert.deepEqual(
+  normalizeWardrobeSelection(['thong', 'shorts'], proxies),
+  ['shorts'],
+  'a thong must be replaced by shorts instead of rendering over them'
+);
+assert.deepEqual(
+  normalizeWardrobeSelection(['shorts', 'thong'], proxies),
+  ['thong'],
+  'selecting lingerie after shorts must replace the outer lower garment'
+);
+assert.deepEqual(
+  normalizeWardrobeSelection(['bikiniTop', 'bikiniBottom'], proxies),
+  ['bikiniTop', 'bikiniBottom'],
+  'the two parts of a bikini must remain compatible with each other'
+);
+assert.deepEqual(
+  normalizeWardrobeSelection(['stockings', 'shoes'], proxies),
+  ['stockings', 'shoes'],
+  'stockings must remain compatible with footwear so coverage can hide the part inside shoes'
 );
 console.log('Wardrobe layering checks passed.');
