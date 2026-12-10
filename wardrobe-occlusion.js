@@ -114,18 +114,48 @@ export class WardrobeOcclusionEngine {
     const cell = this.cell;
     const key = (x,y,z) => Math.floor(x/cell)+','+Math.floor(y/cell)+','+Math.floor(z/cell);
     const keyCell = (x,y,z) => x+','+y+','+z;
+    const addSample=(worldPoint,worldNormal)=>{
+      const k=key(worldPoint.x,worldPoint.y,worldPoint.z);
+      if(!grid.has(k))grid.set(k,[]);
+      grid.get(k).push({point:worldPoint.clone(),normal:worldNormal.clone()});
+    };
     const stride = Math.max(1, Math.ceil(position.count / 4500));
     for (let i=0;i<position.count;i+=stride) {
       const material=materials[vertexMaterials[i]]||materials[0];
       const vertexUv=uv?new THREE.Vector2(uv.getX(i),uv.getY(i)):null;
       if(materialCoverage(material,vertexUv)<.78)continue;
       if (mesh.isSkinnedMesh && mesh.getVertexPosition) mesh.getVertexPosition(i, point);
-      else point.fromBufferAttribute(position, i);
+      else point.fromBufferAttribute(position,i);
       mesh.localToWorld(point);
       const n = new THREE.Vector3().fromBufferAttribute(normal,i).applyMatrix3(normalMatrix).normalize();
-      const k = key(point.x,point.y,point.z);
-      if (!grid.has(k)) grid.set(k,[]);
-      grid.get(k).push({ point: point.clone(), normal: n });
+      addSample(point,n);
+    }
+    // Triangle-centre samples catch narrow opaque fabric islands between vertices
+    // while alpha-tested lace holes remain transparent to the occlusion pass.
+    const groups=geometry.groups.length?geometry.groups:[{start:0,count:total,materialIndex:0}];
+    for(const group of groups){
+      const endOffset=Math.min(total,group.start+group.count);
+      const triCount=Math.floor((endOffset-group.start)/3);
+      const triStride=Math.max(1,Math.ceil(triCount/1800));
+      const material=materials[group.materialIndex||0]||materials[0];
+      for(let tri=0;tri<triCount;tri+=triStride){
+        const offset=group.start+tri*3;
+        const ids=[index?index.getX(offset):offset,index?index.getX(offset+1):offset+1,index?index.getX(offset+2):offset+2];
+        const center=new THREE.Vector3(), faceNormal=new THREE.Vector3(), uvCenter=new THREE.Vector2();
+        for(const id of ids){
+          if(mesh.isSkinnedMesh&&mesh.getVertexPosition)mesh.getVertexPosition(id,point);
+          else point.fromBufferAttribute(position,id);
+          center.add(point);
+          faceNormal.add(new THREE.Vector3().fromBufferAttribute(normal,id));
+          if(uv)uvCenter.add(new THREE.Vector2(uv.getX(id),uv.getY(id)));
+        }
+        center.multiplyScalar(1/3);
+        faceNormal.applyMatrix3(normalMatrix).normalize();
+        if(uv)uvCenter.multiplyScalar(1/3);
+        if(materialCoverage(material,uv?uvCenter:null)<.78)continue;
+        mesh.localToWorld(center);
+        addSample(center,faceNormal);
+      }
     }
     return { grid, key, keyCell, cell };
   }
