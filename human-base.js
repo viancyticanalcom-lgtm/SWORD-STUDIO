@@ -661,7 +661,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
         if(material.color)material.color.copy(mode==='solid'?primary:new Color('#ffffff'));
         material.needsUpdate=true;
         matched++;
-        if(samples.length<6)samples.push({mesh:object.name,color:material.color?.getHexString?.()||null,mapNeutral:!!material.map?.userData?.swordStudioNeutralHair,vertexColors:!!material.vertexColors,mode,soft:!!object.userData?.softPass,transparent:!!material.transparent,depthWrite:!!material.depthWrite});
+        if(samples.length<6)samples.push({mesh:object.name,color:material.color?.getHexString?.()||null,mapNeutral:!!material.map?.userData?.swordStudioNeutralHair,vertexColors:!!material.vertexColors,mode,soft:!!object.userData?.softPass,transparent:!!material.transparent,depthWrite:!!material.depthWrite,directionalSamples:geometry.userData.swordStudioHairColorDistribution?.directionalSamples||[]});
       }
     });
     if(location.hostname==='127.0.0.1'||location.hostname==='localhost')console.info('SWORD_HAIR_DIAG',JSON.stringify({configColor:config.hairColor,avatarColor:avatar.getConfig?.().hairColor,mode,secondary:config.hairColorSecondary,accent:config.hairColorAccent,matched,samples}));
