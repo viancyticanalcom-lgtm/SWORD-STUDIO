@@ -175,6 +175,9 @@ export class WardrobeOcclusionEngine {
   }
 
   hideCoveredTriangles(mesh, surfaces) {
+    // The body is never a candidate for triangle removal. Occlusion applies only
+    // to lower garment layers and tattoo decals; breasts and all skin stay intact.
+    if (mesh === this.avatar.body) return 0;
     const source=this.originals.get(mesh)||mesh.geometry.clone();
     if(!this.originals.has(mesh))this.originals.set(mesh,source.clone());
     const position=source.attributes.position;

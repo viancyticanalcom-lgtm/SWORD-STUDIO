@@ -353,8 +353,12 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
       for(const material of materials){
         if(!material) continue;
         material.depthTest=true;
-        material.depthWrite=true;
-        if(material.transparent)material.alphaTest=Math.max(Number(material.alphaTest)||0,.02);
+        // Blended fabrics must not write a solid depth layer: otherwise the bust
+        // and skin behind sheer cloth vanish even while the garment is transparent.
+        // Keep depth writing for opaque and alpha-tested cutout materials only.
+        const blended = material.transparent === true || Number(material.opacity ?? 1) < .999 || Number(material.transmission || 0) > 0;
+        material.depthWrite = blended ? false : true;
+        // Do not force alphaTest on blended fabric: it destroys soft transparency.
         material.needsUpdate=true;
       }
     });
@@ -674,6 +678,38 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
       }
     });
   };
+  // Fine directional strand relief adds hair texture without changing the
+  // silhouette, splitting the mesh, or disturbing the authored hairstyle.
+  let hairStrandTexture = null;
+  const getHairStrandTexture = () => {
+    if (hairStrandTexture || typeof document === 'undefined') return hairStrandTexture;
+    const canvas = document.createElement('canvas');
+    canvas.width = 256; canvas.height = 256;
+    const context = canvas.getContext('2d');
+    if (!context) return null;
+    const image = context.createImageData(256, 256);
+    let seed = 0x7a31;
+    const random = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+    for (let y = 0; y < 256; y++) {
+      const waveA = Math.sin(y * .19) * 5;
+      const waveB = Math.sin(y * .047) * 3;
+      for (let x = 0; x < 256; x++) {
+        const strand = Math.sin((x + waveA + waveB) * .82) * 8;
+        const fine = (random() - .5) * 7;
+        const value = Math.max(0, Math.min(255, Math.round(128 + strand + fine)));
+        const offset = (y * 256 + x) * 4;
+        image.data[offset] = image.data[offset + 1] = image.data[offset + 2] = value;
+        image.data[offset + 3] = 255;
+      }
+    }
+    context.putImageData(image, 0, 0);
+    hairStrandTexture = new CanvasTexture(canvas);
+    hairStrandTexture.wrapS = hairStrandTexture.wrapT = 1000;
+    hairStrandTexture.repeat.set(1.5, 1.5);
+    hairStrandTexture.generateMipmaps = true;
+    hairStrandTexture.needsUpdate = true;
+    return hairStrandTexture;
+  };
   const applyHairAppearance = () => {
     const primary = new Color(config.hairColor || '#3b2a1e');
     const secondary = new Color(config.hairColorSecondary || '#d16f9b');
@@ -729,6 +765,14 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
       for(const material of materials){
         if(!material)continue;
         if(material.map)material.map=neutralizeHairTexture(material.map);
+        // Preserve the original groom and strand flow. Add only a restrained
+        // directional bump so broad hair shells gain fine texture, not spikes.
+        material.roughness=Math.max(Number(material.roughness)||0,.62);
+        material.metalness=0;
+        if(!material.normalMap && !material.bumpMap){
+          const strand=getHairStrandTexture();
+          if(strand){material.bumpMap=strand;material.bumpScale=.0022;}
+        }
         material.vertexColors=mode!=='solid';
         if(material.color)material.color.copy(mode==='solid'?primary:new Color('#ffffff'));
         material.needsUpdate=true;
