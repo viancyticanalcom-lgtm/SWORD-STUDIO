@@ -52,7 +52,7 @@ Prefer a topology-aware genital proxy that follows the body's pelvis and morphs,
 - Geometry quality: pending.
 - Body fit and deformation: pending.
 - SWORD STUDIO integration: not done.
-- No genital asset is currently bundled in the application.
+- The We Are Beautiful candidate assets are not integrated. Separate from these candidates, the current app branch still contains and loads legacy `penis2.mxa` and `vulva2.mxa` files whose embedded metadata declares AGPL3. See `docs/ANATOMICAL-ASSET-AUDIT.md` for the runtime correction and release block.
 
 ## Sources
 
