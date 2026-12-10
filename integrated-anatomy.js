@@ -60,30 +60,30 @@ const smoothNormals = (faces, positions, vertexCount) => {
 };
 
 const makeTemplate = (model, start) => {
-  const sources = [];
-  const uvs = [];
-  const indices = [];
+  const sources = [], uvs = [], indices = [];
+  const vertexMap = new Map();
   const faces = model.mesh.faces;
   const uvFaces = model.mesh.uv_faces || faces;
   for (let f = 0; f < faces.length; f++) {
     const face = faces[f], uvFace = uvFaces[f] || face;
     for (const tri of faceTriangles(face)) {
       for (const corner of tri) {
-        sources.push(face[corner]);
-        const uv = model.mesh.uv_coordinates[uvFace[corner]];
-        uvs.push(uv[0], uv[1]);
-        indices.push(start + sources.length - 1);
+        const source = face[corner];
+        const uvIndex = uvFace[corner] ?? source;
+        const key = source + ':' + uvIndex;
+        let local = vertexMap.get(key);
+        if (local === undefined) {
+          local = sources.length;
+          vertexMap.set(key, local);
+          const uv = model.mesh.uv_coordinates[uvIndex];
+          sources.push(source);
+          uvs.push(uv[0], uv[1]);
+        }
+        indices.push(start + local);
       }
     }
   }
-  return {
-    model,
-    start,
-    sources: Uint32Array.from(sources),
-    uvs: Float32Array.from(uvs),
-    indices,
-    deleteVerts: model.proxy.delete_verts || [],
-  };
+  return { model, start, sources: Uint32Array.from(sources), uvs: Float32Array.from(uvs), indices, deleteVerts: model.proxy.delete_verts || [] };
 };
 
 const boundaryVerticesFromFaces = faces => {
@@ -100,6 +100,127 @@ const boundaryVerticesFromFaces = faces => {
   const boundary = new Set();
   for (const edge of edges.values()) if(edge.count===1){boundary.add(edge.a);boundary.add(edge.b);}
   return [...boundary];
+};
+
+const boundaryLoopsFromIndex = indexArray => {
+  const edges = new Map();
+  for (let i = 0; i + 2 < indexArray.length; i += 3) {
+    const tri = [indexArray[i], indexArray[i + 1], indexArray[i + 2]];
+    for (let e = 0; e < 3; e++) {
+      const a = tri[e], b = tri[(e + 1) % 3];
+      const key = a < b ? a + ',' + b : b + ',' + a;
+      const edge = edges.get(key);
+      if (edge) edge.count++;
+      else edges.set(key, { a, b, count: 1 });
+    }
+  }
+  const adjacency = new Map();
+  for (const edge of edges.values()) if (edge.count === 1) {
+    if (!adjacency.has(edge.a)) adjacency.set(edge.a, []);
+    if (!adjacency.has(edge.b)) adjacency.set(edge.b, []);
+    adjacency.get(edge.a).push(edge.b);
+    adjacency.get(edge.b).push(edge.a);
+  }
+  const unused = new Set(adjacency.keys()), loops = [];
+  while (unused.size) {
+    const start = unused.values().next().value;
+    const loop = [start];
+    unused.delete(start);
+    let previous = -1, current = start, closed = false;
+    for (let guard = 0; guard < adjacency.size + 2; guard++) {
+      const next = (adjacency.get(current) || []).find(id => id !== previous && (unused.has(id) || id === start));
+      if (next === undefined) break;
+      if (next === start) { closed = true; break; }
+      loop.push(next);
+      unused.delete(next);
+      previous = current;
+      current = next;
+    }
+    if (closed && loop.length >= 3 && loop.every(id => (adjacency.get(id) || []).length === 2)) loops.push(loop);
+  }
+  return loops;
+};
+
+const loopCoordinates = (loop, position) => loop.map(id => [position.getX(id), position.getY(id), position.getZ(id)]);
+const distance3 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+const sampleClosedLoop = (points, fraction) => {
+  const lengths = [];
+  let total = 0;
+  for (let i = 0; i < points.length; i++) {
+    const length = distance3(points[i], points[(i + 1) % points.length]);
+    lengths.push(length); total += length;
+  }
+  if (total < 1e-8) return points[0];
+  let target = ((fraction % 1) + 1) % 1 * total;
+  for (let i = 0; i < points.length; i++) {
+    if (target <= lengths[i] || i === points.length - 1) {
+      const t = lengths[i] > 1e-8 ? Math.min(1, target / lengths[i]) : 0;
+      const a = points[i], b = points[(i + 1) % points.length];
+      return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+    }
+    target -= lengths[i];
+  }
+  return points[0];
+};
+
+const alignBoundaryLoops = (donorLoop, bodyLoop, position) => {
+  const donorPoints = loopCoordinates(donorLoop, position);
+  const rawBody = loopCoordinates(bodyLoop, position);
+  let best = null;
+  for (const reverse of [false, true]) {
+    const sourceIds = reverse ? [...bodyLoop].reverse() : bodyLoop;
+    const points = reverse ? [...rawBody].reverse() : rawBody;
+    for (let shift = 0; shift < points.length; shift++) {
+      const candidatePoints = points.slice(shift).concat(points.slice(0, shift));
+      let sum = 0, max = 0;
+      for (let sample = 0; sample < 48; sample++) {
+        const delta = distance3(sampleClosedLoop(donorPoints, sample / 48), sampleClosedLoop(candidatePoints, sample / 48));
+        sum += delta; max = Math.max(max, delta);
+      }
+      const mean = sum / 48;
+      if (!best || mean < best.mean) best = {
+        loop: sourceIds.slice(shift).concat(sourceIds.slice(0, shift)),
+        mean, max, reverse, shift
+      };
+    }
+  }
+  return best;
+};
+
+const bridgeBoundaryLoops = (donorLoop, bodyLoop, position, normal) => {
+  const donorPoints = loopCoordinates(donorLoop, position);
+  const bodyPoints = loopCoordinates(bodyLoop, position);
+  const cumulative = points => {
+    const values = [0]; let total = 0;
+    for (let i = 0; i < points.length; i++) {
+      total += distance3(points[i], points[(i + 1) % points.length]);
+      values.push(total);
+    }
+    return { values: values.map(value => total > 1e-8 ? value / total : 0) };
+  };
+  const d = cumulative(donorPoints), b = cumulative(bodyPoints);
+  const triangles = [];
+  let i = 0, j = 0;
+  const add = (a, c, e) => {
+    const ax=position.getX(a),ay=position.getY(a),az=position.getZ(a);
+    const bx=position.getX(c),by=position.getY(c),bz=position.getZ(c);
+    const cx=position.getX(e),cy=position.getY(e),cz=position.getZ(e);
+    const ux=bx-ax,uy=by-ay,uz=bz-az,vx=cx-ax,vy=cy-ay,vz=cz-az;
+    const nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;
+    const refX=normal.getX(a)+normal.getX(c)+normal.getX(e);
+    const refY=normal.getY(a)+normal.getY(c)+normal.getY(e);
+    const refZ=normal.getZ(a)+normal.getZ(c)+normal.getZ(e);
+    if (nx*refX+ny*refY+nz*refZ < 0) triangles.push(a,e,c);
+    else triangles.push(a,c,e);
+  };
+  while (i < donorLoop.length || j < bodyLoop.length) {
+    const nextD = i < donorLoop.length ? d.values[i + 1] : Infinity;
+    const nextB = j < bodyLoop.length ? b.values[j + 1] : Infinity;
+    const donor = donorLoop[i % donorLoop.length], body = bodyLoop[j % bodyLoop.length];
+    if (nextD <= nextB) { add(donor, donorLoop[(i + 1) % donorLoop.length], body); i++; }
+    else { add(donor, bodyLoop[(j + 1) % bodyLoop.length], body); j++; }
+  }
+  return triangles;
 };
 
 const seamDistanceReport = (donorPoints, bodyPoints) => {
@@ -254,15 +375,28 @@ export function installIntegratedAnatomy({ avatar, pkg, config, gender, models, 
     const skinIndexArray = skinIndex.array;
     const skinWeightArray = skinWeight.array;
 
+    const mode = ['female','male','both','none'].includes(nextConfig.anatomyMode) ? nextConfig.anatomyMode : (nextGender === 'male' ? 'male' : 'female');
     for (const template of templates) {
       const modelPositions = fittedPositions(template.model, P);
       const modelNormals = smoothNormals(template.model.mesh.faces, modelPositions, template.model.mesh.vertices.length);
-      const donorBoundary = new Set(boundaryVerticesFromFaces(template.model.mesh.faces));
+      const donorBoundaryLoops = boundaryLoopsFromIndex(template.indices);
+      const donorBoundary = new Set(donorBoundaryLoops.flat().map(target => template.sources[target - template.start]));
       for (let i = 0; i < template.sources.length; i++) {
         const source = template.sources[i];
         const target = template.start + i;
         const x = modelPositions[source * 3], y = modelPositions[source * 3 + 1], z = modelPositions[source * 3 + 2];
-        const combinedLift = nextConfig.anatomyMode === 'both' && template === maleTemplate ? 0.045 : 0;
+        let combinedLift = 0;
+        if (mode === 'both' && template === maleTemplate && donorBoundary.size) {
+          let rimDistance = Infinity;
+          for (const rimSource of donorBoundary) {
+            const dx=modelPositions[source*3]-modelPositions[rimSource*3];
+            const dy=modelPositions[source*3+1]-modelPositions[rimSource*3+1];
+            const dz=modelPositions[source*3+2]-modelPositions[rimSource*3+2];
+            rimDistance=Math.min(rimDistance,Math.hypot(dx,dy,dz));
+          }
+          const t=Math.max(0,Math.min(1,rimDistance/.12));
+          combinedLift=.045*t*t*(3-2*t);
+        }
         const expectedNormal=[modelNormals[source*3],modelNormals[source*3+1],modelNormals[source*3+2]];
         const nearest = nearestBodyVertex(x, y + combinedLift, z, expectedNormal, bodySpatial, position, normal);
         const skinSources=geometry.userData.swordStudioAnatomySkinSource || (geometry.userData.swordStudioAnatomySkinSource=new Uint32Array(position.count));
@@ -304,7 +438,6 @@ export function installIntegratedAnatomy({ avatar, pkg, config, gender, models, 
       }
     }
 
-    const mode = ['female','male','both','none'].includes(nextConfig.anatomyMode) ? nextConfig.anatomyMode : (nextGender === 'male' ? 'male' : 'female');
     const activeTemplates = mode === 'none' ? [] : mode === 'both' ? [maleTemplate, femaleTemplate] : [mode === 'male' ? maleTemplate : femaleTemplate];
     const hidden = new Uint8Array(pkg.manifest.vertexCount);
     for (const template of activeTemplates) {
@@ -316,48 +449,44 @@ export function installIntegratedAnatomy({ avatar, pkg, config, gender, models, 
       if (!(hidden[a] || hidden[b] || hidden[c])) indices.push(currentBodyIndex[i], currentBodyIndex[i + 1], currentBodyIndex[i + 2]);
     }
     const keptBodyIndexCount = indices.length;
-    // Diagnose the actual open boundary left by the body cutout against each
-    // donor's open edge. This measures the seam instead of assuming that matching
-    // vertex UVs or adding a small surface offset has welded the two surfaces.
-    const bodyEdgeUse = new Map();
-    for(let i=0;i<indices.length;i+=3){
-      const tri=[indices[i],indices[i+1],indices[i+2]];
-      for(let e=0;e<3;e++){
-        const a=tri[e],b=tri[(e+1)%3],key=a<b?a+','+b:b+','+a;
-        bodyEdgeUse.set(key,(bodyEdgeUse.get(key)||0)+1);
+    // Find each real cutout loop and stitch it to the corresponding donor rim.
+    // The bridge reuses existing indexed vertices, connecting the two surfaces
+    // into one shell instead of hiding the gap with color or surface offsets.
+    const bodyBoundaryLoops = boundaryLoopsFromIndex(indices);
+    const usedBodyLoops = new Set();
+    const seamReports = [];
+    for (const template of activeTemplates) {
+      const donorLoops = boundaryLoopsFromIndex(template.indices);
+      for (const donorLoop of donorLoops) {
+        let best = null, bestIndex = -1;
+        for (let candidateIndex = 0; candidateIndex < bodyBoundaryLoops.length; candidateIndex++) {
+          if (usedBodyLoops.has(candidateIndex)) continue;
+          const match = alignBoundaryLoops(donorLoop, bodyBoundaryLoops[candidateIndex], position);
+          if (!best || match.mean < best.mean) { best = match; bestIndex = candidateIndex; }
+        }
+        const report = {
+          name: template.model.proxy?.name || 'donor',
+          donorBoundaryVertices: donorLoop.length,
+          bodyBoundaryVertices: bestIndex >= 0 ? bodyBoundaryLoops[bestIndex].length : 0,
+          mean: best ? Number(best.mean.toFixed(5)) : null,
+          max: best ? Number(best.max.toFixed(5)) : null,
+          bridged: false,
+          bridgeTriangles: 0
+        };
+        // Never stretch a bridge across an unrelated body opening. If the fitted
+        // loops do not physically meet, report the mismatch instead of faking it.
+        if (best && best.mean <= 0.045 && best.max <= 0.12) {
+          const bridge = bridgeBoundaryLoops(donorLoop, best.loop, position, normal);
+          if (bridge.length) {
+            indices.push(...bridge);
+            usedBodyLoops.add(bestIndex);
+            report.bridged = true;
+            report.bridgeTriangles = bridge.length / 3;
+          }
+        }
+        seamReports.push(report);
       }
     }
-    const bodyBoundaryIds=new Set();
-    for(const [key,count] of bodyEdgeUse)if(count===1){
-      const [a,b]=key.split(',').map(Number);bodyBoundaryIds.add(a);bodyBoundaryIds.add(b);
-    }
-    const bodyBoundaryVectors=[...bodyBoundaryIds].map(id=>({x:position.getX(id),y:position.getY(id),z:position.getZ(id)}));
-    const seamReports=activeTemplates.map(template=>{
-      const ids=boundaryVerticesFromFaces(template.model.mesh.faces);
-      const donorPositions=fittedPositions(template.model,P);
-      const lift=mode==='both' && template===maleTemplate ? .045 : 0;
-      const points=ids.map(id=>({
-        x:donorPositions[id*3],
-        y:donorPositions[id*3+1]+lift,
-        z:donorPositions[id*3+2],
-        distanceTo(q){return Math.hypot(this.x-q.x,this.y-q.y,this.z-q.z);}
-      }));
-      const bounds=points.reduce((box,p)=>({
-        minX:Math.min(box.minX,p.x),maxX:Math.max(box.maxX,p.x),
-        minY:Math.min(box.minY,p.y),maxY:Math.max(box.maxY,p.y),
-        minZ:Math.min(box.minZ,p.z),maxZ:Math.max(box.maxZ,p.z)
-      }),{minX:Infinity,maxX:-Infinity,minY:Infinity,maxY:-Infinity,minZ:Infinity,maxZ:-Infinity});
-      const margin=.09;
-      const candidates=bodyBoundaryVectors
-        .filter(p=>p.x>=bounds.minX-margin&&p.x<=bounds.maxX+margin
-          &&p.y>=bounds.minY-margin&&p.y<=bounds.maxY+margin
-          &&p.z>=bounds.minZ-margin&&p.z<=bounds.maxZ+margin)
-        .map(p=>({
-          x:p.x,y:p.y,z:p.z,
-          distanceTo(q){return Math.hypot(this.x-q.x,this.y-q.y,this.z-q.z);}
-        }));
-      return {name:template.model.proxy?.name||'donor',...seamDistanceReport(points,candidates)};
-    });
     for (const template of activeTemplates) {
       const activeIndices = template.indices.slice();
       for (let i = 0; i < activeIndices.length; i += 3) {
