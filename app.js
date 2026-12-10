@@ -548,9 +548,11 @@ function renderHumanEditor(){
     const currentTattoos=humanSession.getTattoos();
     const tattooDiagnostics=humanSession.getTattooDiagnostics?.()||[];
     const projectedCount=tattooDiagnostics.filter(item=>String(item.status).startsWith('projected')).length;
-    const failedCount=tattooDiagnostics.filter(item=>item.status!=='projected').length;
+    const failedCount=tattooDiagnostics.filter(item=>!String(item.status).startsWith('projected')).length;
+    const firstIssue=tattooDiagnostics.find(item=>!String(item.status).startsWith('projected'));
+    const issueText=firstIssue?' · Incidencia: '+(firstIssue.message||firstIssue.status)+' ('+(TATTOO_ZONES.find(zone=>zone.id===firstIssue.zone)?.label||firstIssue.zone||'zona')+').':'';
     const tattooStatus=document.createElement('p');tattooStatus.className='editor-note';
-    tattooStatus.textContent=currentTattoos.length?(projectedCount+' de '+currentTattoos.length+' tatuaje(s) proyectado(s)'+(failedCount?' · '+failedCount+' sin superficie o imagen válida.':'')+' · '+(occlusion.hiddenTriangles||0)+' triángulos ocultos localmente · '+(occlusion.garments||0)+' prendas detectadas.'):'Todavía no hay tatuajes aplicados. Oclusión parcial: '+(occlusion.garments||0)+' prendas detectadas y '+(occlusion.hiddenTriangles||0)+' triángulos ocultos.';
+    tattooStatus.textContent=currentTattoos.length?(projectedCount+' de '+currentTattoos.length+' tatuaje(s) proyectado(s)'+(failedCount?' · '+failedCount+' con problemas.':'')+issueText+' · '+(occlusion.hiddenTriangles||0)+' triángulos ocultos localmente · '+(occlusion.garments||0)+' prendas detectadas.'):'Todavía no hay tatuajes aplicados. Oclusión parcial: '+(occlusion.garments||0)+' prendas detectadas y '+(occlusion.hiddenTriangles||0)+' triángulos ocultos.';
     humanEditorHost.append(tattooStatus);
     const list=document.createElement('div');list.className='human-choice-grid';
     for(const tattoo of currentTattoos){
