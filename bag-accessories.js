@@ -119,7 +119,7 @@ export class BagAccessoryManager {
           case 'back': {
             const found=this.surfaceAnchor(body,box,.5,.63,-front);
             outward=found.direction;
-            anchorLocal=this.toAvatarLocal(body,found.point.clone().addScaledVector(outward,bagDepth*.24+.018));
+            anchorLocal=this.toAvatarLocal(body,found.point.clone().addScaledVector(outward,bagDepth*.52+.012));
             object.rotation.y=front>0?Math.PI:0;
             break;
           }
@@ -127,7 +127,7 @@ export class BagAccessoryManager {
             const side=front>0?.78:.22;
             const found=this.surfaceAnchor(body,box,side,.72,front);
             outward=found.direction;
-            anchorLocal=this.toAvatarLocal(body,found.point.clone().addScaledVector(outward,bagDepth*.2+.018));
+            anchorLocal=this.toAvatarLocal(body,found.point.clone().addScaledVector(outward,bagDepth*.52+.012));
             object.rotation.y=front>0?0:Math.PI;
             object.rotation.z=front>0?-.08:.08;
             break;
@@ -135,7 +135,7 @@ export class BagAccessoryManager {
           case 'hand': {
             const found=this.surfaceAnchor(body,box,front>0?.84:.16,.43,front);
             outward=found.direction;
-            anchorLocal=this.toAvatarLocal(body,found.point.clone().addScaledVector(outward,bagDepth*.22+.025));
+            anchorLocal=this.toAvatarLocal(body,found.point.clone().addScaledVector(outward,bagDepth*.52+.012));
             object.rotation.y=front>0?0:Math.PI;
             object.rotation.z=front>0?-.12:.12;
             break;
@@ -149,7 +149,7 @@ export class BagAccessoryManager {
           default: {
             const found=this.surfaceAnchor(body,box,front>0?.72:.28,.61,front);
             outward=found.direction;
-            anchorLocal=this.toAvatarLocal(body,found.point.clone().addScaledVector(outward,bagDepth*.2+.02));
+            anchorLocal=this.toAvatarLocal(body,found.point.clone().addScaledVector(outward,bagDepth*.52+.012));
             object.rotation.y=front>0?0:Math.PI;
             break;
           }
@@ -157,8 +157,14 @@ export class BagAccessoryManager {
         if(item.attachment!=='ground' && unique.length>1){
           anchorLocal.x+=(index-(unique.length-1)*.5)*Math.min(.035,width*.025);
         }
-        object.position.add(anchorLocal);
+        // Keep the anchor in avatar space and the mesh-centering offset in
+        // the accessory's rotated local space. Mixing both on one Object3D made
+        // asymmetric GLB pivots drift when a bag was turned toward the back.
+        const attachmentRoot=new THREE.Group();
+        attachmentRoot.name=(item.label||item.id)+'-attachment';
+        attachmentRoot.position.copy(anchorLocal);
         object.name=item.label||item.id;
+        attachmentRoot.add(object);
         object.traverse(child=>{
           if(!child.isMesh)return;
           child.castShadow=true;
@@ -167,7 +173,7 @@ export class BagAccessoryManager {
           const materials=Array.isArray(child.material)?child.material:[child.material];
           for(const material of materials){if(material){material.depthTest=true;material.depthWrite=true;material.needsUpdate=true;}}
         });
-        this.root.add(object);
+        this.root.add(attachmentRoot);
         loaded++;
       }catch(error){
         failed.push({id,message:error?.message||String(error)});
