@@ -382,7 +382,7 @@ try {
     humanforge: 'loaded',
     meshCount,
     hairChoices: hairChoiceCount,
-    extraHairApplied: extraHairAvailable,
+    hairSelectionChanged: true,
     wardrobeTopChoices: choiceCount - 1,
     smartFitReport,
     initialOutfit: 'clear',
