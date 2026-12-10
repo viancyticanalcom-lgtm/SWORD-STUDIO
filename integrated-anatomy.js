@@ -148,6 +148,11 @@ const cutoutBoundaryLoops = (indexArray, mh, hidden) => {
   // deleted face in the original body topology. This excludes unrelated
   // open borders elsewhere on the body.
   const edges = new Map();
+  let keptFaces = 0, removedFaces = 0, mappedHiddenVertices = 0;
+  const seenMapped = new Set();
+  for (let i = 0; i < mh.length; i++) {
+    if (hidden[mh[i]]) { mappedHiddenVertices++; seenMapped.add(mh[i]); }
+  }
   const add = (a, b, removed) => {
     const key = a < b ? a + ',' + b : b + ',' + a;
     let edge = edges.get(key);
@@ -161,13 +166,16 @@ const cutoutBoundaryLoops = (indexArray, mh, hidden) => {
   for (let i = 0; i + 2 < indexArray.length; i += 3) {
     const a = indexArray[i], b = indexArray[i + 1], c = indexArray[i + 2];
     const removed = !!(hidden[mh[a]] || hidden[mh[b]] || hidden[mh[c]]);
+    if (removed) removedFaces++; else keptFaces++;
     add(a, b, removed);
     add(b, c, removed);
     add(c, a, removed);
   }
   const adjacency = new Map();
+  let mixedEdges = 0;
   for (const edge of edges.values()) {
     if (!edge.kept || !edge.removed) continue;
+    mixedEdges++;
     if (!adjacency.has(edge.a)) adjacency.set(edge.a, []);
     if (!adjacency.has(edge.b)) adjacency.set(edge.b, []);
     adjacency.get(edge.a).push(edge.b);
@@ -190,7 +198,7 @@ const cutoutBoundaryLoops = (indexArray, mh, hidden) => {
     }
     if (closed && loop.length >= 3 && loop.every(id => (adjacency.get(id) || []).length === 2)) loops.push(loop);
   }
-  return loops;
+  return { loops, stats: { mappedHiddenVertices, uniqueHiddenSources: seenMapped.size, keptFaces, removedFaces, mixedEdges, cutoutVertices: adjacency.size } };
 };
 
 const loopCoordinates = (loop, position) => loop.map(id => [position.getX(id), position.getY(id), position.getZ(id)]);
@@ -504,7 +512,8 @@ export function installIntegratedAnatomy({ avatar, pkg, config, gender, models, 
     // Find each real cutout loop and stitch it to the corresponding donor rim.
     // The bridge reuses existing indexed vertices, connecting the two surfaces
     // into one shell instead of hiding the gap with color or surface offsets.
-    const bodyBoundaryLoops = cutoutBoundaryLoops(currentBodyIndex, mh, hidden);
+    const cutout = cutoutBoundaryLoops(currentBodyIndex, mh, hidden);
+    const bodyBoundaryLoops = cutout.loops;
     const usedBodyLoops = new Set();
     const seamReports = [];
     for (const template of activeTemplates) {
@@ -523,7 +532,8 @@ export function installIntegratedAnatomy({ avatar, pkg, config, gender, models, 
           mean: best ? Number(best.mean.toFixed(5)) : null,
           max: best ? Number(best.max.toFixed(5)) : null,
           bridged: false,
-          bridgeTriangles: 0
+          bridgeTriangles: 0,
+          topology: cutout.stats
         };
         // Never stretch a bridge across an unrelated body opening. If the fitted
         // loops do not physically meet, report the mismatch instead of faking it.
