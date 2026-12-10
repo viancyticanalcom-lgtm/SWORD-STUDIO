@@ -442,6 +442,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
   }
   let config = normalize(initialConfig, editor);
   let makeupTargetCount=0;
+  let makeupLandmarks=null;
   let makeupMesh=null;
   const applyMakeup = () => {
     const makeup=config.makeup||{};
@@ -530,6 +531,27 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
         const blushColor=new Color(makeup.blush||'#c87878');
         const lashesColor=new Color(makeup.lashes||'#211d20');
         const breastCenters=[[],[]];
+        // Re-detect the nose tip from live face vertices on every makeup pass.
+        // Lipstick follows the mouth when facial morphs move the mouth region.
+        let mouthCenterY=NaN;
+        if(faceReady){
+          let noseDepth=-Infinity,noseY=NaN;
+          for(let i=0;i<surfaceVertexCount;i++){
+            const nx=(position.getX(i)-faceCenterX)/(faceWidth*.5);
+            const ny=(position.getY(i)-faceBottom)/faceHeight;
+            const facing=normals.getZ(i)*frontSign;
+            if(Math.abs(nx)>.105||ny<.30||ny>.62||facing<.58)continue;
+            const depth=position.getZ(i)*frontSign;
+            if(depth>noseDepth){noseDepth=depth;noseY=ny;}
+          }
+          if(Number.isFinite(noseY)){
+            mouthCenterY=Math.max(.19,Math.min(.43,noseY-.105));
+            makeupLandmarks={noseY,mouthY:mouthCenterY,centerX:faceCenterX,width:faceWidth,height:faceHeight};
+          }else{
+            mouthCenterY=.335;
+            makeupLandmarks={noseY:null,mouthY:mouthCenterY,centerX:faceCenterX,width:faceWidth,height:faceHeight,fallback:true};
+          }
+        }else makeupLandmarks=null;
         if(faceReady&&enabled){
           for(let i=0;i<surfaceVertexCount;i++){
             const facing=Math.max(0,Math.min(1,(normals.getZ(i)*frontSign-.12)/.58));
@@ -548,7 +570,8 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
               const cheek=falloff(x-side*.53,y-.425,.19,.13);
               blend(i,blushColor,cheek*intensity*.38*facing);
             }
-            const lip=falloff(x,y-.245,.25,.075);
+            // Restrict color to the vermilion zone, away from the philtrum.
+            const lip=falloff(x,y-mouthCenterY,.205,.043);
             blend(i,lipstickColor,lip*intensity*.82*facing);
           }
           matched=5;
@@ -781,6 +804,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     getEditor: () => editor,
     getConfig: () => config,
     getMakeupTargetCount: () => makeupTargetCount,
+    getMakeupLandmarks: () => makeupLandmarks ? {...makeupLandmarks} : null,
     getAnatomyDiagnostics: () => anatomyDiagnostics,
     smartFit: () => smartFitEngine.analyzeAndFit(config.clothes, pkg.manifest.proxies),
     resetSmartFit: () => smartFitEngine.reset(config.clothes),
