@@ -265,6 +265,8 @@ export function installIntegratedAnatomy({ avatar, pkg, config, gender, models, 
         const combinedLift = nextConfig.anatomyMode === 'both' && template === maleTemplate ? 0.045 : 0;
         const expectedNormal=[modelNormals[source*3],modelNormals[source*3+1],modelNormals[source*3+2]];
         const nearest = nearestBodyVertex(x, y + combinedLift, z, expectedNormal, bodySpatial, position, normal);
+        const skinSources=geometry.userData.swordStudioAnatomySkinSource || (geometry.userData.swordStudioAnatomySkinSource=new Uint32Array(position.count));
+        skinSources[target]=nearest;
         const bodyNx=normal.getX(nearest),bodyNy=normal.getY(nearest),bodyNz=normal.getZ(nearest);
         // Lift the fitted donor surface a few millimetres along the live skin
         // normal. This prevents coplanar overlap/z-fighting with the retained

@@ -631,6 +631,17 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
             }
           }
         }
+        const anatomySkinSources=geometry.userData.swordStudioAnatomySkinSource;
+        if(anatomySkinSources){
+          for(let i=surfaceVertexCount;i<position.count;i++){
+            const source=anatomySkinSources[i];
+            if(source<surfaceVertexCount){
+              colors[i*3]=colors[source*3];
+              colors[i*3+1]=colors[source*3+1];
+              colors[i*3+2]=colors[source*3+2];
+            }
+          }
+        }
         geometry.setAttribute('color',new Float32BufferAttribute(colors,3));
         const materials=Array.isArray(body.material)?body.material:[body.material];
         for(const material of materials){if(material){material.vertexColors=true;material.needsUpdate=true;}}
@@ -861,7 +872,9 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     setGender,
     setAnatomyMode,
     setConfig,
-    addTattoo: async (layer) => { const next = { ...config, tattoos: [...(config.tattoos || []), { ...layer, id: layer.id || 'tattoo-' + Date.now() }] }; await setConfig(next); return config.tattoos; },
+    addTattoo: async (layer) => { const id=layer.id || ('tattoo-'+(globalThis.crypto?.randomUUID?.()||Date.now()+'-'+Math.random().toString(36).slice(2))); const next = { ...config, tattoos: [...(config.tattoos || []), { ...layer, id }] }; await setConfig(next); return config.tattoos; },
+    moveTattooPreview: (id, delta) => tattooManager.movePreview(id, delta),
+    setTattooPosition: async (id, positionX, positionY, side) => { await setConfig({ ...config, tattoos: (config.tattoos || []).map(layer => layer.id === id ? { ...layer, positionX, positionY, side } : layer) }); return config.tattoos; },
     setTattooLocked: async (id, locked) => { await setConfig({ ...config, tattoos: (config.tattoos || []).map(layer => layer.id === id ? { ...layer, locked: !!locked } : layer) }); return config.tattoos; },
     removeTattoo: async (id) => { const layer=(config.tattoos||[]).find(item=>item.id===id); if(layer?.locked) return config.tattoos; await setConfig({ ...config, tattoos: (config.tattoos || []).filter(layer => layer.id !== id) }); return config.tattoos; },
     getTattoos: () => config.tattoos || [],

@@ -186,7 +186,9 @@ export class TattooLayerManager {
     };
     for(const layer of layers){
       const zone=ZONES[layer.zone];if(!zone)continue;
-      const x=center.x+zone[0]*size.x,y=box.min.y+zone[1]*size.y,front=zone[2]>0;
+      const x=Number.isFinite(Number(layer.positionX))?center.x+Number(layer.positionX)*size.x:center.x+zone[0]*size.x;
+      const y=Number.isFinite(Number(layer.positionY))?box.min.y+Number(layer.positionY)*size.y:box.min.y+zone[1]*size.y;
+      const front=Number(layer.side)===-1?false:Number(layer.side)===1?true:zone[2]>0;
       // Raycaster needs world-space coordinates; zones are defined in body-local space.
       const origin=new THREE.Vector3(x,y,front?box.max.z+size.y*.6:box.min.z-size.y*.6).applyMatrix4(body.matrixWorld);
       const direction=new THREE.Vector3(0,0,front?-1:1).transformDirection(body.matrixWorld);
@@ -295,6 +297,13 @@ export class TattooLayerManager {
       this.avatar.group.add(mesh);this.meshes.push(mesh);
       report({id:layer.id,zone:layer.zone,status:usedFallback?'projected-nearest-fallback':'projected',vertices:pos.count,worldScale:{x:worldScale.x,y:worldScale.y,z:worldScale.z}});
     }
+  }
+  movePreview(id,delta){
+    const mesh=this.meshes.find(item=>item.userData?.swordStudioTattooId===id);
+    if(!mesh||mesh.userData?.locked)return false;
+    mesh.position.add(delta);
+    mesh.updateMatrixWorld(true);
+    return true;
   }
   getDiagnostics(){return this.diagnostics.map(item=>({...item}));}
 }
