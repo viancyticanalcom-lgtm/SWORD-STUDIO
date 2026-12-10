@@ -322,17 +322,21 @@ export function installIntegratedAnatomy({ avatar, pkg, config, gender, models, 
     for(const [key,count] of bodyEdgeUse)if(count===1){
       const [a,b]=key.split(',').map(Number);bodyBoundaryIds.add(a);bodyBoundaryIds.add(b);
     }
-    const bodyBoundaryPoints=[...bodyBoundaryIds].map(id=>new (position.array.constructor===Float32Array?Object.getPrototypeOf(position):Object)());
     const bodyBoundaryVectors=[...bodyBoundaryIds].map(id=>({x:position.getX(id),y:position.getY(id),z:position.getZ(id)}));
     const seamReports=activeTemplates.map(template=>{
       const ids=boundaryVerticesFromFaces(template.model.mesh.faces);
-      const points=ids.map(id=>{
-        const p=new (globalThis.__SwordVector3 || class {constructor(x,y,z){this.x=x;this.y=y;this.z=z;} distanceTo(q){return Math.hypot(this.x-q.x,this.y-q.y,this.z-q.z);}})(
-          template.model.mesh.vertices[id][0],template.model.mesh.vertices[id][1],template.model.mesh.vertices[id][2]
-        );
-        return p;
-      });
-      const candidates=bodyBoundaryVectors.map(p=>({x:p.x,y:p.y,z:p.z,distanceTo(q){return Math.hypot(this.x-q.x,this.y-q.y,this.z-q.z);}}));
+      const donorPositions=fittedPositions(template.model,P);
+      const lift=mode==='both' && template===maleTemplate ? .045 : 0;
+      const points=ids.map(id=>({
+        x:donorPositions[id*3],
+        y:donorPositions[id*3+1]+lift,
+        z:donorPositions[id*3+2],
+        distanceTo(q){return Math.hypot(this.x-q.x,this.y-q.y,this.z-q.z);}
+      }));
+      const candidates=bodyBoundaryVectors.map(p=>({
+        x:p.x,y:p.y,z:p.z,
+        distanceTo(q){return Math.hypot(this.x-q.x,this.y-q.y,this.z-q.z);}
+      }));
       return {name:template.model.proxy?.name||'donor',...seamDistanceReport(points,candidates)};
     });
     for (const template of activeTemplates) {
