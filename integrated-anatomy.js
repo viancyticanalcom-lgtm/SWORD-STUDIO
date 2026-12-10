@@ -143,6 +143,56 @@ const boundaryLoopsFromIndex = indexArray => {
   return loops;
 };
 
+const cutoutBoundaryLoops = (indexArray, mh, hidden) => {
+  // A true cutout edge is shared by at least one retained face and one
+  // deleted face in the original body topology. This excludes unrelated
+  // open borders elsewhere on the body.
+  const edges = new Map();
+  const add = (a, b, removed) => {
+    const key = a < b ? a + ',' + b : b + ',' + a;
+    let edge = edges.get(key);
+    if (!edge) {
+      edge = { a, b, kept: 0, removed: 0 };
+      edges.set(key, edge);
+    }
+    if (removed) edge.removed++;
+    else edge.kept++;
+  };
+  for (let i = 0; i + 2 < indexArray.length; i += 3) {
+    const a = indexArray[i], b = indexArray[i + 1], c = indexArray[i + 2];
+    const removed = !!(hidden[mh[a]] || hidden[mh[b]] || hidden[mh[c]]);
+    add(a, b, removed);
+    add(b, c, removed);
+    add(c, a, removed);
+  }
+  const adjacency = new Map();
+  for (const edge of edges.values()) {
+    if (!edge.kept || !edge.removed) continue;
+    if (!adjacency.has(edge.a)) adjacency.set(edge.a, []);
+    if (!adjacency.has(edge.b)) adjacency.set(edge.b, []);
+    adjacency.get(edge.a).push(edge.b);
+    adjacency.get(edge.b).push(edge.a);
+  }
+  const unused = new Set(adjacency.keys()), loops = [];
+  while (unused.size) {
+    const start = unused.values().next().value;
+    const loop = [start];
+    unused.delete(start);
+    let previous = -1, current = start, closed = false;
+    for (let guard = 0; guard < adjacency.size + 2; guard++) {
+      const next = (adjacency.get(current) || []).find(id => id !== previous && (unused.has(id) || id === start));
+      if (next === undefined) break;
+      if (next === start) { closed = true; break; }
+      loop.push(next);
+      unused.delete(next);
+      previous = current;
+      current = next;
+    }
+    if (closed && loop.length >= 3 && loop.every(id => (adjacency.get(id) || []).length === 2)) loops.push(loop);
+  }
+  return loops;
+};
+
 const loopCoordinates = (loop, position) => loop.map(id => [position.getX(id), position.getY(id), position.getZ(id)]);
 const distance3 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 const sampleClosedLoop = (points, fraction) => {
@@ -454,7 +504,7 @@ export function installIntegratedAnatomy({ avatar, pkg, config, gender, models, 
     // Find each real cutout loop and stitch it to the corresponding donor rim.
     // The bridge reuses existing indexed vertices, connecting the two surfaces
     // into one shell instead of hiding the gap with color or surface offsets.
-    const bodyBoundaryLoops = boundaryLoopsFromIndex(indices);
+    const bodyBoundaryLoops = cutoutBoundaryLoops(currentBodyIndex, mh, hidden);
     const usedBodyLoops = new Set();
     const seamReports = [];
     for (const template of activeTemplates) {
