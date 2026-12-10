@@ -45,10 +45,10 @@ const LAYER_PRIORITY = {
   garters: 25,
   corsets: 25,
   tops: 30,
-  pants: 30,
-  skirts: 30,
-  dresses: 30,
-  outfit: 30,
+  pants: 31,
+  skirts: 31,
+  dresses: 32,
+  outfit: 32,
   shoes: 40,
   gloves: 45,
   hats: 50,
@@ -110,14 +110,10 @@ export function normalizeWardrobeSelection(ids = [], proxies = []) {
   const seen = new Set();
   for (const id of ids) {
     if (!id || seen.has(id)) continue;
-    const category = wardrobeCategory(id, proxies);
-    const conflicts = CONFLICTS[category] || [];
     for (let i = result.length - 1; i >= 0; i--) {
-      const previousCategory = wardrobeCategory(result[i], proxies);
-      const previousConflicts = CONFLICTS[previousCategory] || [];
       // Resolve conflicts in both directions. This makes saved outfits deterministic
       // even when their original IDs were serialized in a different order.
-      if (conflicts.includes(previousCategory) || previousConflicts.includes(category)) {
+      if (garmentsConflict(id, result[i], proxies)) {
         seen.delete(result[i]);
         result.splice(i, 1);
       }
