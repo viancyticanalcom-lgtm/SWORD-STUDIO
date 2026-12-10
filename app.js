@@ -567,7 +567,7 @@ function renderHumanEditor(){
         if(!activeTattooId){controls.enabled=true;renderHumanEditor();return;}
         if(tattoo.locked){activeTattooId=null;say('Desprotege este tatuaje antes de moverlo.');return;}
         tattooMoveAbort=new AbortController();const signal=tattooMoveAbort.signal;
-        const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();let dragging=false,lastGroupPoint=null,lastBodyLocal=null,lastSide=1;
+        const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();let dragging=false,lastGroupPoint=null,lastBodyLocal=null,lastNormal=null,lastSide=1;
         const body=humanSession.avatar.body,bodyGeometry=body?.geometry;
         const locate=event=>{
           const rect=renderer.domElement.getBoundingClientRect();
@@ -578,27 +578,28 @@ function renderHumanEditor(){
           if(!hit)return null;
           const bodyLocal=body.worldToLocal(hit.point.clone());
           const groupLocal=humanSession.root.worldToLocal(hit.point.clone());
-          const normal=hit.face?.normal;
-          return {bodyLocal,groupLocal,side:normal&&normal.z<0?-1:1};
+          const normal=hit.face?.normal?.clone().normalize()||new THREE.Vector3(0,0,1);
+          return {bodyLocal,groupLocal,normal,side:normal.z<0?-1:1};
         };
         const down=event=>{
           if(event.button!==undefined&&event.button!==0)return;
           const point=locate(event);if(!point)return;
-          dragging=true;lastGroupPoint=point.groupLocal;lastBodyLocal=point.bodyLocal;lastSide=point.side;
+          dragging=true;lastGroupPoint=point.groupLocal;lastBodyLocal=point.bodyLocal;lastNormal=point.normal;lastSide=point.side;
           controls.enabled=false;renderer.domElement.setPointerCapture?.(event.pointerId);event.preventDefault();
         };
         const movePointer=event=>{
           if(!dragging)return;const point=locate(event);if(!point)return;
           const delta=point.groupLocal.clone().sub(lastGroupPoint);
           humanSession.moveTattooPreview(activeTattooId,delta);
-          lastGroupPoint=point.groupLocal;lastBodyLocal=point.bodyLocal;lastSide=point.side;event.preventDefault();
+          lastGroupPoint=point.groupLocal;lastBodyLocal=point.bodyLocal;lastNormal=point.normal;lastSide=point.side;event.preventDefault();
         };
         const finish=async event=>{
           if(!dragging)return;dragging=false;controls.enabled=true;
           if(lastBodyLocal&&bodyGeometry){
             bodyGeometry.computeBoundingBox();const bounds=bodyGeometry.boundingBox,size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());
-            const x=(lastBodyLocal.x-center.x)/Math.max(.0001,size.x),y=(lastBodyLocal.y-bounds.min.y)/Math.max(.0001,size.y);
-            try{await humanSession.setTattooPosition(activeTattooId,x,y,lastSide);projectStore.setHumanConfig(humanSession.getConfig());activeTattooId=null;renderHumanEditor();say('Posición del tatuaje actualizada.');}
+            const x=(lastBodyLocal.x-center.x)/Math.max(.0001,size.x),y=(lastBodyLocal.y-bounds.min.y)/Math.max(.0001,size.y),z=(lastBodyLocal.z-center.z)/Math.max(.0001,size.z);
+            const normal=lastNormal||new THREE.Vector3(0,0,lastSide);
+            try{await humanSession.setTattooPosition(activeTattooId,x,y,z,normal.x,normal.y,normal.z,lastSide);projectStore.setHumanConfig(humanSession.getConfig());activeTattooId=null;renderHumanEditor();say('Posición del tatuaje actualizada.');}
             catch(error){console.error(error);say('No se pudo guardar la posición del tatuaje.');}
           }
           event?.preventDefault?.();
@@ -607,7 +608,8 @@ function renderHumanEditor(){
         renderer.domElement.addEventListener('pointermove',movePointer,{signal});
         renderer.domElement.addEventListener('pointerup',finish,{signal});
         renderer.domElement.addEventListener('pointercancel',finish,{signal});
-        say('Toca el tatuaje y arrástralo sobre la piel hasta colocarlo.');renderHumanEditor();
+        move.textContent='Modo táctil activo · arrastra sobre el modelo';move.setAttribute('aria-pressed','true');
+        say('Arrastra sobre el modelo para colocar el tatuaje. Suelta para guardar la posición.');
       });card.append(move);
       const protect=document.createElement('button');protect.type='button';protect.className='rig-button';protect.textContent=tattoo.locked?'Desproteger':'Proteger';protect.setAttribute('aria-pressed',tattoo.locked?'true':'false');protect.addEventListener('click',async()=>{await humanSession.setTattooLocked(tattoo.id,!tattoo.locked);projectStore.setHumanConfig(humanSession.getConfig());renderHumanEditor();});card.append(protect);
       const remove=document.createElement('button');remove.type='button';remove.className='rig-button';remove.textContent=tattoo.locked?'Protegido':'Quitar';remove.disabled=!!tattoo.locked;remove.title=tattoo.locked?'Desprotege este tatuaje para poder quitarlo.':'Quitar tatuaje';remove.addEventListener('click',async()=>{await humanSession.removeTattoo(tattoo.id);projectStore.setHumanConfig(humanSession.getConfig());renderHumanEditor();});card.append(remove);list.append(card);

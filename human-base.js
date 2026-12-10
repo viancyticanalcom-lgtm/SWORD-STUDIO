@@ -874,7 +874,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     setConfig,
     addTattoo: async (layer) => { const id=layer.id || ('tattoo-'+(globalThis.crypto?.randomUUID?.()||Date.now()+'-'+Math.random().toString(36).slice(2))); const next = { ...config, tattoos: [...(config.tattoos || []), { ...layer, id }] }; await setConfig(next); return config.tattoos; },
     moveTattooPreview: (id, delta) => tattooManager.movePreview(id, delta),
-    setTattooPosition: async (id, positionX, positionY, side) => { await setConfig({ ...config, tattoos: (config.tattoos || []).map(layer => layer.id === id ? { ...layer, positionX, positionY, side } : layer) }); return config.tattoos; },
+    setTattooPosition: async (id, positionX, positionY, positionZ, normalX, normalY, normalZ, side) => { await setConfig({ ...config, tattoos: (config.tattoos || []).map(layer => layer.id === id ? { ...layer, positionX, positionY, positionZ, normalX, normalY, normalZ, side } : layer) }); return config.tattoos; },
     setTattooLocked: async (id, locked) => { await setConfig({ ...config, tattoos: (config.tattoos || []).map(layer => layer.id === id ? { ...layer, locked: !!locked } : layer) }); return config.tattoos; },
     removeTattoo: async (id) => { const layer=(config.tattoos||[]).find(item=>item.id===id); if(layer?.locked) return config.tattoos; await setConfig({ ...config, tattoos: (config.tattoos || []).filter(layer => layer.id !== id) }); return config.tattoos; },
     getTattoos: () => config.tattoos || [],

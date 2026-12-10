@@ -186,12 +186,19 @@ export class TattooLayerManager {
     };
     for(const layer of layers){
       const zone=ZONES[layer.zone];if(!zone)continue;
-      const x=Number.isFinite(Number(layer.positionX))?center.x+Number(layer.positionX)*size.x:center.x+zone[0]*size.x;
-      const y=Number.isFinite(Number(layer.positionY))?box.min.y+Number(layer.positionY)*size.y:box.min.y+zone[1]*size.y;
+      const customPosition=Number.isFinite(Number(layer.positionX))&&Number.isFinite(Number(layer.positionY))&&Number.isFinite(Number(layer.positionZ));
+      const x=customPosition?center.x+Number(layer.positionX)*size.x:center.x+zone[0]*size.x;
+      const y=customPosition?box.min.y+Number(layer.positionY)*size.y:box.min.y+zone[1]*size.y;
+      const z=customPosition?center.z+Number(layer.positionZ)*size.z:(Number(layer.side)===-1?box.min.z:box.max.z);
       const front=Number(layer.side)===-1?false:Number(layer.side)===1?true:zone[2]>0;
-      // Raycaster needs world-space coordinates; zones are defined in body-local space.
-      const origin=new THREE.Vector3(x,y,front?box.max.z+size.y*.6:box.min.z-size.y*.6).applyMatrix4(body.matrixWorld);
-      const direction=new THREE.Vector3(0,0,front?-1:1).transformDirection(body.matrixWorld);
+      const customNormal=customPosition&&[layer.normalX,layer.normalY,layer.normalZ].every(value=>Number.isFinite(Number(value)))
+        ?new THREE.Vector3(Number(layer.normalX),Number(layer.normalY),Number(layer.normalZ)).normalize():null;
+      // Custom touch placements raycast along the stored local surface normal, so
+      // tattoos can be positioned on shoulders, arms, sides and legs as well as front/back.
+      const localOrigin=customNormal?new THREE.Vector3(x,y,z).addScaledVector(customNormal,size.y*.6):new THREE.Vector3(x,y,front?box.max.z+size.y*.6:box.min.z-size.y*.6);
+      const localDirection=customNormal?customNormal.clone().negate():new THREE.Vector3(0,0,front?-1:1);
+      const origin=localOrigin.applyMatrix4(body.matrixWorld);
+      const direction=localDirection.transformDirection(body.matrixWorld);
       raycaster.near=0;
       raycaster.far=worldHeight*2.5;
       raycaster.set(origin,direction);
