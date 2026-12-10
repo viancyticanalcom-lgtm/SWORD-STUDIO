@@ -267,6 +267,10 @@ export class TattooLayerManager {
         mesh.morphTargetDictionary={...(body.morphTargetDictionary||{})};
         mesh.morphTargetInfluences=[...(body.morphTargetInfluences||[])];
       }
+      // Decal vertices are body-local. Match the body transform because this mesh is a sibling.
+      mesh.position.copy(body.position);
+      mesh.quaternion.copy(body.quaternion);
+      mesh.scale.copy(body.scale);
       mesh.frustumCulled=false;mesh.renderOrder=6;mesh.userData={swordStudioTattooId:layer.id,locked:!!layer.locked};
       this.avatar.group.add(mesh);this.meshes.push(mesh);
       this.diagnostics.push({id:layer.id,zone:layer.zone,status:'projected',vertices:pos.count,worldScale:{x:worldScale.x,y:worldScale.y,z:worldScale.z}});

@@ -546,6 +546,12 @@ function renderHumanEditor(){
       }catch(error){console.error(error);say('No se pudo proyectar el tatuaje en esa zona.');}
     });
     const currentTattoos=humanSession.getTattoos();
+    const tattooDiagnostics=humanSession.getTattooDiagnostics?.()||[];
+    const projectedCount=tattooDiagnostics.filter(item=>item.status==='projected').length;
+    const failedCount=tattooDiagnostics.filter(item=>item.status!=='projected').length;
+    const tattooStatus=document.createElement('p');tattooStatus.className='editor-note';
+    tattooStatus.textContent=currentTattoos.length?(projectedCount+' de '+currentTattoos.length+' tatuaje(s) proyectado(s)'+(failedCount?' · '+failedCount+' necesita(n) revisar la zona o la imagen.':'')):'Todavía no hay tatuajes aplicados.';
+    humanEditorHost.append(tattooStatus);
     const list=document.createElement('div');list.className='human-choice-grid';
     for(const tattoo of currentTattoos){
       const card=document.createElement('div');card.className='human-choice';
