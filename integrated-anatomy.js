@@ -333,10 +333,20 @@ export function installIntegratedAnatomy({ avatar, pkg, config, gender, models, 
         z:donorPositions[id*3+2],
         distanceTo(q){return Math.hypot(this.x-q.x,this.y-q.y,this.z-q.z);}
       }));
-      const candidates=bodyBoundaryVectors.map(p=>({
-        x:p.x,y:p.y,z:p.z,
-        distanceTo(q){return Math.hypot(this.x-q.x,this.y-q.y,this.z-q.z);}
-      }));
+      const bounds=points.reduce((box,p)=>({
+        minX:Math.min(box.minX,p.x),maxX:Math.max(box.maxX,p.x),
+        minY:Math.min(box.minY,p.y),maxY:Math.max(box.maxY,p.y),
+        minZ:Math.min(box.minZ,p.z),maxZ:Math.max(box.maxZ,p.z)
+      }),{minX:Infinity,maxX:-Infinity,minY:Infinity,maxY:-Infinity,minZ:Infinity,maxZ:-Infinity});
+      const margin=.09;
+      const candidates=bodyBoundaryVectors
+        .filter(p=>p.x>=bounds.minX-margin&&p.x<=bounds.maxX+margin
+          &&p.y>=bounds.minY-margin&&p.y<=bounds.maxY+margin
+          &&p.z>=bounds.minZ-margin&&p.z<=bounds.maxZ+margin)
+        .map(p=>({
+          x:p.x,y:p.y,z:p.z,
+          distanceTo(q){return Math.hypot(this.x-q.x,this.y-q.y,this.z-q.z);}
+        }));
       return {name:template.model.proxy?.name||'donor',...seamDistanceReport(points,candidates)};
     });
     for (const template of activeTemplates) {
