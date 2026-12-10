@@ -163,8 +163,12 @@ export class BagAccessoryManager {
         const attachmentRoot=new THREE.Group();
         attachmentRoot.name=(item.label||item.id)+'-attachment';
         attachmentRoot.position.copy(anchorLocal);
+        const orientationRoot=new THREE.Group();
+        orientationRoot.rotation.copy(object.rotation);
+        object.rotation.set(0,0,0);
         object.name=item.label||item.id;
-        attachmentRoot.add(object);
+        orientationRoot.add(object);
+        attachmentRoot.add(orientationRoot);
         object.traverse(child=>{
           if(!child.isMesh)return;
           child.castShadow=true;
