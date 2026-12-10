@@ -234,11 +234,16 @@ export class WardrobeOcclusionEngine {
     const garments=this.findGarments(clothes,proxies);
     let hiddenTriangles=0, comparedMeshes=0;
     const ordered=[...garments].sort((a,b)=>a.layer-b.layer);
+    const surfaceCache=new Map();
+    const surfaceFor=item=>{
+      if(!surfaceCache.has(item.mesh))surfaceCache.set(item.mesh,this.buildSurface(item.mesh));
+      return surfaceCache.get(item.mesh);
+    };
     for(let i=0;i<ordered.length;i++){
       const lower=ordered[i];
       const outer=ordered.slice(i+1).filter(item=>item.layer>lower.layer);
       if(!outer.length)continue;
-      const surfaces=outer.map(item=>this.buildSurface(item.mesh)).filter(Boolean);
+      const surfaces=outer.map(surfaceFor).filter(Boolean);
       if(!surfaces.length)continue;
       const merged={grid:new Map(),cell:this.cell,keyCell:(x,y,z)=>x+','+y+','+z};
       for(const surface of surfaces)for(const [k,items] of surface.grid){if(!merged.grid.has(k))merged.grid.set(k,[]);merged.grid.get(k).push(...items);}
@@ -247,7 +252,7 @@ export class WardrobeOcclusionEngine {
     }
     // Tattoos are always the lowest layer. Their decals disappear only where an
     // opaque garment surface actually sits over the same skin location.
-    const clothingSurfaces=ordered.map(item=>this.buildSurface(item.mesh)).filter(Boolean);
+    const clothingSurfaces=ordered.map(surfaceFor).filter(Boolean);
     if(clothingSurfaces.length){
       const merged={grid:new Map(),cell:this.cell,keyCell:(x,y,z)=>x+','+y+','+z};
       for(const surface of clothingSurfaces)for(const [k,items] of surface.grid){if(!merged.grid.has(k))merged.grid.set(k,[]);merged.grid.get(k).push(...items);}
