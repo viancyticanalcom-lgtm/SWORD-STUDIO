@@ -195,6 +195,12 @@ try {
       if(anatomyDiagnostics.length===before||diagnostic?.anatomyMode!==mode||diagnostic?.error)throw new Error('Integrated anatomy update failed for '+mode+': '+JSON.stringify(diagnostic));
       if(mode!=='none'&&(!diagnostic.mergedVertices||diagnostic.mergedVertices<100))throw new Error('Anatomy mesh was not merged into the body for '+mode+': '+JSON.stringify(diagnostic));
       if(!diagnostic.bodyIndexCount||diagnostic.bodyIndexCount<1000)throw new Error('Body surface index was lost in anatomy mode '+mode+': '+JSON.stringify(diagnostic));
+      if(mode!=='none'){
+        const seams=diagnostic.seamReports||[];
+        if(!seams.length||seams.some(seam=>!seam.bridged||!seam.bridgeTriangles)){
+          throw new Error('Anatomy boundary was not physically stitched in mode '+mode+': '+JSON.stringify(seams));
+        }
+      }
       if(mode==='male'){
         await page.waitForTimeout(350);
         await page.screenshot({path:'artifacts/sword-studio-male-anatomy.png',fullPage:true});
@@ -402,6 +408,7 @@ try {
     failedRequests,
     badAssetResponses,
     hairDiagnostics: hairDiagnostics.slice(-3),
+    anatomyDiagnostics: anatomyDiagnostics.slice(-8),
   }, null, 2));
 } finally {
   await browser.close();
