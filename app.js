@@ -527,28 +527,26 @@ function renderHumanEditor(){
     for(const item of [{label:'Dragón + daga · blackwork 4K',url:'https://pngcube.com/product/dragon-and-vertical-dagger/'},{label:'Calavera + dragón · 4K',url:'https://pngcube.com/product/terrifying-dark-skull-and-dragon-black-and-white/'},{label:'Dragón japonés tradicional · 3461 px',url:'https://pngcube.com/product/japanese-tattoo/'},{label:'Grim Reaper alado · 4K',url:'https://pngcube.com/product/winged-figure-grim-reaper-tattoo-png/'},{label:'Calavera con cuernos · 4K',url:'https://pngcube.com/product/skull-with-horns-tattoo-png/'},{label:'PNGCUBE · catálogo completo',url:'https://pngcube.com/product-category/tattoo/'},{label:'40 plantillas CC0 · stencil',url:'https://wolfgangbai.itch.io/free-tattoo-stencils-svg'}]){const link=document.createElement('a');link.href=item.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent=item.label;sources.append(link);}
     humanEditorHost.append(sources);
     const fileLabel=document.createElement('label');fileLabel.className='human-field-label';fileLabel.textContent='Importar tatuaje PNG/WebP · eliminación automática de fondo';humanEditorHost.append(fileLabel);
-    const fileInput=document.createElement('input');fileInput.type='file';fileInput.accept='image/png,image/webp';fileInput.multiple=true;fileInput.className='morph-filter';humanEditorHost.append(fileInput);fileInput.addEventListener('change',()=>{const count=fileInput.files?.length||0;addButton.disabled=!count;addButton.textContent=count?`Aplicar ${count} tatuaje(s)`:'Selecciona una o varias imágenes PNG/WebP';});
+    const fileInput=document.createElement('input');fileInput.type='file';fileInput.accept='image/png,image/webp';fileInput.multiple=false;fileInput.className='morph-filter';humanEditorHost.append(fileInput);fileInput.addEventListener('change',()=>{const selected=fileInput.files?.[0];addButton.disabled=!selected;addButton.textContent=selected?'Añadir este tatuaje':'Selecciona un tatuaje PNG/WebP';});
     const scaleLabel=document.createElement('label');scaleLabel.className='human-field-label';scaleLabel.textContent='Tamaño';humanEditorHost.append(scaleLabel);
     const scaleInput=document.createElement('input');scaleInput.type='range';scaleInput.className='human-range';scaleInput.min='.03';scaleInput.max='.22';scaleInput.step='.005';scaleInput.value='.12';humanEditorHost.append(scaleInput);
     const rotateLabel=document.createElement('label');rotateLabel.className='human-field-label';rotateLabel.textContent='Rotación';humanEditorHost.append(rotateLabel);
     const rotateInput=document.createElement('input');rotateInput.type='range';rotateInput.className='human-range';rotateInput.min='-3.14';rotateInput.max='3.14';rotateInput.step='.05';rotateInput.value='0';humanEditorHost.append(rotateInput);
-    const addButton=document.createElement('button');addButton.type='button';addButton.className='rig-button';addButton.textContent='Aplicar tatuaje(s)';humanEditorHost.append(addButton);
+    const addButton=document.createElement('button');addButton.type='button';addButton.className='rig-button';addButton.textContent='Añadir este tatuaje';humanEditorHost.append(addButton);
     addButton.disabled=true;
-    addButton.textContent='Selecciona una o varias imágenes PNG/WebP';
+    addButton.textContent='Selecciona un tatuaje PNG/WebP';
     addButton.addEventListener('click',async()=>{
       try{
-        const files=[...(fileInput.files||[])];
-        if(!files.length) throw new Error('Selecciona al menos un PNG/WebP antes de aplicar los tatuajes.');
-        if(files.some(file=>file.size>8*1024*1024)) throw new Error('Cada tatuaje debe pesar como máximo 8 MB.');
-        let applied=0,backgroundsRemoved=0;
-        for(const file of files){
-          const prepared=await prepareTattooImage(file);
-          const uniqueId=globalThis.crypto?.randomUUID?.()||`${Date.now()}-${Math.random().toString(36).slice(2)}`;
-          const imageRef='tattoo-'+uniqueId;await cacheTattooAsset(prepared.blob,imageRef);
-          await humanSession.addTattoo({zone:zoneSelect.value,design:null,image:prepared.image,imageRef,scale:Number(scaleInput.value),rotation:Number(rotateInput.value)});
-          applied++;if(prepared.removedPercent>0)backgroundsRemoved++;
-        }
-        projectStore.setHumanConfig(humanSession.getConfig());renderHumanEditor();say(`${applied} tatuaje(s) añadido(s)${backgroundsRemoved?' · fondos retirados automáticamente':''}. Puedes editar la ubicación de cada uno por separado.`);
+        const file=fileInput.files?.[0];
+        if(!file) throw new Error('Selecciona un PNG/WebP antes de añadir el tatuaje.');
+        if(file.size>8*1024*1024) throw new Error('El tatuaje debe pesar como máximo 8 MB.');
+        const prepared=await prepareTattooImage(file);
+        const uniqueId=globalThis.crypto?.randomUUID?.()||`${Date.now()}-${Math.random().toString(36).slice(2)}`;
+        const imageRef='tattoo-'+uniqueId;await cacheTattooAsset(prepared.blob,imageRef);
+        await humanSession.addTattoo({zone:zoneSelect.value,design:null,image:prepared.image,imageRef,scale:Number(scaleInput.value),rotation:Number(rotateInput.value)});
+        projectStore.setHumanConfig(humanSession.getConfig());
+        const total=humanSession.getTattoos().length;
+        renderHumanEditor();say(`Tatuaje añadido y guardado. Ya tienes ${total}; puedes cargar otro sin perder los anteriores.${prepared.removedPercent>0?' Fondo retirado automáticamente.':''}`);
       }catch(error){console.error(error);say('No se pudo proyectar el tatuaje en esa zona.');}
     });
     const currentTattoos=humanSession.getTattoos();
