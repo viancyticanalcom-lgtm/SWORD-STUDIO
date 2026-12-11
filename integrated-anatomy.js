@@ -144,24 +144,29 @@ const boundaryLoopsFromIndex = indexArray => {
 };
 
 const cutoutBoundaryLoops = (indexArray, mh, hidden) => {
-  // A true cutout edge is shared by at least one retained face and one
-  // deleted face in the original body topology. This excludes unrelated
-  // open borders elsewhere on the body.
+  // HumanForge can expose multiple render vertices for one hm08 source vertex
+  // (for example, at UV/material seams). Build the cutout in source topology,
+  // not render-index topology, then return one representative render vertex
+  // for each welded source vertex so the bridge uses the actual body geometry.
   const edges = new Map();
+  const representatives = new Map();
   let keptFaces = 0, removedFaces = 0, mappedHiddenVertices = 0;
   const seenMapped = new Set();
   for (let i = 0; i < mh.length; i++) {
     if (hidden[mh[i]]) { mappedHiddenVertices++; seenMapped.add(mh[i]); }
   }
-  const add = (a, b, removed) => {
+  const add = (renderA, renderB, removed) => {
+    const a = mh[renderA], b = mh[renderB];
+    if (a === b) return;
+    if (!representatives.has(a)) representatives.set(a, renderA);
+    if (!representatives.has(b)) representatives.set(b, renderB);
     const key = a < b ? a + ',' + b : b + ',' + a;
     let edge = edges.get(key);
     if (!edge) {
       edge = { a, b, kept: 0, removed: 0 };
       edges.set(key, edge);
     }
-    if (removed) edge.removed++;
-    else edge.kept++;
+    if (removed) edge.removed++; else edge.kept++;
   };
   for (let i = 0; i + 2 < indexArray.length; i += 3) {
     const a = indexArray[i], b = indexArray[i + 1], c = indexArray[i + 2];
@@ -181,6 +186,11 @@ const cutoutBoundaryLoops = (indexArray, mh, hidden) => {
     adjacency.get(edge.a).push(edge.b);
     adjacency.get(edge.b).push(edge.a);
   }
+  const degreeCounts = {};
+  for (const neighbors of adjacency.values()) {
+    const degree = String(neighbors.length);
+    degreeCounts[degree] = (degreeCounts[degree] || 0) + 1;
+  }
   const unused = new Set(adjacency.keys()), loops = [];
   while (unused.size) {
     const start = unused.values().next().value;
@@ -196,9 +206,11 @@ const cutoutBoundaryLoops = (indexArray, mh, hidden) => {
       previous = current;
       current = next;
     }
-    if (closed && loop.length >= 3 && loop.every(id => (adjacency.get(id) || []).length === 2)) loops.push(loop);
+    if (closed && loop.length >= 3 && loop.every(id => (adjacency.get(id) || []).length === 2)) {
+      loops.push(loop.map(source => representatives.get(source)));
+    }
   }
-  return { loops, stats: { mappedHiddenVertices, uniqueHiddenSources: seenMapped.size, keptFaces, removedFaces, mixedEdges, cutoutVertices: adjacency.size } };
+  return { loops, stats: { mappedHiddenVertices, uniqueHiddenSources: seenMapped.size, keptFaces, removedFaces, mixedEdges, cutoutVertices: adjacency.size, degreeCounts, weldedSourceVertices: true } };
 };
 
 const loopCoordinates = (loop, position) => loop.map(id => [position.getX(id), position.getY(id), position.getZ(id)]);
