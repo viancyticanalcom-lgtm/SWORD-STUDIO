@@ -59,18 +59,18 @@ assert.deepEqual(
 );
 assert.deepEqual(
   normalizeWardrobeSelection(['bikiniTop', 'bikiniBottom', 'shorts', 'shirt'], proxies),
-  ['shorts', 'shirt'],
-  'a bikini set must not remain visible with a casual shirt and shorts outfit'
+  ['bikiniTop', 'bikiniBottom', 'shorts', 'shirt'],
+  'a bikini set may remain as an inner layer beneath a casual shirt and shorts for surface occlusion'
 );
 assert.deepEqual(
   normalizeWardrobeSelection(['thong', 'shorts'], proxies),
-  ['shorts'],
-  'a thong must be replaced by shorts instead of rendering over them'
+  ['thong', 'shorts'],
+  'a thong may remain as an inner layer beneath shorts for surface occlusion'
 );
 assert.deepEqual(
   normalizeWardrobeSelection(['shorts', 'thong'], proxies),
-  ['thong'],
-  'selecting lingerie after shorts must replace the outer lower garment'
+  ['thong', 'shorts'],
+  'selecting lingerie after shorts must preserve the shorts as the outer layer'
 );
 assert.deepEqual(
   normalizeWardrobeSelection(['bikiniTop', 'bikiniBottom'], proxies),
