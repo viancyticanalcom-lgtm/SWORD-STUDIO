@@ -88,6 +88,7 @@ export class SmartFitEngine {
       const intentionalOpenwork=mesh.userData?.swordStudioIntentionalOpenwork===true || lace.test(id+' '+fabricTags+' '+mesh.name);
       const elastic=/underweartop|underwearbottom|stockings|garters|swimwear|shapewear|leggings/.test(category)
         ||/(lycra|spandex|elastic|stretch|compression|tight|fitted|legging|shapewear|sport.?bra|panty|brief|thong|bikini|stocking|bodycon)/i.test(id+' '+fabricTags);
+      const outerShell=['tops','pants','skirts','dresses','outfit','corsets'].includes(category);
       // Do not pull the entire garment toward isolated body vertices. That
       // nearest-vertex attraction collapses structured fabric and tears thin areas.
       // First-pass fitting is deliberately conservative: correct only clear
