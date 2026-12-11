@@ -30,7 +30,14 @@ if (tattooChecks.length) throw new Error('Tattoo protection check failed: ' + ta
 console.log('Tattoo checks passed: skinning, morphs, persistent protection, protected-layer movement lock, individual removal and upload validation.');
 if (humanBase.includes('GenitalAnatomyManager') || app.includes("humanSection==='anatomy'") || html.includes('Anatomía genital')) throw new Error('Retired procedural genital anatomy must not appear in the app.');
 const smartFit = readFileSync('smart-fit.js','utf8');
+const wardrobeOcclusion = readFileSync('wardrobe-occlusion.js','utf8');
+const integratedAnatomy = readFileSync('integrated-anatomy.js','utf8');
 if (!humanBase.includes('SmartFitEngine') || !humanBase.includes('smartFit: () =>')) throw new Error('SmartFit engine is not connected to the HumanForge character session.');
+if (!integratedAnatomy.includes('const currentBodyIndex = Array.from(fullIndex)') || integratedAnatomy.includes('liveIndexArray') || !integratedAnatomy.includes('removedByWardrobe: 0')) throw new Error('Wardrobe changes must never delete body triangles; only the selected anatomy template may make its own cutout.');
+if (!wardrobeOcclusion.includes('underwearTop: 10') || !wardrobeOcclusion.includes('underwearBottom: 10') || !wardrobeOcclusion.includes('stockings: 15') || !wardrobeOcclusion.includes('shoes: 45') || !wardrobeOcclusion.includes('covered===3 && centerCovered')) throw new Error('Reversible surface occlusion must include underwear, hosiery and shoes, and hide only fully covered garment triangles.');
+if (!humanBase.includes("method:'fixed-lower-lip-zone'") || humanBase.includes('mouthDepth=-Infinity')) throw new Error('Lipstick must use the stable lower-lip zone, not the nose-depth heuristic.');
+if (!app.includes('fileInput.multiple=false') || !app.includes('humanSession.addTattoo') || !app.includes('Retirar este tatuaje') || !app.includes('cargar otro sin perder los anteriores')) throw new Error('Tattoo upload must add one persistent layer at a time with individual removal.');
+
 if (!app.includes('Ajustar ropa al cuerpo') || !app.includes('humanSession.smartFit()')) throw new Error('SmartFit controls are missing from wardrobe customization.');
 if (!smartFit.includes('computeVertexNormals') || !smartFit.includes('skinWeight') && !smartFit.includes('geometry.clone()')) throw new Error('SmartFit must preserve mesh data and refresh geometry normals.');
 console.log('Body-surface and SmartFit checks passed: active garment masks preserved on the integrated body mesh and local garment correction workflow.');
@@ -170,10 +177,20 @@ const independentSlots = normalizeWardrobeSelection(['shirt01', 'pants01', 'shoe
 if (independentSlots.length !== 4) {
   throw new Error('Wardrobe slot rule failed: independent accessories must remain equipped.');
 }
-console.log('Wardrobe slot rules passed: full outfit replacement, top/bottom exclusivity and independent accessories.');
+const innerLayerProxies = [
+  ...wardrobeTestProxies,
+  { id: 'bikini_top01', category: 'underwearTop' },
+  { id: 'tanga_string01', category: 'underwearBottom' },
+];
+const layeredSwimwear = normalizeWardrobeSelection(['bikini_top01','shirt01','tanga_string01','pants01'], innerLayerProxies);
+if (!['bikini_top01','shirt01','tanga_string01','pants01'].every(id=>layeredSwimwear.includes(id))) {
+  throw new Error('Wardrobe slot rule failed: bikini tops and thongs must coexist beneath compatible tops and bottoms for geometric occlusion.');
+}
+console.log('Wardrobe slot rules passed: full outfit replacement, inner swimwear/lingerie layering, top/bottom exclusivity and independent accessories.');
 
 const makeupChecks = [];
 if (!humanBase.includes('normalized.makeup') || !humanBase.includes('applyMakeup')) makeupChecks.push('makeup settings must persist and apply to named facial material targets');
+if (!humanBase.includes("method:'fixed-lower-lip-zone'") || !humanBase.includes('const mouthCenterY=.285')) makeupChecks.push('lipstick must stay on the lower lip region and avoid the nose tip');
 if (!app.includes("humanSection==='makeup'") || !app.includes('Sombra de ojos') || !app.includes('Intensidad general')) makeupChecks.push('makeup editor must expose facial product controls and intensity');
 if (!smartFit.includes('openwork-preserved') || !smartFit.includes('swordStudioIntentionalOpenwork')) makeupChecks.push('SmartFit must softly fit lace/openwork without filling intentional holes');
 if (makeupChecks.length) throw new Error('Makeup/lace checks failed: ' + makeupChecks.join('; '));
