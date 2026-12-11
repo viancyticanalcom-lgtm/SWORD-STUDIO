@@ -544,26 +544,13 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
         const blushColor=new Color(makeup.blush||'#c87878');
         const lashesColor=new Color(makeup.lashes||'#211d20');
         const breastCenters=[[],[]];
-        // Detect the mouth directly from the lower-face surface instead of
-        // estimating it from the nose. Nose-to-mouth offsets vary across heads
-        // and were placing lipstick on the philtrum or below the nose.
-        let mouthCenterY=NaN;
+        // Keep lipstick inside the lower vermilion zone. A "most forward vertex"
+        // search is unreliable on stylized heads because the nose tip can be the
+        // deepest point in the lower-face window. Use a stable lower-face landmark
+        // and a narrow mask instead of allowing the nose to win the depth test.
+        const mouthCenterY=.285;
         if(faceReady){
-          let mouthDepth=-Infinity;
-          for(let i=0;i<surfaceVertexCount;i++){
-            const nx=(position.getX(i)-faceCenterX)/(faceWidth*.5);
-            const ny=(position.getY(i)-faceBottom)/faceHeight;
-            const facing=normals.getZ(i)*frontSign;
-            if(Math.abs(nx)>.12||ny<.27||ny>.43||facing<.58)continue;
-            const depth=position.getZ(i)*frontSign;
-            if(depth>mouthDepth){mouthDepth=depth;mouthCenterY=ny;}
-          }
-          if(Number.isFinite(mouthCenterY)){
-            makeupLandmarks={noseY:null,mouthY:mouthCenterY,centerX:faceCenterX,width:faceWidth,height:faceHeight,method:'lower-face-surface'};
-          }else{
-            mouthCenterY=.335;
-            makeupLandmarks={noseY:null,mouthY:mouthCenterY,centerX:faceCenterX,width:faceWidth,height:faceHeight,fallback:true};
-          }
+          makeupLandmarks={noseY:null,mouthY:mouthCenterY,centerX:faceCenterX,width:faceWidth,height:faceHeight,method:'fixed-lower-lip-zone'};
         }else makeupLandmarks=null;
         if(faceReady&&enabled){
           for(let i=0;i<surfaceVertexCount;i++){
@@ -584,7 +571,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
               blend(i,blushColor,cheek*intensity*.38*facing);
             }
             // Restrict color to the vermilion zone, away from the philtrum.
-            const lip=falloff(x,y-mouthCenterY,.12,.032);
+            const lip=falloff(x,y-mouthCenterY,.095,.018);
             blend(i,lipstickColor,lip*intensity*.82*facing);
           }
           matched=5;
