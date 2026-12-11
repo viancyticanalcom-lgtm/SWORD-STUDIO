@@ -888,6 +888,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     moveTattooPreview: (id, delta) => tattooManager.movePreview(id, delta),
     setTattooPosition: async (id, positionX, positionY, positionZ, normalX, normalY, normalZ, side) => { await setConfig({ ...config, tattoos: (config.tattoos || []).map(layer => layer.id === id ? { ...layer, positionX, positionY, positionZ, normalX, normalY, normalZ, side } : layer) }); return config.tattoos; },
     setTattooLocked: async (id, locked) => { await setConfig({ ...config, tattoos: (config.tattoos || []).map(layer => layer.id === id ? { ...layer, locked: !!locked } : layer) }); return config.tattoos; },
+    updateTattoo: async (id, patch={}) => { await setConfig({ ...config, tattoos: (config.tattoos || []).map(layer => layer.id === id ? { ...layer, ...patch, id: layer.id } : layer) }); return config.tattoos; },
     removeTattoo: async (id) => { const layer=(config.tattoos||[]).find(item=>item.id===id); if(layer?.locked) return config.tattoos; await setConfig({ ...config, tattoos: (config.tattoos || []).filter(layer => layer.id !== id) }); return config.tattoos; },
     getTattoos: () => config.tattoos || [],
     getTattooDiagnostics: () => tattooManager.getDiagnostics(),
