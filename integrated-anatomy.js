@@ -526,6 +526,16 @@ export function installIntegratedAnatomy({ avatar, pkg, config, gender, models, 
     // into one shell instead of hiding the gap with color or surface offsets.
     const cutout = cutoutBoundaryLoops(currentBodyIndex, mh, hidden);
     const bodyBoundaryLoops = cutout.loops;
+    // Diagnose each donor's cutout independently. In combined mode the union
+    // mask can merge adjacent/overlapping deletion regions into one rim, so
+    // report whether each original mask still defines its own closed rim.
+    const templateCutouts = new Map();
+    for (const template of activeTemplates) {
+      const ownHidden = new Uint8Array(pkg.manifest.vertexCount);
+      for (let i = 0; i < ownHidden.length; i++) if (template.deleteVerts[i]) ownHidden[i] = 1;
+      const ownCutout = cutoutBoundaryLoops(currentBodyIndex, mh, ownHidden);
+      templateCutouts.set(template, ownCutout);
+    }
     const usedBodyLoops = new Set();
     const seamReports = [];
     for (const template of activeTemplates) {
@@ -545,7 +555,9 @@ export function installIntegratedAnatomy({ avatar, pkg, config, gender, models, 
           max: best ? Number(best.max.toFixed(5)) : null,
           bridged: false,
           bridgeTriangles: 0,
-          topology: cutout.stats
+          topology: cutout.stats,
+          donorCutoutTopology: templateCutouts.get(template)?.stats || null,
+          donorCutoutLoopSizes: (templateCutouts.get(template)?.loops || []).map(loop => loop.length)
         };
         // Never stretch a bridge across an unrelated body opening. If the fitted
         // loops do not physically meet, report the mismatch instead of faking it.
