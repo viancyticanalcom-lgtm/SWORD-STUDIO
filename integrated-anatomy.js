@@ -463,17 +463,21 @@ export function installIntegratedAnatomy({ avatar, pkg, config, gender, models, 
         const skinSources=geometry.userData.swordStudioAnatomySkinSource || (geometry.userData.swordStudioAnatomySkinSource=new Uint32Array(position.count));
         skinSources[target]=nearest;
         const bodyNx=normal.getX(nearest),bodyNy=normal.getY(nearest),bodyNz=normal.getZ(nearest);
-        // Lift the fitted donor surface a few millimetres along the live skin
-        // normal. This prevents coplanar overlap/z-fighting with the retained
-        // body surface, especially on the male template's irregular pelvis seam.
-        // Keep the open rim almost flush with the live abdomen/pelvis skin.
-        // Interior donor vertices retain a small separation to avoid z-fighting,
-        // but the boundary itself must meet the body bridge instead of floating.
-        const surfaceOffset = donorBoundary.has(source) ? 0.00015 : 0.0035;
+        // Fit the donor's open rim toward the nearest live skin vertex before
+        // stitching it to the body cutout. This prevents the upper abdominal
+        // edge from hovering above the torso when the two source meshes differ.
+        const isRim = donorBoundary.has(source);
+        const rimFit = isRim ? 0.82 : 0;
+        const fittedX = x + (position.getX(nearest) - x) * rimFit;
+        const fittedY = y + combinedLift + (position.getY(nearest) - y - combinedLift) * rimFit;
+        const fittedZ = z + (position.getZ(nearest) - z) * rimFit;
+        // Keep only the interior donor surface slightly proud of the skin to
+        // avoid z-fighting. The rim itself is nearly flush with the torso.
+        const surfaceOffset = isRim ? 0.00015 : 0.0035;
         position.setXYZ(target,
-          x + bodyNx * surfaceOffset,
-          y + combinedLift + bodyNy * surfaceOffset,
-          z + bodyNz * surfaceOffset
+          fittedX + bodyNx * surfaceOffset,
+          fittedY + bodyNy * surfaceOffset,
+          fittedZ + bodyNz * surfaceOffset
         );
         // Donor genital atlases are not guaranteed to match the active HumanForge
         // skin atlas. Sample the nearest live body UV for BOTH templates.
