@@ -696,20 +696,31 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
   const getHairStrandTexture = () => {
     if (hairStrandTexture || typeof document === 'undefined') return hairStrandTexture;
     const canvas = document.createElement('canvas');
-    canvas.width = 256; canvas.height = 256;
+    canvas.width = 512; canvas.height = 512;
     const context = canvas.getContext('2d');
     if (!context) return null;
-    const image = context.createImageData(256, 256);
+    const image = context.createImageData(512, 512);
     let seed = 0x7a31;
     const random = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
-    for (let y = 0; y < 256; y++) {
-      const waveA = Math.sin(y * .19) * 5;
-      const waveB = Math.sin(y * .047) * 3;
-      for (let x = 0; x < 256; x++) {
-        const strand = Math.sin((x + waveA + waveB) * .82) * 8;
-        const fine = (random() - .5) * 7;
-        const value = Math.max(0, Math.min(255, Math.round(128 + strand + fine)));
-        const offset = (y * 256 + x) * 4;
+    // Layer broad, gently curved hair clumps with finer irregular fibers.
+    // Unlike the old evenly spaced sine ribs, each band has its own drift,
+    // frequency and phase so the surface reads as layered strands, not a shell.
+    const phaseA = Array.from({length: 18}, () => random() * Math.PI * 2);
+    const driftA = Array.from({length: 18}, () => .012 + random() * .025);
+    for (let y = 0; y < 512; y++) {
+      const flow = Math.sin(y * .018) * 5 + Math.sin(y * .0067) * 8;
+      for (let x = 0; x < 512; x++) {
+        const broad = Math.sin((x + flow) * .105 + Math.sin(y * .012) * .8) * 3.8;
+        const mid = Math.sin((x + Math.sin(y * .031) * 7) * .34 + Math.sin(y * .009) * 1.1) * 2.1;
+        let clumps = 0;
+        for (let k = 0; k < phaseA.length; k++) {
+          const curve = x * driftA[k] + Math.sin(y * (.008 + k * .0007) + phaseA[k]) * 1.7;
+          clumps += Math.exp(-Math.pow(Math.sin(curve) * 5.5, 2)) * (k % 3 === 0 ? 1.1 : .55);
+        }
+        const fiber = Math.sin(x * 1.17 + Math.sin(y * .043) * 2.4) * 1.15;
+        const grain = (random() - .5) * 3.5;
+        const value = Math.max(0, Math.min(255, Math.round(128 + broad + mid + clumps * .65 + fiber + grain)));
+        const offset = (y * 512 + x) * 4;
         image.data[offset] = image.data[offset + 1] = image.data[offset + 2] = value;
         image.data[offset + 3] = 255;
       }
@@ -717,7 +728,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     context.putImageData(image, 0, 0);
     hairStrandTexture = new CanvasTexture(canvas);
     hairStrandTexture.wrapS = hairStrandTexture.wrapT = 1000;
-    hairStrandTexture.repeat.set(1.5, 1.5);
+    hairStrandTexture.repeat.set(.85, .85);
     hairStrandTexture.generateMipmaps = true;
     hairStrandTexture.needsUpdate = true;
     return hairStrandTexture;
@@ -783,7 +794,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
         material.metalness=0;
         if(!material.bumpMap){
           const strand=getHairStrandTexture();
-          if(strand){material.bumpMap=strand;material.bumpScale=.0032;}
+          if(strand){material.bumpMap=strand;material.bumpScale=.0024;}
         }
         material.vertexColors=mode!=='solid';
         if(material.color)material.color.copy(mode==='solid'?primary:new Color('#ffffff'));
