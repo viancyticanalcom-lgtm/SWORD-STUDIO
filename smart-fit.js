@@ -93,11 +93,14 @@ export class SmartFitEngine {
       // First-pass fitting is deliberately conservative: correct only clear
       // penetrations close to the body and preserve the garment's original volume.
       const footwear=category==='shoes';
-      const maxContactDistance = intentionalOpenwork ? 0.035 : 0.055;
-      const targetClearance=elastic?.004:clearance;
+      const maxContactDistance = intentionalOpenwork ? 0.045 : 0.065;
+      // Outer garments must wrap around the actual inner garment surface, not
+      // merely the naked body. Give shells enough correction travel to cover
+      // a bra, briefs or hosiery without pulling the inner layer outward.
+      const targetClearance=elastic?.004:(outerShell?.008:clearance);
       // Preserve authored footwear silhouettes: hosiery/body proximity must never
       // pull shoe vertices and collapse soles, toes or boot shafts.
-      const maxCorrection=.008;
+      const maxCorrection=outerShell?.03:.012;
       if(!this.originals.has(mesh))this.originals.set(mesh,mesh.geometry.clone());
       mesh.geometry=this.originals.get(mesh).clone();
       mesh.updateMatrixWorld(true);
@@ -140,13 +143,13 @@ export class SmartFitEngine {
         // neighborhood. Expand to 5x5x5 only when that local neighborhood is
         // empty or too far away, reducing work on mobile without shrinking reach.
         searchRadius(1);
-        if(!nearest || world.distanceToSquared(nearest.point)>.000625)searchRadius(2);
+        if(!nearest || world.distanceToSquared(nearest.point)>.000625)searchRadius(3);
         if(!nearest)continue;
         const distance=world.distanceTo(nearest.point);
         minDistance=Math.min(minDistance,distance);
         const region=nearest.region||'unknown';
         regionCounts[region]=(regionCounts[region]||0)+1;
-        const regionClearance=(region==='feet'||region==='head') ? .003 : (region==='pelvis' ? .005 : targetClearance);
+        const regionClearance=(region==='feet'||region==='head') ? .003 : (region==='pelvis' ? (outerShell?.009:.005) : targetClearance);
         // Signed distance against the anatomically matched surface normal detects
         // actual penetration; it does not mistake a nearby opposite limb surface
         // for the contact surface.
@@ -171,7 +174,7 @@ export class SmartFitEngine {
       results.push({id,status:'fitted',fit:intentionalOpenwork?'openwork-preserved':(elastic?'elastic-contour':'anatomical-surface-conform'),category,vertices:position.count,corrected,penetrating,gapVertices,regionCounts,minDistance:Number.isFinite(minDistance)?minDistance:null});
       // Later layers collide against the already fitted inner layers. In particular,
       // footwear now checks stockings instead of fitting only against bare skin.
-      if(category!=='stockings') addSurfaceSamples(mesh,5000);
+      addSurfaceSamples(mesh,5000);
     }
     return {
       status: results.some(item=>item.status==='fitted')?'completed':'no-meshes',

@@ -433,7 +433,15 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     normalized.accessories = Array.isArray(nextConfig.accessories) ? [...new Set(nextConfig.accessories)] : [];
     normalized.makeup = { enabled:true, maskStyle:'natural', lipstick:'#a83e55', eyeshadow:'#76506f', eyeliner:'#25212a', blush:'#c87878', lashes:'#211d20', intensity:.78, ...(nextConfig.makeup || normalized.makeup || {}) };
     normalized.anatomyMode = ['female','male','none'].includes(nextConfig.anatomyMode) ? nextConfig.anatomyMode : ((nextConfig.gender === 1 || nextConfig.gender === 'male') ? 'male' : 'female');
-    normalized.tattoos = (Array.isArray(nextConfig.tattoos) ? nextConfig.tattoos : (Array.isArray(normalized.tattoos) ? normalized.tattoos : [])).filter(layer => !!layer?.image || !!layer?.design || !!layer?.imageRef);
+    const tattooIds = new Set();
+    normalized.tattoos = (Array.isArray(nextConfig.tattoos) ? nextConfig.tattoos : (Array.isArray(normalized.tattoos) ? normalized.tattoos : []))
+      .filter(layer => !!layer?.image || !!layer?.design || !!layer?.imageRef)
+      .map((layer,index) => {
+        let id=String(layer.id||'').trim();
+        if(!id || tattooIds.has(id)) id='tattoo-'+Date.now()+'-'+index+'-'+Math.random().toString(36).slice(2);
+        tattooIds.add(id);
+        return {...layer,id};
+      });
     return normalized;
   };
   let editor = makeEditor(gender);
@@ -880,12 +888,12 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     setGender,
     setAnatomyMode,
     setConfig,
-    addTattoo: async (layer) => { const id=layer.id || ('tattoo-'+(globalThis.crypto?.randomUUID?.()||Date.now()+'-'+Math.random().toString(36).slice(2))); const next = { ...config, tattoos: [...(config.tattoos || []), { ...layer, id }] }; await setConfig(next); return config.tattoos; },
+    addTattoo: async (layer) => { const id=layer.id || ('tattoo-'+(globalThis.crypto?.randomUUID?.()||Date.now()+'-'+Math.random().toString(36).slice(2))); if((config.tattoos||[]).some(item=>item.id===id)) throw new Error('Ya existe un tatuaje con ese identificador.'); const next={...config,tattoos:[...(config.tattoos||[]),{...layer,id}]}; await setConfig(next); if(!(config.tattoos||[]).some(item=>item.id===id)) throw new Error('El tatuaje no quedó guardado en la configuración.'); return config.tattoos.map(item=>({...item})); },
     moveTattooPreview: (id, delta) => tattooManager.movePreview(id, delta),
     setTattooPosition: async (id, positionX, positionY, positionZ, normalX, normalY, normalZ, side) => { await setConfig({ ...config, tattoos: (config.tattoos || []).map(layer => layer.id === id ? { ...layer, positionX, positionY, positionZ, normalX, normalY, normalZ, side } : layer) }); return config.tattoos; },
     setTattooLocked: async (id, locked) => { await setConfig({ ...config, tattoos: (config.tattoos || []).map(layer => layer.id === id ? { ...layer, locked: !!locked } : layer) }); return config.tattoos; },
     updateTattoo: async (id, patch={}) => { await setConfig({ ...config, tattoos: (config.tattoos || []).map(layer => layer.id === id ? { ...layer, ...patch, id: layer.id } : layer) }); return config.tattoos; },
-    removeTattoo: async (id) => { await setConfig({ ...config, tattoos: (config.tattoos || []).filter(layer => layer.id !== id) }); return config.tattoos; },
+    removeTattoo: async (id) => { if(!id) throw new Error('No se recibió el identificador del tatuaje.'); const before=config.tattoos||[]; if(!before.some(layer=>layer.id===id)) throw new Error('No se encontró ese tatuaje en la lista.'); await setConfig({...config,tattoos:before.filter(layer=>layer.id!==id)}); if((config.tattoos||[]).some(layer=>layer.id===id)) throw new Error('No se pudo retirar el tatuaje de la configuración.'); return config.tattoos.map(item=>({...item})); },
     getTattoos: () => config.tattoos || [],
     getTattooDiagnostics: () => tattooManager.getDiagnostics(),
     getOcclusionDiagnostics: () => occlusionEngine.getDiagnostics(),

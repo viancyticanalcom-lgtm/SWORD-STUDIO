@@ -86,6 +86,12 @@ async function readTattooAsset(id){
   const record=await new Promise((resolve,reject)=>{const request=db.transaction('models','readonly').objectStore('models').get('tattoo:'+id);request.onsuccess=()=>resolve(request.result||null);request.onerror=()=>reject(request.error);});
   db.close();return record;
 }
+async function deleteTattooAsset(id){
+  if(!id)return;
+  const db=await openModelDatabase();
+  await new Promise((resolve,reject)=>{const tx=db.transaction('models','readwrite');tx.objectStore('models').delete('tattoo:'+id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});
+  db.close();
+}
 async function blobToDataUrl(blob){
   return await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error);reader.readAsDataURL(blob);});
 }
@@ -527,27 +533,49 @@ function renderHumanEditor(){
     for(const item of [{label:'Dragón + daga · blackwork 4K',url:'https://pngcube.com/product/dragon-and-vertical-dagger/'},{label:'Calavera + dragón · 4K',url:'https://pngcube.com/product/terrifying-dark-skull-and-dragon-black-and-white/'},{label:'Dragón japonés tradicional · 3461 px',url:'https://pngcube.com/product/japanese-tattoo/'},{label:'Grim Reaper alado · 4K',url:'https://pngcube.com/product/winged-figure-grim-reaper-tattoo-png/'},{label:'Calavera con cuernos · 4K',url:'https://pngcube.com/product/skull-with-horns-tattoo-png/'},{label:'PNGCUBE · catálogo completo',url:'https://pngcube.com/product-category/tattoo/'},{label:'40 plantillas CC0 · stencil',url:'https://wolfgangbai.itch.io/free-tattoo-stencils-svg'}]){const link=document.createElement('a');link.href=item.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent=item.label;sources.append(link);}
     humanEditorHost.append(sources);
     const fileLabel=document.createElement('label');fileLabel.className='human-field-label';fileLabel.textContent='Importar tatuaje PNG/WebP · eliminación automática de fondo';humanEditorHost.append(fileLabel);
-    const fileInput=document.createElement('input');fileInput.type='file';fileInput.accept='image/png,image/webp';fileInput.multiple=false;fileInput.className='morph-filter';humanEditorHost.append(fileInput);fileInput.addEventListener('change',()=>{const selected=fileInput.files?.[0];addButton.disabled=!selected;addButton.textContent=selected?'Añadir este tatuaje':'Selecciona un tatuaje PNG/WebP';});
+    const fileInput=document.createElement('input');fileInput.type='file';fileInput.accept='image/png,image/webp';fileInput.multiple=true;fileInput.className='morph-filter';humanEditorHost.append(fileInput);fileInput.addEventListener('change',()=>{const count=fileInput.files?.length||0;addButton.disabled=!count;addButton.textContent=count?(count===1?'Añadir este tatuaje':'Añadir '+count+' tatuajes'):'Selecciona uno o varios PNG/WebP';});
     const scaleLabel=document.createElement('label');scaleLabel.className='human-field-label';scaleLabel.textContent='Tamaño';humanEditorHost.append(scaleLabel);
     const scaleInput=document.createElement('input');scaleInput.type='range';scaleInput.className='human-range';scaleInput.min='.03';scaleInput.max='.22';scaleInput.step='.005';scaleInput.value='.12';humanEditorHost.append(scaleInput);
     const rotateLabel=document.createElement('label');rotateLabel.className='human-field-label';rotateLabel.textContent='Rotación';humanEditorHost.append(rotateLabel);
     const rotateInput=document.createElement('input');rotateInput.type='range';rotateInput.className='human-range';rotateInput.min='-3.14';rotateInput.max='3.14';rotateInput.step='.05';rotateInput.value='0';humanEditorHost.append(rotateInput);
     const addButton=document.createElement('button');addButton.type='button';addButton.className='rig-button';addButton.textContent='Añadir este tatuaje';humanEditorHost.append(addButton);
     addButton.disabled=true;
-    addButton.textContent='Selecciona un tatuaje PNG/WebP';
+    addButton.textContent='Selecciona uno o varios PNG/WebP';
     addButton.addEventListener('click',async()=>{
-      try{
-        const file=fileInput.files?.[0];
-        if(!file) throw new Error('Selecciona un PNG/WebP antes de añadir el tatuaje.');
-        if(file.size>8*1024*1024) throw new Error('El tatuaje debe pesar como máximo 8 MB.');
-        const prepared=await prepareTattooImage(file);
-        const uniqueId=globalThis.crypto?.randomUUID?.()||`${Date.now()}-${Math.random().toString(36).slice(2)}`;
-        const imageRef='tattoo-'+uniqueId;await cacheTattooAsset(prepared.blob,imageRef);
-        await humanSession.addTattoo({zone:zoneSelect.value,design:null,image:prepared.image,imageRef,scale:Number(scaleInput.value),rotation:Number(rotateInput.value)});
+      const selectedFiles=Array.from(fileInput.files||[]);
+      if(!selectedFiles.length){say('Selecciona al menos un PNG/WebP.');return;}
+      addButton.disabled=true;
+      addButton.textContent='Añadiendo tatuajes…';
+      let added=0;
+      const failures=[];
+      for(const file of selectedFiles){
+        let imageRef=null;
+        try{
+          if(file.size>8*1024*1024)throw new Error(file.name+': supera el máximo de 8 MB.');
+          const prepared=await prepareTattooImage(file);
+          const uniqueId=globalThis.crypto?.randomUUID?.()||`${Date.now()}-${Math.random().toString(36).slice(2)}`;
+          imageRef='tattoo-'+uniqueId;
+          await cacheTattooAsset(prepared.blob,imageRef);
+          await humanSession.addTattoo({zone:zoneSelect.value,design:null,image:prepared.image,imageRef,scale:Number(scaleInput.value),rotation:Number(rotateInput.value)});
+          if(!humanSession.getTattoos().some(layer=>layer.imageRef===imageRef))throw new Error('La capa no quedó registrada en el personaje.');
+          added++;
+          projectStore.setHumanConfig(humanSession.getConfig());
+        }catch(error){
+          if(imageRef)try{await deleteTattooAsset(imageRef);}catch(cleanupError){console.warn('No se pudo limpiar el archivo temporal del tatuaje.',cleanupError);}
+          console.error(error);
+          failures.push(error?.message||String(error));
+        }
+      }
+      fileInput.value='';
+      if(added){
         projectStore.setHumanConfig(humanSession.getConfig());
-        const total=humanSession.getTattoos().length;
-        renderHumanEditor();say(`Tatuaje añadido y guardado. Ya tienes ${total}; puedes cargar otro sin perder los anteriores.${prepared.removedPercent>0?' Fondo retirado automáticamente.':''}`);
-      }catch(error){console.error(error);say('No se pudo proyectar el tatuaje en esa zona.');}
+        renderHumanEditor();
+        say(added+' tatuaje(s) añadido(s) y guardado(s). Total: '+humanSession.getTattoos().length+'.'+(failures.length?' '+failures.length+' archivo(s) no se pudieron añadir: '+failures.join(' · '):''));
+      }else{
+        addButton.disabled=false;
+        addButton.textContent='Intentar añadir de nuevo';
+        say('No se pudo añadir ningún tatuaje: '+failures.join(' · '));
+      }
     });
     const currentTattoos=humanSession.getTattoos();
     const tattooDiagnostics=humanSession.getTattooDiagnostics?.()||[];
@@ -626,7 +654,7 @@ function renderHumanEditor(){
       const angleWrap=document.createElement('label');angleWrap.className='human-field-label';angleWrap.textContent='Giro · '+Math.round(Number(tattoo.rotation||0)*180/Math.PI)+'°';card.append(angleWrap);
       const angleInput=document.createElement('input');angleInput.type='range';angleInput.className='human-range';angleInput.min='-3.14';angleInput.max='3.14';angleInput.step='.05';angleInput.value=String(tattoo.rotation||0);
       angleInput.addEventListener('change',async()=>{await humanSession.updateTattoo(tattoo.id,{rotation:Number(angleInput.value)});projectStore.setHumanConfig(humanSession.getConfig());renderHumanEditor();});card.append(angleInput);
-      const remove=document.createElement('button');remove.type='button';remove.className='rig-button tattoo-remove-button';remove.textContent='Retirar este tatuaje';remove.disabled=false;remove.title='Retirar solamente este tatuaje, incluso si está protegido';remove.addEventListener('click',async()=>{await humanSession.removeTattoo(tattoo.id);if(activeTattooId===tattoo.id)activeTattooId=null;projectStore.setHumanConfig(humanSession.getConfig());renderHumanEditor();say('Tatuaje retirado.');});card.append(remove);list.append(card);
+      const remove=document.createElement('button');remove.type='button';remove.className='rig-button tattoo-remove-button';remove.textContent='Retirar este tatuaje';remove.disabled=false;remove.title='Retirar solamente este tatuaje, incluso si está protegido';remove.addEventListener('click',async()=>{remove.disabled=true;try{await humanSession.removeTattoo(tattoo.id);if(activeTattooId===tattoo.id)activeTattooId=null;projectStore.setHumanConfig(humanSession.getConfig());await deleteTattooAsset(tattoo.imageRef);renderHumanEditor();say('Tatuaje retirado. Quedan '+humanSession.getTattoos().length+'.');}catch(error){console.error(error);remove.disabled=false;say('No se pudo retirar este tatuaje: '+(error?.message||String(error)));}});card.append(remove);list.append(card);
     }
     humanEditorHost.append(list);
     return;
