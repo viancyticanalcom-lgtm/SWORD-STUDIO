@@ -466,7 +466,10 @@ export function installIntegratedAnatomy({ avatar, pkg, config, gender, models, 
         // Lift the fitted donor surface a few millimetres along the live skin
         // normal. This prevents coplanar overlap/z-fighting with the retained
         // body surface, especially on the male template's irregular pelvis seam.
-        const surfaceOffset = 0.0035;
+        // Keep the open rim almost flush with the live abdomen/pelvis skin.
+        // Interior donor vertices retain a small separation to avoid z-fighting,
+        // but the boundary itself must meet the body bridge instead of floating.
+        const surfaceOffset = donorBoundary.has(source) ? 0.00015 : 0.0035;
         position.setXYZ(target,
           x + bodyNx * surfaceOffset,
           y + combinedLift + bodyNy * surfaceOffset,
@@ -483,7 +486,7 @@ export function installIntegratedAnatomy({ avatar, pkg, config, gender, models, 
         // Ease the shading transition only along the open donor rim. Geometry
         // remains untouched until seam diagnostics can guide a true weld.
         if (donorBoundary.has(source)) {
-          nx=nx*.72+bodyNx*.28; ny=ny*.72+bodyNy*.28; nz=nz*.72+bodyNz*.28;
+          nx=nx*.55+bodyNx*.45; ny=ny*.55+bodyNy*.45; nz=nz*.55+bodyNz*.45;
           const length=Math.hypot(nx,ny,nz)||1; nx/=length; ny/=length; nz/=length;
         }
         normal.setXYZ(target,nx,ny,nz);
