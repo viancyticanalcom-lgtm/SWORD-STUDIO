@@ -93,13 +93,19 @@ export class SmartFitEngine {
       // First-pass fitting is deliberately conservative: correct only clear
       // penetrations close to the body and preserve the garment's original volume.
       const footwear=category==='shoes';
-      const maxContactDistance = footwear ? 0.085 : (intentionalOpenwork ? 0.035 : 0.055);
-      const targetClearance=footwear ? .006 : (elastic?.004:clearance);
-      const maxCorrection=footwear ? .025 : .012;
+      const maxContactDistance = intentionalOpenwork ? 0.035 : 0.055;
+      const targetClearance=elastic?.004:clearance;
+      // Preserve authored footwear silhouettes: hosiery/body proximity must never
+      // pull shoe vertices and collapse soles, toes or boot shafts.
+      const maxCorrection=.008;
       if(!this.originals.has(mesh))this.originals.set(mesh,mesh.geometry.clone());
       mesh.geometry=this.originals.get(mesh).clone();
       mesh.updateMatrixWorld(true);
       const geometry=mesh.geometry;
+      if(footwear){
+        results.push({id,status:'preserved-footwear',category,vertices:geometry.attributes.position.count,corrected:0,penetrating:0,gapVertices:0,message:'Se conserva la geometría original del calzado para evitar deformaciones causadas por las medias.'});
+        continue;
+      }
       const position=geometry.attributes.position;
       if(!geometry.attributes.normal)geometry.computeVertexNormals();
       const garmentNormals=geometry.attributes.normal;
@@ -165,7 +171,7 @@ export class SmartFitEngine {
       results.push({id,status:'fitted',fit:intentionalOpenwork?'openwork-preserved':(elastic?'elastic-contour':'anatomical-surface-conform'),category,vertices:position.count,corrected,penetrating,gapVertices,regionCounts,minDistance:Number.isFinite(minDistance)?minDistance:null});
       // Later layers collide against the already fitted inner layers. In particular,
       // footwear now checks stockings instead of fitting only against bare skin.
-      addSurfaceSamples(mesh,5000);
+      if(category!=='stockings') addSurfaceSamples(mesh,5000);
     }
     return {
       status: results.some(item=>item.status==='fitted')?'completed':'no-meshes',
