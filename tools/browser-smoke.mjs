@@ -184,10 +184,12 @@ try {
     const anatomySelect=page.locator('#humanAnatomySelect');
     if(!(await anatomySelect.count()))throw new Error('Integrated anatomy selector is missing.');
     const anatomyOptions=await anatomySelect.locator('option').evaluateAll(items=>items.map(item=>item.value));
-    for(const mode of ['female','male','both','none']){
-      if(!anatomyOptions.includes(mode))throw new Error('Missing integrated anatomy mode: '+mode);
+    const supportedAnatomyModes=['female','male','none'];
+    if(anatomyOptions.includes('both'))throw new Error('Retired combined anatomy mode is still exposed.');
+    for(const mode of supportedAnatomyModes){
+      if(!anatomyOptions.includes(mode))throw new Error('Missing supported integrated anatomy mode: '+mode);
     }
-    for(const mode of ['female','male','both','none']){
+    for(const mode of supportedAnatomyModes){
       const before=anatomyDiagnostics.length;
       await anatomySelect.selectOption(mode);
       for(let attempt=0;attempt<30&&anatomyDiagnostics.length===before;attempt++)await page.waitForTimeout(100);
@@ -206,9 +208,6 @@ try {
         await page.screenshot({path:'artifacts/sword-studio-male-anatomy.png',fullPage:true});
       }
     }
-    await anatomySelect.selectOption('both');
-    await page.waitForTimeout(400);
-    await page.screenshot({path:'artifacts/sword-studio-combined-anatomy.png',fullPage:true});
     await anatomySelect.selectOption('female');
     await page.waitForTimeout(300);
     await sectionSelect.selectOption('wardrobe:underwearTop');
