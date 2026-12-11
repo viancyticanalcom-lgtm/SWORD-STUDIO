@@ -426,7 +426,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     normalized.hairColorAccent = nextConfig.hairColorAccent || '#7650a8';
     normalized.accessories = Array.isArray(nextConfig.accessories) ? [...new Set(nextConfig.accessories)] : [];
     normalized.makeup = { enabled:true, maskStyle:'natural', lipstick:'#a83e55', eyeshadow:'#76506f', eyeliner:'#25212a', blush:'#c87878', lashes:'#211d20', intensity:.78, ...(nextConfig.makeup || normalized.makeup || {}) };
-    normalized.anatomyMode = ['female','male','both','none'].includes(nextConfig.anatomyMode) ? nextConfig.anatomyMode : ((nextConfig.gender === 1 || nextConfig.gender === 'male') ? 'male' : 'female');
+    normalized.anatomyMode = ['female','male','none'].includes(nextConfig.anatomyMode) ? nextConfig.anatomyMode : ((nextConfig.gender === 1 || nextConfig.gender === 'male') ? 'male' : 'female');
     normalized.tattoos = (Array.isArray(nextConfig.tattoos) ? nextConfig.tattoos : (Array.isArray(normalized.tattoos) ? normalized.tattoos : [])).filter(layer => !!layer?.image || !!layer?.design || !!layer?.imageRef);
     return normalized;
   };
@@ -832,7 +832,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     return { editor, config };
   };
   const setAnatomyMode = async (mode) => {
-    if (!['female','male','both','none'].includes(mode)) throw new Error('Modo de anatomía no válido.');
+    if (!['female','male','none'].includes(mode)) throw new Error('Modo de anatomía no válido.');
     config = normalize({ ...config, anatomyMode: mode }, editor);
     applyBodySurfaceMasks();
     return config;
