@@ -57,8 +57,10 @@ export class WardrobeOcclusionEngine {
     this.accessoryManager = accessoryManager;
     this.originals = new WeakMap();
     this.lastReport = { status: 'idle', hiddenTriangles: 0, comparedMeshes: 0 };
-    this.cell = .035;
-    this.maxDistance = .065;
+    this.cell = .02;
+    // Only remove a lower-garment triangle when an outer garment is demonstrably
+    // covering its complete surface. A broad tolerance destroys nearby fabric.
+    this.maxDistance = .022;
   }
 
   restore(mesh) {
@@ -119,7 +121,7 @@ export class WardrobeOcclusionEngine {
       if(!grid.has(k))grid.set(k,[]);
       grid.get(k).push({point:worldPoint.clone(),normal:worldNormal.clone()});
     };
-    const stride = Math.max(1, Math.ceil(position.count / 4500));
+    const stride = Math.max(1, Math.ceil(position.count / 10000));
     for (let i=0;i<position.count;i+=stride) {
       const material=materials[vertexMaterials[i]]||materials[0];
       const vertexUv=uv?new THREE.Vector2(uv.getX(i),uv.getY(i)):null;
@@ -136,7 +138,7 @@ export class WardrobeOcclusionEngine {
     for(const group of groups){
       const endOffset=Math.min(total,group.start+group.count);
       const triCount=Math.floor((endOffset-group.start)/3);
-      const triStride=Math.max(1,Math.ceil(triCount/1800));
+      const triStride=Math.max(1,Math.ceil(triCount/5000));
       const material=materials[group.materialIndex||0]||materials[0];
       for(let tri=0;tri<triCount;tri+=triStride){
         const offset=group.start+tri*3;
@@ -168,10 +170,14 @@ export class WardrobeOcclusionEngine {
       const bucket=grid.get(keyCell(gx+x,gy+y,gz+z))||[];
       for(const sample of bucket){
         const distance=point.distanceTo(sample.point);
-        if(distance<best){best=distance;bestDot=normal.dot(sample.normal);}
+        const direction=sample.point.clone().sub(point).dot(normal);
+        if(direction < -.002)continue;
+        const alignment=normal.dot(sample.normal);
+        if(alignment<.72)continue;
+        if(distance<best){best=distance;bestDot=alignment;}
       }
     }
-    return best<=this.maxDistance && bestDot>.42;
+    return best<=this.maxDistance && bestDot>.72;
   }
 
   hideCoveredTriangles(mesh, surfaces) {
@@ -188,7 +194,7 @@ export class WardrobeOcclusionEngine {
     if(!source.attributes.normal)source.computeVertexNormals();
     const normal=source.attributes.normal;
     const normalMatrix=new THREE.Matrix3().getNormalMatrix(mesh.matrixWorld);
-    const worldPoint=new THREE.Vector3(), worldNormal=new THREE.Vector3(), centroid=new THREE.Vector3();
+    const worldPoint=new THREE.Vector3(), worldNormal=new THREE.Vector3(), centroid=new THREE.Vector3(), faceNormal=new THREE.Vector3();
     const filtered=[];
     let hidden=0;
     const getIndex=i=>index?index.getX(i):i;
@@ -198,6 +204,7 @@ export class WardrobeOcclusionEngine {
       for(let i=start;i+2<end;i+=3){
         const ids=[getIndex(i),getIndex(i+1),getIndex(i+2)];
         let covered=0;
+        const vertexNormals=[];
         centroid.set(0,0,0);
         for(const id of ids){
           if(mesh.isSkinnedMesh&&mesh.getVertexPosition)mesh.getVertexPosition(id,worldPoint);
@@ -206,14 +213,18 @@ export class WardrobeOcclusionEngine {
           centroid.add(worldPoint);
           if(normal){
             worldNormal.fromBufferAttribute(normal,id).applyMatrix3(normalMatrix).normalize();
+            vertexNormals.push(worldNormal.clone());
             if(this.covered(worldPoint,worldNormal,surfaces))covered++;
           }
         }
         centroid.multiplyScalar(1/3);
-        // Require all three vertices or two vertices plus the triangle center to
-        // be covered, avoiding holes along the garment silhouette.
-        const centerCovered=covered>=2 && normal ? this.covered(centroid,worldNormal,surfaces) : false;
-        if(covered===3 || (covered>=2 && centerCovered)){hidden++;continue;}
+        // Require every corner and the triangle center to be covered. Use the
+        // triangle's averaged normal, never the last vertex normal by accident.
+        faceNormal.set(0,0,0);
+        for(const n of vertexNormals)faceNormal.add(n);
+        faceNormal.normalize();
+        const centerCovered=covered===3 && normal && this.covered(centroid,faceNormal,surfaces);
+        if(covered===3 && centerCovered){hidden++;continue;}
         filtered.push(...ids);
       }
       group._newStart=outputStart;
@@ -253,26 +264,8 @@ export class WardrobeOcclusionEngine {
       hiddenTriangles+=this.hideCoveredTriangles(lower.mesh,merged);
       comparedMeshes++;
     }
-    // Tattoos are always the lowest layer. Their decals disappear only where an
-    // opaque garment surface actually sits over the same skin location.
-    const clothingSurfaces=ordered.map(surfaceFor).filter(Boolean);
-    if(clothingSurfaces.length){
-      const merged={grid:new Map(),cell:this.cell,keyCell:(x,y,z)=>x+','+y+','+z};
-      for(const surface of clothingSurfaces)for(const [k,items] of surface.grid){if(!merged.grid.has(k))merged.grid.set(k,[]);merged.grid.get(k).push(...items);}
-      for(const tattoo of this.tattooManager?.meshes||[]){
-        if(!this.originals.has(tattoo))this.originals.set(tattoo,tattoo.geometry.clone());
-        hiddenTriangles+=this.hideCoveredTriangles(tattoo,merged);
-        comparedMeshes++;
-      }
-      // Bag/accessory models are occluded only when they intersect clothing.
-      const root=this.accessoryManager?.root;
-      root?.traverse(object=>{
-        if(!object.isMesh||!object.geometry?.attributes?.position)return;
-        if(!this.originals.has(object))this.originals.set(object,object.geometry.clone());
-        hiddenTriangles+=this.hideCoveredTriangles(object,merged);
-        comparedMeshes++;
-      });
-    }
+    // This engine is intentionally garment-only: it never edits the body,
+    // tattoos, bags, hair, accessories, or any non-clothing mesh.
     this.lastReport={status:'applied',hiddenTriangles,comparedMeshes,garments:garments.length};
     return {...this.lastReport};
   }
