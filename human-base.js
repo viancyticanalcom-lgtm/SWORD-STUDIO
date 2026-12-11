@@ -792,6 +792,10 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
       const materials=Array.isArray(object.material)?object.material:[object.material];
       for(const material of materials){
         if(!material)continue;
+        // Hair cards and thin strand shells are often single-sided assets. Render
+        // both faces so the groom does not vanish when the head turns, while
+        // preserving each asset's original alpha/transparency settings.
+        material.side=DoubleSide;
         if(material.map)material.map=neutralizeHairTexture(material.map);
         // Preserve the original groom and strand flow. Add only a restrained
         // directional bump so broad hair shells gain fine texture, not spikes.
