@@ -544,22 +544,22 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
         const blushColor=new Color(makeup.blush||'#c87878');
         const lashesColor=new Color(makeup.lashes||'#211d20');
         const breastCenters=[[],[]];
-        // Re-detect the nose tip from live face vertices on every makeup pass.
-        // Lipstick follows the mouth when facial morphs move the mouth region.
+        // Detect the mouth directly from the lower-face surface instead of
+        // estimating it from the nose. Nose-to-mouth offsets vary across heads
+        // and were placing lipstick on the philtrum or below the nose.
         let mouthCenterY=NaN;
         if(faceReady){
-          let noseDepth=-Infinity,noseY=NaN;
+          let mouthDepth=-Infinity;
           for(let i=0;i<surfaceVertexCount;i++){
             const nx=(position.getX(i)-faceCenterX)/(faceWidth*.5);
             const ny=(position.getY(i)-faceBottom)/faceHeight;
             const facing=normals.getZ(i)*frontSign;
-            if(Math.abs(nx)>.105||ny<.30||ny>.62||facing<.58)continue;
+            if(Math.abs(nx)>.12||ny<.27||ny>.43||facing<.58)continue;
             const depth=position.getZ(i)*frontSign;
-            if(depth>noseDepth){noseDepth=depth;noseY=ny;}
+            if(depth>mouthDepth){mouthDepth=depth;mouthCenterY=ny;}
           }
-          if(Number.isFinite(noseY)){
-            mouthCenterY=Math.max(.22,Math.min(.35,noseY-.17));
-            makeupLandmarks={noseY,mouthY:mouthCenterY,centerX:faceCenterX,width:faceWidth,height:faceHeight};
+          if(Number.isFinite(mouthCenterY)){
+            makeupLandmarks={noseY:null,mouthY:mouthCenterY,centerX:faceCenterX,width:faceWidth,height:faceHeight,method:'lower-face-surface'};
           }else{
             mouthCenterY=.335;
             makeupLandmarks={noseY:null,mouthY:mouthCenterY,centerX:faceCenterX,width:faceWidth,height:faceHeight,fallback:true};
@@ -584,7 +584,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
               blend(i,blushColor,cheek*intensity*.38*facing);
             }
             // Restrict color to the vermilion zone, away from the philtrum.
-            const lip=falloff(x,y-mouthCenterY,.155,.026);
+            const lip=falloff(x,y-mouthCenterY,.12,.032);
             blend(i,lipstickColor,lip*intensity*.82*facing);
           }
           matched=5;
