@@ -447,7 +447,7 @@ export function installIntegratedAnatomy({ avatar, pkg, config, gender, models, 
     const skinIndexArray = skinIndex.array;
     const skinWeightArray = skinWeight.array;
 
-    const mode = ['female','male','both','none'].includes(nextConfig.anatomyMode) ? nextConfig.anatomyMode : (nextGender === 'male' ? 'male' : 'female');
+    const mode = ['female','male','none'].includes(nextConfig.anatomyMode) ? nextConfig.anatomyMode : (nextGender === 'male' ? 'male' : 'female');
     for (const template of templates) {
       const modelPositions = fittedPositions(template.model, P);
       const modelNormals = smoothNormals(template.model.mesh.faces, modelPositions, template.model.mesh.vertices.length);
@@ -457,18 +457,7 @@ export function installIntegratedAnatomy({ avatar, pkg, config, gender, models, 
         const source = template.sources[i];
         const target = template.start + i;
         const x = modelPositions[source * 3], y = modelPositions[source * 3 + 1], z = modelPositions[source * 3 + 2];
-        let combinedLift = 0;
-        if (mode === 'both' && template === maleTemplate && donorBoundary.size) {
-          let rimDistance = Infinity;
-          for (const rimSource of donorBoundary) {
-            const dx=modelPositions[source*3]-modelPositions[rimSource*3];
-            const dy=modelPositions[source*3+1]-modelPositions[rimSource*3+1];
-            const dz=modelPositions[source*3+2]-modelPositions[rimSource*3+2];
-            rimDistance=Math.min(rimDistance,Math.hypot(dx,dy,dz));
-          }
-          const t=Math.max(0,Math.min(1,rimDistance/.12));
-          combinedLift=.045*t*t*(3-2*t);
-        }
+        const combinedLift = 0;
         const expectedNormal=[modelNormals[source*3],modelNormals[source*3+1],modelNormals[source*3+2]];
         const nearest = nearestBodyVertex(x, y + combinedLift, z, expectedNormal, bodySpatial, position, normal);
         const skinSources=geometry.userData.swordStudioAnatomySkinSource || (geometry.userData.swordStudioAnatomySkinSource=new Uint32Array(position.count));
@@ -510,7 +499,7 @@ export function installIntegratedAnatomy({ avatar, pkg, config, gender, models, 
       }
     }
 
-    const activeTemplates = mode === 'none' ? [] : mode === 'both' ? [maleTemplate, femaleTemplate] : [mode === 'male' ? maleTemplate : femaleTemplate];
+    const activeTemplates = mode === 'none' ? [] : [mode === 'male' ? maleTemplate : femaleTemplate];
     const hidden = new Uint8Array(pkg.manifest.vertexCount);
     for (const template of activeTemplates) {
       for (let i = 0; i < hidden.length; i++) if (template.deleteVerts[i]) hidden[i] = 1;
