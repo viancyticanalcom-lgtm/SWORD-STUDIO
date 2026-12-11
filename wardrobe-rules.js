@@ -83,15 +83,9 @@ function garmentsConflict(a, b, proxies) {
 
   if (roleA === 'onePieceSwimwear' && completeOutfit.has(categoryB)) return true;
   if (roleB === 'onePieceSwimwear' && completeOutfit.has(categoryA)) return true;
-  if (roleA === 'swimwearTop' && outerTop.has(categoryB)) return true;
-  if (roleB === 'swimwearTop' && outerTop.has(categoryA)) return true;
-  if (roleA === 'swimwearBottom' && outerBottom.has(categoryB)) return true;
-  if (roleB === 'swimwearBottom' && outerBottom.has(categoryA)) return true;
-  // A thong/string is a lingerie choice, not an outer short. Do not allow it
-  // to sit visibly over shorts, trousers, skirts or a complete outfit.
-  if (roleA === 'lingerieThong' && outerBottom.has(categoryB)) return true;
-  if (roleB === 'lingerieThong' && outerBottom.has(categoryA)) return true;
-
+  // Swimwear tops/bottoms and lingerie are valid inner layers. They may coexist
+  // with compatible outer garments; WardrobeOcclusionEngine hides only the
+  // genuinely covered triangles so the underwear never paints over the top layer.
   const conflictsA = CONFLICTS[categoryA] || [];
   const conflictsB = CONFLICTS[categoryB] || [];
   return conflictsA.includes(categoryB) || conflictsB.includes(categoryA);
