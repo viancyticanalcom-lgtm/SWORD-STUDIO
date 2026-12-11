@@ -246,7 +246,8 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
       request = texture;
     }
     const isHairTexture = /hair|cabello/i.test(key);
-    return isHairTexture ? request.then(neutralizeHairTexture) : request;
+    // Never grayscale-normalize a normal map: doing so destroys its RGB tangent directions and flattens hair relief.
+    return isHairTexture && !/_n(?:\.|$)/i.test(key) ? request.then(neutralizeHairTexture) : request;
   };
   const overlayIds = new Set([...faceHairIds, ...wardrobeIds]);
   const editorPackage = { ...pkg, manifest: { ...pkg.manifest, proxies: pkg.manifest.proxies.filter(proxy => !overlayIds.has(proxy.id)) } };
@@ -778,11 +779,11 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
         if(material.map)material.map=neutralizeHairTexture(material.map);
         // Preserve the original groom and strand flow. Add only a restrained
         // directional bump so broad hair shells gain fine texture, not spikes.
-        material.roughness=Math.max(Number(material.roughness)||0,.62);
+        material.roughness=Math.max(Number(material.roughness)||0,.72);
         material.metalness=0;
-        if(!material.normalMap && !material.bumpMap){
+        if(!material.bumpMap){
           const strand=getHairStrandTexture();
-          if(strand){material.bumpMap=strand;material.bumpScale=.0022;}
+          if(strand){material.bumpMap=strand;material.bumpScale=.0032;}
         }
         material.vertexColors=mode!=='solid';
         if(material.color)material.color.copy(mode==='solid'?primary:new Color('#ffffff'));
