@@ -25,7 +25,7 @@ if (!tattooEngine.includes('morphAttributes.position') || !tattooEngine.includes
 if (!tattooEngine.includes('body.skeleton') || !tattooEngine.includes('skinWeight')) tattooChecks.push('tattoo decals must inherit skinning');
 if (!humanBase.includes('setTattooLocked') || !humanBase.includes('locked: !!locked')) tattooChecks.push('tattoo protection state must persist in character config');
 if (!app.includes('tattoo.locked') || !app.includes('8*1024*1024') || !app.includes('if(tattoo.locked)')) tattooChecks.push('tattoo editor must expose protection, prevent moving protected layers and enforce safe upload limits');
-if (!humanBase.includes('removeTattoo: async (id)') || !humanBase.includes('filter(layer => layer.id !== id)')) tattooChecks.push('individual tattoo removal must remain available even when a layer is protected');
+if (!humanBase.includes('removeTattoo: async (id)') || !humanBase.includes('before.filter(layer=>layer.id!==id)') || !humanBase.includes('No se pudo retirar el tatuaje de la configuración.')) tattooChecks.push('individual tattoo removal must remain available even when a layer is protected and verify the selected ID is removed');
 if (tattooChecks.length) throw new Error('Tattoo protection check failed: ' + tattooChecks.join('; '));
 console.log('Tattoo checks passed: skinning, morphs, persistent protection, protected-layer movement lock, individual removal and upload validation.');
 if (humanBase.includes('GenitalAnatomyManager') || app.includes("humanSection==='anatomy'") || html.includes('Anatomía genital')) throw new Error('Retired procedural genital anatomy must not appear in the app.');
