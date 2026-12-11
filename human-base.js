@@ -553,7 +553,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
             if(depth>noseDepth){noseDepth=depth;noseY=ny;}
           }
           if(Number.isFinite(noseY)){
-            mouthCenterY=Math.max(.19,Math.min(.43,noseY-.105));
+            mouthCenterY=Math.max(.22,Math.min(.35,noseY-.17));
             makeupLandmarks={noseY,mouthY:mouthCenterY,centerX:faceCenterX,width:faceWidth,height:faceHeight};
           }else{
             mouthCenterY=.335;
@@ -579,7 +579,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
               blend(i,blushColor,cheek*intensity*.38*facing);
             }
             // Restrict color to the vermilion zone, away from the philtrum.
-            const lip=falloff(x,y-mouthCenterY,.205,.043);
+            const lip=falloff(x,y-mouthCenterY,.155,.026);
             blend(i,lipstickColor,lip*intensity*.82*facing);
           }
           matched=5;
@@ -889,7 +889,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     setTattooPosition: async (id, positionX, positionY, positionZ, normalX, normalY, normalZ, side) => { await setConfig({ ...config, tattoos: (config.tattoos || []).map(layer => layer.id === id ? { ...layer, positionX, positionY, positionZ, normalX, normalY, normalZ, side } : layer) }); return config.tattoos; },
     setTattooLocked: async (id, locked) => { await setConfig({ ...config, tattoos: (config.tattoos || []).map(layer => layer.id === id ? { ...layer, locked: !!locked } : layer) }); return config.tattoos; },
     updateTattoo: async (id, patch={}) => { await setConfig({ ...config, tattoos: (config.tattoos || []).map(layer => layer.id === id ? { ...layer, ...patch, id: layer.id } : layer) }); return config.tattoos; },
-    removeTattoo: async (id) => { const layer=(config.tattoos||[]).find(item=>item.id===id); if(layer?.locked) return config.tattoos; await setConfig({ ...config, tattoos: (config.tattoos || []).filter(layer => layer.id !== id) }); return config.tattoos; },
+    removeTattoo: async (id) => { await setConfig({ ...config, tattoos: (config.tattoos || []).filter(layer => layer.id !== id) }); return config.tattoos; },
     getTattoos: () => config.tattoos || [],
     getTattooDiagnostics: () => tattooManager.getDiagnostics(),
     getOcclusionDiagnostics: () => occlusionEngine.getDiagnostics(),
