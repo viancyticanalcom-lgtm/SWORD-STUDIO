@@ -354,6 +354,11 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
       for(const material of materials){
         if(!material) continue;
         material.depthTest=true;
+        // A small layer-dependent polygon offset prevents underwear and hosiery
+        // from z-fighting through outer fabric where two garment surfaces nearly coincide.
+        material.polygonOffset=true;
+        material.polygonOffsetFactor=-Math.max(1,priority/12);
+        material.polygonOffsetUnits=-1;
         // Blended fabrics must not write a solid depth layer: otherwise the bust
         // and skin behind sheer cloth vanish even while the garment is transparent.
         // Keep depth writing for opaque and alpha-tested cutout materials only.
