@@ -60,7 +60,7 @@ export class WardrobeOcclusionEngine {
     this.cell = .02;
     // Only remove a lower-garment triangle when an outer garment is demonstrably
     // covering its complete surface. A broad tolerance destroys nearby fabric.
-    this.maxDistance = .022;
+    this.maxDistance = .012;
   }
 
   restore(mesh) {
@@ -125,7 +125,7 @@ export class WardrobeOcclusionEngine {
     for (let i=0;i<position.count;i+=stride) {
       const material=materials[vertexMaterials[i]]||materials[0];
       const vertexUv=uv?new THREE.Vector2(uv.getX(i),uv.getY(i)):null;
-      if(materialCoverage(material,vertexUv)<.78)continue;
+      if(materialCoverage(material,vertexUv)<.9)continue;
       if (mesh.isSkinnedMesh && mesh.getVertexPosition) mesh.getVertexPosition(i, point);
       else point.fromBufferAttribute(position,i);
       mesh.localToWorld(point);
@@ -154,7 +154,7 @@ export class WardrobeOcclusionEngine {
         center.multiplyScalar(1/3);
         faceNormal.applyMatrix3(normalMatrix).normalize();
         if(uv)uvCenter.multiplyScalar(1/3);
-        if(materialCoverage(material,uv?uvCenter:null)<.78)continue;
+        if(materialCoverage(material,uv?uvCenter:null)<.9)continue;
         mesh.localToWorld(center);
         addSample(center,faceNormal);
       }
@@ -173,11 +173,11 @@ export class WardrobeOcclusionEngine {
         const direction=sample.point.clone().sub(point).dot(normal);
         if(direction < -.002)continue;
         const alignment=normal.dot(sample.normal);
-        if(alignment<.72)continue;
+        if(alignment<.82)continue;
         if(distance<best){best=distance;bestDot=alignment;}
       }
     }
-    return best<=this.maxDistance && bestDot>.72;
+    return best<=this.maxDistance && bestDot>.82;
   }
 
   hideCoveredTriangles(mesh, surfaces) {
