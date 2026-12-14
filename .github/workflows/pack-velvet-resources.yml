@@ -1,0 +1,225 @@
+name: Build Velvet Forge resource pack
+
+on:
+  push:
+    branches:
+      - velvet-resource-pack
+    paths:
+      - .github/workflows/pack-velvet-resources.yml
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Sword Studio resource source
+        uses: actions/checkout@v4
+        with:
+          ref: velvet-resource-pack
+          fetch-depth: 1
+
+      - name: Prepare pack builder
+        run: |
+          python -m pip install --disable-pip-version-check pillow
+          mkdir -p /tmp/velvet-pack
+
+      - name: Build organized resource pack
+        shell: bash
+        run: |
+          python <<'PY'
+          import os, json, gzip, shutil, zipfile, urllib.request, pathlib, subprocess
+          from PIL import Image
+
+          root = pathlib.Path.cwd()
+          out = pathlib.Path("/tmp/velvet-pack/Velvet_Forge_Resource_Pack")
+          out.mkdir(parents=True, exist_ok=True)
+          catalog = {"pack":"Velvet Forge Resource Pack","version":"1.0","source":"Sword Studio asset library plus separately licensed CC0 additions","groups":[]}
+
+          def copy_asset_group(folder, target, label):
+              manifest_path = root / "assets" / folder / "manifest.json"
+              manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+              records = manifest.get("proxies", [])
+              entries = []
+              for item in records:
+                  ident = item["id"]
+                  cat = item.get("category") or item.get("kind") or label
+                  dest = out / target / str(cat).replace("/", "_")
+                  models = dest / "models"
+                  previews = dest / "previews"
+                  textures = dest / "textures"
+                  models.mkdir(parents=True, exist_ok=True)
+                  previews.mkdir(parents=True, exist_ok=True)
+                  textures.mkdir(parents=True, exist_ok=True)
+
+                  src_model = root / "assets" / folder / item["file"].split("/", 1)[-1]
+                  model_name = ident + ".glb"
+                  with gzip.open(src_model, "rb") as src, (models / model_name).open("wb") as dst:
+                      shutil.copyfileobj(src, dst)
+
+                  tex_rel = item.get("texture")
+                  normal_rel = item.get("normalTexture")
+                  texture_paths = []
+                  for rel in [tex_rel, normal_rel]:
+                      if rel:
+                          src_tex = root / "assets" / folder / rel.split("/", 1)[-1]
+                          if src_tex.exists():
+                              shutil.copy2(src_tex, textures / src_tex.name)
+                              texture_paths.append(str((textures / src_tex.name).relative_to(out)))
+
+                  preview_rel = item.get("preview")
+                  preview_path = None
+                  if preview_rel:
+                      src_preview = root / "assets" / folder / preview_rel.split("/", 1)[-1]
+                      if src_preview.exists():
+                          jpg = previews / (ident + ".jpg")
+                          with Image.open(src_preview) as im:
+                              if im.mode in ("RGBA", "LA") or "transparency" in im.info:
+                                  rgba = im.convert("RGBA")
+                                  bg = Image.new("RGB", rgba.size, (242, 244, 248))
+                                  bg.paste(rgba, mask=rgba.getchannel("A"))
+                                  bg.save(jpg, "JPEG", quality=90, optimize=True)
+                              else:
+                                  im.convert("RGB").save(jpg, "JPEG", quality=90, optimize=True)
+                          preview_path = str(jpg.relative_to(out))
+
+                  entries.append({
+                      "id": ident, "label": item.get("label", ident), "category": cat,
+                      "model": str((models / model_name).relative_to(out)),
+                      "preview": preview_path, "textures": texture_paths,
+                      "triangles": item.get("triangles"), "license": item.get("assetLicense", manifest.get("license")),
+                      "author": item.get("assetAuthor", manifest.get("source")),
+                      "sourcePack": item.get("assetPack")
+                  })
+
+              (out / target / "catalog.json").write_text(json.dumps(entries, ensure_ascii=False, indent=2), encoding="utf-8")
+              lic = root / "assets" / folder / "LICENSE.txt"
+              if not lic.exists(): lic = root / "assets" / folder / "LICENSE"
+              if lic.exists(): shutil.copy2(lic, out / target / "SOURCE-LICENSE.txt")
+              catalog["groups"].append({"name":label,"folder":target,"items":len(entries),"catalog":str(pathlib.Path(target)/"catalog.json")})
+
+          copy_asset_group("wardrobe", "01_Vestuario_y_Accesorios", "Vestuario y accesorios")
+          copy_asset_group("hair", "02_Peinados", "Peinados")
+          copy_asset_group("facehair", "03_Barbas_y_Vello_Facial", "Barbas y vello facial")
+
+          env_src = root / "assets" / "environments"
+          env_out = out / "04_Escenarios_Interiores"
+          env_out.mkdir(parents=True, exist_ok=True)
+          for p in env_src.glob("*.glb"): shutil.copy2(p, env_out / p.name)
+          if (env_src / "ASSET-LICENSES.md").exists(): shutil.copy2(env_src / "ASSET-LICENSES.md", env_out / "LICENSES.md")
+          catalog["groups"].append({"name":"Escenarios interiores GLB","folder":"04_Escenarios_Interiores","items":len(list(env_out.glob("*.glb")))})
+
+          # Additional 35 humanoid animations, CC0, from the published GitHub release.
+          anim_dir = out / "05_Animaciones_CC0"
+          anim_dir.mkdir(parents=True, exist_ok=True)
+          try:
+              req = urllib.request.Request("https://api.github.com/repos/Kinemiq/free-game-animations/releases/latest", headers={"User-Agent":"VelvetForgeResourcePack"})
+              rel = json.loads(urllib.request.urlopen(req, timeout=30).read().decode())
+              asset = next((a for a in rel.get("assets", []) if "GLB" in a["name"].upper() and a["name"].lower().endswith(".zip")), None)
+              if asset:
+                  zpath = pathlib.Path("/tmp/kinemiq-animations.zip")
+                  urllib.request.urlretrieve(asset["browser_download_url"], zpath)
+                  with zipfile.ZipFile(zpath) as z:
+                      z.extractall(anim_dir)
+                  (anim_dir / "SOURCE.txt").write_text("KinemIQ Free Game Animations, 35 humanoid clips, GLB. CC0-1.0. Source: https://github.com/Kinemiq/free-game-animations\n", encoding="utf-8")
+                  catalog["groups"].append({"name":"Animaciones humanoides CC0","folder":"05_Animaciones_CC0","source":asset["browser_download_url"]})
+              else:
+                  (anim_dir / "PENDIENTE.txt").write_text("La release CC0 no expuso un ZIP GLB en esta ejecución. Fuente: https://github.com/Kinemiq/free-game-animations\n")
+          except Exception as e:
+              (anim_dir / "PENDIENTE.txt").write_text("No se pudo descargar automáticamente la librería de animaciones: " + str(e) + "\nFuente: https://github.com/Kinemiq/free-game-animations\n")
+
+          # Original touch-first HUD controls created for this pack (SVG, three visual states).
+          hud = out / "06_HUD_Tactil"
+          for sub in ["botones","paneles","iconos"]: (hud / sub).mkdir(parents=True, exist_ok=True)
+          actions = [
+              ("interactuar","INTERACTUAR","M9 16h14M16 9v14","0"),
+              ("hablar","HABLAR","M7 9h18v12H14l-5 5v-5H7z","0"),
+              ("examinar","EXAMINAR","M16 6a7 7 0 1 0 0 14a7 7 0 0 0 0-14M21 21l5 5","0"),
+              ("recoger","RECOGER","M16 5v13M10 12l6 6 6-6M7 23h18","0"),
+              ("inventario","INVENTARIO","M7 8h18v17H7zM11 8V5h10v3","0"),
+              ("mapa","MAPA","M5 7l7-3 8 3 7-3v18l-7 3-8-3-7 3zM12 4v18M20 7v18","0"),
+              ("correr","CORRER","M8 20l6-7 4 2 5-7M18 8l5 0 0 5","0"),
+              ("saltar","SALTAR","M16 24V10M10 16l6-6 6 6","0")
+          ]
+          for name, label, path, _ in actions:
+              for state, top, glow in [("normal","#17243a","#4fd7ff"),("presionado","#0c1322","#25a8d1"),("deshabilitado","#28313d","#718096")]:
+                  opacity = "0.42" if state == "deshabilitado" else "1"
+                  svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="320" height="104" viewBox="0 0 320 104">
+          <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="{top}"/><stop offset="1" stop-color="#0b1220"/></linearGradient><filter id="s"><feGaussianBlur stdDeviation="5"/></filter></defs>
+          <rect x="5" y="5" width="310" height="94" rx="24" fill="{glow}" opacity=".18" filter="url(#s)"/>
+          <rect x="7" y="7" width="306" height="90" rx="22" fill="url(#g)" stroke="{glow}" stroke-width="2.5" opacity="{opacity}"/>
+          <circle cx="53" cy="52" r="29" fill="#0a1527" stroke="{glow}" stroke-width="2"/>
+          <path d="{path}" transform="translate(37 36)" fill="none" stroke="#e8f7ff" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="98" y="59" fill="#f2f8ff" font-family="Arial,sans-serif" font-size="18" font-weight="700" letter-spacing="1">{label}</text>
+          <path d="M285 27h10" stroke="{glow}" stroke-width="3" stroke-linecap="round"/>
+          </svg>'''
+                  (hud / "botones" / f"{name}_{state}.svg").write_text(svg, encoding="utf-8")
+          panel = '''<svg xmlns="http://www.w3.org/2000/svg" width="900" height="180" viewBox="0 0 900 180"><defs><linearGradient id="p"><stop stop-color="#111d31" stop-opacity=".96"/><stop offset="1" stop-color="#1b3150" stop-opacity=".94"/></linearGradient></defs><rect x="4" y="4" width="892" height="172" rx="30" fill="url(#p)" stroke="#4fd7ff" stroke-width="3"/><path d="M30 42h840" stroke="#4fd7ff" opacity=".35"/><text x="40" y="29" fill="#9deaff" font-family="Arial" font-size="14" letter-spacing="3">VELVET • ACTION HUD</text><text x="40" y="105" fill="#f2f8ff" font-family="Arial" font-size="28" font-weight="700">Panel de interacción</text><text x="40" y="137" fill="#b9c9dc" font-family="Arial" font-size="16">Botones táctiles · estados normal, presionado y deshabilitado</text></svg>'''
+          (hud / "paneles" / "panel_interaccion.svg").write_text(panel, encoding="utf-8")
+          (hud / "README.txt").write_text("HUD tactil original creado para Velvet Forge. SVG vectorial, escalable. Incluye botones Interactuar, Hablar, Examinar, Recoger, Inventario, Mapa, Correr y Saltar; cada uno en estado normal, presionado y deshabilitado. No es una interfaz ya conectada: son recursos visuales para importar y enlazar dentro de Velvet.\n", encoding="utf-8")
+          catalog["groups"].append({"name":"HUD táctil original","folder":"06_HUD_Tactil","items":24,"format":"SVG"})
+
+          # Include a controller/keyboard prompt set as an optional supplement.
+          try:
+              subprocess.run(["git","clone","--depth","1","https://github.com/haaldor/Xelu_prompts_SVG.git","/tmp/xelu-prompts"],check=True,stdout=subprocess.DEVNULL)
+              xout = out / "07_Prompts_Controles_CC0"
+              xout.mkdir(parents=True, exist_ok=True)
+              count = 0
+              for p in pathlib.Path("/tmp/xelu-prompts").rglob("*"):
+                  if p.is_file() and p.suffix.lower() in (".svg",".png"):
+                      shutil.copy2(p, xout / p.name); count += 1
+              for name in ["LICENSE","README.md"]:
+                  p = pathlib.Path("/tmp/xelu-prompts") / name
+                  if p.exists(): shutil.copy2(p, xout / name)
+              catalog["groups"].append({"name":"Prompts de teclado y mando CC0","folder":"07_Prompts_Controles_CC0","items":count})
+          except Exception as e:
+              (out / "07_Prompts_Controles_CC0.txt").write_text("No se pudo incluir el set Xelu: " + str(e))
+
+          # Preserve source attribution and licenses with the pack.
+          (out / "catalog.json").write_text(json.dumps(catalog, ensure_ascii=False, indent=2), encoding="utf-8")
+          readme = """VELVET FORGE RESOURCE PACK 1.0
+
+          Contenido:
+          - 177 recursos de vestuario y accesorios.
+          - 16 peinados.
+          - 9 recursos de barba/vello facial.
+          - 6 escenarios interiores GLB.
+          - Librería adicional de animaciones humanoides CC0, si la descarga quedó disponible.
+          - HUD táctil SVG original: Interactuar, Hablar, Examinar, Recoger, Inventario, Mapa, Correr y Saltar; tres estados visuales por botón.
+          - Prompts visuales de teclado y mando CC0, si la descarga quedó disponible.
+
+          Formatos:
+          - Los modelos fuente se extraen de los contenedores .glb.gz a .glb sin reexportar ni alterar la geometría GLB.
+          - Las texturas originales se conservan en WEBP.
+          - Solo las imágenes de vista previa se convierten a JPG.
+          - Los recursos HUD nuevos son SVG vectoriales.
+
+          IMPORTANTE:
+          Este paquete contiene recursos, no una integración ya conectada a Velvet Forge. Los modelos de Sword Studio usan metadatos de colocación/escala diseñados para su propio runtime; Velvet puede requerir ajustes de importación o retargeting. Revisa catalog.json y las licencias antes de redistribuir.
+
+          Licencias:
+          - Cada recurso de vestuario/barba conserva su licencia y autor en catalog.json.
+          - Los peinados se distribuyen bajo CC0 según el manifiesto de origen.
+          - Escenarios interiores: CC0 (ver LICENSES.md).
+          - Animaciones añadidas: CC0-1.0.
+          - HUD táctil: SVG original de este pack.
+          - Prompts Xelu: CC0, si se incluyeron.
+          """
+          (out / "LEEME.txt").write_text(readme, encoding="utf-8")
+          zpath = pathlib.Path("/tmp/velvet-pack/Velvet_Forge_Resource_Pack.zip")
+          with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as z:
+              for p in out.rglob("*"):
+                  if p.is_file(): z.write(p, p.relative_to(out.parent))
+          print("PACK_PATH=" + str(zpath))
+          print("PACK_BYTES=" + str(zpath.stat().st_size))
+          print("FILES=" + str(sum(1 for p in out.rglob("*") if p.is_file())))
+          PY
+
+      - name: Upload downloadable pack
+        uses: actions/upload-artifact@v4
+        with:
+          name: Velvet-Forge-Resource-Pack
+          path: /tmp/velvet-pack/Velvet_Forge_Resource_Pack.zip
+          if-no-files-found: error
+          retention-days: 90
