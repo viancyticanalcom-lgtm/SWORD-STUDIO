@@ -1,0 +1,115 @@
+name: Velvet Forge 0.0.6 audit (temporary)
+on:
+  push:
+    branches: [velvet-forge-audit]
+    paths:
+      - .github/workflows/velvet-forge-audit.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  download-and-inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Download public Velvet Forge APK from itch.io
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import html, os, re, sys, json, zipfile, hashlib
+          from urllib.parse import urljoin, urlparse
+          import requests
+
+          base = "https://vazie.itch.io/velvet-forge"
+          s = requests.Session()
+          s.headers.update({"User-Agent": "Mozilla/5.0 (compatible; VelvetForgeAudit/1.0)"})
+
+          def csrf_from(text):
+              patterns = [
+                  r'name=["\\']csrf_token["\\']\\s+value=["\\']([^"\\']+)',
+                  r'value=["\\']([^"\\']+)["\\']\\s+name=["\\']csrf_token["\\']',
+                  r'csrf_token["\\']?\\s*[:=]\\s*["\\']([^"\\']+)',
+              ]
+              for p in patterns:
+                  m = re.search(p, text, re.I)
+                  if m: return html.unescape(m.group(1))
+              return None
+
+          def upload_id_from(text):
+              patterns = [
+                  r'/file/(\\d+)',
+                  r'upload_id["\\']?\\s*[:=]\\s*["\\']?(\\d+)',
+                  r'"id"\\s*:\\s*(\\d+)\\s*,\\s*"filename"\\s*:\\s*"[^"]+\\.apk',
+              ]
+              for p in patterns:
+                  m = re.search(p, text, re.I)
+                  if m: return m.group(1)
+              return None
+
+          page = s.get(base, timeout=45)
+          page.raise_for_status()
+          csrf = csrf_from(page.text)
+          if not csrf:
+              raise SystemExit("Could not find itch.io CSRF token on public game page.")
+          gate = s.post(urljoin(base + "/", "download_url"), data={"csrf_token": csrf}, timeout=45, allow_redirects=True)
+          gate.raise_for_status()
+          download_page = gate.text
+          csrf2 = csrf_from(download_page) or csrf
+          upload_id = upload_id_from(download_page) or upload_id_from(page.text)
+          if not upload_id:
+              raise SystemExit("Could not identify the APK upload ID after the free-download gate.")
+          file_url = urljoin(base + "/", "file/" + upload_id)
+          response = s.post(file_url, data={"csrf_token": csrf2}, timeout=60, allow_redirects=False)
+          if response.status_code in (301, 302, 303, 307, 308):
+              signed = response.headers.get("Location")
+          else:
+              try:
+                  payload = response.json()
+                  signed = payload.get("url") or payload.get("download_url")
+              except Exception:
+                  signed = None
+              if not signed:
+                  signed = upload_id_from(response.text)
+          if not signed or not str(signed).startswith("http"):
+              raise SystemExit("itch.io did not return a usable signed download URL. HTTP " + str(response.status_code))
+          apk = s.get(signed, timeout=180, stream=True)
+          apk.raise_for_status()
+          total = 0
+          with open("velvet-forge-0.0.6.apk", "wb") as f:
+              for chunk in apk.iter_content(1024 * 1024):
+                  if chunk:
+                      f.write(chunk); total += len(chunk)
+          if total < 50_000_000:
+              raise SystemExit(f"Downloaded file is unexpectedly small: {total} bytes")
+          with open("apk-sha256.txt", "w") as f:
+              f.write(hashlib.sha256(open("velvet-forge-0.0.6.apk","rb").read()).hexdigest() + "  velvet-forge-0.0.6.apk\\n")
+          with zipfile.ZipFile("velvet-forge-0.0.6.apk") as z:
+              names = z.namelist()
+              with open("apk-file-inventory.txt","w") as f:
+                  f.write("\\n".join(names))
+              unity = [n for n in names if n.startswith(("assets/bin/Data/","lib/arm64-v8a/","assets/"))]
+              with open("unity-assets-inventory.txt","w") as f:
+                  f.write("\\n".join(unity))
+          print(json.dumps({"download_bytes": total, "upload_id": upload_id, "zip_entries": len(names), "unity_entries": len(unity)}, indent=2))
+          PY
+      - name: Decode Android manifest and Unity package metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y apktool >/dev/null
+          apktool d -f -s velvet-forge-0.0.6.apk -o velvet-decoded >/dev/null
+          mkdir -p audit-report
+          cp apk-sha256.txt apk-file-inventory.txt unity-assets-inventory.txt audit-report/
+          cp velvet-decoded/AndroidManifest.xml audit-report/AndroidManifest.xml
+          find velvet-decoded/assets -maxdepth 4 -type f 2>/dev/null | sort > audit-report/assets-files.txt || true
+          grep -RhoE 'com\\.[A-Za-z0-9_.]+' velvet-decoded/AndroidManifest.xml | sort -u > audit-report/package-identifiers.txt || true
+          du -sh velvet-forge-0.0.6.apk velvet-decoded > audit-report/sizes.txt
+          rm -f velvet-forge-0.0.6.apk
+      - name: Upload compact audit report
+        uses: actions/upload-artifact@v4
+        with:
+          name: velvet-forge-006-audit-report
+          path: audit-report/
+          retention-days: 7
