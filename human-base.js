@@ -743,6 +743,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
   };
   const importedWardrobeMeshes = new Map();
   const attachImportedWardrobe = (sourceRoot, metadata = {}) => {
+    if (metadata.id && importedWardrobeMeshes.has(metadata.id)) removeImportedWardrobe(metadata.id);
     if (!sourceRoot || !avatar.body?.skeleton) throw new Error('El personaje no expone un esqueleto compatible.');
     const sourceMeshes=[];
     sourceRoot.updateMatrixWorld(true);
@@ -755,7 +756,6 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     const bodyWeight=bodyGeometry?.getAttribute('skinWeight');
     if(!bodyPosition||!bodyIndex||!bodyWeight)throw new Error('La malla corporal no contiene pesos de piel transferibles.');
     body.updateMatrixWorld(true);
-    const bodyBox=bodyGeometry.boundingBox||new (body.geometry.boundingBox?.constructor||Object)( );
     if(!bodyGeometry.boundingBox)bodyGeometry.computeBoundingBox();
     const bounds=bodyGeometry.boundingBox;
     if(!bounds)throw new Error('No se pudo calcular el volumen del cuerpo.');
@@ -766,7 +766,6 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
       shoes:[.015,.12,.32,.34],accessory:[.18,.88,.5,.55],other:[.08,.92,.8,.8]
     };
     const [low,high,widthFactor,depthFactor]=ranges[category]||ranges.other;
-    const target=new (bodyPosition.array.constructor===Float32Array?bodyPosition.array.constructor:Object);
     const targetBox={
       minX:(bounds.min.x+bounds.max.x)/2-width*widthFactor/2,
       maxX:(bounds.min.x+bounds.max.x)/2+width*widthFactor/2,

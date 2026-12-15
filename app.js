@@ -546,16 +546,22 @@ function renderWardrobeImportTools(host){
       const rig=document.createElement('span');rig.textContent=item.rigStatus;
       const statusLine=document.createElement('span');statusLine.className='wardrobe-import-state';statusLine.textContent=item.status;
       if(humanSession){
-        const adapt=document.createElement('button');adapt.type='button';adapt.className='rig-button wardrobe-import-button';adapt.textContent='Adaptar al personaje';
-        adapt.addEventListener('click',async()=>{
-          adapt.disabled=true;adapt.textContent='Adaptando…';
-          try{
-            const root=await loadWardrobeImportModel(item.id);
-            const result=humanSession.attachImportedWardrobe(root,item);
-            renderHumanEditor();say('Prenda vinculada al esqueleto: '+result.meshes+' mallas.');
-          }catch(error){console.error(error);say(error.message||'No se pudo adaptar la prenda.');}
-          finally{adapt.disabled=false;adapt.textContent='Adaptar al personaje';}
-        });
+        const adapt=document.createElement('button');adapt.type='button';adapt.className='rig-button wardrobe-import-button';
+        if(Number(item.skinnedMeshes)>0){
+          adapt.textContent='Rig por validar';adapt.disabled=true;
+          adapt.title='Este modelo ya tiene esqueleto. Se requiere validar nombres, jerarquía y bind pose antes del retarget.';
+        }else{
+          adapt.textContent='Adaptar al personaje';
+          adapt.addEventListener('click',async()=>{
+            adapt.disabled=true;adapt.textContent='Adaptando…';
+            try{
+              const root=await loadWardrobeImportModel(item.id);
+              const result=humanSession.attachImportedWardrobe(root,item);
+              renderHumanEditor();say('Prenda vinculada al esqueleto: '+result.meshes+' mallas.');
+            }catch(error){console.error(error);say(error.message||'No se pudo adaptar la prenda.');}
+            finally{adapt.disabled=false;adapt.textContent='Adaptar al personaje';}
+          });
+        }
         card.append(adapt);
       }
       const remove=document.createElement('button');remove.type='button';remove.className='subtle-btn';remove.textContent='Eliminar de biblioteca';
