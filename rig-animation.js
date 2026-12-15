@@ -304,7 +304,7 @@ export class RigAnimationController {
       if (!dictionary || !influences) return;
       for (const [name, index] of Object.entries(dictionary)) {
         if (/(jaw.?open|mouth.?open|viseme[_ .-]?(aa|ah|oh)|mouth[_ .-]?(a|open))/i.test(name)) {
-          this.facialMorphTargets.push({ object, index, name });
+          this.facialMorphTargets.push({ object, index, name, baseValue: influences[index] || 0 });
         }
       }
     });
@@ -872,6 +872,9 @@ export class RigAnimationController {
   }
 
   resetPose() {
+    for (const target of this.facialMorphTargets || []) {
+      if (target.object?.morphTargetInfluences) target.object.morphTargetInfluences[target.index] = target.baseValue || 0;
+    }
     for (const bone of this.bones) {
       const pose = this.originalPose.get(bone.uuid);
       if (!pose) continue;
@@ -1009,7 +1012,7 @@ export class RigAnimationController {
         if (this.root && this.motionRootBasePosition) {
           const bounds = new this.THREE.Box3().setFromObject(this.root);
           const characterHeight = Math.max(.8,bounds.max.y-bounds.min.y);
-          const jumpHeight = Math.min(.55,Math.max(.22,characterHeight*.16))*this.motionStrength;
+          const jumpHeight = Math.min(.58,Math.max(.22,characterHeight*.16)*this.motionStrength);
           this.root.position.y = this.motionRootBasePosition.y + jumpHeight*flight - characterHeight*.025*this.motionStrength*anticipation + characterHeight*.012*this.motionStrength*landing;
         }
         if (upperLeg) x = .12*anticipation - .24*jump + .08*landing;
