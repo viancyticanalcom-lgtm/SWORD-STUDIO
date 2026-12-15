@@ -44,6 +44,9 @@ export class RigAnimationController {
     this.elapsed = 0;
     this.motionRootBasePosition = null;
     this.speed = 1;
+    this.motionStrength = 0.88;
+    this.transitionDuration = 0.24;
+    this.transitionElapsed = 0;
     this.selectedBone = null;
     this.customBoneDefinitions = [];
     this.restoringRig = false;
@@ -722,6 +725,43 @@ export class RigAnimationController {
     const speedValue = document.createElement('output'); speedValue.textContent = this.speed.toFixed(2) + '×';
     speed.addEventListener('input', () => { this.speed = Number(speed.value); speedValue.textContent = this.speed.toFixed(2) + '×'; if (this.action) this.action.timeScale = this.speed; });
     speedLabel.append(speedValue, speed); this.host.append(speedLabel);
+    const smartControls=document.createElement('section');
+    smartControls.className='animation-smart-controls';
+    const smartTitle=document.createElement('p');
+    smartTitle.className='human-section-note';
+    smartTitle.textContent='AJUSTE INTELIGENTE · SIN EDITAR PESOS DE PIEL';
+    const smartNote=document.createElement('p');
+    smartNote.className='editor-empty-note';
+    smartNote.textContent='Elige el movimiento y ajusta su fuerza y suavidad. Sword Studio usa el esqueleto existente y adapta los nombres de huesos compatibles; no necesitas pintar tensores ni modificar influencias manualmente.';
+    smartControls.append(smartTitle,smartNote);
+    const strengthLabel=document.createElement('label');
+    strengthLabel.className='rig-axis';
+    strengthLabel.append(document.createTextNode('Intensidad del movimiento'));
+    const strengthValue=document.createElement('output');
+    strengthValue.textContent=Math.round(this.motionStrength*100)+'%';
+    const strength=document.createElement('input');
+    strength.type='range';strength.min='35';strength.max='125';strength.step='5';
+    strength.value=String(Math.round(this.motionStrength*100));
+    strength.addEventListener('input',()=>{
+      this.motionStrength=Number(strength.value)/100;
+      strengthValue.textContent=strength.value+'%';
+    });
+    strengthLabel.append(strengthValue,strength);
+    const blendLabel=document.createElement('label');
+    blendLabel.className='rig-axis';
+    blendLabel.append(document.createTextNode('Suavidad al cambiar de movimiento'));
+    const blendValue=document.createElement('output');
+    blendValue.textContent=this.transitionDuration.toFixed(2)+' s';
+    const blend=document.createElement('input');
+    blend.type='range';blend.min='0';blend.max='0.8';blend.step='0.04';
+    blend.value=String(this.transitionDuration);
+    blend.addEventListener('input',()=>{
+      this.transitionDuration=Number(blend.value);
+      blendValue.textContent=this.transitionDuration.toFixed(2)+' s';
+    });
+    blendLabel.append(blendValue,blend);
+    smartControls.append(strengthLabel,blendLabel);
+    this.host.append(smartControls);
     const loopLabel = document.createElement('label');
     loopLabel.className = 'rig-check';
     const loop = document.createElement('input'); loop.type = 'checkbox'; loop.checked = true;
@@ -792,6 +832,7 @@ export class RigAnimationController {
     this.stop();
     this.resetPose();
     this.elapsed = 0;
+    this.transitionElapsed = 0;
     this.motionPaused = false;
     if (item.clip) {
       if (!this.mixer) this.mixer = new this.THREE.AnimationMixer(this.root);
@@ -844,7 +885,9 @@ export class RigAnimationController {
   update(delta) {
     if (this.mixer) this.mixer.update(delta);
     if (this.motion === 'none' || this.motionPaused || !this.bones.length) return;
-    this.elapsed += Math.min(Math.max(delta, 0), 0.05) * this.speed;
+    const safeDelta=Math.min(Math.max(delta,0),0.05);
+    this.elapsed += safeDelta * this.speed;
+    this.transitionElapsed += safeDelta;
     const t = this.elapsed;
     const motion = this.motion;
     const cadence = motion === 'run' ? 7.0 : motion === 'sneak' ? 2.25 : motion === 'march' ? 3.2 : 3.05;
@@ -966,8 +1009,8 @@ export class RigAnimationController {
         if (this.root && this.motionRootBasePosition) {
           const bounds = new this.THREE.Box3().setFromObject(this.root);
           const characterHeight = Math.max(.8,bounds.max.y-bounds.min.y);
-          const jumpHeight = Math.min(.55,Math.max(.22,characterHeight*.16));
-          this.root.position.y = this.motionRootBasePosition.y + jumpHeight*flight - characterHeight*.025*anticipation + characterHeight*.012*landing;
+          const jumpHeight = Math.min(.55,Math.max(.22,characterHeight*.16))*this.motionStrength;
+          this.root.position.y = this.motionRootBasePosition.y + jumpHeight*flight - characterHeight*.025*this.motionStrength*anticipation + characterHeight*.012*this.motionStrength*landing;
         }
         if (upperLeg) x = .12*anticipation - .24*jump + .08*landing;
         if (lowerLeg) x = .08*anticipation + .42*jump - .12*landing;
@@ -996,18 +1039,21 @@ export class RigAnimationController {
         if (head) y = sin(t*.55)*.035;
       }
 
+      x*=this.motionStrength;y*=this.motionStrength;z*=this.motionStrength;
       const deltaRotation = new this.THREE.Quaternion().setFromEuler(new this.THREE.Euler(x,y,z,'XYZ'));
-      bone.quaternion.copy(base.quaternion).multiply(deltaRotation);
+      const targetRotation=base.quaternion.clone().multiply(deltaRotation);
+      const blend=this.transitionDuration>0?smooth(this.transitionElapsed/this.transitionDuration):1;
+      bone.quaternion.copy(base.quaternion).slerp(targetRotation,blend);
     }
 
     // Drive real facial controls when the imported model exposes jaw/mouth morphs.
     // Keep the mouth closed for every motion except speaking and laughter.
     const speaking = motion === 'talk' || motion === 'laugh';
-    const mouthOpen = speaking
+    const mouthOpen = (speaking
       ? (motion === 'laugh'
         ? 0.12 + Math.max(0, sin(t * 5.2)) * 0.42
         : 0.08 + (0.5 + 0.5 * sin(t * 7.4)) * 0.30)
-      : 0;
+      : 0) * this.motionStrength;
     for (const target of this.facialMorphTargets || []) {
       const name = target.name.toLowerCase();
       const strength = /viseme/.test(name) ? mouthOpen * 0.72 : mouthOpen;
