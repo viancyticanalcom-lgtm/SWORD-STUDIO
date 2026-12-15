@@ -176,3 +176,10 @@ Los mapas se generan en memoria a partir de canvas, con resolución moderada y a
 ### Variantes de materiales desde el inspector
 
 Al seleccionar terreno, calles, aceras, plazas, edificios, muros o plataformas, el inspector permite cambiar el acabado entre asfalto, hormigón, piedra, ladrillo, estuco, metal, madera y vegetación. La elección se guarda por objeto y se restaura al abrir el proyecto. Las marcas viales y los cristales quedan protegidos del cambio general de superficie. Los materiales se generan y comparten en memoria; no requieren descargar texturas externas.
+
+
+### Fachadas urbanas y gestión segura de materiales
+
+El bloque de edificio moderno ahora incluye escaparate acristalado, puerta de acceso, marcos y divisiones de ventanas, balcones compactos con barandillas, marquesina y remates de cubierta. Los detalles arquitectónicos mantienen sus acabados al cambiar el material principal de la fachada desde el inspector.
+
+Los materiales procedurales y el cristal compartidos llevan una marca interna para que la eliminación de un objeto no libere accidentalmente materiales que siguen utilizando otros objetos de la escena. Esta protección está incorporada en la rutina general de liberación de modelos. Pendiente de validación visual y de memoria en ejecución.
