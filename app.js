@@ -1256,7 +1256,7 @@ function renderHudPreview(){
   if(!gameHudPreview)return;
   const hud=getHudConfig(),testing=document.querySelector('.module.active')?.dataset.title==='Prueba';
   gameHudPreview.replaceChildren();
-  gameHudPreview.className='game-hud-preview theme-'+hud.theme+' position-'+hud.position;
+  gameHudPreview.className='game-hud-preview theme-'+hud.theme+' position-'+hud.position+(testing?' testing':'');
   gameHudPreview.style.setProperty('--hud-scale',String(hud.scale||1));
   for(const item of hud.buttons.filter(button=>button.enabled)){
     const button=document.createElement('button');button.type='button';button.className='game-hud-button';button.setAttribute('aria-label',item.label);
@@ -1414,7 +1414,7 @@ function renderLogicStudio(){
     const remove=document.createElement('button');remove.type='button';remove.className='rig-button';remove.textContent='Quitar esta regla';remove.addEventListener('click',()=>{const index=getLogicRecipes().findIndex(item=>item.id===recipe.id);if(index>=0)getLogicRecipes().splice(index,1);saveLogicRecipes();renderLogicStudio();});card.append(remove);list.append(card);
   }
   toolPanel.append(list);
-  const note=document.createElement('p');note.className='editor-empty-note';note.textContent='La asistencia actual funciona localmente con recetas y reglas sencillas. No necesita conexión ni programación. La ejecución real de estas reglas dentro del juego se integrará en el siguiente bloque del motor.';toolPanel.append(note);
+  const note=document.createElement('p');note.className='editor-empty-note';note.textContent='Las reglas activas se ejecutan durante la prueba en tercera persona. Las acciones disponibles son diálogo, puertas, recogida de objetos, misiones y animaciones.';toolPanel.append(note);
 }
 
 function renderScenePanel(){
