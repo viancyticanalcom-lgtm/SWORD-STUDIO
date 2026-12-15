@@ -960,6 +960,7 @@ animationInput.onchange=async()=>{
 document.querySelectorAll('.module').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('.module').forEach(x=>x.classList.toggle('active',x===b));
   const title=b.dataset.title;document.querySelector('#panelTitle').textContent=title;
+  if(gameHudPreview)gameHudPreview.hidden=title!=='HUD';
   toolPanel.hidden=true;catalogHost.hidden=true;emptyLibrary.hidden=false;
   if(title==='Personalización')showCatalog('personal');
   else if(title==='Vestuario')showCatalog('wardrobe');
