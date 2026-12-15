@@ -1109,6 +1109,16 @@ export class RigAnimationController {
     this.secondaryTime = 0;
   }
 
+  removeSecondaryMotionOffsets() {
+    for (const state of this.secondaryBones || []) {
+      if (!state.offset || state.offset.lengthSq() < 1e-12) continue;
+      const previous = new this.THREE.Quaternion().setFromEuler(
+        new this.THREE.Euler(state.offset.x,state.offset.y,state.offset.z,'XYZ')
+      );
+      state.bone.quaternion.multiply(previous.invert()).normalize();
+    }
+  }
+
   updateSecondaryMotion(delta) {
     if (!this.secondarySettings?.enabled || !this.secondaryBones?.length || !this.root) return;
     const dt = Math.min(.033, Math.max(.001, Number(delta) || .016));
@@ -1270,6 +1280,7 @@ export class RigAnimationController {
   }
 
   update(delta) {
+    this.removeSecondaryMotionOffsets();
     if (this.updateManualAnimation(delta)) { this.updateSecondaryMotion(delta); return; }
     if (this.mixer) this.mixer.update(delta);
     if (this.motion === 'none' || this.motionPaused || !this.bones.length) { this.updateSecondaryMotion(delta); return; }
