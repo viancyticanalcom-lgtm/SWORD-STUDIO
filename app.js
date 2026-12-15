@@ -35,7 +35,7 @@ renderQualitySelect?.addEventListener('change',()=>{
   say('Calidad visual: '+({light:'Ligero',balanced:'Equilibrado',high:'Alto'}[renderQuality])+'.');
 });
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;host.prepend(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xc9d5df,0x30343a,2));const key=new THREE.DirectionalLight(0xf2f5f7,2.5);key.position.set(4,7,5);scene.add(key);const fill=new THREE.DirectionalLight(0x8ca8bd,1);fill.position.set(-5,3,-4);scene.add(fill);
+const hemi=new THREE.HemisphereLight(0xc9d5df,0x30343a,2);scene.add(hemi);const key=new THREE.DirectionalLight(0xf2f5f7,2.5);key.position.set(4,7,5);scene.add(key);const fill=new THREE.DirectionalLight(0x8ca8bd,1);fill.position.set(-5,3,-4);scene.add(fill);
 const grid=new THREE.GridHelper(12,24,0x485158,0x30373c);scene.add(grid);const axes=new THREE.AxesHelper(.75);axes.position.y=.01;scene.add(axes);
 const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.075;controls.rotateSpeed=.85;controls.autoRotateSpeed=1.5;controls.enableRotate=true;controls.enableZoom=true;controls.enablePan=true;controls.minPolarAngle=0;controls.maxPolarAngle=Math.PI;controls.minDistance=.15;controls.maxDistance=100;controls.target.set(0,1,0);
 let model=null,timer,humanSession=null,humanSection='body',environmentRoot=null;const toast=document.querySelector('#toast');
@@ -587,6 +587,7 @@ function showToolPanel(mode){
   if(mode==='rig'||mode==='animation')rigTools.render(mode);
   else if(mode==='logic')renderLogicStudio();
   else if(mode==='hud')renderHudStudio();
+  else if(mode==='scene-studio')renderSceneStudio();
   else renderScenePanel();
 }
 function showResourcePanel(){catalogHost.hidden=true;emptyLibrary.hidden=true;toolPanel.hidden=false;renderResourceLibrary(toolPanel);}
@@ -921,6 +922,45 @@ function renderScenePanel(){
   const remove=document.createElement('button');remove.type='button';remove.className='rig-button';remove.textContent='Quitar escenario';remove.addEventListener('click',()=>{if(environmentRoot){scene.remove(environmentRoot);disposeModel(environmentRoot);environmentRoot=null;projectStore.project.scene.environment=null;projectStore.saveLocal();renderEnvironmentTransformControls();say('Escenario retirado.');}});toolPanel.append(remove);
   renderEnvironmentTransformControls();
 }
+
+function getSceneStudioConfig(){
+  const sceneData=projectStore.project.scene;
+  if(!sceneData.studio||typeof sceneData.studio!=='object')sceneData.studio={exposure:1.05,hemi:2,key:2.5,fill:1,background:'#171b1e',fog:false,fogColor:'#87949a',fogDensity:.018,cameraPreset:'third'};
+  return sceneData.studio;
+}
+function applySceneStudioConfig(){
+  const config=getSceneStudioConfig();
+  renderer.toneMappingExposure=Number(config.exposure)||1.05;
+  hemi.intensity=Number(config.hemi)||0;
+  key.intensity=Number(config.key)||0;
+  fill.intensity=Number(config.fill)||0;
+  scene.background=new THREE.Color(config.background||'#171b1e');
+  scene.fog=config.fog?new THREE.FogExp2(config.fogColor||'#87949a',Number(config.fogDensity)||.018):null;
+}
+function renderSceneStudio(){
+  toolPanel.replaceChildren();
+  const config=getSceneStudioConfig();
+  const intro=document.createElement('p');intro.className='human-section-note';intro.textContent='SCENE STUDIO · CÁMARA, LUZ Y ATMÓSFERA';toolPanel.append(intro);
+  const cameraSection=document.createElement('section');cameraSection.className='world-transform-panel';
+  const cameraTitle=document.createElement('p');cameraTitle.className='human-section-note';cameraTitle.textContent='CÁMARA DE ESCENA';cameraSection.append(cameraTitle);
+  const preset=document.createElement('select');preset.className='human-select';
+  for(const [value,label] of [['third','Tercera persona'],['cinematic','Cinemática'],['close','Primer plano'],['wide','Gran angular']]){const option=document.createElement('option');option.value=value;option.textContent=label;preset.append(option);}
+  preset.value=config.cameraPreset||'third';
+  preset.addEventListener('change',()=>{config.cameraPreset=preset.value;const target=controls.target.clone();let direction,distance,fov;if(preset.value==='cinematic'){direction=new THREE.Vector3(5,2.4,7).normalize();distance=7;fov=34;}else if(preset.value==='close'){direction=new THREE.Vector3(0,1.2,4).normalize();distance=2.8;fov=38;}else if(preset.value==='wide'){direction=new THREE.Vector3(5,3.5,7).normalize();distance=11;fov=58;}else{direction=new THREE.Vector3(4.2,2.7,5.2).normalize();distance=6;fov=42;}camera.position.copy(target).add(direction.multiplyScalar(distance));camera.fov=fov;camera.updateProjectionMatrix();controls.update();save();});
+  cameraSection.append(preset);
+  const fovRow=document.createElement('label');fovRow.className='world-transform-row';const fovLabel=document.createElement('span');fovLabel.textContent='Campo de visión';const fov=document.createElement('input');fov.type='range';fov.min='25';fov.max='75';fov.step='1';fov.value=String(camera.fov);const fovOut=document.createElement('output');fovOut.textContent=Math.round(camera.fov)+'°';fov.addEventListener('input',()=>{camera.fov=Number(fov.value);camera.updateProjectionMatrix();fovOut.textContent=fov.value+'°';config.fov=camera.fov;save();});fovRow.append(fovLabel,fov,fovOut);cameraSection.append(fovRow);toolPanel.append(cameraSection);
+  const lightSection=document.createElement('section');lightSection.className='world-transform-panel';const lightTitle=document.createElement('p');lightTitle.className='human-section-note';lightTitle.textContent='ILUMINACIÓN';lightSection.append(lightTitle);
+  const addRange=(parent,label,keyName,min,max,step,unit='')=>{const row=document.createElement('label');row.className='world-transform-row';const title=document.createElement('span');title.textContent=label;const input=document.createElement('input');input.type='range';input.min=String(min);input.max=String(max);input.step=String(step);input.value=String(config[keyName]);const output=document.createElement('output');output.textContent=Number(input.value).toFixed(2)+unit;input.addEventListener('input',()=>{config[keyName]=Number(input.value);output.textContent=Number(input.value).toFixed(2)+unit;applySceneStudioConfig();save();});row.append(title,input,output);parent.append(row);};
+  addRange(lightSection,'Exposición','exposure',.4,2,.05);addRange(lightSection,'Luz ambiental','hemi',0,4,.1);addRange(lightSection,'Luz principal','key',0,5,.1);addRange(lightSection,'Luz de relleno','fill',0,3,.1);toolPanel.append(lightSection);
+  const atmosphere=document.createElement('section');atmosphere.className='world-transform-panel';const atmosphereTitle=document.createElement('p');atmosphereTitle.className='human-section-note';atmosphereTitle.textContent='AMBIENTE';atmosphere.append(atmosphereTitle);
+  const backgroundLabel=document.createElement('label');backgroundLabel.className='human-field-label';backgroundLabel.textContent='Color de fondo';const background=document.createElement('input');background.type='color';background.value=config.background||'#171b1e';background.addEventListener('input',()=>{config.background=background.value;applySceneStudioConfig();save();});atmosphere.append(backgroundLabel,background);
+  const fogRow=document.createElement('label');fogRow.className='world-transform-row';const fogCheck=document.createElement('input');fogCheck.type='checkbox';fogCheck.checked=!!config.fog;const fogLabel=document.createElement('span');fogLabel.textContent='Activar niebla ambiental';fogCheck.addEventListener('change',()=>{config.fog=fogCheck.checked;fogColor.disabled=!config.fog;fogDensity.disabled=!config.fog;applySceneStudioConfig();save();});fogRow.append(fogCheck,fogLabel);atmosphere.append(fogRow);
+  const fogColor=document.createElement('input');fogColor.type='color';fogColor.value=config.fogColor||'#87949a';fogColor.disabled=!config.fog;fogColor.addEventListener('input',()=>{config.fogColor=fogColor.value;applySceneStudioConfig();save();});atmosphere.append(fogColor);
+  const fogDensity=document.createElement('input');fogDensity.type='range';fogDensity.min='.002';fogDensity.max='.08';fogDensity.step='.001';fogDensity.value=String(config.fogDensity||.018);fogDensity.disabled=!config.fog;fogDensity.addEventListener('input',()=>{config.fogDensity=Number(fogDensity.value);applySceneStudioConfig();save();});atmosphere.append(fogDensity);toolPanel.append(atmosphere);
+  const reset=document.createElement('button');reset.type='button';reset.className='rig-button';reset.textContent='Restablecer cámara, luz y ambiente';reset.addEventListener('click',()=>{projectStore.project.scene.studio={exposure:1.05,hemi:2,key:2.5,fill:1,background:'#171b1e',fog:false,fogColor:'#87949a',fogDensity:.018,cameraPreset:'third'};camera.position.set(4.2,2.7,5.2);camera.fov=42;camera.updateProjectionMatrix();controls.target.set(0,1,0);controls.update();applySceneStudioConfig();renderSceneStudio();});toolPanel.append(reset);
+  function save(){projectStore.project.scene.studio=config;projectStore.project.scene.camera={position:camera.position.toArray(),target:controls.target.toArray(),fov:camera.fov};projectStore.saveLocal();}
+}
+
 const animationInput=document.querySelector('#animationInput');
 animationInput.onchange=async()=>{
   const files=[...(animationInput.files||[])];
@@ -966,12 +1006,17 @@ document.querySelectorAll('.module').forEach(b=>b.onclick=()=>{
   else if(title==='Vestuario')showCatalog('wardrobe');
   else if(title==='Animación')showToolPanel('animation');
   else if(title==='Mundos')showToolPanel('scene');
+  else if(title==='Escenas')showToolPanel('scene-studio');
   else if(title==='Lógica')showToolPanel('logic');
   else if(title==='HUD')showToolPanel('hud');
   else if(title==='Recursos')showResourcePanel();
   else hideCatalog();
 });
 assetSearch.addEventListener('input',()=>{if(!catalogHost.hidden)renderAppearanceCatalog(catalogHost,assetSearch.value,catalogMode)});
+const savedCamera=projectStore.project.scene.camera;
+const savedStudio=projectStore.project.scene.studio;
+if(savedCamera?.position?.length===3){camera.position.fromArray(savedCamera.position);if(savedCamera.target?.length===3)controls.target.fromArray(savedCamera.target);if(Number.isFinite(savedCamera.fov))camera.fov=savedCamera.fov;camera.updateProjectionMatrix();controls.update();}
+if(savedStudio)applySceneStudioConfig();
 const savedEnvironment=projectStore.project.scene.environment;
 const savedHumanConfig=projectStore.project.character?.humanConfig;
 (async()=>{
