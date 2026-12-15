@@ -748,10 +748,36 @@ function getWorldGlassMaterial(){
 function getWorldWaterMaterial(kind='lake'){
   const key='water-'+kind;
   if(!worldSurfaceMaterials[key]){
-    const material=new THREE.MeshStandardMaterial({color:kind==='puddle'?0x668f9a:0x287d91,metalness:.24,roughness:.19,transparent:true,opacity:kind==='puddle'?.68:.82,side:THREE.DoubleSide});
-    material.userData.swordShared=true;worldSurfaceMaterials[key]=material;
+    const material=new THREE.MeshStandardMaterial({color:kind==='puddle'?0x668f9a:0x287d91,metalness:.2,roughness:kind==='puddle'?.28:.2,transparent:true,opacity:kind==='puddle'?.72:.84,side:THREE.DoubleSide,depthWrite:false});
+    material.userData.swordShared=true;
+    material.userData.waterKind=kind;
+    material.userData.waterUniforms={time:{value:0}};
+    material.onBeforeCompile=shader=>{
+      shader.uniforms.uWaterTime=material.userData.waterUniforms.time;
+      shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nuniform float uWaterTime;\nvarying float vWaterRipple;');
+      shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+        float waterAmplitude=${kind==='puddle'?'0.006':'0.018'};
+        float waveA=sin(position.x*2.4+uWaterTime*1.25)*cos(position.y*1.8-uWaterTime*.82);
+        float waveB=sin(position.x*4.1-position.y*2.7+uWaterTime*.72);
+        float ripple=(waveA*.65+waveB*.35)*waterAmplitude;
+        transformed.z+=ripple;
+        vWaterRipple=waveA*.5+waveB*.5;`);
+      shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nvarying float vWaterRipple;');
+      shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+        diffuseColor.rgb*=1.0+vWaterRipple*.045;`);
+      material.userData.waterShader=shader;
+    };
+    material.customProgramCacheKey=()=> 'sword-water-ripple-'+kind+'-v1';
+    worldSurfaceMaterials[key]=material;
   }
   return worldSurfaceMaterials[key];
+}
+function updateWorldWater(delta){
+  const time=(worldWaterClock+=delta);
+  for(const [key,material] of Object.entries(worldSurfaceMaterials)){
+    if(!key.startsWith('water-')||!material.userData?.waterUniforms)continue;
+    material.userData.waterUniforms.time.value=time;
+  }
 }
 function makeWorldObject(type){
   const group=new THREE.Group();const solid=(color,roughness=.82)=>new THREE.MeshStandardMaterial({color,roughness});
@@ -1235,5 +1261,6 @@ if(savedEnvironment?.url){
 }
 document.querySelectorAll('.view-tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.view-tab').forEach(x=>x.classList.toggle('active',x===b));const target=controls.target.clone(),distance=Math.max(controls.getDistance(),3);const v=b.dataset.view;let direction;if(v==='front')direction=new THREE.Vector3(0,0,1);else if(v==='side')direction=new THREE.Vector3(1,0,0);else if(v==='back')direction=new THREE.Vector3(0,0,-1);else if(v==='top')direction=new THREE.Vector3(0,1,0);else if(v==='bottom')direction=new THREE.Vector3(0,-1,0);else direction=new THREE.Vector3(4.2,2.7,5.2).normalize();camera.position.copy(target).add(direction.multiplyScalar(distance));camera.up=(v==='top'||v==='bottom')?new THREE.Vector3(0,0,-1):new THREE.Vector3(0,1,0);controls.update()});
 
+let worldWaterClock=0;
 const clock=new THREE.Clock();
-function loop(){requestAnimationFrame(loop);const delta=Math.min(clock.getDelta(),.05);if(playController.active)playController.update(delta);else controls.update();rigTools.update(delta);renderer.render(scene,camera)}loop();stats();
+function loop(){requestAnimationFrame(loop);const delta=Math.min(clock.getDelta(),.05);updateWorldWater(delta);if(playController.active)playController.update(delta);else controls.update();rigTools.update(delta);renderer.render(scene,camera)}loop();stats();
