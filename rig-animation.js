@@ -23,13 +23,14 @@ function canonicalRigBoneName(value) {
 }
 
 export class RigAnimationController {
-  constructor(THREE, host, scene, onStatus = () => {}, onPoseChange = () => {}, onImportAnimation = () => {}) {
+  constructor(THREE, host, scene, onStatus = () => {}, onPoseChange = () => {}, onImportAnimation = () => {}, onManualSequenceChange = () => {}) {
     this.THREE = THREE;
     this.host = host;
     this.scene = scene;
     this.onStatus = onStatus;
     this.onPoseChange = onPoseChange;
     this.onImportAnimation = onImportAnimation;
+    this.onManualSequenceChange = onManualSequenceChange;
     this.root = null;
     this.bones = [];
     this.boneMap = new Map();
@@ -281,7 +282,7 @@ export class RigAnimationController {
     return true;
   }
 
-  attach(root, clips = [], savedPose = {}) {
+  attach(root, clips = [], savedPose = {}, savedManualSequence = []) {
     this.stop();
     this.pendingBonePoint = null;
     if (this.pendingBoneMarker) this.scene.remove(this.pendingBoneMarker);
@@ -352,6 +353,7 @@ export class RigAnimationController {
       this.applyPose(savedPose, false);
     }
     this.configureSecondaryMotion();
+    this.manualKeyframes = Array.isArray(savedManualSequence) ? structuredClone(savedManualSequence) : [];
     this.selectedBone = this.bones[0] || null;
     this.render(this.mode);
     return this.summary();
@@ -849,7 +851,7 @@ export class RigAnimationController {
         const usable=data.frames.filter(frame=>frame?.bones&&Object.keys(frame.bones).some(name=>available.has(name)));
         if(!usable.length)throw new Error('La secuencia no comparte huesos reconocibles con este personaje.');
         this.manualKeyframes=usable.map((frame,index)=>({...frame,id:'imported-'+index,duration:Math.max(.08,Math.min(10,Number(frame.duration)||1))}));
-        refreshFrames();this.onStatus('Secuencia importada. Se han reconocido '+usable.length+' poses.');
+        refreshFrames();this.onManualSequenceChange(this.manualKeyframes);this.onStatus('Secuencia importada. Se han reconocido '+usable.length+' poses.');
       }catch(error){this.onStatus(error.message||'No se pudo leer la secuencia.');}
       manualFile.value='';
     });
@@ -868,10 +870,10 @@ export class RigAnimationController {
     addPose.addEventListener('click',()=>{
       const frame=this.captureManualKeyframe();if(!frame)return;
       frame.duration=Math.max(.08,Math.min(10,Number(frameDuration.value)||1));
-      frame.label='Pose '+this.manualKeyframes.length;refreshFrames();
+      frame.label='Pose '+this.manualKeyframes.length;refreshFrames();this.onManualSequenceChange(this.manualKeyframes);
       this.onStatus('Pose guardada. Añade otra para crear la transición.');
     });
-    removePose.addEventListener('click',()=>{if(!this.manualKeyframes.length)return;this.manualKeyframes.pop();refreshFrames();});
+    removePose.addEventListener('click',()=>{if(!this.manualKeyframes.length)return;this.manualKeyframes.pop();refreshFrames();this.onManualSequenceChange(this.manualKeyframes);});
     playManual.addEventListener('click',()=>{
       if(this.manualKeyframes.length<2)return;
       this.stop();this.resetPose();this.manualElapsed=0;this.manualLoop=manualLoop.checked;this.manualPlaying=true;
