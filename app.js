@@ -419,7 +419,7 @@ async function storeWardrobeImport(metadata,files){
   db.close();
   const index=readWardrobeImportIndex().filter(item=>item.id!==metadata.id);
   index.unshift(metadata);writeWardrobeImportIndex(index);
-  rememberLocalResource({id:metadata.id,name:metadata.name,format:metadata.format,size:metadata.size,category:'clothing',categoryLabel:'Prenda importada',detail:'Recurso preparado; compatibilidad de rig pendiente.'});
+  rememberLocalResource({id:metadata.id,name:metadata.name,format:metadata.format,size:metadata.fileSize,category:'clothing',categoryLabel:'Prenda importada',detail:'Recurso preparado; compatibilidad de rig pendiente.'});
 }
 async function deleteWardrobeImport(id){
   const db=await openModelDatabase();
@@ -447,7 +447,7 @@ function inspectWardrobeRoot(root){
   const rigStatus=skinnedMeshes?'Malla con skinning · requiere validar nombres y jerarquía del rig':'Sin skinning · requiere adaptación al esqueleto del personaje';
   return {meshes,triangles,skinnedMeshes,bones,materials:materials.size,textures:textures.size,size:[size.x,size.y,size.z].map(value=>Number(value.toFixed(4))),scaleStatus,rigStatus};
 }
-async function importWardrobeFiles(selection){
+async function importWardrobeFiles(selection,assetCategory='accessory'){
   const files=[...selection],main=files.find(file=>/\.(glb|fbx|obj)$/i.test(file.name));
   if(!main)throw new Error('Selecciona un modelo GLB, FBX u OBJ. Puedes incluir sus texturas en la misma selección.');
   const extension=main.name.split('.').pop().toLowerCase();
@@ -460,7 +460,7 @@ async function importWardrobeFiles(selection){
     const id='wardrobe-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7);
     const metadata={
       id,name:main.name.replace(/\.[^.]+$/,''),fileName:main.name,format:extension.toUpperCase(),
-      size:files.reduce((sum,file)=>sum+(file.size||0),0),fileCount:files.length,
+      fileSize:files.reduce((sum,file)=>sum+(file.size||0),0),fileCount:files.length,assetCategory,
       importedAt:Date.now(),...report,
       compatibility:report.skinnedMeshes?'Rig detectado; retarget y compatibilidad por verificar':'Sin rig; necesita transferencia de pesos o adaptación manual',
       status:report.scaleStatus==='Dimensiones detectadas'?'Preparado para revisión':'Revisión de escala necesaria'
@@ -476,22 +476,24 @@ function renderWardrobeImportTools(host){
   const count=document.createElement('span');count.className='wardrobe-import-count';count.textContent=String(readWardrobeImportIndex().length);
   head.append(title,count);section.append(head);
   const description=document.createElement('p');description.className='editor-note';description.textContent='Importa modelos con sus texturas. Se revisan escala, mallas, materiales y rig antes de permitir su adaptación al personaje.';section.append(description);
+  const categorySelect=document.createElement('select');categorySelect.className='human-select wardrobe-import-category';
+  for(const [value,label] of [['top','Prenda superior'],['bottom','Pantalón o falda'],['dress','Vestido o conjunto'],['shoes','Calzado'],['accessory','Accesorio'],['other','Otro recurso']]){const option=document.createElement('option');option.value=value;option.textContent=label;categorySelect.append(option);}
   const input=document.createElement('input');input.type='file';input.accept='.glb,.fbx,.obj,.png,.jpg,.jpeg,.webp,.tga';input.multiple=true;input.hidden=true;
   const button=document.createElement('button');button.type='button';button.className='rig-button wardrobe-import-button';button.textContent='＋ Importar prenda o accesorio';
   button.addEventListener('click',()=>input.click());
-  const status=document.createElement('p');status.className='editor-note wardrobe-import-status';status.setAttribute('aria-live','polite');status.textContent='Formatos 3D: GLB, FBX y OBJ. Incluye las texturas externas junto al modelo.';
+  const status=document.createElement('p');status.className='editor-note wardrobe-import-status';status.setAttribute('aria-live','polite');status.textContent='Formatos: GLB, FBX y OBJ. Los archivos auxiliares se guardan junto al modelo; la asignación de materiales y texturas se configura después.';
   input.addEventListener('change',async()=>{
     if(!input.files?.length)return;
     button.disabled=true;button.textContent='Analizando recurso…';status.textContent='Leyendo geometría y materiales…';
     try{
-      const metadata=await importWardrobeFiles(input.files);
+      const metadata=await importWardrobeFiles(input.files,categorySelect.value);
       status.textContent=metadata.name+' · '+metadata.meshes+' mallas · '+metadata.triangles.toLocaleString('es-ES')+' triángulos. '+metadata.compatibility+'.';
       say('Recurso añadido a la biblioteca de preparación.');
       renderHumanEditor();
     }catch(error){console.error(error);status.textContent=error.message||'No se pudo importar el recurso.';say(error.message||'Error al importar la prenda.');}
     finally{button.disabled=false;button.textContent='＋ Importar prenda o accesorio';input.value='';}
   });
-  section.append(button,input,status);
+  section.append(categorySelect,button,input,status);
   const list=readWardrobeImportIndex();
   if(list.length){
     const listTitle=document.createElement('div');listTitle.className='wardrobe-import-list-title';listTitle.textContent='RECURSOS IMPORTADOS';section.append(listTitle);
@@ -499,12 +501,13 @@ function renderWardrobeImportTools(host){
       const card=document.createElement('article');card.className='wardrobe-import-card';
       const name=document.createElement('strong');name.textContent=item.name+' · '+item.format;
       const meta=document.createElement('span');meta.textContent=item.meshes+' mallas · '+item.triangles.toLocaleString('es-ES')+' tris · '+item.materials+' materiales · '+item.textures+' texturas';
-      const dimensions=document.createElement('span');dimensions.textContent='Dimensiones: '+item.size.map(value=>value+' m').join(' × ');
+      const dimensions=document.createElement('span');dimensions.textContent='Dimensiones (unidades del modelo): '+item.size.map(value=>value).join(' × ');
+      const category=document.createElement('span');category.textContent='Tipo: '+({top:'Prenda superior',bottom:'Pantalón o falda',dress:'Vestido o conjunto',shoes:'Calzado',accessory:'Accesorio',other:'Otro recurso'}[item.assetCategory]||'Accesorio');
       const rig=document.createElement('span');rig.textContent=item.rigStatus;
       const statusLine=document.createElement('span');statusLine.className='wardrobe-import-state';statusLine.textContent=item.status;
       const remove=document.createElement('button');remove.type='button';remove.className='subtle-btn';remove.textContent='Eliminar de biblioteca';
       remove.addEventListener('click',async()=>{remove.disabled=true;try{await deleteWardrobeImport(item.id);renderHumanEditor();say('Recurso eliminado de la biblioteca.');}catch(error){console.error(error);remove.disabled=false;say('No se pudo eliminar el recurso.');}});
-      card.append(name,meta,dimensions,rig,statusLine,remove);section.append(card);
+      card.append(name,category,meta,dimensions,rig,statusLine,remove);section.append(card);
     }
   }else{
     const empty=document.createElement('p');empty.className='editor-empty-note';empty.textContent='Todavía no hay prendas importadas.';section.append(empty);
