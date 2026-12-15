@@ -1140,7 +1140,7 @@ function updateAnimationObjectTweens(delta){
     const tween=activeObjectTweens[i];tween.elapsed=Math.min(tween.duration,tween.elapsed+delta);
     const t=tween.elapsed/tween.duration,eased=t*t*(3-2*t);
     tween.object.rotation.y=tween.from+(tween.to-tween.from)*eased;
-    if(t>=1)activeObjectTweens.splice(i,1);
+    if(t>=1){activeObjectTweens.splice(i,1);saveWorldObjects();}
   }
 }
 function renderAnimationLogicStudio(){
@@ -1408,7 +1408,7 @@ function renderThirdPersonStudio(){
   const intro=document.createElement('p');intro.className='human-section-note';intro.textContent='PRUEBA DE JUEGO · TERCERA PERSONA';toolPanel.append(intro);
   const note=document.createElement('p');note.className='editor-empty-note';note.textContent='Controla el personaje dentro del visor. En móvil usa los controles táctiles; en teclado, WASD o flechas y espacio para saltar. El salto usa gravedad y una altura limitada según la escala del personaje.';toolPanel.append(note);
   const start=document.createElement('button');start.type='button';start.className='rig-button';start.textContent=playController.active?'■ Terminar prueba':'▶ Iniciar prueba';
-  start.addEventListener('click',()=>{try{if(playController.active){playController.stop();gamePlayOverlay.hidden=true;gameHudPreview.hidden=true;start.textContent='▶ Iniciar prueba';}else{playController.start(model);gamePlayOverlay.hidden=false;renderHudPreview();start.textContent='■ Terminar prueba';}}catch(error){say(error.message||'No se pudo iniciar la prueba.');}});
+  start.addEventListener('click',()=>{try{if(playController.active){playController.stop();gamePlayOverlay.hidden=true;gameHudPreview.hidden=true;start.textContent='▶ Iniciar prueba';}else{animationRuleRuns.clear();playController.start(model);gamePlayOverlay.hidden=false;renderHudPreview();start.textContent='■ Terminar prueba';}}catch(error){say(error.message||'No se pudo iniciar la prueba.');}});
   toolPanel.append(start);
   const status=document.createElement('p');status.className='editor-empty-note';status.textContent='Movimiento: caminar, correr con Shift, saltar una vez por cada aterrizaje. El prototipo todavía no incluye colisiones con edificios ni obstáculos.';toolPanel.append(status);
 }
