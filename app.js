@@ -43,7 +43,7 @@ let model=null,timer,humanSession=null,humanSection='body',environmentRoot=null;
 const toolPanel=document.querySelector('#toolPanel');
 const rigTools=new RigAnimationController(THREE,toolPanel,scene,say,pose=>projectStore.setRigPose(pose),()=>document.querySelector('#animationInput')?.click());
 rigTools.setViewport(renderer.domElement,camera);
-const playController=new ThirdPersonController(THREE,camera,controls,rigTools,say);
+const playController=new ThirdPersonController(THREE,camera,controls,rigTools,say,()=>worldObjectsRoot.children);
 const gamePlayOverlay=document.querySelector('#gamePlayOverlay');
 gamePlayOverlay?.querySelectorAll('[data-move]').forEach(button=>{
   const action=button.dataset.move;
@@ -693,19 +693,19 @@ function makeWorldObject(type){
   if(type==='building'){
     addBox(group,2.4,2.8,2.1,0x8b969b,0,1.4,0);addBox(group,2.55,.18,2.25,0x39464d,0,2.88,0);
     for(let floor=0;floor<2;floor++)for(let side=-1;side<=1;side+=2){addBox(group,.48,.62,.035,0x6da5b5,side*.58,1.05+floor*1.15,1.07);addBox(group,.48,.62,.035,0x6da5b5,side*.58,1.05+floor*1.15,-1.07);}
-    group.userData.worldName='Edificio moderno';group.userData.worldType=type;
+    group.userData.worldName='Edificio moderno';group.userData.worldType=type;group.userData.worldCollision='box';
   }else if(type==='wall'){
-    addBox(group,3,2.4,.18,0xb0aaa0,0,1.2,0);group.userData.worldName='Muro';group.userData.worldType=type;
+    addBox(group,3,2.4,.18,0xb0aaa0,0,1.2,0);group.userData.worldName='Muro';group.userData.worldType=type;group.userData.worldCollision='box';
   }else if(type==='platform'){
-    addBox(group,4,.2,4,0x697b73,0,.1,0);group.userData.worldName='Plataforma';group.userData.worldType=type;
+    addBox(group,4,.2,4,0x697b73,0,.1,0);group.userData.worldName='Plataforma';group.userData.worldType=type;group.userData.worldCollision='walkable';
   }else if(type==='tree'){
     const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.16,.22,1.5,8),solid(0x76543a));trunk.position.y=.75;group.add(trunk);
     const crown=new THREE.Mesh(new THREE.ConeGeometry(.9,2.4,9),solid(0x47765a));crown.position.y=2.45;group.add(crown);
-    group.userData.worldName='Árbol';group.userData.worldType=type;
+    group.userData.worldName='Árbol';group.userData.worldType=type;group.userData.worldCollision='trunk';
   }else if(type==='light'){
     const lamp=new THREE.PointLight(0xffd9a0,18,12);lamp.position.y=2.2;group.add(lamp);
     const marker=new THREE.Mesh(new THREE.SphereGeometry(.12,10,8),new THREE.MeshBasicMaterial({color:0xffd9a0}));marker.position.y=2.2;group.add(marker);
-    group.userData.worldName='Luz cálida';group.userData.worldType=type;
+    group.userData.worldName='Luz cálida';group.userData.worldType=type;group.userData.worldCollision='none';
   }
   group.userData.worldId='world-'+Date.now()+'-'+Math.random().toString(36).slice(2,7);
   group.position.set((worldObjectsRoot.children.length%4-1.5)*2,0,Math.floor(worldObjectsRoot.children.length/4)*2);
