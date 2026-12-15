@@ -959,7 +959,7 @@ function restoreWorldObjects(){
   restoringWorldObjects=true;
   try{
     for(const record of saved){
-      if(!record||!['terrain','road','sidewalk','plaza','building','wall','platform','tree','light','crosswalk','curb','streetlamp','bench','bin','sign','lake','river','fountain','puddle','beach','shoreline','rock','palm','pine','bush'].includes(record.type))continue;
+      if(!record||!['terrain','hill','slope','trail','road','sidewalk','plaza','building','wall','platform','tree','light','crosswalk','curb','streetlamp','bench','bin','sign','lake','river','fountain','puddle','beach','shoreline','rock','palm','pine','bush'].includes(record.type))continue;
       const object=makeWorldObject(record.type);
       object.userData.worldId=record.id||object.userData.worldId;
       object.userData.worldName=record.name||object.userData.worldName;
