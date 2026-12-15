@@ -1,4 +1,4 @@
-import { SRGBColorSpace, Color, Float32BufferAttribute } from 'three';
+import { SRGBColorSpace, Color, Float32BufferAttribute, BufferAttribute, BufferGeometry, DoubleSide, SkinnedMesh } from 'three';
 
 const HUMANFORGE_SOURCE='https://esm.sh/gh/abdulrehman043/humanforge@b629cbc9106f0565c909c4fa15cd91e5c98b38cf/src/human/';
 let humanRuntimePromise=null;
@@ -238,14 +238,183 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
   const smartFitEngine = new SmartFitEngine(avatar);
   // HumanForge deletes skin triangles under worn proxies. Keep the complete body
   // surface so imperfect garments cannot expose artificial holes in the skin.
+  let anatomyDeleteVerts = new Set();
+  let anatomyStatus = 'Pendiente de cargar';
   const restoreFullBodySurface = () => {
     const geometry=avatar.body?.geometry;
     const fullIndex=avatar.fullIndex;
+    const mh=avatar.mh;
     if(!geometry || !fullIndex?.length) return false;
-    geometry.setIndex(Array.from(fullIndex));
+    if(!anatomyDeleteVerts.size || !mh) geometry.setIndex(Array.from(fullIndex));
+    else {
+      const kept=[];
+      for(let i=0;i<fullIndex.length;i+=3){
+        const a=mh[fullIndex[i]],b=mh[fullIndex[i+1]],c=mh[fullIndex[i+2]];
+        if(anatomyDeleteVerts.has(a)||anatomyDeleteVerts.has(b)||anatomyDeleteVerts.has(c)) continue;
+        kept.push(fullIndex[i],fullIndex[i+1],fullIndex[i+2]);
+      }
+      geometry.setIndex(kept);
+    }
     geometry.computeVertexNormals();
     geometry.computeBoundingBox();
     geometry.computeBoundingSphere();
+    return true;
+  };
+  const anatomySources = {
+    male: {
+      obj:'https://files.makehumancommunity.org/sites/default/files/proxies/2078/1490553077/adult_male_genitalia.obj',
+      proxy:'https://files.makehumancommunity.org/sites/default/files/proxies/2078/1490552950/adult_male_genitalia.proxy',
+      id:'makehuman-adult-male-genitalia-735',
+    },
+    female: {
+      obj:'https://files.makehumancommunity.org/sites/default/files/proxies/486/1501216705/adult_female_genitalia_remapped.obj',
+      proxy:'https://files.makehumancommunity.org/sites/default/files/proxies/486/1503125180/adult_female_genitalia_remapped.proxy',
+      id:'makehuman-adult-female-genitalia-remapped-880',
+    },
+  };
+  const anatomySourceCache = new Map();
+  const fetchAnatomyText = async url => {
+    const response=await fetch(url,{cache:'force-cache'});
+    if(!response.ok) throw new Error('HTTP '+response.status+' al descargar '+url);
+    return response.text();
+  };
+  const parseAnatomySource = async bodyType => {
+    if(anatomySourceCache.has(bodyType)) return anatomySourceCache.get(bodyType);
+    const source=anatomySources[bodyType];
+    const pending=(async()=>{
+      const [objText,proxyText]=await Promise.all([fetchAnatomyText(source.obj),fetchAnatomyText(source.proxy)]);
+      const refs=[],scale=[[0,0,1],[0,0,1],[0,0,1]],deleteVerts=[];
+      const meta={};
+      let mode='';
+      for(const raw of proxyText.split(/\\r?\\n/)){
+        const line=raw.trim();
+        if(!line||line.startsWith('#')) continue;
+        const p=line.split(/\\s+/);
+        if(p[0]==='verts'){mode='verts';continue;}
+        if(p[0]==='delete_verts'){mode='delete';continue;}
+        if(mode==='verts'&&/^-?\\d/.test(p[0])){
+          refs.push(p.length>=9?p.slice(0,9).map(Number):[Number(p[0]),Number(p[0]),Number(p[0]),1,0,0,0,0,0]);
+          continue;
+        }
+        if(mode==='delete'&&/^\\d/.test(p[0])){
+          for(let i=0;i<p.length;i++){
+            if(p[i+1]==='-'){for(let v=Number(p[i]);v<=Number(p[i+2]);v++)deleteVerts.push(v);i+=2;}
+            else deleteVerts.push(Number(p[i]));
+          }
+          continue;
+        }
+        if(['x_scale','y_scale','z_scale'].includes(p[0])) scale['xyz'.indexOf(p[0][0])]=[Number(p[1]),Number(p[2]),Number(p[3])*.1];
+        else meta[p[0]]=p.slice(1).join(' ');
+      }
+      if(meta.basemesh&&meta.basemesh!=='hm08') throw new Error('La anatomía '+bodyType+' usa una topología '+meta.basemesh+' incompatible con HumanForge hm08.');
+      const vertices=[],uvs=[],faces=[];
+      for(const raw of objText.split(/\\r?\\n/)){
+        const line=raw.trim(); if(!line||line.startsWith('#')) continue;
+        const p=line.split(/\\s+/);
+        if(p[0]==='v') vertices.push([Number(p[1]),Number(p[2]),Number(p[3])]);
+        else if(p[0]==='vt') uvs.push([Number(p[1]),Number(p[2])]);
+        else if(p[0]==='f'){
+          const face=p.slice(1).map(token=>{
+            const bits=token.split('/');
+            return [Number(bits[0])-1,bits[1]?Number(bits[1])-1:-1];
+          });
+          for(let k=1;k+1<face.length;k++) faces.push([face[0],face[k],face[k+1]]);
+        }
+      }
+      if(!vertices.length||!faces.length||refs.length!==vertices.length) throw new Error('La malla/proxy '+bodyType+' no coincide: vértices OBJ '+vertices.length+', referencias '+refs.length+'.');
+      const bodyPrim=avatar.pkg.body;
+      const mhAttr=bodyPrim.attributes._MH.array;
+      const jointAttr=bodyPrim.attributes.JOINTS_0.array;
+      const weightAttr=bodyPrim.attributes.WEIGHTS_0;
+      const weightArray=weightAttr.array;
+      const weightMax=weightAttr.normalized?(weightArray instanceof Uint8Array?255:weightArray instanceof Uint16Array?65535:weightArray instanceof Int8Array?127:weightArray instanceof Int16Array?32767:1):1;
+      const bodyWeights=new Map();
+      for(let i=0;i<mhAttr.length;i++){
+        const baseIndex=mhAttr[i];
+        if(bodyWeights.has(baseIndex)) continue;
+        const influences=[];
+        for(let k=0;k<4;k++){
+          let w=weightArray[i*4+k];
+          if(weightAttr.normalized&&weightMax!==1) w=Math.max(-1,w/weightMax);
+          if(w>0) influences.push([jointAttr[i*4+k],w]);
+        }
+        bodyWeights.set(baseIndex,influences);
+      }
+      const positions=new Float32Array(vertices.length*3);
+      const refIndices=new Uint16Array(vertices.length*3);
+      const refWeights=new Float32Array(vertices.length*3);
+      const offsets=new Float32Array(vertices.length*3);
+      const joints=new Uint16Array(vertices.length*4);
+      const weights=new Float32Array(vertices.length*4);
+      for(let i=0;i<refs.length;i++){
+        const [a,b,c,wa,wb,wc,ox,oy,oz]=refs[i];
+        if([a,b,c].some(v=>!Number.isInteger(v)||v<0||v>=avatar.pkg.manifest.vertexCount)) throw new Error('La anatomía '+bodyType+' contiene referencias fuera de la base hm08.');
+        refIndices.set([a,b,c],i*3);refWeights.set([wa,wb,wc],i*3);offsets.set([ox*.1,oy*.1,oz*.1],i*3);
+        const merged=new Map();
+        for(const [baseIndex,bary] of [[a,wa],[b,wb],[c,wc]]){
+          for(const [bone,w] of bodyWeights.get(baseIndex)||[]) merged.set(bone,(merged.get(bone)||0)+w*bary);
+        }
+        const top=[...merged.entries()].filter(([,w])=>w>0).sort((x,y)=>y[1]-x[1]).slice(0,4);
+        const total=top.reduce((sum,item)=>sum+item[1],0)||1;
+        top.forEach(([bone,w],k)=>{joints[i*4+k]=bone;weights[i*4+k]=w/total;});
+        if(!top.length) weights[i*4]=1;
+      }
+      const indexMap=new Map(),uv=[],indices=[],vertexRefs=[];
+      const addVertex=([v,t])=>{
+        const key=v+'/'+t;
+        if(indexMap.has(key)) return indexMap.get(key);
+        const next=indexMap.size;indexMap.set(key,next);
+        const tex=t>=0&&uvs[t]?uvs[t]:[0,0];
+        uv.push(tex[0],1-tex[1]);vertexRefs.push(v);
+        return next;
+      };
+      for(const face of faces){const ids=face.map(addVertex);for(let k=1;k+1<ids.length;k++)indices.push(ids[0],ids[k],ids[k+1]);}
+      const count=vertexRefs.length;
+      const geo=new BufferGeometry();
+      geo.setAttribute('position',new BufferAttribute(new Float32Array(count*3),3));
+      geo.setAttribute('normal',new BufferAttribute(new Float32Array(count*3),3));
+      geo.setAttribute('uv',new BufferAttribute(new Float32Array(uv),2));
+      const skinIndex=new Uint16Array(count*4),skinWeight=new Float32Array(count*4);
+      const refs=new Uint16Array(count*3),refw=new Float32Array(count*3),offs=new Float32Array(count*3);
+      for(let i=0;i<count;i++){
+        const v=vertexRefs[i];
+        skinIndex.set(joints.subarray(v*4,v*4+4),i*4);skinWeight.set(weights.subarray(v*4,v*4+4),i*4);
+        refs.set(refIndices.subarray(v*3,v*3+3),i*3);refw.set(refWeights.subarray(v*3,v*3+3),i*3);offs.set(offsets.subarray(v*3,v*3+3),i*3);
+      }
+      geo.setAttribute('skinIndex',new BufferAttribute(skinIndex,4));
+      geo.setAttribute('skinWeight',new BufferAttribute(skinWeight,4));
+      geo.setIndex(count>65535?new Uint32Array(indices):new Uint16Array(indices));
+      const ranges=[];for(const v of [...new Set(deleteVerts)].sort((a,b)=>a-b)){const last=ranges[ranges.length-1];if(last&&v===last[1]+1)last[1]=v;else ranges.push([v,v]);}
+      return {source,geometry:geo,refs,refw,offs,scale,deleteVerts:[...new Set(deleteVerts)],deleteRanges:ranges};
+    })();
+    anatomySourceCache.set(bodyType,pending);
+    try{return await pending;}catch(error){anatomySourceCache.delete(bodyType);throw error;}
+  };
+  const applyAnatomy = async bodyType => {
+    const selected=bodyType==='male'?'male':'female';
+    const asset=await parseAnatomySource(selected);
+    const lowerClothing=(config.clothes||[]).some(id=>{
+      const proxy=pkg.manifest.proxies.find(item=>item.kind==='clothes'&&item.id===id);
+      return ['underwearBottom','pants','skirts','dresses','stockings','outfit'].includes(proxy?.category);
+    });
+    const visible=!lowerClothing;
+    const old=avatar.proxies.get('anatomy');
+    if(old) avatar.removeProxy('anatomy');
+    const material=avatar.body.material.clone();
+    material.side=DoubleSide;
+    material.vertexColors=false;
+    material.map=avatar.body.material.map;
+    material.color.copy(avatar.body.material.color);
+    const mesh=new SkinnedMesh(asset.geometry,material);
+    mesh.name='anatomy-'+selected;
+    mesh.frustumCulled=false;
+    mesh.visible=visible;
+    const meta={id:asset.source.id,kind:'anatomy',scale:asset.scale,deleteVerts:visible?asset.deleteRanges:undefined,zDepth:90};
+    avatar.proxies.set('anatomy',{meta,mesh,refs:asset.refs,refw:asset.refw,offs:asset.offs});
+    anatomyDeleteVerts=visible?new Set(asset.deleteVerts):new Set();
+    avatar.reshape();
+    restoreFullBodySurface();
+    anatomyStatus=visible?'Anatomía '+selected+' cargada; topología hm08 y pesos del esqueleto transferidos.':'Anatomía '+selected+' preparada y oculta por la prenda inferior.';
     return true;
   };
   // Keep garment draw order consistent with the wardrobe stack. Depth testing stays
@@ -520,6 +689,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     });
   };
   await avatar.setConfig(config);
+  try { await applyAnatomy(gender); } catch(error) { anatomyStatus='No se pudo cargar la anatomía '+gender+': '+(error?.message||error); console.warn('SWORD STUDIO anatomy proxy:',error); }
   restoreFullBodySurface();
   applyWardrobeRenderLayers();
   applyNailColor();
@@ -537,6 +707,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     }
     config = normalize({ ...config, gender: nextGender === 'male' ? 1 : 0, clothes: compatibleClothes }, editor);
     await avatar.setConfig(config);
+    try { await applyAnatomy(nextGender); } catch(error) { anatomyStatus='No se pudo cargar la anatomía '+nextGender+': '+(error?.message||error); console.warn('SWORD STUDIO anatomy proxy:',error); }
     restoreFullBodySurface();
     applyWardrobeRenderLayers();
     applyNailColor();
@@ -547,6 +718,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
   const setConfig = async (nextConfig) => {
     config = normalize(nextConfig, editor);
     await avatar.setConfig(config);
+    try { await applyAnatomy(Number(config.gender)>=.5?'male':'female'); } catch(error) { anatomyStatus='No se pudo actualizar la anatomía: '+(error?.message||error); console.warn('SWORD STUDIO anatomy proxy:',error); }
     restoreFullBodySurface();
     applyWardrobeRenderLayers();
     applyNailColor();
@@ -564,6 +736,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     getEditor: () => editor,
     getConfig: () => config,
     getMakeupTargetCount: () => makeupTargetCount,
+    getAnatomyStatus: () => anatomyStatus,
     smartFit: () => smartFitEngine.analyzeAndFit(config.clothes, pkg.manifest.proxies),
     resetSmartFit: () => smartFitEngine.reset(config.clothes),
     setGender,
