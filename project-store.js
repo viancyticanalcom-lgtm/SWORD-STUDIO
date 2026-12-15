@@ -18,7 +18,6 @@ function createEmptyProject() {
 export class ProjectStore {
   constructor() {
     this.project = createEmptyProject();
-    this.loadLocal();
   }
 
   snapshot() {

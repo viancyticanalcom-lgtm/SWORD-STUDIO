@@ -41,3 +41,66 @@ body{background:var(--bg);color:var(--text)}.app-shell{background:radial-gradien
 .character-dock .section-label{display:none}
 .asset-panel>.section-label.spaced,.asset-panel>.panel-foot{display:none!important}
 .game-hud-preview:not(.testing) .game-hud-button{pointer-events:none;cursor:default}
+
+
+/* INTEGRAL MOBILE-FIRST PASS · compact chrome, usable editor and right module rail */
+@media(max-width:760px){
+  .topbar{height:44px;min-height:44px;padding:0 7px;gap:5px;display:flex;flex-wrap:nowrap}
+  .brand{min-width:0;flex:0 0 auto;max-width:122px;gap:5px}
+  .brand-mark{width:27px;height:27px}
+  .brand-name{font-size:10px;letter-spacing:.2px}
+  .brand-name small{display:none}
+  .project-name{display:none}
+  .top-actions{flex:1;min-width:0;display:flex;justify-content:flex-end;gap:4px;overflow-x:auto;scrollbar-width:none}
+  .top-actions::-webkit-scrollbar{display:none}
+  .top-actions .top-btn{flex:0 0 auto;min-height:29px;height:29px;padding:0 7px;font-size:8px}
+  .top-actions .menu-toggle{display:none}
+  .module-nav{height:34px;min-height:34px;padding:0 5px;gap:2px}
+  .module{min-height:32px;height:32px;padding:0 8px;font-size:8px}
+  .workspace{min-height:0}
+  .asset-panel{width:min(300px,88vw);padding:10px 11px 12px}
+  .character-dock{display:flex;flex-direction:column;min-height:0;overflow-y:auto}
+  .character-dock .human-editor-section{display:block;max-height:none;overflow:visible}
+  .character-dock .human-editor-section[hidden]{display:none!important}
+  .character-dock #humanEditorControls{padding-bottom:22px}
+  .human-choice-grid{grid-template-columns:repeat(2,minmax(0,1fr));max-height:none}
+  .human-choice{min-height:86px}
+  .tool-panel{max-height:none;overflow-y:auto;padding-bottom:28px}
+  .viewport-area{min-width:0}
+  .viewport-toolbar{height:34px;min-height:34px;padding:0 4px}
+  .view-tabs{flex:1;min-width:0}
+  .view-tab{padding:4px 6px;font-size:8px}
+  .bottom-strip{height:19px;min-height:19px}
+  .viewport-footer{bottom:5px}
+  #inspector.mobile-open{left:36px;right:0;width:auto;max-width:none;top:auto;bottom:0;height:min(65dvh,430px);max-height:calc(100% - 8px);border-radius:12px 12px 0 0}
+}
+@media(orientation:landscape) and (max-height:560px){
+  .app-shell{position:relative}
+  .topbar{height:38px;min-height:38px;width:calc(100% - 58px);padding:0 8px}
+  .brand{max-width:135px}
+  .top-actions .top-btn{height:27px;min-height:27px}
+  .module-nav{position:absolute;z-index:20;right:0;top:38px;bottom:0;width:58px;height:auto;min-height:0;padding:5px 4px;display:flex;flex-direction:column;align-items:stretch;gap:4px;overflow-y:auto;overflow-x:hidden;border-left:1px solid #2b3040;border-bottom:0;background:#10141e}
+  .module{height:37px;min-height:37px;width:100%;padding:3px 1px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1px;border-radius:7px;font-size:17px}
+  .module span{display:none}
+  .workspace{margin-right:58px;min-height:0}
+  .asset-panel{position:relative;inset:auto;transform:none;width:clamp(175px,25vw,220px);flex:0 0 clamp(175px,25vw,220px);padding:8px 9px}
+  .asset-panel.mobile-open{transform:none}
+  .panel-heading h1{font-size:14px}
+  .panel-search{height:28px;margin:7px 0 9px}
+  .starter-card{padding:7px;margin-top:5px}
+  .viewport-toolbar{height:30px;min-height:30px}
+  .viewport-area{width:auto;flex:1}
+  .viewport-footer{bottom:4px}
+  .bottom-strip{height:18px;min-height:18px}
+  .inspector{display:none}
+  .inspector.open,.inspector.mobile-open{display:block;position:absolute;z-index:24;right:62px;left:auto;top:42px;bottom:5px;width:min(270px,42vw);height:auto;max-height:none;border:1px solid #394254;border-radius:10px;background:#11151df5}
+  .character-dock{max-height:calc(100% - 45px)}
+  .character-dock .human-choice-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .human-choice{min-height:64px}
+}
+@media(max-width:420px) and (orientation:portrait){
+  .brand{max-width:95px}
+  .brand-name{font-size:9px}
+  .top-actions .top-btn{padding:0 5px;font-size:7px}
+  .module{padding:0 7px}
+}

@@ -14,6 +14,8 @@ import { FBXLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/j
 import { BVHLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/BVHLoader.js';
 import { GLTFExporter } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/exporters/GLTFExporter.js';
 const projectStore=new ProjectStore();
+const OPEN_PROJECT_FLAG='sword-studio.open-project-once';
+if(sessionStorage.getItem(OPEN_PROJECT_FLAG)==='1'){sessionStorage.removeItem(OPEN_PROJECT_FLAG);projectStore.loadLocal();}
 const characterEditor=new CharacterEditor(document.querySelector('#characterControls'), values=>projectStore.setCharacterState(values));
 const host=document.querySelector('#viewport'),scene=new THREE.Scene();scene.background=new THREE.Color(0x171b1e);
 const camera=new THREE.PerspectiveCamera(42,1,.01,1000);camera.position.set(4.2,2.7,5.2);
@@ -593,7 +595,9 @@ humanGenderSelect.addEventListener('change',async()=>{
 
 document.querySelector('#importBtn').onclick=()=>document.querySelector('#fileInput').click();
 document.querySelector('#createCharacterBtn').onclick=async()=>{const button=document.querySelector('#createCharacterBtn');const hint=document.querySelector('#viewportHint');button.disabled=true;button.classList.add('loading');hint.hidden=false;hint.querySelector('span').textContent='◌';hint.querySelector('strong').textContent='Construyendo personaje';hint.querySelector('small').textContent='Conectando con el motor 3D y preparando la figura…';say('Preparando cuerpo, morphs y apariencia 3D…');try{const saved=await hydrateHumanConfig(projectStore.project.character?.humanConfig||null);const gender=saved?.gender>=.5?'male':'female';const session=await loadHumanBase({gender,config:saved});humanSession=null;add(session.root,'SWORD SEXI STUDIO · Personaje 3D',{name:'HumanForge CC0'});humanSession=session;projectStore.setHumanConfig(session.getConfig());projectStore.setSceneAsset({name:'HumanForge · Personaje 3D',format:'GLB runtime',size:0,source:'HumanForge / MakeHuman / MPFB2',license:'CC0-1.0',triangles:session.manifest.body?.triangles||0});renderHumanEditor();document.querySelector('#characterDock').hidden=false;humanEditorSection.hidden=false;document.querySelector('#assetPanel').classList.add('mobile-open');say('Personaje listo.');}catch(error){console.error('SWORD SEXI STUDIO model load:',error);hint.hidden=false;hint.querySelector('span').textContent='!';hint.querySelector('strong').textContent='No se pudo cargar el personaje';hint.querySelector('small').textContent=error.message||'Comprueba la conexión y vuelve a intentarlo.';say(error.message||'No se pudo cargar el personaje.');}finally{button.disabled=false;button.classList.remove('loading');}};
-document.querySelector('#saveProjectBtn').textContent='Guardar en este dispositivo';document.querySelector('#saveProjectBtn').onclick=()=>{if(projectStore.saveLocal())say('Proyecto guardado dentro de Sword Sexi Studio en este dispositivo.');else say('No se pudo guardar. Comprueba el almacenamiento disponible.');};
+document.querySelector('#saveProjectBtn').textContent='Guardar';document.querySelector('#saveProjectBtn').onclick=()=>{try{if(!projectStore.saveLocal())throw new Error('No se pudo guardar en este dispositivo.');const data=JSON.stringify(projectStore.snapshot(),null,2);const blob=new Blob([data],{type:'application/json'});const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download=(projectStore.project.name||'sword-studio-proyecto').replace(/[^a-z0-9_-]+/gi,'-')+'.swordproject';link.click();setTimeout(()=>URL.revokeObjectURL(url),1500);say('Proyecto guardado y archivo exportado.');}catch(error){console.error(error);say(error.message||'No se pudo guardar el proyecto.');}};
+document.querySelector('#openProjectBtn').onclick=()=>document.querySelector('#projectInput').click();
+document.querySelector('#projectInput').addEventListener('change',async event=>{const file=event.target.files?.[0];if(!file)return;try{const data=JSON.parse(await file.text());if(data?.schema!=='sword-studio-project'||data.schemaVersion!==1)throw new Error('El archivo no es un proyecto válido de Sword Studio.');localStorage.setItem('sword-studio.project.v1',JSON.stringify(data));sessionStorage.setItem(OPEN_PROJECT_FLAG,'1');location.reload();}catch(error){console.error(error);say(error.message||'No se pudo abrir el proyecto.');event.target.value='';}});
 window.addEventListener('pagehide',()=>projectStore.saveLocal());
 document.querySelector('#fileInput').onchange=e=>{if(e.target.files.length)importFiles(e.target.files);e.target.value=''};
 document.querySelector('#exportBtn').onclick=()=>{if(!model){say('No hay ningún modelo para exportar.');return}if(humanSession)model.userData.swordStudio={version:1,humanConfig:projectStore.project.character?.humanConfig||humanSession.getConfig()};new GLTFExporter().parse(model,result=>{const blob=new Blob([result],{type:'model/gltf-binary'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='sword-studio-model.glb';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);say(humanSession?'GLB exportado con datos de edición de cuerpo y vestuario.':'Exportación GLB iniciada.')},e=>{console.error(e);say('Error al exportar.')},{binary:true})};
@@ -1658,10 +1662,10 @@ document.querySelectorAll('.module').forEach(b=>b.onclick=()=>{
     else {document.querySelector('#createCharacterBtn').hidden=false;document.querySelector('.starter-label').hidden=false;}
   }else if(title==='Personalización'){
     if(humanSession)renderHumanEditor();
-    showCatalog('personal');
+    catalogHost.hidden=true;
   }else if(title==='Vestuario'){
     if(humanSession)renderHumanEditor();
-    showCatalog('wardrobe');
+    catalogHost.hidden=true;
   }else if(title==='Animación')showToolPanel('animation');
   else if(title==='Mundos')showToolPanel('scene');
   else if(title==='Escenas')showToolPanel('scene-studio');
@@ -1670,7 +1674,7 @@ document.querySelectorAll('.module').forEach(b=>b.onclick=()=>{
   else if(title==='HUD')showToolPanel('hud');
   else if(title==='Recursos')showResourcePanel();
   else if(title==='Controles'){applyControlSettings();renderControlStudio();}
-  if(window.innerWidth<=650)document.querySelector('#assetPanel').classList.remove('mobile-open');
+  if(window.innerWidth<=760){if(characterMode)document.querySelector('#assetPanel').classList.add('mobile-open');else document.querySelector('#assetPanel').classList.remove('mobile-open');}
 });
 
 assetSearch.addEventListener('input',()=>{if(!catalogHost.hidden)renderAppearanceCatalog(catalogHost,assetSearch.value,catalogMode)});
