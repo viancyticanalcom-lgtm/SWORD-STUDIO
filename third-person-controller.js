@@ -72,7 +72,7 @@ export class ThirdPersonController {
       if(type==='light'||object.userData?.worldCollision==='none')continue;
       object.updateMatrixWorld(true);
       const feetY=this.root.position.y+(this.feetOffset||0),headY=feetY+this.height;
-      if(type==='tree'||type==='palm'||type==='pine'){
+      if(type==='tree'||type==='palm'||type==='pine'||type==='broadleaf'){
         const scale=Math.max(Math.abs(object.scale.x),Math.abs(object.scale.z));
         const trunkHeight=object.userData?.worldTrunkHeight||1.5;
         const trunkRadius=object.userData?.worldTrunkRadius||.27;
