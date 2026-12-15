@@ -188,3 +188,8 @@ Los materiales procedurales y el cristal compartidos llevan una marca interna pa
 ### Mobiliario y detalles de calle
 
 World Studio incorpora piezas de ambientación urbana: pasos peatonales, bordillos, farolas con luz cálida, bancos, papeleras y señales. Se pueden añadir desde la paleta de construcción, seleccionar en el visor, transformar y guardar junto al resto del mundo. Los elementos decorativos que no deben bloquear al jugador se marcan como no colisionables; bancos, papeleras y bordillos conservan colisión básica por caja. El paso peatonal es una composición de franjas geométricas ligeras, no una textura externa.
+
+
+### Agua y elementos acuáticos interiores
+
+World Studio permite colocar lagos interiores de contorno orgánico, ríos sinuosos, fuentes ornamentales y charcos. Se generan con geometría ligera y materiales de agua compartidos localmente, sin descargar texturas externas. Se guardan y restauran como elementos del mundo y no bloquean el movimiento del personaje. Esta primera etapa es una base visual estática: todavía no incluye olas, corriente animada, salpicaduras, reflejos en tiempo real ni física de natación.
