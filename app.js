@@ -569,6 +569,50 @@ function showToolPanel(mode){
   else renderScenePanel();
 }
 function showResourcePanel(){catalogHost.hidden=true;emptyLibrary.hidden=true;toolPanel.hidden=false;renderResourceLibrary(toolPanel);}
+function applySavedEnvironmentTransform(root,record){
+  const transform=record?.transform;
+  if(!root||!transform)return;
+  if(Array.isArray(transform.position)&&transform.position.length===3)root.position.fromArray(transform.position);
+  if(Array.isArray(transform.rotation)&&transform.rotation.length===3)root.rotation.set(...transform.rotation);
+  if(Array.isArray(transform.scale)&&transform.scale.length===3)root.scale.fromArray(transform.scale);
+}
+function renderEnvironmentTransformControls(){
+  if(!environmentRoot)return;
+  const section=document.createElement('section');section.className='world-transform-panel';
+  const heading=document.createElement('p');heading.className='human-section-note';heading.textContent='AJUSTE DEL MUNDO · TRANSFORMACIÓN';section.append(heading);
+  const fields=[
+    {label:'Posición X',key:'position',axis:0,min:-20,max:20,step:.1,display:v=>v.toFixed(1)},
+    {label:'Posición Y',key:'position',axis:1,min:-20,max:20,step:.1,display:v=>v.toFixed(1)},
+    {label:'Posición Z',key:'position',axis:2,min:-20,max:20,step:.1,display:v=>v.toFixed(1)},
+    {label:'Rotación Y',key:'rotation',axis:1,min:-180,max:180,step:1,display:v=>Math.round(v)+'°',degrees:true},
+    {label:'Escala uniforme',key:'scale',axis:-1,min:.1,max:4,step:.05,display:v=>v.toFixed(2)}
+  ];
+  const save=()=>{
+    const record=projectStore.project.scene.environment||{};
+    record.transform={position:environmentRoot.position.toArray(),rotation:[environmentRoot.rotation.x,environmentRoot.rotation.y,environmentRoot.rotation.z],scale:environmentRoot.scale.toArray()};
+    projectStore.project.scene.environment=record;projectStore.saveLocal();
+  };
+  for(const field of fields){
+    const row=document.createElement('label');row.className='world-transform-row';
+    const head=document.createElement('span');head.textContent=field.label;
+    const output=document.createElement('output');
+    const input=document.createElement('input');input.type='range';input.min=String(field.min);input.max=String(field.max);input.step=String(field.step);
+    const current=field.key==='position'?environmentRoot.position.toArray():field.key==='rotation'?[environmentRoot.rotation.x,environmentRoot.rotation.y,environmentRoot.rotation.z]:environmentRoot.scale.toArray();
+    const value=field.axis===-1?environmentRoot.scale.x:current[field.axis]*(field.degrees?180/Math.PI:1);
+    input.value=String(Math.max(field.min,Math.min(field.max,value)));output.textContent=field.display(Number(input.value));
+    input.addEventListener('input',()=>{
+      const next=Number(input.value);output.textContent=field.display(next);
+      if(field.key==='position')environmentRoot.position.setComponent(field.axis,next);
+      else if(field.key==='rotation')environmentRoot.rotation.setComponent(field.axis,next*Math.PI/180);
+      else environmentRoot.scale.setScalar(next);
+      save();
+    });
+    row.append(head,input,output);section.append(row);
+  }
+  const reset=document.createElement('button');reset.type='button';reset.className='rig-button';reset.textContent='Restablecer transformación';
+  reset.addEventListener('click',()=>{environmentRoot.position.set(0,0,0);environmentRoot.rotation.set(0,0,0);environmentRoot.scale.set(1,1,1);save();renderEnvironmentTransformControls();});
+  section.append(reset);toolPanel.append(section);
+}
 function renderScenePanel(){
   toolPanel.replaceChildren();
   const intro=document.createElement('p');intro.className='human-section-note';intro.textContent='ESCENARIOS 3D · FONDOS CC0';toolPanel.append(intro);
@@ -598,7 +642,7 @@ function renderScenePanel(){
         }
         const gltf=await new GLTFLoader().parseAsync(bytes,'');
         if(environmentRoot){scene.remove(environmentRoot);disposeModel(environmentRoot);}
-        environmentRoot=gltf.scene;environmentRoot.name='Fondo · '+item.name;scene.add(environmentRoot);
+        environmentRoot=gltf.scene;environmentRoot.name='Fondo · '+item.name;scene.add(environmentRoot);applySavedEnvironmentTransform(environmentRoot,projectStore.project.scene.environment);
         projectStore.project.scene.environment={name:item.name,url:item.url,file:item.file,license:item.license,bundled:true};projectStore.saveLocal();
         if(model)fit(model);say('Escenario cargado: '+item.name);
       }catch(error){console.error(error);say('No se pudo cargar el escenario. Comprueba la conexión.');}
@@ -630,7 +674,7 @@ function renderScenePanel(){
         objectUrls.forEach(URL.revokeObjectURL);
       }
       if(environmentRoot){scene.remove(environmentRoot);disposeModel(environmentRoot);}
-      environmentRoot=loaded.scene;environmentRoot.name='Fondo · '+file.name;scene.add(environmentRoot);
+      environmentRoot=loaded.scene;environmentRoot.name='Fondo · '+file.name;scene.add(environmentRoot);applySavedEnvironmentTransform(environmentRoot,projectStore.project.scene.environment);
       projectStore.project.scene.environment={name:file.name,license:'Importación local',local:true};projectStore.saveLocal();
       if(model)fit(model);say('Escenario local cargado: '+file.name);
     }catch(error){console.error(error);say('No se pudo importar ese escenario GLB.');}
@@ -639,6 +683,7 @@ function renderScenePanel(){
   const more=document.createElement('p');more.className='editor-empty-note';more.textContent='6 escenarios CC0 incluidos en los recursos de Sword Sexi Studio. Se descargan una vez y quedan guardados en este navegador para reutilizarlos incluso sin conexión.';
   toolPanel.append(more);
   const remove=document.createElement('button');remove.type='button';remove.className='rig-button';remove.textContent='Quitar escenario';remove.addEventListener('click',()=>{if(environmentRoot){scene.remove(environmentRoot);disposeModel(environmentRoot);environmentRoot=null;projectStore.project.scene.environment=null;projectStore.saveLocal();say('Escenario retirado.');}});toolPanel.append(remove);
+  renderEnvironmentTransformControls();
 }
 const animationInput=document.querySelector('#animationInput');
 animationInput.onchange=async()=>{
@@ -714,7 +759,7 @@ if(savedEnvironment?.url){
       if(cached)bytes=await cached.arrayBuffer();
       else{const response=await fetch(savedEnvironment.url);if(!response.ok)throw new Error('HTTP '+response.status);const blob=await response.blob();bytes=await blob.arrayBuffer();if(savedEnvironment.file)await cacheEnvironment(savedEnvironment.file,blob);}
       const gltf=await new GLTFLoader().parseAsync(bytes,'');
-      environmentRoot=gltf.scene;environmentRoot.name='Fondo · '+(savedEnvironment.name||'Escenario guardado');scene.add(environmentRoot);
+      environmentRoot=gltf.scene;environmentRoot.name='Fondo · '+(savedEnvironment.name||'Escenario guardado');scene.add(environmentRoot);applySavedEnvironmentTransform(environmentRoot,savedEnvironment);
     }catch(error){console.warn('No se pudo restaurar el escenario guardado.',error);}
   })();
 }
