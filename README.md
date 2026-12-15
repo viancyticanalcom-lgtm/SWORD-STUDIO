@@ -183,3 +183,8 @@ Al seleccionar terreno, calles, aceras, plazas, edificios, muros o plataformas, 
 El bloque de edificio moderno ahora incluye escaparate acristalado, puerta de acceso, marcos y divisiones de ventanas, balcones compactos con barandillas, marquesina y remates de cubierta. Los detalles arquitectónicos mantienen sus acabados al cambiar el material principal de la fachada desde el inspector.
 
 Los materiales procedurales y el cristal compartidos llevan una marca interna para que la eliminación de un objeto no libere accidentalmente materiales que siguen utilizando otros objetos de la escena. Esta protección está incorporada en la rutina general de liberación de modelos. Pendiente de validación visual y de memoria en ejecución.
+
+
+### Mobiliario y detalles de calle
+
+World Studio incorpora piezas de ambientación urbana: pasos peatonales, bordillos, farolas con luz cálida, bancos, papeleras y señales. Se pueden añadir desde la paleta de construcción, seleccionar en el visor, transformar y guardar junto al resto del mundo. Los elementos decorativos que no deben bloquear al jugador se marcan como no colisionables; bancos, papeleras y bordillos conservan colisión básica por caja. El paso peatonal es una composición de franjas geométricas ligeras, no una textura externa.
