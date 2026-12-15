@@ -1,0 +1,66 @@
+export class ThirdPersonController {
+  constructor(THREE,camera,orbitControls,rigTools,onStatus=()=>{}){
+    this.THREE=THREE;this.camera=camera;this.orbitControls=orbitControls;this.rigTools=rigTools;this.onStatus=onStatus;
+    this.root=null;this.active=false;this.keys=new Set();this.touch={forward:false,back:false,left:false,right:false,jump:false,run:false};
+    this.velocityY=0;this.onGround=true;this.landingTimer=0;this.height=1.7;this.speed=2.2;this.gravity=16;this.jumpHeight=.6;
+    this.onKeyDown=e=>{const key=e.key.toLowerCase();if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright',' ','shift'].includes(key)&&this.active)e.preventDefault();if(this.active)this.keys.add(key);};
+    this.onKeyUp=e=>this.keys.delete(e.key.toLowerCase());
+    window.addEventListener('keydown',this.onKeyDown,{passive:false});window.addEventListener('keyup',this.onKeyUp);
+  }
+  setInput(name,pressed){if(name in this.touch)this.touch[name]=pressed;}
+  setMotion(name){if(this.rigTools.motion!==name){this.rigTools.motion=name;this.rigTools.elapsed=0;}this.rigTools.motionPaused=false;}
+  start(root){
+    if(!root)throw new Error('Primero crea o importa un personaje 3D.');
+    if(this.active)this.stop();
+    this.root=root;root.updateMatrixWorld(true);
+    const bounds=new this.THREE.Box3().setFromObject(root);
+    if(bounds.isEmpty())throw new Error('El personaje no tiene geometría visible.');
+    const originalY=root.position.y;
+    this.height=Math.max(.7,bounds.max.y-bounds.min.y);
+    const localFeet=bounds.min.y-originalY;
+    this.startPosition=root.position.clone();this.startRotation=root.rotation.clone();
+    this.feetOffset=localFeet;root.position.y=-localFeet;
+    this.cameraStart=this.camera.position.clone();this.targetStart=this.orbitControls.target.clone();this.cameraUpStart=this.camera.up.clone();
+    this.orbitControls.enabled=false;
+    this.velocityY=0;this.onGround=true;this.landingTimer=0;this.keys.clear();
+    this.speed=this.height*1.35;this.gravity=this.height*9.5;this.jumpHeight=Math.min(.9,Math.max(.32,this.height*.36));
+    this.active=true;this.setMotion('idle');this.updateCamera(1);
+    this.onStatus('Prueba activa. WASD o flechas para moverte, espacio para saltar.');
+  }
+  stop(){
+    if(!this.active)return;
+    this.active=false;this.keys.clear();this.touch={forward:false,back:false,left:false,right:false,jump:false,run:false};
+    if(this.root&&this.startPosition){this.root.position.copy(this.startPosition);this.root.rotation.copy(this.startRotation);}
+    this.camera.position.copy(this.cameraStart);this.camera.up.copy(this.cameraUpStart);this.orbitControls.target.copy(this.targetStart);this.orbitControls.enabled=true;this.orbitControls.update();
+    this.rigTools.stop();this.rigTools.resetPose();this.root=null;this.onStatus('Prueba detenida. Cámara y personaje restaurados.');
+  }
+  updateCamera(delta){
+    const forward=new this.THREE.Vector3(0,0,-1).applyAxisAngle(new this.THREE.Vector3(0,1,0),this.root.rotation.y);
+    const target=this.root.position.clone().add(new this.THREE.Vector3(0,this.height*.66,0));
+    const desired=this.root.position.clone().addScaledVector(forward,-this.height*2.75).add(new this.THREE.Vector3(0,this.height*1.25,0));
+    const alpha=1-Math.exp(-Math.max(0,delta)*7);
+    this.camera.position.lerp(desired,alpha);this.camera.lookAt(target);
+  }
+  update(delta){
+    if(!this.active||!this.root)return;
+    const dt=Math.min(Math.max(delta,0),.05),THREE=this.THREE;
+    const forwardKey=this.keys.has('w')||this.keys.has('arrowup')||this.touch.forward;
+    const backKey=this.keys.has('s')||this.keys.has('arrowdown')||this.touch.back;
+    const leftKey=this.keys.has('a')||this.keys.has('arrowleft')||this.touch.left;
+    const rightKey=this.keys.has('d')||this.keys.has('arrowright')||this.touch.right;
+    const forward=this.camera.getWorldDirection(new THREE.Vector3());forward.y=0;if(forward.lengthSq()<1e-6)forward.set(0,0,-1);forward.normalize();
+    const right=new THREE.Vector3().crossVectors(forward,new THREE.Vector3(0,1,0)).normalize();
+    const move=new THREE.Vector3();
+    if(forwardKey)move.add(forward);if(backKey)move.sub(forward);if(rightKey)move.add(right);if(leftKey)move.sub(right);
+    const moving=move.lengthSq()>1e-5;
+    if(moving){move.normalize();const run=this.keys.has('shift')||this.touch.run;this.root.position.addScaledVector(move,this.speed*(run?1.55:1)*dt);this.root.rotation.y=Math.atan2(-move.x,-move.z);}
+    const jumpPressed=this.keys.has(' ')||this.touch.jump;
+    if(jumpPressed&&this.onGround){this.velocityY=Math.sqrt(2*this.gravity*this.jumpHeight);this.onGround=false;this.setMotion('airborne');}
+    if(!this.onGround){this.velocityY-=this.gravity*dt;this.root.position.y+=this.velocityY*dt;if(this.root.position.y<=-this.feetOffset){this.root.position.y=-this.feetOffset;this.velocityY=0;this.onGround=true;this.landingTimer=.22;}}
+    if(this.landingTimer>0){this.landingTimer=Math.max(0,this.landingTimer-dt);this.setMotion('landing');}
+    else if(!this.onGround)this.setMotion('airborne');
+    else this.setMotion(moving?(this.keys.has('shift')||this.touch.run?'run':'walk'):'idle');
+    this.root.updateMatrixWorld(true);this.updateCamera(dt);
+  }
+  destroy(){this.stop();window.removeEventListener('keydown',this.onKeyDown);window.removeEventListener('keyup',this.onKeyUp);}
+}
