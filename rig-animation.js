@@ -725,7 +725,7 @@ export class RigAnimationController {
     return end?{upper,lower,end,kind,side}:null;
   }
 
-  solveIkChain(chain, targetWorld) {
+  solveIkChain(chain, targetWorld, poleWorld = null) {
     if(!chain||!this.root)return false;
     const THREE=this.THREE;
     this.root.updateMatrixWorld(true);
@@ -741,7 +741,18 @@ export class RigAnimationController {
     const total=lengths[0]+lengths[1];
     if(target.distanceTo(rootPoint)>total*.995){const reachDirection=target.clone().sub(rootPoint).normalize();target.copy(rootPoint).addScaledVector(reachDirection,total*.995);}
     const solved=points.map(point=>point.clone());
-    for(let iteration=0;iteration<12;iteration++){
+    const reachAxis=target.clone().sub(rootPoint).normalize();
+    const pole=poleWorld?.clone()||points[1].clone();
+    const poleProjection=pole.sub(rootPoint).addScaledVector(reachAxis,-pole.sub(rootPoint).dot(reachAxis));
+    const fallbackPole=points[1].clone().sub(rootPoint);
+    fallbackPole.addScaledVector(reachAxis,-fallbackPole.dot(reachAxis));
+    if(poleProjection.lengthSq()<1e-8)poleProjection.copy(fallbackPole);
+    if(poleProjection.lengthSq()<1e-8){
+      const fallbackAxis=Math.abs(reachAxis.y)<.9?new THREE.Vector3(0,1,0):new THREE.Vector3(1,0,0);
+      poleProjection.crossVectors(reachAxis,fallbackAxis);
+    }
+    poleProjection.normalize();
+    for(let iteration=0;iteration<14;iteration++){
       solved[2].copy(target);
       for(let i=1;i>=0;i--){
         const direction=solved[i].clone().sub(solved[i+1]).normalize();
@@ -751,6 +762,15 @@ export class RigAnimationController {
       for(let i=0;i<2;i++){
         const direction=solved[i+1].clone().sub(solved[i]).normalize();
         solved[i+1].copy(solved[i]).addScaledVector(direction,lengths[i]);
+      }
+      // Pole-vector correction rotates the elbow/knee around the root-to-target axis
+      // without changing either segment length.
+      const bend=solved[1].clone().sub(rootPoint);
+      const bendProjection=bend.clone().addScaledVector(reachAxis,-bend.dot(reachAxis));
+      if(bendProjection.lengthSq()>1e-8){
+        const angle=Math.atan2(reachAxis.dot(bendProjection.clone().cross(poleProjection)),bendProjection.dot(poleProjection));
+        const correction=new THREE.Quaternion().setFromAxisAngle(reachAxis,angle);
+        solved[1].copy(rootPoint).add(bend.applyQuaternion(correction));
       }
     }
     const rotateToward=(bone,child,desiredStart,desiredEnd)=>{
@@ -916,6 +936,7 @@ export class RigAnimationController {
     const addPose=document.createElement('button');addPose.type='button';addPose.className='rig-button';addPose.textContent='＋ Nueva pose';
     const updatePose=document.createElement('button');updatePose.type='button';updatePose.className='rig-button';updatePose.textContent='Actualizar pose seleccionada';
     const removePose=document.createElement('button');removePose.type='button';removePose.className='rig-button';removePose.textContent='Eliminar pose';
+    const duplicatePose=document.createElement('button');duplicatePose.type='button';duplicatePose.className='rig-button';duplicatePose.textContent='Duplicar pose';
     const movePoseUp=document.createElement('button');movePoseUp.type='button';movePoseUp.className='rig-button';movePoseUp.textContent='↑ Subir';
     const movePoseDown=document.createElement('button');movePoseDown.type='button';movePoseDown.className='rig-button';movePoseDown.textContent='↓ Bajar';
     const renamePose=document.createElement('button');renamePose.type='button';renamePose.className='rig-button';renamePose.textContent='Renombrar';
@@ -955,6 +976,7 @@ export class RigAnimationController {
         item.addEventListener('click',()=>{this.stop();selectedFrameIndex=index;frameDuration.value=String(frame.duration);this.applyManualFrame(frame);refreshFrames();});frameList.append(item);
       });
       removePose.disabled=selectedFrameIndex<0||!this.manualKeyframes[selectedFrameIndex];
+      duplicatePose.disabled=selectedFrameIndex<0||!this.manualKeyframes[selectedFrameIndex];
       updatePose.disabled=selectedFrameIndex<0||!this.manualKeyframes[selectedFrameIndex];
       movePoseUp.disabled=selectedFrameIndex<=0;
       movePoseDown.disabled=selectedFrameIndex<0||selectedFrameIndex>=this.manualKeyframes.length-1;
@@ -983,6 +1005,16 @@ export class RigAnimationController {
       if(selectedFrameIndex<0)return;this.manualKeyframes.splice(selectedFrameIndex,1);
       selectedFrameIndex=Math.min(selectedFrameIndex,this.manualKeyframes.length-1);refreshFrames();this.onManualSequenceChange(this.manualKeyframes);
     });
+    duplicatePose.addEventListener('click',()=>{
+      const source=this.manualKeyframes[selectedFrameIndex];if(!source)return;
+      const copy=JSON.parse(JSON.stringify(source));
+      copy.id='pose-'+Date.now()+'-'+Math.random().toString(36).slice(2,7);
+      copy.label=source.label+' · copia';
+      this.manualKeyframes.splice(selectedFrameIndex+1,0,copy);
+      selectedFrameIndex++;
+      refreshFrames();this.onManualSequenceChange(this.manualKeyframes);
+      this.onStatus('Pose duplicada. Puedes modificarla sin alterar la original.');
+    });
     movePoseUp.addEventListener('click',()=>{if(selectedFrameIndex<=0)return;[this.manualKeyframes[selectedFrameIndex-1],this.manualKeyframes[selectedFrameIndex]]=[this.manualKeyframes[selectedFrameIndex],this.manualKeyframes[selectedFrameIndex-1]];selectedFrameIndex--;refreshFrames();this.onManualSequenceChange(this.manualKeyframes);});
     movePoseDown.addEventListener('click',()=>{if(selectedFrameIndex<0||selectedFrameIndex>=this.manualKeyframes.length-1)return;[this.manualKeyframes[selectedFrameIndex+1],this.manualKeyframes[selectedFrameIndex]]=[this.manualKeyframes[selectedFrameIndex],this.manualKeyframes[selectedFrameIndex+1]];selectedFrameIndex++;refreshFrames();this.onManualSequenceChange(this.manualKeyframes);});
     renamePose.addEventListener('click',()=>{const frame=this.manualKeyframes[selectedFrameIndex];if(!frame)return;const label=window.prompt('Nombre de esta pose:',frame.label);if(label===null)return;frame.label=String(label).trim().slice(0,48)||frame.label;refreshFrames();this.onManualSequenceChange(this.manualKeyframes);});
@@ -993,7 +1025,7 @@ export class RigAnimationController {
     });
     stopManual.addEventListener('click',()=>{this.manualPlaying=false;this.resetPose();});
     manualSection.append(manualTitle,manualIntro,boneSelect,poseControls,document.createTextNode('Duración de cada pose (segundos)'),frameDuration,frameButtons,frameList,manualLoopLabel);
-    frameButtons.append(addPose,updatePose,removePose,movePoseUp,movePoseDown,renamePose,playManual,stopManual,exportManual,importManual);
+    frameButtons.append(addPose,updatePose,duplicatePose,removePose,movePoseUp,movePoseDown,renamePose,playManual,stopManual,exportManual,importManual);
     manualSection.append(manualFile);
     const ikSection=document.createElement('section');
     ikSection.className='manual-ik-editor';
@@ -1005,6 +1037,8 @@ export class RigAnimationController {
     ikSide.innerHTML='<option value="l">Izquierda</option><option value="r">Derecha</option>';
     const ikInputs={};
     const ikTarget=new this.THREE.Vector3();
+    const ikBend=document.createElement('select');ikBend.className='human-select';
+    ikBend.innerHTML='<option value="natural">Flexión natural</option><option value="forward">Codo/rodilla hacia delante</option><option value="backward">Codo/rodilla hacia atrás</option><option value="left">Flexión hacia la izquierda</option><option value="right">Flexión hacia la derecha</option>';
     const ikRows=document.createElement('div');ikRows.className='manual-pose-controls';
     const refreshIkTarget=()=>{
       const chain=this.findIkChain(ikKind.value,ikSide.value);
@@ -1039,13 +1073,19 @@ export class RigAnimationController {
       const chain=this.findIkChain(ikKind.value,ikSide.value);
       if(!chain){this.onStatus('No se encontró una cadena compatible de brazo o pierna.');return;}
       const target=this.root.localToWorld(ikTarget.clone());
-      if(!this.solveIkChain(chain,target)){this.onStatus('No se pudo resolver esta cadena. Comprueba que los huesos tengan longitudes válidas.');return;}
+      const bendDirections={forward:new this.THREE.Vector3(0,0,-1),backward:new this.THREE.Vector3(0,0,1),left:new this.THREE.Vector3(-1,0,0),right:new this.THREE.Vector3(1,0,0)};
+      const bendDirection=bendDirections[ikBend.value];
+      const pole=bendDirection
+        ? this.root.localToWorld(bendDirection.clone().multiplyScalar(.8)).sub(this.root.localToWorld(new this.THREE.Vector3()))
+        : null;
+      const poleWorld=pole?chain.upper.getWorldPosition(new this.THREE.Vector3()).add(pole):null;
+      if(!this.solveIkChain(chain,target,poleWorld)){this.onStatus('No se pudo resolver esta cadena. Comprueba que los huesos tengan longitudes válidas.');return;}
       this.onPoseChange(this.exportRigData());
       this.manualPoseRefresh?.();
       this.onStatus('Extremidad colocada. El codo o la rodilla se ajustaron automáticamente.');
     });
     ikKind.addEventListener('change',refreshIkTarget);ikSide.addEventListener('change',refreshIkTarget);
-    ikSection.append(ikTitle,ikNote,ikKind,ikSide,ikRows,ikApply);
+    ikSection.append(ikTitle,ikNote,ikKind,ikSide,ikBend,ikRows,ikApply);
     manualSection.append(ikSection);
     refreshIkTarget();
     this.host.append(manualSection);
@@ -1302,6 +1342,8 @@ export class RigAnimationController {
     const strength = Math.max(0, Math.min(1.5, Number(settings.strength) || 0));
     const damping = 5 + Math.max(0, Math.min(1, Number(settings.damping) || 0)) * 15;
     const stiffness = 26;
+    const substeps=Math.max(1,Math.min(4,Math.ceil(dt/.0125)));
+    const step=dt/substeps;
     const t = this.secondaryTime;
     const cadence = this.motion === 'run' ? 7 : this.motion === 'sneak' ? 2.25 : 3.05;
     const moving = ['walk','run','sneak','march','jump','airborne','landing'].includes(this.motion);
@@ -1314,17 +1356,18 @@ export class RigAnimationController {
       const swayX = Math.max(-1,Math.min(1,accel.x/12));
       const swayZ = Math.max(-1,Math.min(1,accel.z/12));
       if (type === 'hair') {
-        tx = -swayZ*.14 + Math.sin(t*2.7+phase)*.045;
-        ty = Math.sin(t*1.8+phase)*.025;
-        tz = swayX*.16 + Math.sin(t*2.1+phase)*.055;
+        const idleFactor=moving?1:.18;
+        tx = -swayZ*.14 + Math.sin(t*2.7+phase)*.045*idleFactor;
+        ty = Math.sin(t*1.8+phase)*.025*idleFactor;
+        tz = swayX*.16 + Math.sin(t*2.1+phase)*.055*idleFactor;
       } else if (type === 'breast') {
-        tx = Math.max(-.09,Math.min(.09,accel.y/18))*.45 + Math.sin(t*cadence*2+phase)*.025*(moving?1:.35);
+        tx = Math.max(-.09,Math.min(.09,accel.y/18))*.45 + Math.sin(t*cadence*2+phase)*.025*(moving?1:.08);
         ty = swayX*.035;
-        tz = swayZ*.04 + Math.sin(t*cadence+phase)*.018*(moving?1:.25);
+        tz = swayZ*.04 + Math.sin(t*cadence+phase)*.018*(moving?1:.06);
       } else if (type === 'glute') {
-        tx = Math.sin(t*cadence*2+phase)*.025*(moving?1:.3) - swayZ*.035;
+        tx = Math.sin(t*cadence*2+phase)*.025*(moving?1:.08) - swayZ*.035;
         ty = swayX*.025;
-        tz = Math.sin(t*cadence+phase)*.035*(moving?1:.25);
+        tz = Math.sin(t*cadence+phase)*.035*(moving?1:.06);
       } else if (type === 'cloth') {
         const name=String(bone.name||'').toLowerCase();
         const loose=/(cape|scarf|hood|veil)/.test(name)?1.65:/(skirt|dress|robe)/.test(name)?1.3:/(coat|jacket)/.test(name)?.78:/(trouser|pants|shirt|sleeve)/.test(name)?.58:1;
@@ -1334,13 +1377,19 @@ export class RigAnimationController {
       }
       tx*=strength;ty*=strength;tz*=strength;
       const target=new this.THREE.Vector3(tx,ty,tz);
-      const localStiffness=type==='cloth'&&/(coat|jacket|trouser|pants)/i.test(bone.name||'')?stiffness*1.35:stiffness;
-      const spring=target.sub(offset).multiplyScalar(localStiffness);
-      angularVelocity.addScaledVector(spring,dt);
-      angularVelocity.addScaledVector(angularVelocity,-damping*dt);
-      offset.addScaledVector(angularVelocity,dt);
+      const garmentName=String(bone.name||'').toLowerCase();
+      const localStiffness=type==='cloth'
+        ? stiffness*(/(coat|jacket|trouser|pants|shirt|sleeve)/.test(garmentName)?1.45:/(cape|scarf|veil)/.test(garmentName)?.72:/(skirt|dress|robe)/.test(garmentName)?.88:1)
+        : type==='hair'?stiffness*.82:stiffness;
       const limit=type==='hair'?.24:type==='cloth'?.20:.12;
-      offset.clampLength(0,limit);
+      for(let substep=0;substep<substeps;substep++){
+        const spring=target.clone().sub(offset).multiplyScalar(localStiffness);
+        angularVelocity.addScaledVector(spring,step);
+        angularVelocity.multiplyScalar(Math.exp(-damping*step));
+        angularVelocity.clampLength(0,2.5);
+        offset.addScaledVector(angularVelocity,step);
+        offset.clampLength(0,limit);
+      }
       const deltaRotation=new this.THREE.Quaternion().setFromEuler(new this.THREE.Euler(offset.x,offset.y,offset.z,'XYZ'));
       bone.quaternion.multiply(deltaRotation);
     }
