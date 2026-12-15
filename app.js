@@ -577,6 +577,7 @@ function applySavedEnvironmentTransform(root,record){
   if(Array.isArray(transform.scale)&&transform.scale.length===3)root.scale.fromArray(transform.scale);
 }
 function renderEnvironmentTransformControls(){
+  toolPanel.querySelector('.world-transform-panel')?.remove();
   if(!environmentRoot)return;
   const section=document.createElement('section');section.className='world-transform-panel';
   const heading=document.createElement('p');heading.className='human-section-note';heading.textContent='AJUSTE DEL MUNDO · TRANSFORMACIÓN';section.append(heading);
@@ -644,7 +645,7 @@ function renderScenePanel(){
         if(environmentRoot){scene.remove(environmentRoot);disposeModel(environmentRoot);}
         environmentRoot=gltf.scene;environmentRoot.name='Fondo · '+item.name;scene.add(environmentRoot);applySavedEnvironmentTransform(environmentRoot,projectStore.project.scene.environment);
         projectStore.project.scene.environment={name:item.name,url:item.url,file:item.file,license:item.license,bundled:true};projectStore.saveLocal();
-        if(model)fit(model);say('Escenario cargado: '+item.name);
+        renderEnvironmentTransformControls();if(model)fit(model);say('Escenario cargado: '+item.name);
       }catch(error){console.error(error);say('No se pudo cargar el escenario. Comprueba la conexión.');}
       finally{load.disabled=false;load.textContent='Cargar escenario';}
     });
@@ -676,7 +677,7 @@ function renderScenePanel(){
       if(environmentRoot){scene.remove(environmentRoot);disposeModel(environmentRoot);}
       environmentRoot=loaded.scene;environmentRoot.name='Fondo · '+file.name;scene.add(environmentRoot);applySavedEnvironmentTransform(environmentRoot,projectStore.project.scene.environment);
       projectStore.project.scene.environment={name:file.name,license:'Importación local',local:true};projectStore.saveLocal();
-      if(model)fit(model);say('Escenario local cargado: '+file.name);
+      renderEnvironmentTransformControls();if(model)fit(model);say('Escenario local cargado: '+file.name);
     }catch(error){console.error(error);say('No se pudo importar ese escenario GLB.');}
     finally{localInput.value='';}
   };
