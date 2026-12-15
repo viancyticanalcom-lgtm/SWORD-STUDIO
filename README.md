@@ -211,3 +211,7 @@ World Studio añade tres piezas de terreno:
 - **Sendero natural:** camino orgánico de tierra para conectar zonas del mapa.
 
 Las colinas y pendientes guardan su tipo y transformaciones; su malla se reconstruye al abrir el proyecto. El controlador de tercera persona consulta la altura interpolada de la superficie para mantener los pies del personaje sobre el relieve y permitir ascensos graduales. El sendero es una superficie plana decorativa y caminable. Estas piezas no sustituyen todavía a un editor de escultura libre, un sistema de erosión ni una navegación avanzada para NPC.
+
+### Vegetación de bosque y pradera
+
+La biblioteca de World Studio amplía la vegetación con árboles frondosos, helechos, matas de hierba, flores silvestres y macizos mixtos. Los macizos agrupan arbustos, hierba y flores en una sola pieza transformable para vestir bordes de caminos, claros y jardines sin tener que colocar cada brote por separado. Los materiales de acento se comparten para evitar duplicaciones, y los árboles frondosos usan colisión aproximada en el tronco. Estas piezas se guardan y restauran como objetos del mundo. La distribución automática sobre grandes superficies y la pintura de vegetación con pincel siguen pendientes; por ahora son piezas colocables manualmente. La integración todavía no se ha validado visualmente ni medido en Android.
