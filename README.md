@@ -145,3 +145,15 @@ The first collision pass now connects the third-person controller to the objects
 - Decorative lights do not block movement.
 
 This is an initial lightweight collision layer, not a full physics engine. Rotated objects are approximated with axis-aligned world bounds; there is no slope solver, stair mesh navigation, moving platform support, character-to-character collision or robust capsule sweep yet. Visual and runtime testing with multiple character scales and world layouts remains pending.
+
+
+## World Studio: primeras herramientas de trazado urbano
+
+El constructor de mundos amplía su paleta con cuatro superficies editables y guardables:
+
+- **Terreno base:** losa amplia para delimitar una zona de trabajo.
+- **Calle urbana:** calzada con marcas centrales sencillas.
+- **Acera:** superficie elevada para recorridos peatonales.
+- **Plaza peatonal:** pavimento modular para espacios públicos.
+
+Las cuatro superficies se registran como elementos caminables para el controlador de tercera persona. Se pueden seleccionar, mover, girar, escalar, eliminar y restaurar desde el proyecto. Son piezas de composición inicial, no un generador procedural de ciudades ni un sistema de terreno con elevación, curvas o materiales por capas. La integración sigue pendiente de pruebas visuales y de recorrido.
