@@ -1144,6 +1144,15 @@ function renderAnimationLogicStudio(){
   const section=document.createElement('section');section.className='animation-logic-studio world-transform-panel';
   const title=document.createElement('p');title.className='human-section-note';title.textContent='ANIMATION LOGIC · CUÁNDO DEBE ACTUAR CADA ANIMACIÓN';section.append(title);
   const intro=document.createElement('p');intro.className='editor-empty-note';intro.textContent='Las animaciones principales ya responden automáticamente al joystick: reposo, caminar, correr, salto y aterrizaje. Aquí conectas las animaciones especiales y las importadas con situaciones del juego.';section.append(intro);
+  const markTarget=document.createElement('button');markTarget.type='button';markTarget.className='rig-button';markTarget.textContent='Marcar objeto seleccionado como interactuable';
+  markTarget.addEventListener('click',()=>{
+    if(!selectedWorldObject){say('Selecciona primero una puerta, personaje u objeto en el visor de Mundos.');return;}
+    selectedWorldObject.userData.animationInteractable=true;
+    selectedWorldObject.userData.animationTarget=selectedWorldObject.userData.worldName||selectedWorldObject.name||'Objetivo interactuable';
+    saveWorldObjects();
+    say('Objeto marcado como interactuable: '+selectedWorldObject.userData.animationTarget+'.');
+  });
+  section.append(markTarget);
   const add=document.createElement('button');add.type='button';add.className='rig-button';add.textContent='+ Crear regla de animación';
   add.addEventListener('click',()=>{
     getAnimationRules().push({id:'anim-rule-'+Date.now(),name:'Nueva regla',enabled:true,trigger:'interact',action:'play_animation',animation:'wave',target:'',once:false,cooldown:1,duration:2.2,speech:''});
