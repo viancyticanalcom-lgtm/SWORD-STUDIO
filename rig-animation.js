@@ -47,6 +47,10 @@ export class RigAnimationController {
     this.motionStrength = 0.88;
     this.transitionDuration = 0.24;
     this.transitionElapsed = 0;
+    this.manualKeyframes = [];
+    this.manualPlaying = false;
+    this.manualElapsed = 0;
+    this.manualLoop = true;
     this.selectedBone = null;
     this.customBoneDefinitions = [];
     this.restoringRig = false;
@@ -701,8 +705,8 @@ export class RigAnimationController {
     const procedural = summary.procedural.map(item => ({ ...item, id: 'motion:' + item.id }));
     const all = [...imported, ...procedural];
     if (!all.length) {
-      this.note('No hay clips en este archivo y el rig no tiene nombres de huesos reconocibles para los ciclos básicos. Puedes importar un GLB animado o un rig humanoide compatible.');
-      return;
+      this.note('No hay movimientos de fábrica reconocibles. Puedes crear una secuencia manual con los huesos disponibles o importar una animación compatible.');
+      if (!this.bones.length) return;
     }
     const library=document.createElement('section');
     library.className='animation-library';
