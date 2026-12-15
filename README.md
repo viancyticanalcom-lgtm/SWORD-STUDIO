@@ -64,3 +64,15 @@ Application source: MIT. Third-party assets retain their original license and at
 ## Tattoo library
 
 The built-in flash library currently includes original transparent SVG vector designs in blackwork and color: ornamental rose, moth, twin koi, and dagger with rose. These are embedded as SVG data textures, require no external image download, and are marked CC0-1.0. The editor also accepts transparent PNG/WebP imports. External research references include Smithsonian American Art Museum CC0 tattoo flash (https://www.si.edu/object/saam_1998.84.50B) and WolfgangBai's 40 CC0 SVG tattoo stencils (https://wolfgangbai.itch.io/free-tattoo-stencils-svg); those source packs are references, not bundled copies.
+
+
+## SWORD STUDIO INTEGRAL — development branch
+
+The `sword-studio-integral` branch preserves the existing character-creation runtime while beginning the transition to the wider studio:
+
+- The installed PWA requests landscape orientation; narrow portrait screens display a rotate-device prompt. Desktop remains responsive.
+- The application title and workspace identity are updated to SWORD STUDIO INTEGRAL.
+- The **Mundos** workspace reuses the existing environment library and local GLB/glTF import path. Loaded environments can be translated on X/Y/Z, rotated around Y, uniformly scaled, reset, and have those transforms saved with the local project.
+- SmartFit now associates a wardrobe item with every matching mesh, so split garments (panels, lining and trim) are not reduced to a single fitted mesh. Per-garment diagnostics aggregate the affected mesh count and vertex corrections.
+
+This branch is a work in progress. These changes have not yet passed the consolidated browser/runtime verification phase; do not treat the branch as a release build. The original `main` branch remains unchanged.
