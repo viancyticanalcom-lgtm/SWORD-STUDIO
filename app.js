@@ -1088,12 +1088,19 @@ function runAnimationRules(eventName,context={}){
     if(rule.once&&animationRuleRuns.has(rule.id))continue;
     const last=animationRuleRuns.get(rule.id+'-time')||0;
     if(now-last<Math.max(0,Number(rule.cooldown)||0)*1000)continue;
-    if(!animationRuleTargetMatches(rule,context.target))continue;
     const target=findAnimationTarget(rule,context.target);
+    if(rule.target?.trim()){
+      if(!target)continue;
+      if(playController.active&&target.getWorldPosition(new THREE.Vector3()).distanceTo(playController.root.position)>Math.max(1.25,playController.height*1.5))continue;
+    }
     let ran=false;
     if(rule.action==='play_animation'){
       let item=null;
-      if(String(rule.animation||'').startsWith('clip:')){
+      if(rule.animation==='manual'){
+        const duration=rigTools.manualKeyframes.slice(0,-1).reduce((sum,frame)=>sum+Math.max(.08,Number(frame.duration)||1),0);
+        ran=rigTools.playManualSequence(false);
+        if(ran&&playController.active)playController.lockFor(Math.max(.35,duration));
+      }else if(String(rule.animation||'').startsWith('clip:')){
         const index=Number(String(rule.animation).slice(5));
         const clip=rigTools.clips[index];
         if(clip)item={id:'clip:'+index,label:clip.name||'Animación importada',clip};
@@ -1150,6 +1157,8 @@ function renderAnimationLogicStudio(){
   for(const rule of rules){
     const card=document.createElement('article');card.className='animation-logic-rule';
     const heading=document.createElement('strong');heading.textContent=rule.name||'Regla de animación';card.append(heading);
+    const ruleName=document.createElement('input');ruleName.className='human-select';ruleName.value=rule.name||'Regla de animación';ruleName.placeholder='Nombre de esta regla';ruleName.addEventListener('change',()=>{rule.name=ruleName.value.trim()||'Regla de animación';heading.textContent=rule.name;saveAnimationRules();});card.append(ruleName);
+    const enabledLabel=document.createElement('label');enabledLabel.className='animation-logic-enabled';const enabled=document.createElement('input');enabled.type='checkbox';enabled.checked=rule.enabled!==false;enabled.addEventListener('change',()=>{rule.enabled=enabled.checked;saveAnimationRules();});enabledLabel.append(enabled,document.createTextNode(' Regla activa'));card.append(enabledLabel);
     const row=(label,control)=>{const wrap=document.createElement('label');wrap.className='logic-select-row';const caption=document.createElement('span');caption.textContent=label;wrap.append(caption,control);card.append(wrap);};
     const trigger=document.createElement('select');trigger.className='human-select';
     for(const [value,label] of [['interact','Al pulsar Interactuar'],['talk','Al pulsar Hablar'],['player_near','Al acercarse a un objeto'],['player_leave','Al alejarse'],['jump_start','Al comenzar un salto'],['land','Al aterrizar'],['idle','Al quedarse quieto'],['walk','Al caminar'],['run','Al correr']]){const option=document.createElement('option');option.value=value;option.textContent=label;trigger.append(option);}
@@ -1161,6 +1170,7 @@ function renderAnimationLogicStudio(){
       const animation=document.createElement('select');animation.className='human-select';
       const factory=[['wave','Saludar'],['talk','Hablar con gestos'],['laugh','Reír'],['sit','Sentarse'],['dance','Bailar'],['look','Mirar alrededor'],['turn','Girar torso'],['stretch','Estirarse']];
       for(const [value,label] of factory){const option=document.createElement('option');option.value=value;option.textContent='Fábrica · '+label;animation.append(option);}
+      if(rigTools.manualKeyframes.length>=2){const option=document.createElement('option');option.value='manual';option.textContent='Creada manualmente · Secuencia del personaje';animation.append(option);}
       rigTools.clips.forEach((clip,index)=>{const option=document.createElement('option');option.value='clip:'+index;option.textContent='Importada · '+(clip.name||'Animación '+(index+1));animation.append(option);});
       animation.value=rule.animation||'wave';animation.addEventListener('change',()=>{rule.animation=animation.value;saveAnimationRules();});row('ANIMACIÓN',animation);
     }
@@ -1479,6 +1489,7 @@ animationInput.onchange=async()=>{
   if(totalClips){
     projectStore.setAnimationAssets(assets);
     say(totalClips+' animación(es) añadida(s) y guardada(s) dentro de Sword Sexi Studio.');
+    if(document.querySelector('.module.active')?.dataset.title==='Animación'){rigTools.render('animation');renderAnimationLogicStudio();}
   }else say('No se encontraron clips válidos en los archivos seleccionados.');
   animationInput.value='';
 };
