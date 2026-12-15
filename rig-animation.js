@@ -51,6 +51,12 @@ export class RigAnimationController {
     this.manualPlaying = false;
     this.manualElapsed = 0;
     this.manualLoop = true;
+    this.secondarySettings = { enabled: true, strength: .72, damping: .78, hair: true, breast: true, glute: true, cloth: true };
+    this.secondaryBones = [];
+    this.secondaryRootPosition = null;
+    this.secondaryRootVelocity = new this.THREE.Vector3();
+    this.secondaryRootAcceleration = new this.THREE.Vector3();
+    this.secondaryPreviousVelocity = new this.THREE.Vector3();
     this.selectedBone = null;
     this.customBoneDefinitions = [];
     this.restoringRig = false;
@@ -345,6 +351,7 @@ export class RigAnimationController {
     } else {
       this.applyPose(savedPose, false);
     }
+    this.configureSecondaryMotion();
     this.selectedBone = this.bones[0] || null;
     this.render(this.mode);
     return this.summary();
@@ -876,6 +883,41 @@ export class RigAnimationController {
     manualSection.append(manualFile);
     this.host.append(manualSection);
     refreshFrames();
+    const physicsSection=document.createElement('section');
+    physicsSection.className='secondary-physics-editor';
+    const physicsTitle=document.createElement('p');physicsTitle.className='human-section-note';physicsTitle.textContent='FÍSICAS SECUNDARIAS · MOVIMIENTO NATURAL';
+    const physicsNote=document.createElement('p');physicsNote.className='editor-empty-note';
+    const detected={hair:0,breast:0,glute:0,cloth:0};
+    for(const item of this.secondaryBones||[])detected[item.type]=(detected[item.type]||0)+1;
+    const labels={hair:'Cabello',breast:'Pecho (huesos del rig)',glute:'Glúteos (huesos del rig)',cloth:'Ropa y accesorios'};
+    physicsNote.textContent=this.secondaryBones.length
+      ? 'Detectados: '+Object.entries(detected).filter(([,count])=>count).map(([key,count])=>labels[key]+' '+count).join(' · ')+'. La simulación usa huesos existentes y no altera los pesos de piel.'
+      : 'Este rig no expone huesos secundarios reconocibles. Las físicas se activarán automáticamente cuando el esqueleto incluya huesos de cabello, ropa o anatomía secundaria.';
+    const physicsEnabled=document.createElement('label');physicsEnabled.className='rig-check';
+    const enabledInput=document.createElement('input');enabledInput.type='checkbox';enabledInput.checked=this.secondarySettings.enabled;
+    enabledInput.addEventListener('change',()=>{this.secondarySettings.enabled=enabledInput.checked;});
+    physicsEnabled.append(enabledInput,document.createTextNode(' Activar físicas secundarias'));
+    physicsSection.append(physicsTitle,physicsNote,physicsEnabled);
+    const physicsGrid=document.createElement('div');physicsGrid.className='secondary-physics-toggles';
+    for(const [key,label] of Object.entries(labels)){
+      const row=document.createElement('label');row.className='rig-check';
+      const input=document.createElement('input');input.type='checkbox';input.checked=!!this.secondarySettings[key];input.disabled=!detected[key];
+      input.addEventListener('change',()=>{this.secondarySettings[key]=input.checked;});
+      row.append(input,document.createTextNode(label));physicsGrid.append(row);
+    }
+    physicsSection.append(physicsGrid);
+    const addPhysicsSlider=(label,key,min,max,step,suffix)=>{
+      const row=document.createElement('label');row.className='rig-axis';
+      const title=document.createElement('span');title.textContent=label;
+      const output=document.createElement('output');
+      const input=document.createElement('input');input.type='range';input.min=String(min);input.max=String(max);input.step=String(step);input.value=String(this.secondarySettings[key]);
+      output.textContent=Math.round(Number(input.value)*100)+(suffix||'%');
+      input.addEventListener('input',()=>{this.secondarySettings[key]=Number(input.value);output.textContent=Math.round(Number(input.value)*100)+(suffix||'%');});
+      row.append(title,output,input);physicsSection.append(row);
+    };
+    addPhysicsSlider('Intensidad','strength',0,1.5,.05,'%');
+    addPhysicsSlider('Amortiguación','damping',0,1,.05,'%');
+    this.host.append(physicsSection);
     const smartControls=document.createElement('section');
     smartControls.className='animation-smart-controls';
     const smartTitle=document.createElement('p');
@@ -1013,6 +1055,90 @@ export class RigAnimationController {
     return true;
   }
 
+  classifySecondaryBone(bone) {
+    const name = String(bone?.name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    if (/(hair|ponytail|pigtail|braid|bang|fringe|strand|lock)/.test(name)) return 'hair';
+    if (/(breast|boob|bust|pectoral|pecleft|pecright)/.test(name)) return 'breast';
+    if (/(glute|buttock|butt|booty)/.test(name)) return 'glute';
+    if (/(skirt|dress|cape|coat|robe|cloth|fabric|garment|sleeve|hem|jacket|trouser|pants|shirt|hood|scarf|tie)/.test(name)) return 'cloth';
+    return null;
+  }
+
+  configureSecondaryMotion() {
+    this.secondaryBones = [];
+    for (const bone of this.bones) {
+      const type = this.classifySecondaryBone(bone);
+      if (!type) continue;
+      this.secondaryBones.push({
+        bone, type, phase: this.secondaryBones.length * 1.71,
+        offset: new this.THREE.Vector3(), velocity: new this.THREE.Vector3()
+      });
+    }
+    this.secondaryRootPosition = this.root?.position?.clone() || null;
+    this.secondaryRootVelocity.set(0,0,0);
+    this.secondaryPreviousVelocity.set(0,0,0);
+    this.secondaryRootAcceleration.set(0,0,0);
+  }
+
+  updateSecondaryMotion(delta) {
+    if (!this.secondarySettings?.enabled || !this.secondaryBones?.length || !this.root) return;
+    const dt = Math.min(.033, Math.max(.001, Number(delta) || .016));
+    const position = this.root.position;
+    const velocity = this.secondaryRootPosition
+      ? position.clone().sub(this.secondaryRootPosition).divideScalar(dt)
+      : new this.THREE.Vector3();
+    this.secondaryRootAcceleration.copy(velocity).sub(this.secondaryRootVelocity).divideScalar(dt);
+    this.secondaryRootAcceleration.clampLength(0, 18);
+    this.secondaryPreviousVelocity.copy(this.secondaryRootVelocity);
+    this.secondaryRootVelocity.copy(velocity).clampLength(0, 8);
+    this.secondaryRootPosition.copy(position);
+    const settings = this.secondarySettings;
+    const strength = Math.max(0, Math.min(1.5, Number(settings.strength) || 0));
+    const damping = 5 + Math.max(0, Math.min(1, Number(settings.damping) || 0)) * 15;
+    const stiffness = 26;
+    const t = this.elapsed || this.manualElapsed || 0;
+    const cadence = this.motion === 'run' ? 7 : this.motion === 'sneak' ? 2.25 : 3.05;
+    const moving = ['walk','run','sneak','march','jump','airborne','landing'].includes(this.motion);
+    const gait = moving ? Math.sin(t * cadence * 2) : 0;
+    const accel = this.secondaryRootAcceleration;
+    for (const state of this.secondaryBones) {
+      if (!settings[state.type]) continue;
+      const {type,bone,phase,offset,velocity:angularVelocity}=state;
+      let tx=0,ty=0,tz=0;
+      const swayX = Math.max(-1,Math.min(1,accel.x/12));
+      const swayZ = Math.max(-1,Math.min(1,accel.z/12));
+      if (type === 'hair') {
+        tx = -swayZ*.14 + Math.sin(t*2.7+phase)*.045;
+        ty = Math.sin(t*1.8+phase)*.025;
+        tz = swayX*.16 + Math.sin(t*2.1+phase)*.055;
+      } else if (type === 'breast') {
+        tx = Math.max(-.09,Math.min(.09,accel.y/18))*.45 + Math.sin(t*cadence*2+phase)*.025*(moving?1:.35);
+        ty = swayX*.035;
+        tz = swayZ*.04 + Math.sin(t*cadence+phase)*.018*(moving?1:.25);
+      } else if (type === 'glute') {
+        tx = Math.sin(t*cadence*2+phase)*.025*(moving?1:.3) - swayZ*.035;
+        ty = swayX*.025;
+        tz = Math.sin(t*cadence+phase)*.035*(moving?1:.25);
+      } else if (type === 'cloth') {
+        const name=String(bone.name||'').toLowerCase();
+        const loose=/(cape|skirt|robe|scarf|coat|hood)/.test(name)?1.45:1;
+        tx = (-swayZ*.12 + Math.sin(t*2.4+phase)*.035)*loose;
+        ty = Math.sin(t*1.6+phase)*.025*loose;
+        tz = (swayX*.13 + gait*.035)*loose;
+      }
+      tx*=strength;ty*=strength;tz*=strength;
+      const target=new this.THREE.Vector3(tx,ty,tz);
+      const spring=target.sub(offset).multiplyScalar(stiffness);
+      angularVelocity.addScaledVector(spring,dt);
+      angularVelocity.addScaledVector(angularVelocity,-damping*dt);
+      offset.addScaledVector(angularVelocity,dt);
+      const limit=type==='hair'?.24:type==='cloth'?.20:.12;
+      offset.clampLength(0,limit);
+      const deltaRotation=new this.THREE.Quaternion().setFromEuler(new this.THREE.Euler(offset.x,offset.y,offset.z,'XYZ'));
+      bone.quaternion.multiply(deltaRotation);
+    }
+  }
+
   retargetClip(clip) {
     const targetByName=new Map();
     const ambiguousTargets=new Set();
@@ -1112,9 +1238,9 @@ export class RigAnimationController {
   }
 
   update(delta) {
-    if (this.updateManualAnimation(delta)) return;
+    if (this.updateManualAnimation(delta)) { this.updateSecondaryMotion(delta); return; }
     if (this.mixer) this.mixer.update(delta);
-    if (this.motion === 'none' || this.motionPaused || !this.bones.length) return;
+    if (this.motion === 'none' || this.motionPaused || !this.bones.length) { this.updateSecondaryMotion(delta); return; }
     const safeDelta=Math.min(Math.max(delta,0),0.05);
     this.elapsed += safeDelta * this.speed;
     this.transitionElapsed += safeDelta;
@@ -1298,6 +1424,7 @@ export class RigAnimationController {
         );
       }
     }
+    this.updateSecondaryMotion(delta);
   }}
 
 const THREE_RAD_TO_DEG = value => value * 180 / Math.PI;
