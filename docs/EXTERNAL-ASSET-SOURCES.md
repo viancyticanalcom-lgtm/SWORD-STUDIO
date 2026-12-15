@@ -61,15 +61,15 @@ This register separates usable sources from research candidates. Nothing is cons
 - Natural secondary motion: Three.js supports skeletal bone tracks and morph-target tracks through its AnimationMixer: https://threejs.org/manual/pages/animation-system.html. For chest and glute motion, add low-amplitude spring-damped secondary controls to a rig with dedicated chest/glute bones or validated morph targets, driven by pelvis/torso acceleration during a walk cycle. Do not add a fake wobble to an unrigged mesh.
 - UI behavior: sliders should update the 3D model while dragging, not only after release. On mobile, the editor should be a bottom drawer so the viewport remains visible above it.
 
-### Optional anatomical genital proxies (research confirmed, not integrated)
+### Anatomical genital proxies (runtime loader connected; verification pending)
 
 - MakeHuman Community's live asset index: https://files.makehumancommunity.org/sites/default/files/assets.json
-- The index contains an **Adult Male Genitalia** proxy by XSuprem3X (asset 735), explicitly marked **CC0**. It exposes an OBJ mesh and a .proxy topology file. This is the strongest male candidate; its compatibility with HumanForge's current base mesh still needs a conversion and deformation test.
-- The index also contains **Adult Female Genitalia remapped** by MTKnife (asset 880), explicitly marked **CC0**, with OBJ and .proxy files. Its own description warns of some UV stretching and colour-boundary seams, so it must be visually checked against the selected skin textures before use.
+- The official JSON index identifies **Adult Male Genitalia** by XSuprem3X (asset 735) as **CC0**, with an OBJ mesh and `.proxy` topology file. The Integral branch now has a browser loader that reads both files, validates hm08 references, transfers skin weights from the active HumanForge body, and applies the topology mask. It has not yet passed browser or visual verification.
+- The official JSON index identifies **Adult Female Genitalia remapped** by MTKnife (asset 880) as **CC0**, with OBJ and `.proxy` files. The same runtime loader is wired for this asset. Its own description warns of UV stretching and colour-boundary seams, so skin matching and close visual inspection remain mandatory.
 - Other older female entries in the same index are marked AGPL, not CC0. Do not bundle those in the CC0 asset pipeline.
 - MakeHuman's support team confirmed in October 2026 that the original male XSuprem3X proxy is still reachable through the JSON index, and that proxies can be adapted through the MakeClothes pipeline. For genital deformation, vertices should use the helper-genitals vertex group; alternatively a fitted clothing-style mesh can use a sub-rig, at the cost of a possible seam.
 - Recommended SWORD STUDIO design: a separate **Anatomía** section with independent visibility toggles for male/female anatomical components, only exposing the component matching the selected body type. Keep it disabled by default, save the selection in the character project, and allow it to be hidden before clothing is applied.
-- Integration gate: confirm the exact source licence header, map the proxy to the HumanForge base topology, preserve skin UV/material compatibility, test morphs and leg/hip poses, and check for seams/clipping. Until those checks pass, these remain researched candidates, not working editor controls.
+- Integration gate: the source index confirms CC0 for assets 735 and 880. The loader maps proxy refs to the HumanForge hm08 base and inherits skin weights from the active skeleton. Remaining gates: source-host CORS/availability, UV and material match, morph extremes, leg/hip poses, clothing overlap, and seam/clipping review. Do not call the anatomy visually approved until those checks pass.
 
 ### HumanForge
 
