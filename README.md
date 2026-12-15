@@ -201,3 +201,13 @@ El agua dispone ahora de ondulación animada ligera mediante desplazamiento de v
 ### Paisaje costero y vegetación
 
 World Studio incorpora piezas ligeras para componer costas y zonas naturales: playas y orillas de arena, grupos de rocas, palmeras, pinos y arbustos. Las piezas se colocan y transforman por separado para ajustar manualmente la transición entre agua, arena y terreno. La vegetación usa geometría de bajo coste; palmeras y pinos tienen colisión aproximada en el tronco, mientras que los arbustos son decorativos. Las superficies de playa y orilla se consideran caminables. No es todavía un generador automático de costas ni un sistema de terreno erosionado o vegetación procedural distribuida.
+
+
+### Relieve y senderos naturales
+
+World Studio añade tres piezas de terreno:
+- **Colina natural:** malla de altura con elevación suave y ondulación ligera.
+- **Pendiente:** rampa de terreno con transición gradual de altura.
+- **Sendero natural:** camino orgánico de tierra para conectar zonas del mapa.
+
+Las colinas y pendientes guardan su tipo y transformaciones; su malla se reconstruye al abrir el proyecto. El controlador de tercera persona consulta la altura interpolada de la superficie para mantener los pies del personaje sobre el relieve y permitir ascensos graduales. El sendero es una superficie plana decorativa y caminable. Estas piezas no sustituyen todavía a un editor de escultura libre, un sistema de erosión ni una navegación avanzada para NPC.
