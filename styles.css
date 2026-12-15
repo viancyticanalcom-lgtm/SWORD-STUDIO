@@ -413,3 +413,14 @@ body{letter-spacing:.01em}
 .world-transform-panel input[type="color"]{width:100%;min-height:34px;border:1px solid #35434b;border-radius:8px;background:#182229;padding:3px;}
 .world-transform-panel input[type="checkbox"]{accent-color:#82b69c;width:18px;height:18px;}
 .world-transform-panel input:disabled{opacity:.4;}
+
+/* Third-person play-test controls */
+.game-play-overlay{position:absolute;z-index:6;inset:0;pointer-events:none;display:flex;align-items:flex-end;justify-content:space-between;padding:16px 20px;touch-action:none}
+.game-play-overlay[hidden]{display:none}
+.game-touch-pad{display:flex;flex-direction:column;align-items:center;gap:5px;pointer-events:auto}
+.game-touch-pad>div{display:flex;gap:5px}
+.game-touch-pad button,.game-jump-button{width:48px;height:44px;border:1px solid #d9e4e6aa;border-radius:12px;background:#18252ddd;color:#f4f7f8;font-size:18px;box-shadow:0 4px 14px #0008;touch-action:none;user-select:none;-webkit-user-select:none}
+.game-jump-button{width:76px;height:76px;border-radius:50%;font-size:11px;font-weight:800;letter-spacing:1px;pointer-events:auto;background:#263e37e8;border-color:#a7ddc3}
+.game-touch-pad button:active,.game-jump-button:active{background:#526d63}
+@media(min-width:800px){.game-play-overlay{padding:20px 26px}.game-touch-pad button{opacity:.72}.game-jump-button{opacity:.82}}
+@media(max-width:650px){.game-play-overlay{padding:10px}.game-touch-pad button{width:43px;height:40px}.game-jump-button{width:66px;height:66px}}
