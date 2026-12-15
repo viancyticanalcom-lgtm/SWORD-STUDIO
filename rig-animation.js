@@ -905,6 +905,23 @@ export class RigAnimationController {
         }
         if (spine) { x = -Math.abs(sin(phase * 2)) * .018; z = -sin(phase) * .012; y = -sin(phase) * .012; }
         if (head) { z = -sin(phase) * .008; y = -sin(phase) * .01; }
+      } else if (motion === 'airborne') {
+        if (upperLeg) x = -.22;
+        if (lowerLeg) x = .38;
+        if (foot) x = -.12;
+        if (arm) { x = -.30; z = side*.10; }
+        if (forearm) x = -.12;
+        if (spine) x = -.045;
+        if (head) x = .025;
+      } else if (motion === 'landing') {
+        const recover = smooth(Math.min(1,t/.22));
+        const bend = 1-recover;
+        if (upperLeg) x = .12*bend;
+        if (lowerLeg) x = -.30*bend;
+        if (foot) x = .08*bend;
+        if (arm) { x = -.16*bend; z = side*.045*bend; }
+        if (spine) x = .045*bend;
+        if (pelvis) y = -.008*bend;
       } else if (motion === 'idle') {
         if (spine) x = sin(t*1.35)*.009;
         if (pelvis) y = sin(t*1.35)*.0025;
