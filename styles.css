@@ -480,3 +480,19 @@ body{letter-spacing:.01em}
 .manual-ik-editor{display:grid;gap:8px;margin-top:14px;padding:12px;border:1px solid var(--panel-border,rgba(255,255,255,.12));border-radius:12px;background:rgba(255,255,255,.025)}
 .manual-ik-editor .manual-pose-controls{display:grid;gap:6px}
 .manual-ik-editor .rig-button{white-space:normal;line-height:1.3}
+
+
+/* Animation Logic Studio and contextual touch actions */
+.animation-logic-studio{display:grid;gap:10px;margin-top:16px;padding:12px;border:1px solid #405366;border-radius:12px;background:linear-gradient(145deg,#192a37,#141f29)}
+.animation-logic-studio>.human-section-note{margin:0;color:#e5bd88;font-weight:800;letter-spacing:.07em}
+.animation-logic-templates,.animation-logic-rule-list{display:grid;gap:8px}
+.animation-logic-rule{display:grid;gap:9px;padding:11px;border:1px solid #3c5063;border-radius:10px;background:#101a23}
+.animation-logic-rule>strong{color:#e8c99e}
+.animation-logic-rule .logic-select-row{display:grid;gap:5px}
+.animation-logic-options{display:grid;gap:8px}
+.animation-logic-options label{display:flex;align-items:center;gap:8px;color:#b8c6d1;font-size:12px}
+.animation-logic-options input[type=number]{width:82px;min-width:0;padding:7px;border:1px solid #405366;border-radius:7px;background:#0e1821;color:#edf2f5}
+.game-interact-button,.game-talk-button{min-width:74px;height:44px;padding:0 9px;border:1px solid #d9e4e6aa;border-radius:12px;background:#263e4be8;color:#f4f7f8;font-size:9px;font-weight:800;letter-spacing:.4px;box-shadow:0 4px 14px #0008;touch-action:none;user-select:none;-webkit-user-select:none}
+.game-talk-button{background:#3b3147e8;border-color:#bba6d5}
+.game-interact-button:active,.game-talk-button:active{background:#526d63}
+@media(max-width:650px){.game-action-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.game-run-button,.game-interact-button,.game-talk-button{min-width:0;height:38px;font-size:8px}.game-jump-button{grid-column:2;grid-row:1/3;width:62px;height:62px;justify-self:end}}
