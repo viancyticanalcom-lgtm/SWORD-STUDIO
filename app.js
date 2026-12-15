@@ -369,8 +369,9 @@ function renderHumanEditor(){
   const characterMode=['Personajes','Personalización','Vestuario'].includes(activeTitle);
   document.querySelector('#characterDock').hidden=!characterMode;
   humanEditorSection.hidden=!humanSession||!characterMode;
-  document.querySelector('#createCharacterBtn').hidden=!!humanSession||!characterMode;
-  document.querySelector('.starter-label').hidden=!!humanSession||!characterMode;
+  const isCharacterHome=activeTitle==='Personajes';
+  document.querySelector('#createCharacterBtn').hidden=!isCharacterHome||!!humanSession;
+  document.querySelector('.starter-label').hidden=!isCharacterHome||!!humanSession;
   document.querySelector('.inspector-empty').hidden=!!humanSession;
   if(!humanSession){
     humanEditorHost.innerHTML='<p class="editor-empty-note">Crea una base humana para activar la personalización.</p>';
@@ -598,7 +599,7 @@ document.querySelector('#createCharacterBtn').onclick=async()=>{const button=doc
 document.querySelector('#saveProjectBtn').textContent='Guardar';document.querySelector('#saveProjectBtn').onclick=()=>{try{if(!projectStore.saveLocal())throw new Error('No se pudo guardar en este dispositivo.');const data=JSON.stringify(projectStore.snapshot(),null,2);const blob=new Blob([data],{type:'application/json'});const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download=(projectStore.project.name||'sword-studio-proyecto').replace(/[^a-z0-9_-]+/gi,'-')+'.swordproject';link.click();setTimeout(()=>URL.revokeObjectURL(url),1500);say('Proyecto guardado y archivo exportado.');}catch(error){console.error(error);say(error.message||'No se pudo guardar el proyecto.');}};
 document.querySelector('#openProjectBtn').onclick=()=>document.querySelector('#projectInput').click();
 document.querySelector('#projectInput').addEventListener('change',async event=>{const file=event.target.files?.[0];if(!file)return;try{const data=JSON.parse(await file.text());if(data?.schema!=='sword-studio-project'||data.schemaVersion!==1)throw new Error('El archivo no es un proyecto válido de Sword Studio.');localStorage.setItem('sword-studio.project.v1',JSON.stringify(data));sessionStorage.setItem(OPEN_PROJECT_FLAG,'1');location.reload();}catch(error){console.error(error);say(error.message||'No se pudo abrir el proyecto.');event.target.value='';}});
-window.addEventListener('pagehide',()=>projectStore.saveLocal());
+window.addEventListener('pagehide',()=>{saveWorkspaceState();projectStore.saveLocal();});
 document.querySelector('#fileInput').onchange=e=>{if(e.target.files.length)importFiles(e.target.files);e.target.value=''};
 document.querySelector('#exportBtn').onclick=()=>{if(!model){say('No hay ningún modelo para exportar.');return}if(humanSession)model.userData.swordStudio={version:1,humanConfig:projectStore.project.character?.humanConfig||humanSession.getConfig()};new GLTFExporter().parse(model,result=>{const blob=new Blob([result],{type:'model/gltf-binary'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='sword-studio-model.glb';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);say(humanSession?'GLB exportado con datos de edición de cuerpo y vestuario.':'Exportación GLB iniciada.')},e=>{console.error(e);say('Error al exportar.')},{binary:true})};
 document.querySelector('#gridToggle').onclick=e=>{grid.visible=!grid.visible;axes.visible=grid.visible;e.currentTarget.classList.toggle('active',grid.visible)};
@@ -1640,12 +1641,54 @@ function activateModule(title){
   const button=[...document.querySelectorAll('.module')].find(item=>item.dataset.title===title);
   if(button)button.click();
 }
+const WORKSPACE_STATE_KEY='sword-studio.workspace-state.v1';
+function readWorkspaceStates(){try{const value=JSON.parse(localStorage.getItem(WORKSPACE_STATE_KEY)||'{}');return value&&typeof value==='object'?value:{};}catch{return {};}}
+function activePanelScroller(){
+  if(!toolPanel.hidden)return toolPanel;
+  if(!catalogHost.hidden)return catalogHost;
+  const dock=document.querySelector('#characterDock');
+  if(!dock.hidden)return dock;
+  return leftPanel;
+}
+function saveWorkspaceState(title=document.querySelector('.module.active')?.dataset.title){
+  if(!title)return;
+  const states=readWorkspaceStates(),scroller=activePanelScroller();
+  states[title]={scrollTop:scroller?.scrollTop||0,search:assetSearch?.value||'',humanSection,updatedAt:Date.now()};
+  try{localStorage.setItem(WORKSPACE_STATE_KEY,JSON.stringify(states));}catch{}
+}
+function restoreWorkspaceState(title){
+  const state=readWorkspaceStates()[title];
+  if(!state)return;
+  if(typeof state.search==='string'&&assetSearch)assetSearch.value=state.search;
+  if(typeof state.humanSection==='string'&&['Personajes','Personalización','Vestuario'].includes(title))humanSection=state.humanSection;
+}
+const moduleMoreToggle=document.querySelector('#moduleMoreToggle');
+const moduleMoreMenu=document.querySelector('#moduleMoreMenu');
+moduleMoreToggle?.addEventListener('click',()=>{
+  const open=moduleMoreMenu.hidden;
+  moduleMoreMenu.hidden=!open;
+  moduleMoreToggle.setAttribute('aria-expanded',String(open));
+  moduleMoreToggle.classList.toggle('active',open);
+});
+document.addEventListener('pointerdown',event=>{
+  if(moduleMoreMenu&&!moduleMoreMenu.hidden&&!event.target.closest('.module-more')){
+    moduleMoreMenu.hidden=true;moduleMoreToggle?.setAttribute('aria-expanded','false');
+    const active=document.querySelector('.module.active')?.dataset.title||'Personajes';
+    moduleMoreToggle?.classList.toggle('active',!['Personajes','Vestuario','Animación','Mundos'].includes(active));
+  }
+});
 document.querySelectorAll('.module').forEach(b=>b.onclick=()=>{
+  saveWorkspaceState();
   document.querySelectorAll('.module').forEach(x=>x.classList.toggle('active',x===b));
+  const title=b.dataset.title;
+  const primaryTitles=['Personajes','Vestuario','Animación','Mundos'];
+  moduleMoreToggle?.classList.toggle('active',!primaryTitles.includes(title));
+  if(moduleMoreMenu)moduleMoreMenu.hidden=true;
+  moduleMoreToggle?.setAttribute('aria-expanded','false');
   b.scrollIntoView?.({behavior:'smooth',block:'nearest',inline:'nearest'});
   document.querySelector('#assetPanel')?.classList.remove('mobile-open');
   document.querySelector('#inspector')?.classList.remove('mobile-open');
-  const title=b.dataset.title;
+  restoreWorkspaceState(title);
   document.querySelector('#panelTitle').textContent=title;
   if(playController.active){playController.stop();if(gamePlayOverlay)gamePlayOverlay.hidden=true;}
   if(gameHudPreview)gameHudPreview.hidden=!['HUD','Prueba'].includes(title);
@@ -1653,8 +1696,8 @@ document.querySelectorAll('.module').forEach(b=>b.onclick=()=>{
   const characterMode=['Personajes','Personalización','Vestuario'].includes(title);
   document.querySelector('#characterDock').hidden=!characterMode;
   humanEditorSection.hidden=!humanSession||!characterMode;
-  document.querySelector('#createCharacterBtn').hidden=!characterMode||!!humanSession;
-  document.querySelector('.starter-label').hidden=!characterMode||!!humanSession;
+  document.querySelector('#createCharacterBtn').hidden=title!=='Personajes'||!!humanSession;
+  document.querySelector('.starter-label').hidden=title!=='Personajes'||!!humanSession;
   document.querySelector('.panel-search').hidden=!['Personalización','Vestuario'].includes(title);
   toolPanel.hidden=true;catalogHost.hidden=true;emptyLibrary.hidden=true;
   if(title==='Personajes'){
@@ -1675,9 +1718,17 @@ document.querySelectorAll('.module').forEach(b=>b.onclick=()=>{
   else if(title==='Recursos')showResourcePanel();
   else if(title==='Controles'){applyControlSettings();renderControlStudio();}
   if(window.innerWidth<=760){setLeftPanelOpen(true);}
+  requestAnimationFrame(()=>{const scroller=activePanelScroller();const saved=readWorkspaceStates()[title];if(scroller&&saved)scroller.scrollTop=Math.max(0,Number(saved.scrollTop)||0);});
 });
 
-assetSearch.addEventListener('input',()=>{if(!catalogHost.hidden)renderAppearanceCatalog(catalogHost,assetSearch.value,catalogMode)});
+let workspaceSaveQueued=false;
+function queueWorkspaceSave(){
+  if(workspaceSaveQueued)return;
+  workspaceSaveQueued=true;
+  requestAnimationFrame(()=>{workspaceSaveQueued=false;saveWorkspaceState();});
+}
+[document.querySelector('#characterDock'),catalogHost,toolPanel].forEach(element=>element?.addEventListener('scroll',queueWorkspaceSave,{passive:true}));
+assetSearch.addEventListener('input',()=>{if(!catalogHost.hidden)renderAppearanceCatalog(catalogHost,assetSearch.value,catalogMode);queueWorkspaceSave();});
 const savedCamera=projectStore.project.scene.camera;
 const savedStudio=projectStore.project.scene.studio;
 if(savedCamera?.position?.length===3){camera.position.fromArray(savedCamera.position);if(savedCamera.target?.length===3)controls.target.fromArray(savedCamera.target);if(Number.isFinite(savedCamera.fov))camera.fov=savedCamera.fov;camera.updateProjectionMatrix();controls.update();}
