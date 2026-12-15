@@ -424,3 +424,8 @@ body{letter-spacing:.01em}
 .game-touch-pad button:active,.game-jump-button:active{background:#526d63}
 @media(min-width:800px){.game-play-overlay{padding:20px 26px}.game-touch-pad button{opacity:.72}.game-jump-button{opacity:.82}}
 @media(max-width:650px){.game-play-overlay{padding:10px}.game-touch-pad button{width:43px;height:40px}.game-jump-button{width:66px;height:66px}}
+
+.game-action-buttons{display:flex;align-items:flex-end;gap:10px;pointer-events:auto}
+.game-run-button{min-width:68px;height:44px;padding:0 10px;border:1px solid #d9e4e6aa;border-radius:12px;background:#18252ddd;color:#f4f7f8;font-size:10px;font-weight:800;letter-spacing:.6px;box-shadow:0 4px 14px #0008;touch-action:none;user-select:none;-webkit-user-select:none}
+.game-run-button:active{background:#526d63}
+@media(max-width:650px){.game-action-buttons{gap:7px}.game-run-button{min-width:58px;height:40px;font-size:9px}}
