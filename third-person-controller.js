@@ -37,12 +37,13 @@ export class ThirdPersonController {
   }
   getGroundRootY(x,z){
     const THREE=this.THREE,feetOffset=this.feetOffset||0,radius=this.height*.14;
+    const feetY=this.root.position.y+feetOffset,stepHeight=this.height*.22;
     let groundY=-feetOffset;
     for(const object of this.getWorldObjects()||[]){
       if(object.userData?.worldType!=='platform')continue;
       object.updateMatrixWorld(true);
       const bounds=new THREE.Box3().setFromObject(object);
-      if(bounds.isEmpty())continue;
+      if(bounds.isEmpty()||bounds.max.y>feetY+stepHeight)continue;
       if(x>=bounds.min.x+radius*.35&&x<=bounds.max.x-radius*.35&&z>=bounds.min.z+radius*.35&&z<=bounds.max.z-radius*.35){
         groundY=Math.max(groundY,bounds.max.y-feetOffset);
       }
