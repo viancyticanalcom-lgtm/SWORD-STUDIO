@@ -56,6 +56,7 @@ body{background:var(--bg);color:var(--text)}.app-shell{background:radial-gradien
   padding-bottom:max(30px,env(safe-area-inset-bottom));
 }
 #characterDock{display:flex;flex-direction:column}
+#characterDock[hidden]{display:none!important}
 .asset-panel .tool-panel,.asset-panel .appearance-catalog{padding-left:2px;padding-right:2px}
 .asset-panel .tool-panel::-webkit-scrollbar,
 .asset-panel .appearance-catalog::-webkit-scrollbar,
