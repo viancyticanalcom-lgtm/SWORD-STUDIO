@@ -1428,6 +1428,7 @@ function renderScenePanel(){
       }
       if(environmentRoot){scene.remove(environmentRoot);disposeModel(environmentRoot);}
       environmentRoot=loaded.scene;environmentRoot.name='Fondo · '+file.name;scene.add(environmentRoot);
+      rememberLocalResource({name:file.name,format:file.name.split('.').pop().toUpperCase(),size:file.size,category:'environment',categoryLabel:'Escenario importado'});
       projectStore.project.scene.environment={name:file.name,license:'Importación local',local:true};projectStore.saveLocal();
       renderEnvironmentTransformControls();if(model)fit(model);say('Escenario local cargado: '+file.name);
     }catch(error){console.error(error);say('No se pudo importar ese escenario GLB.');}
