@@ -595,11 +595,19 @@ export class RigAnimationController {
     const radiusValue=Math.max(.015,Math.min(.8,Number(radius)||.18));
     const strengthValue=Math.max(.05,Math.min(.9,Number(strength)||.65));
     let changed=0;
+    // A model may contain several SkinnedMeshes that share one Skeleton.
+    // Append the helper bone once per Skeleton, but update every mesh's weights.
+    const skeletonBoneIndices=new Map();
     for(const mesh of meshes){
       const skeleton=mesh.skeleton;
-      const boneIndex=skeleton.bones.length;
-      skeleton.bones.push(bone);
-      skeleton.boneInverses.push(bone.matrixWorld.clone().invert());
+      let boneIndex=skeletonBoneIndices.get(skeleton);
+      if(boneIndex===undefined){
+        boneIndex=skeleton.bones.length;
+        skeleton.bones.push(bone);
+        skeleton.boneInverses.push(bone.matrixWorld.clone().invert());
+        skeletonBoneIndices.set(skeleton,boneIndex);
+        skeleton.update();
+      }
       const indices=mesh.geometry.attributes.skinIndex;
       const weights=mesh.geometry.attributes.skinWeight;
       const position=mesh.geometry.attributes.position;

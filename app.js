@@ -999,7 +999,10 @@ let worldObjectDragMode=false,worldObjectDragPointer=null,worldObjectDragPlane=n
 renderer.domElement.addEventListener('pointerdown',event=>{
   if(!worldObjectDragMode||!selectedWorldObject||playController.active)return;
   const rect=renderer.domElement.getBoundingClientRect(),pointer=new THREE.Vector2(((event.clientX-rect.left)/rect.width)*2-1,-((event.clientY-rect.top)/rect.height)*2+1);
-  worldRaycaster.setFromCamera(pointer,camera);worldObjectDragPlane.set(new THREE.Vector3(0,1,0),-selectedWorldObject.position.y);
+  worldRaycaster.setFromCamera(pointer,camera);
+  // Start a drag only when the user grabs the selected piece, not empty canvas.
+  if(!worldRaycaster.intersectObject(selectedWorldObject,true).length)return;
+  worldObjectDragPlane.set(new THREE.Vector3(0,1,0),-selectedWorldObject.position.y);
   const hit=new THREE.Vector3();if(!worldRaycaster.ray.intersectPlane(worldObjectDragPlane,hit))return;
   event.preventDefault();event.stopImmediatePropagation();worldObjectDragPointer=event.pointerId;renderer.domElement.setPointerCapture?.(event.pointerId);controls.enabled=false;worldObjectDragOffset.copy(selectedWorldObject.position).sub(hit);
 },true);
@@ -1009,7 +1012,7 @@ renderer.domElement.addEventListener('pointermove',event=>{
   worldRaycaster.setFromCamera(pointer,camera);const hit=new THREE.Vector3();
   if(worldRaycaster.ray.intersectPlane(worldObjectDragPlane,hit)){selectedWorldObject.position.copy(hit.add(worldObjectDragOffset));worldSelectionHelper?.update();}
 },true);
-const finishWorldObjectDrag=event=>{if(event.pointerId!==worldObjectDragPointer)return;worldObjectDragPointer=null;controls.enabled=!playController.active;saveWorldObjects();};
+const finishWorldObjectDrag=event=>{if(event.pointerId!==worldObjectDragPointer)return;renderer.domElement.releasePointerCapture?.(event.pointerId);worldObjectDragPointer=null;controls.enabled=!playController.active;renderer.domElement.style.cursor=worldObjectDragMode?'move':'';saveWorldObjects();};
 renderer.domElement.addEventListener('pointerup',finishWorldObjectDrag,true);renderer.domElement.addEventListener('pointercancel',finishWorldObjectDrag,true);
 
 
