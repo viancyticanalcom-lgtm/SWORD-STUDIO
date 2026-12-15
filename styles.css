@@ -372,3 +372,11 @@ body{letter-spacing:.01em}
 .quality-control{display:inline-flex;align-items:center;gap:6px;color:#87949b;font-size:8px;letter-spacing:.65px;white-space:nowrap}
 .quality-control select{height:29px;max-width:105px;padding:0 7px;background:#171c1f;border:1px solid #3b464d;border-radius:3px;color:#dce3e7;font:10px var(--font)}
 @media(max-width:650px){.quality-control{gap:4px;font-size:7px}.quality-control select{height:28px;max-width:86px;font-size:9px}.viewport-toolbar{overflow-x:auto}.view-tabs{flex:1;min-width:0}}
+
+
+.world-build-palette{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:10px 0}
+.world-build-palette .rig-button{margin:0;min-width:0}
+.world-object-inspector{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+.world-object-inspector .world-transform-row{grid-template-columns:78px minmax(60px,1fr) 34px}
+.world-object-inspector .rig-button{margin-top:10px}
+@media(max-width:650px){.world-build-palette{grid-template-columns:repeat(2,minmax(0,1fr))}}
