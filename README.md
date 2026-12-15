@@ -276,3 +276,8 @@ La base actual se carga desde HumanForge, que deriva de recursos MakeHuman. La d
 Los escenarios GLB importados desde el dispositivo se guardan en IndexedDB junto con su metadato de biblioteca. Los escenarios integrados que ya se descargaron también se registran. Al volver a abrir el proyecto, el escenario local puede restaurarse desde el almacenamiento del navegador; desde Biblioteca se puede volver a cargar sin seleccionar el archivo otra vez. Las animaciones importadas abren directamente Animation Studio y las entradas de personaje permiten centrar el actor activo en el visor. El catálogo no debe prometer restaurar archivos cuyo blob no esté presente en el dispositivo.
 
 La biblioteca mantiene un índice ligero en localStorage y los binarios en IndexedDB. Borrar datos del navegador puede eliminar los binarios aunque el proyecto conserve metadatos; en ese caso se informa que el archivo original ya no está disponible.
+
+
+### Auditoría de la base anatómica actual
+
+La base actual procede del runtime HumanForge y sus recursos MakeHuman. El editor usa una sola base paramétrica para cambiar entre perfiles femenino y masculino. En el código se generan detalles de color para la superficie del torso femenino, pero no se carga una topología genital dedicada para ninguno de los dos perfiles. Ese detalle superficial no se considera anatomía completa y no debe confundirse con geometría real. La sustitución requiere una base femenina y otra masculina con superficie continua, pesos de piel y esqueleto compatibles, o una topología/proxy que pueda integrarse y deformarse con el mismo rig. No se deben superponer mallas sueltas como solución final.
