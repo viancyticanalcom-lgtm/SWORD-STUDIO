@@ -1147,6 +1147,7 @@ function updateAnimationObjectTweens(delta){
   }
 }
 function renderAnimationLogicStudio(){
+  toolPanel.querySelector('.animation-logic-studio')?.remove();
   const section=document.createElement('section');section.className='animation-logic-studio world-transform-panel';
   const title=document.createElement('p');title.className='human-section-note';title.textContent='ANIMATION LOGIC · CUÁNDO DEBE ACTUAR CADA ANIMACIÓN';section.append(title);
   const intro=document.createElement('p');intro.className='editor-empty-note';intro.textContent='Las animaciones principales ya responden automáticamente al joystick: reposo, caminar, correr, salto y aterrizaje. Aquí conectas las animaciones especiales y las importadas con situaciones del juego.';section.append(intro);
