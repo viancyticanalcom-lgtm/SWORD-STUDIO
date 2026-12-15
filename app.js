@@ -30,6 +30,7 @@ function applyRenderQuality(){
   if(renderQualitySelect)renderQualitySelect.value=renderQuality;
 }
 applyRenderQuality();
+applyControlSettings();
 renderQualitySelect?.addEventListener('change',()=>{
   renderQuality=renderQualityCaps[renderQualitySelect.value]?renderQualitySelect.value:'balanced';
   applyRenderQuality();
@@ -606,7 +607,21 @@ function showToolPanel(mode){
   else if(mode==='third-person')renderThirdPersonStudio();
   else renderScenePanel();
 }
-function showResourcePanel(){catalogHost.hidden=true;emptyLibrary.hidden=true;toolPanel.hidden=false;renderResourceLibrary(toolPanel);}
+function readLocalResourceIndex(){try{const value=JSON.parse(localStorage.getItem('sword-studio.resource-index')||'[]');return Array.isArray(value)?value:[];}catch{return [];}}
+function rememberLocalResource(item){const list=readLocalResourceIndex();const key=(item.name||'').toLowerCase()+'|'+(item.category||'other');const next={...item,addedAt:Date.now()};const filtered=list.filter(entry=>(entry.name||'').toLowerCase()+'|'+(entry.category||'other')!==key);filtered.unshift(next);try{localStorage.setItem('sword-studio.resource-index',JSON.stringify(filtered.slice(0,300)));}catch{}}
+function showResourcePanel(){catalogHost.hidden=true;emptyLibrary.hidden=true;toolPanel.hidden=false;renderResourceLibrary(toolPanel,readLocalResourceIndex());}
+function getControlSettings(){let saved={orbit:0.85,zoom:1,move:1,run:1.55,follow:7};try{const parsed=JSON.parse(localStorage.getItem('sword-studio.control-settings')||'{}');saved={...saved,...parsed};}catch{}return saved;}
+function applyControlSettings(){const s=getControlSettings();controls.rotateSpeed=s.orbit;controls.zoomSpeed=s.zoom;playController.speedMultiplier=s.move;playController.runMultiplier=s.run;playController.cameraFollow=s.follow;}
+function renderControlStudio(){
+  toolPanel.replaceChildren();const intro=document.createElement('p');intro.className='human-section-note';intro.textContent='CONTROLES · RESPUESTA DEL PERSONAJE Y CÁMARA';toolPanel.append(intro);
+  const note=document.createElement('p');note.className='editor-empty-note';note.textContent='Estos ajustes se guardan en este dispositivo y afectan tanto a la navegación del visor como a la prueba en tercera persona.';toolPanel.append(note);
+  const settings=getControlSettings();const panel=document.createElement('section');panel.className='control-studio-panel';const heading=document.createElement('strong');heading.textContent='Sensibilidad y movimiento';panel.append(heading);
+  const fields=[{key:'orbit',label:'Sensibilidad de giro de cámara',min:.2,max:2,step:.05,unit:'×'},{key:'zoom',label:'Sensibilidad del zoom',min:.2,max:2,step:.05,unit:'×'},{key:'move',label:'Velocidad al caminar',min:.5,max:1.8,step:.05,unit:'×'},{key:'run',label:'Multiplicador de carrera',min:1,max:2.2,step:.05,unit:'×'},{key:'follow',label:'Respuesta de cámara en tercera persona',min:2,max:14,step:.5,unit:''}];
+  const save=()=>{try{localStorage.setItem('sword-studio.control-settings',JSON.stringify(settings));}catch{}applyControlSettings();};
+  for(const field of fields){const row=document.createElement('div');row.className='control-setting';const label=document.createElement('label');label.textContent=field.label;const output=document.createElement('output');const input=document.createElement('input');input.type='range';input.min=String(field.min);input.max=String(field.max);input.step=String(field.step);input.value=String(settings[field.key]);const update=()=>{settings[field.key]=Number(input.value);output.textContent=settings[field.key].toFixed(2)+field.unit;save();};input.addEventListener('input',update);update();row.append(label,output,input);panel.append(row);}
+  const reset=document.createElement('button');reset.type='button';reset.className='rig-button';reset.textContent='Restablecer controles';reset.addEventListener('click',()=>{Object.assign(settings,{orbit:.85,zoom:1,move:1,run:1.55,follow:7});save();renderControlStudio();});panel.append(reset);toolPanel.append(panel);
+  const pc=document.createElement('p');pc.className='editor-empty-note';pc.textContent='La asignación personalizada de teclas, zonas muertas del joystick y curvas avanzadas de aceleración quedan para la siguiente capa.';toolPanel.append(pc);
+}
 function applySavedEnvironmentTransform(root,record){
   const transform=record?.transform;
   if(!root||!transform)return;
@@ -1326,6 +1341,14 @@ function renderLogicStudio(){
 function renderScenePanel(){
   toolPanel.replaceChildren();
   const intro=document.createElement('p');intro.className='human-section-note';intro.textContent='ESCENARIOS 3D · FONDOS CC0';toolPanel.append(intro);
+  const actor=document.createElement('section');actor.className='world-actor-panel';
+  const actorTitle=document.createElement('strong');actorTitle.textContent='PERSONAJE ACTIVO EN ESTE MUNDO';actor.append(actorTitle);
+  const actorNote=document.createElement('p');actorNote.textContent=model?'El personaje que editas es el mismo objeto 3D que vive en este escenario. Cambios de cuerpo, vestuario y animación se aplican sobre esta instancia.':'Todavía no hay personaje en el mundo. Crea uno desde Personajes o importa un modelo para convertirlo en el actor de este escenario.';actor.append(actorNote);
+  const actorActions=document.createElement('div');actorActions.className='world-actor-actions';
+  const editActor=document.createElement('button');editActor.type='button';editActor.className='rig-button';editActor.textContent='Editar personaje';editActor.addEventListener('click',()=>document.querySelector('.module[data-title="Personajes"]')?.click());
+  const focusActor=document.createElement('button');focusActor.type='button';focusActor.className='rig-button';focusActor.textContent='Centrar en el mundo';focusActor.disabled=!model;focusActor.addEventListener('click',()=>{if(!model)return;const bounds=new THREE.Box3().setFromObject(model),center=bounds.getCenter(new THREE.Vector3());controls.target.copy(center);camera.position.copy(center).add(new THREE.Vector3(3.2,1.9,4.2));controls.update();});
+  const animateActor=document.createElement('button');animateActor.type='button';animateActor.className='rig-button';animateActor.textContent='Abrir animaciones';animateActor.addEventListener('click',()=>document.querySelector('.module[data-title="Animación"]')?.click());
+  actorActions.append(editActor,focusActor,animateActor);actor.append(actorActions);toolPanel.append(actor);
   const build=document.createElement('section');build.className='world-transform-panel';
   const buildTitle=document.createElement('p');buildTitle.className='human-section-note';buildTitle.textContent='CONSTRUCCIÓN · PROTOTIPADO DEL MUNDO';build.append(buildTitle);
   const buildNote=document.createElement('p');buildNote.className='editor-empty-note';buildNote.textContent='Coloca elementos, selecciónalos en el visor y ajusta su posición, giro y escala. Los cambios se guardan en el proyecto.';build.append(buildNote);
@@ -1414,7 +1437,7 @@ function renderThirdPersonStudio(){
   const start=document.createElement('button');start.type='button';start.className='rig-button';start.textContent=playController.active?'■ Terminar prueba':'▶ Iniciar prueba';
   start.addEventListener('click',()=>{try{if(playController.active){playController.stop();gamePlayOverlay.hidden=true;gameHudPreview.hidden=true;start.textContent='▶ Iniciar prueba';}else{animationRuleRuns.clear();playController.start(model);gamePlayOverlay.hidden=false;renderHudPreview();start.textContent='■ Terminar prueba';}}catch(error){say(error.message||'No se pudo iniciar la prueba.');}});
   toolPanel.append(start);
-  const status=document.createElement('p');status.className='editor-empty-note';status.textContent='Movimiento: caminar, correr con Shift, saltar una vez por cada aterrizaje. El prototipo todavía no incluye colisiones con edificios ni obstáculos.';toolPanel.append(status);
+  const status=document.createElement('p');status.className='editor-empty-note';status.textContent='La prueba usa el mismo personaje y el mismo mundo del editor. Movimiento: caminar, correr con Shift, saltar una vez por cada aterrizaje. La física del escenario sigue siendo una primera capa ligera.';toolPanel.append(status);
 }
 
 function getSceneStudioConfig(){
@@ -1522,6 +1545,7 @@ animationInput.onchange=async()=>{
 document.querySelectorAll('.module').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('.module').forEach(x=>x.classList.toggle('active',x===b));
   const title=b.dataset.title;document.querySelector('#panelTitle').textContent=title;
+  if(title==='Controles')applyControlSettings();
   if(playController.active){playController.stop();if(gamePlayOverlay)gamePlayOverlay.hidden=true;}
   if(gameHudPreview)gameHudPreview.hidden=title!=='HUD';
   if(gamePlayOverlay)gamePlayOverlay.hidden=title!=='Prueba';
@@ -1535,6 +1559,7 @@ document.querySelectorAll('.module').forEach(b=>b.onclick=()=>{
   else if(title==='Lógica')showToolPanel('logic');
   else if(title==='HUD')showToolPanel('hud');
   else if(title==='Recursos')showResourcePanel();
+  else if(title==='Controles')renderControlStudio();
   else hideCatalog();
 });
 assetSearch.addEventListener('input',()=>{if(!catalogHost.hidden)renderAppearanceCatalog(catalogHost,assetSearch.value,catalogMode)});
