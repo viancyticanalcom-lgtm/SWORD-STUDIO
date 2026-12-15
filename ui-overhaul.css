@@ -144,3 +144,16 @@ body{background:var(--bg);color:var(--text)}.app-shell{background:radial-gradien
 .wardrobe-fit-control output{color:#d7c9f4;font-variant-numeric:tabular-nums}
 .wardrobe-fit-control input{grid-column:1/-1;width:100%;accent-color:#9b82e8;touch-action:pan-x}
 .wardrobe-fit-item>.subtle-btn{min-height:30px;padding:0 9px;font-size:9px}
+
+/* Wardrobe import and validation library */
+.wardrobe-import-tools{display:flex;flex-direction:column;gap:8px;margin:0 0 12px;padding:10px;border:1px solid #3b4055;border-radius:11px;background:rgba(22,27,40,.78)}
+.wardrobe-import-head{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#e3d9f5;font-size:9px;letter-spacing:.08em}
+.wardrobe-import-count{display:grid;place-items:center;min-width:22px;height:22px;border-radius:50%;background:#302744;color:#d8c7ff;font-size:10px}
+.wardrobe-import-button{width:100%;min-height:38px}
+.wardrobe-import-status{overflow-wrap:anywhere}
+.wardrobe-import-list-title{padding-top:8px;border-top:1px solid #34394b;color:#a9b6c8;font-size:9px;letter-spacing:.1em}
+.wardrobe-import-card{display:flex;flex-direction:column;gap:5px;padding:9px;border:1px solid #34394b;border-radius:8px;background:rgba(12,17,27,.48);overflow-wrap:anywhere}
+.wardrobe-import-card strong{color:#e4dcf1;font-size:10px}
+.wardrobe-import-card>span{color:#aeb8c9;font-size:9px;line-height:1.4}
+.wardrobe-import-card .wardrobe-import-state{color:#8bd7cb}
+.wardrobe-import-card .subtle-btn{align-self:flex-start;min-height:29px;font-size:9px}

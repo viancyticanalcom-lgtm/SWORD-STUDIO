@@ -11,6 +11,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
 import { FBXLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/FBXLoader.js';
+import { OBJLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/OBJLoader.js';
 import { BVHLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/BVHLoader.js';
 import { GLTFExporter } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/exporters/GLTFExporter.js';
 const projectStore=new ProjectStore();
@@ -59,8 +60,8 @@ gamePlayOverlay?.querySelectorAll('[data-move]').forEach(button=>{
 const MODEL_DB='sword-studio-assets';
 function openModelDatabase(){
   return new Promise((resolve,reject)=>{
-    const request=indexedDB.open(MODEL_DB,1);
-    request.onupgradeneeded=()=>{if(!request.result.objectStoreNames.contains('models'))request.result.createObjectStore('models');};
+    const request=indexedDB.open(MODEL_DB,2);
+    request.onupgradeneeded=()=>{if(!request.result.objectStoreNames.contains('models'))request.result.createObjectStore('models');if(!request.result.objectStoreNames.contains('wardrobe-assets'))request.result.createObjectStore('wardrobe-assets');};
     request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);
   });
 }
@@ -408,6 +409,108 @@ function renderWardrobeOutfitTools(host){
   }
   host.append(section);
 }
+const WARDROBE_IMPORT_INDEX='sword-studio.wardrobe-imports.v1';
+function readWardrobeImportIndex(){try{const value=JSON.parse(localStorage.getItem(WARDROBE_IMPORT_INDEX)||'[]');return Array.isArray(value)?value:[];}catch{return [];}}
+function writeWardrobeImportIndex(items){try{localStorage.setItem(WARDROBE_IMPORT_INDEX,JSON.stringify(items.slice(0,120)));return true;}catch{return false;}}
+async function storeWardrobeImport(metadata,files){
+  const db=await openModelDatabase();
+  const storedFiles=[...files].map(file=>({name:file.name,blob:file,type:file.type||''}));
+  await new Promise((resolve,reject)=>{const tx=db.transaction('wardrobe-assets','readwrite');tx.objectStore('wardrobe-assets').put({metadata,files:storedFiles},metadata.id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});
+  db.close();
+  const index=readWardrobeImportIndex().filter(item=>item.id!==metadata.id);
+  index.unshift(metadata);writeWardrobeImportIndex(index);
+  rememberLocalResource({id:metadata.id,name:metadata.name,format:metadata.format,size:metadata.size,category:'clothing',categoryLabel:'Prenda importada',detail:'Recurso preparado; compatibilidad de rig pendiente.'});
+}
+async function deleteWardrobeImport(id){
+  const db=await openModelDatabase();
+  await new Promise((resolve,reject)=>{const tx=db.transaction('wardrobe-assets','readwrite');tx.objectStore('wardrobe-assets').delete(id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});
+  db.close();writeWardrobeImportIndex(readWardrobeImportIndex().filter(item=>item.id!==id));
+}
+function inspectWardrobeRoot(root){
+  root.updateMatrixWorld(true);
+  const bounds=new THREE.Box3().setFromObject(root),size=bounds.getSize(new THREE.Vector3());
+  let meshes=0,triangles=0,skinnedMeshes=0,bones=0,materials=new Set(),textures=new Set();
+  root.traverse(object=>{
+    if(object.isBone)bones++;
+    if(!object.isMesh)return;
+    meshes++;
+    if(object.isSkinnedMesh&&object.skeleton){skinnedMeshes++;bones=Math.max(bones,object.skeleton.bones.length);}
+    const geometry=object.geometry;
+    if(geometry){const index=geometry.index;const position=geometry.attributes?.position;triangles+=index?Math.floor(index.count/3):Math.floor((position?.count||0)/3);}
+    for(const material of (Array.isArray(object.material)?object.material:[object.material])){
+      if(!material)continue;materials.add(material);
+      for(const key of ['map','normalMap','roughnessMap','metalnessMap','aoMap','emissiveMap','alphaMap'])if(material[key]?.isTexture)textures.add(material[key]);
+    }
+  });
+  const maxDimension=Math.max(size.x,size.y,size.z);
+  const scaleStatus=maxDimension<0.001?'Dimensiones casi nulas':maxDimension>100?'Escala posiblemente incorrecta':'Dimensiones detectadas';
+  const rigStatus=skinnedMeshes?'Malla con skinning · requiere validar nombres y jerarquía del rig':'Sin skinning · requiere adaptación al esqueleto del personaje';
+  return {meshes,triangles,skinnedMeshes,bones,materials:materials.size,textures:textures.size,size:[size.x,size.y,size.z].map(value=>Number(value.toFixed(4))),scaleStatus,rigStatus};
+}
+async function importWardrobeFiles(selection){
+  const files=[...selection],main=files.find(file=>/\.(glb|fbx|obj)$/i.test(file.name));
+  if(!main)throw new Error('Selecciona un modelo GLB, FBX u OBJ. Puedes incluir sus texturas en la misma selección.');
+  const extension=main.name.split('.').pop().toLowerCase();
+  let root;
+  if(extension==='glb')root=(await new GLTFLoader().parseAsync(await main.arrayBuffer(),'')).scene;
+  else if(extension==='fbx')root=await parseFbxFile(main,files);
+  else root=new OBJLoader().parse(await main.text());
+  try{
+    const report=inspectWardrobeRoot(root);
+    const id='wardrobe-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7);
+    const metadata={
+      id,name:main.name.replace(/\.[^.]+$/,''),fileName:main.name,format:extension.toUpperCase(),
+      size:files.reduce((sum,file)=>sum+(file.size||0),0),fileCount:files.length,
+      importedAt:Date.now(),...report,
+      compatibility:report.skinnedMeshes?'Rig detectado; retarget y compatibilidad por verificar':'Sin rig; necesita transferencia de pesos o adaptación manual',
+      status:report.scaleStatus==='Dimensiones detectadas'?'Preparado para revisión':'Revisión de escala necesaria'
+    };
+    await storeWardrobeImport(metadata,files);
+    return metadata;
+  }finally{disposeModel(root);}
+}
+function renderWardrobeImportTools(host){
+  const section=document.createElement('section');section.className='wardrobe-import-tools';
+  const head=document.createElement('div');head.className='wardrobe-import-head';
+  const title=document.createElement('strong');title.textContent='BIBLIOTECA · PREPARACIÓN DE PRENDAS';
+  const count=document.createElement('span');count.className='wardrobe-import-count';count.textContent=String(readWardrobeImportIndex().length);
+  head.append(title,count);section.append(head);
+  const description=document.createElement('p');description.className='editor-note';description.textContent='Importa modelos con sus texturas. Se revisan escala, mallas, materiales y rig antes de permitir su adaptación al personaje.';section.append(description);
+  const input=document.createElement('input');input.type='file';input.accept='.glb,.fbx,.obj,.png,.jpg,.jpeg,.webp,.tga';input.multiple=true;input.hidden=true;
+  const button=document.createElement('button');button.type='button';button.className='rig-button wardrobe-import-button';button.textContent='＋ Importar prenda o accesorio';
+  button.addEventListener('click',()=>input.click());
+  const status=document.createElement('p');status.className='editor-note wardrobe-import-status';status.setAttribute('aria-live','polite');status.textContent='Formatos 3D: GLB, FBX y OBJ. Incluye las texturas externas junto al modelo.';
+  input.addEventListener('change',async()=>{
+    if(!input.files?.length)return;
+    button.disabled=true;button.textContent='Analizando recurso…';status.textContent='Leyendo geometría y materiales…';
+    try{
+      const metadata=await importWardrobeFiles(input.files);
+      status.textContent=metadata.name+' · '+metadata.meshes+' mallas · '+metadata.triangles.toLocaleString('es-ES')+' triángulos. '+metadata.compatibility+'.';
+      say('Recurso añadido a la biblioteca de preparación.');
+      renderHumanEditor();
+    }catch(error){console.error(error);status.textContent=error.message||'No se pudo importar el recurso.';say(error.message||'Error al importar la prenda.');}
+    finally{button.disabled=false;button.textContent='＋ Importar prenda o accesorio';input.value='';}
+  });
+  section.append(button,input,status);
+  const list=readWardrobeImportIndex();
+  if(list.length){
+    const listTitle=document.createElement('div');listTitle.className='wardrobe-import-list-title';listTitle.textContent='RECURSOS IMPORTADOS';section.append(listTitle);
+    for(const item of list){
+      const card=document.createElement('article');card.className='wardrobe-import-card';
+      const name=document.createElement('strong');name.textContent=item.name+' · '+item.format;
+      const meta=document.createElement('span');meta.textContent=item.meshes+' mallas · '+item.triangles.toLocaleString('es-ES')+' tris · '+item.materials+' materiales · '+item.textures+' texturas';
+      const dimensions=document.createElement('span');dimensions.textContent='Dimensiones: '+item.size.map(value=>value+' m').join(' × ');
+      const rig=document.createElement('span');rig.textContent=item.rigStatus;
+      const statusLine=document.createElement('span');statusLine.className='wardrobe-import-state';statusLine.textContent=item.status;
+      const remove=document.createElement('button');remove.type='button';remove.className='subtle-btn';remove.textContent='Eliminar de biblioteca';
+      remove.addEventListener('click',async()=>{remove.disabled=true;try{await deleteWardrobeImport(item.id);renderHumanEditor();say('Recurso eliminado de la biblioteca.');}catch(error){console.error(error);remove.disabled=false;say('No se pudo eliminar el recurso.');}});
+      card.append(name,meta,dimensions,rig,statusLine,remove);section.append(card);
+    }
+  }else{
+    const empty=document.createElement('p');empty.className='editor-empty-note';empty.textContent='Todavía no hay prendas importadas.';section.append(empty);
+  }
+  host.append(section);
+}
 function renderWardrobeFitTools(host,category,items){
   if(!humanSession||!['shoes','hats','glasses','gloves','jewelry'].includes(category))return;
   const equipped=items.filter(item=>humanSession.getConfig().clothes.includes(item.id));
@@ -458,7 +561,9 @@ function renderHumanEditor(){
   document.querySelector('.starter-label').hidden=!isCharacterHome||!!humanSession;
   document.querySelector('.inspector-empty').hidden=!!humanSession;
   if(!humanSession){
-    humanEditorHost.innerHTML='<p class="editor-empty-note">Crea una base humana para activar la personalización.</p>';
+    humanEditorHost.replaceChildren();
+    if(activeTitle==='Vestuario')renderWardrobeImportTools(humanEditorHost);
+    const note=document.createElement('p');note.className='editor-empty-note';note.textContent='Crea una base humana para probar las prendas importadas y comprobar su adaptación.';humanEditorHost.append(note);
     humanGenderSelect.disabled=true;humanSectionSelect.disabled=true;return;
   }
   const editor=humanSession.getEditor(),config=humanSession.getConfig();
@@ -481,6 +586,7 @@ function renderHumanEditor(){
   humanSectionSelect.value=humanSection;
   const section=editor.sections.find(item=>item.id===humanSection);
   humanEditorHost.replaceChildren();
+  if(activeTitle==='Vestuario')renderWardrobeImportTools(humanEditorHost);
   const anatomyNote=document.createElement('p');anatomyNote.className='human-section-note';anatomyNote.textContent=humanSession.getAnatomyStatus?.()||'Anatomía específica pendiente de cargar.';anatomyNote.dataset.anatomyStatus='true';humanEditorHost.append(anatomyNote);
   if(activeTitle==='Vestuario')renderWardrobeOutfitTools(humanEditorHost);
   if(humanSection.startsWith('wardrobe:')){
