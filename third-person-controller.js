@@ -53,7 +53,7 @@ export class ThirdPersonController {
     const THREE=this.THREE,playerRadius=this.height*.14;
     for(const object of this.getWorldObjects()||[]){
       const type=object.userData?.worldType;
-      if(type==='platform'||type==='light')continue;
+      if(type==='light')continue;
       object.updateMatrixWorld(true);
       const feetY=this.root.position.y+(this.feetOffset||0),headY=feetY+this.height;
       if(type==='tree'){
@@ -70,7 +70,9 @@ export class ThirdPersonController {
         continue;
       }
       const bounds=new THREE.Box3().setFromObject(object);
-      if(bounds.isEmpty()||headY<=bounds.min.y||feetY>=bounds.max.y)continue;
+      if(bounds.isEmpty())continue;
+      if(type==='platform'&&bounds.max.y-feetY<=this.height*.22)continue;
+      if(headY<=bounds.min.y||feetY>=bounds.max.y)continue;
       bounds.min.x-=playerRadius;bounds.max.x+=playerRadius;
       bounds.min.z-=playerRadius;bounds.max.z+=playerRadius;
       const inside=(px,pz)=>px>bounds.min.x&&px<bounds.max.x&&pz>bounds.min.z&&pz<bounds.max.z;
