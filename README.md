@@ -120,3 +120,8 @@ La rama integral incorpora dos espacios nuevos de trabajo, con configuración gu
 ## Scene Studio: cámara, iluminación y atmósfera
 
 La rama integral añade un panel Scene Studio separado del constructor de mundos. Permite elegir encuadres de tercera persona, cinematográfico, primer plano y gran angular; ajustar el campo de visión; controlar exposición, luz ambiental, luz principal y relleno; cambiar el fondo y activar niebla con color y densidad configurables. La cámara y los ajustes visuales se guardan dentro del proyecto local. Son controles de composición del visor, no un sistema de cámaras cinemáticas con keyframes ni un ciclo meteorológico. Esta capa aún no se ha probado en navegador ni en Android.
+
+
+## Locomoción y salto: criterios de movimiento natural
+
+La previsualización procedural de animación se ha refinado para evitar la marcha rígida: zancada más contenida, alternancia de piernas y brazos, flexión de rodilla durante el balanceo, articulación de tobillos, contrapeso de pelvis y torso, y oscilación vertical moderada. El salto de previsualización usa una secuencia de anticipación, ascenso, vuelo, descenso y recuperación; desplaza temporalmente la raíz del personaje con una altura limitada en función de su escala y restaura la posición al detener la animación. Esto es una mejora del ciclo de animación de muestra, no todavía la física del personaje jugable. El futuro controlador de tercera persona deberá usar velocidad vertical, gravedad, detección de suelo, impulso de salto limitado y tolerancia de aterrizaje, sin impulsos repetidos en el aire ni saltos de altura desproporcionada. No se ha probado visualmente con rigs distintos.
