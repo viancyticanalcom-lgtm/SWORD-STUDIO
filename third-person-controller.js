@@ -42,6 +42,21 @@ export class ThirdPersonController {
     for(const object of this.getWorldObjects()||[]){
       if(object.userData?.worldCollision!=='walkable'&&object.userData?.worldType!=='platform')continue;
       object.updateMatrixWorld(true);
+      const terrain=object.userData?.terrainSurface;
+      if(terrain){
+        const local=object.worldToLocal(new THREE.Vector3(x,feetY,z));
+        const halfW=terrain.width*.5,halfD=terrain.depth*.5;
+        if(local.x < -halfW||local.x > halfW||local.z < -halfD||local.z > halfD)continue;
+        const gx=(local.x+halfW)/terrain.width*terrain.segments,gz=(local.z+halfD)/terrain.depth*terrain.segments;
+        const ix=Math.min(terrain.segments-1,Math.max(0,Math.floor(gx))),iz=Math.min(terrain.segments-1,Math.max(0,Math.floor(gz)));
+        const tx=Math.max(0,Math.min(1,gx-ix)),tz=Math.max(0,Math.min(1,gz-iz)),stride=terrain.segments+1;
+        const h00=terrain.heights[iz*stride+ix],h10=terrain.heights[iz*stride+ix+1],h01=terrain.heights[(iz+1)*stride+ix],h11=terrain.heights[(iz+1)*stride+ix+1];
+        const h=(h00*(1-tx)+h10*tx)*(1-tz)+(h01*(1-tx)+h11*tx)*tz;
+        const surface=object.localToWorld(new THREE.Vector3(local.x,h,local.z));
+        const candidate=surface.y-feetOffset;
+        if(candidate<=feetY+stepHeight)groundY=Math.max(groundY,candidate);
+        continue;
+      }
       const bounds=new THREE.Box3().setFromObject(object);
       if(bounds.isEmpty()||bounds.max.y>feetY+stepHeight)continue;
       if(x>=bounds.min.x+radius*.35&&x<=bounds.max.x-radius*.35&&z>=bounds.min.z+radius*.35&&z<=bounds.max.z-radius*.35){
