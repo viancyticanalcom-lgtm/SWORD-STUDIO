@@ -32,3 +32,7 @@ body{background:var(--bg);color:var(--text)}.app-shell{background:radial-gradien
 #gameHudPreview .game-hud-button{pointer-events:auto;cursor:pointer;padding:0;touch-action:none;user-select:none;-webkit-user-select:none;font:inherit}
 #gameHudPreview .game-hud-button:active{transform:scale(.94);filter:brightness(1.25)}
 .game-play-overlay.has-custom-hud .game-interact-button,.game-play-overlay.has-custom-hud .game-talk-button{display:none}
+
+.game-hud-preview.testing{align-items:flex-start;padding-top:64px;transform-origin:top right}
+.game-hud-preview.testing.position-left{transform-origin:top left}
+.game-hud-preview.testing.position-bottom{align-items:flex-start;justify-content:center;transform-origin:top center}
