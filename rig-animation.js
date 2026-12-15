@@ -353,7 +353,7 @@ export class RigAnimationController {
       this.applyPose(savedPose, false);
     }
     this.configureSecondaryMotion();
-    this.manualKeyframes = Array.isArray(savedManualSequence) ? structuredClone(savedManualSequence) : [];
+    this.manualKeyframes = this.sanitizeManualFrames(savedManualSequence);
     this.selectedBone = this.bones[0] || null;
     this.render(this.mode);
     return this.summary();
@@ -806,7 +806,7 @@ export class RigAnimationController {
     manualTitle.textContent='ANIMACIÓN MANUAL · POSES Y LÍNEA DE TIEMPO';
     const manualIntro=document.createElement('p');
     manualIntro.className='editor-empty-note';
-    manualIntro.textContent='Selecciona un hueso, ajusta su giro y guarda una pose. Añade otras poses: Sword Studio suaviza el movimiento entre ellas.';
+    manualIntro.textContent='Selecciona un hueso, ajusta su giro y guarda una pose. Añade otras poses: Sword Studio suaviza el movimiento y guarda la secuencia en tu proyecto local.';
     const boneSelect=document.createElement('select');boneSelect.className='human-select';
     for(const bone of this.bones){const option=document.createElement('option');option.value=bone.name;option.textContent=bone.name;boneSelect.append(option);}
     const poseControls=document.createElement('div');poseControls.className='manual-pose-controls';
@@ -847,8 +847,7 @@ export class RigAnimationController {
       try{
         const data=JSON.parse(await file.text());
         if(data.format!=='sword-studio-manual-animation-v1'||!Array.isArray(data.frames)||!data.frames.length)throw new Error('El archivo no contiene una secuencia Sword Studio válida.');
-        const available=new Set(this.bones.map(b=>b.name));
-        const usable=data.frames.filter(frame=>frame?.bones&&Object.keys(frame.bones).some(name=>available.has(name)));
+        const usable=this.sanitizeManualFrames(data.frames);
         if(!usable.length)throw new Error('La secuencia no comparte huesos reconocibles con este personaje.');
         this.manualKeyframes=usable.map((frame,index)=>({...frame,id:'imported-'+index,duration:Math.max(.08,Math.min(10,Number(frame.duration)||1))}));
         refreshFrames();this.onManualSequenceChange(this.manualKeyframes);this.onStatus('Secuencia importada. Se han reconocido '+usable.length+' poses.');
@@ -982,6 +981,33 @@ export class RigAnimationController {
     });
     pause.addEventListener('click', () => { if (this.action) this.action.paused = true; if (this.motion !== 'none') this.motionPaused = true; });
     stop.addEventListener('click', () => { this.stop(); this.resetPose(); this.onStatus('Animación detenida.'); });
+  }
+
+  sanitizeManualFrames(frames) {
+    if (!Array.isArray(frames)) return [];
+    const available = new Set(this.bones.map(bone => bone.name));
+    const vector = (value, size) => Array.isArray(value) && value.length === size && value.every(Number.isFinite);
+    return frames.slice(0, 240).map((frame,index) => {
+      if (!frame || typeof frame !== 'object' || !frame.bones || typeof frame.bones !== 'object') return null;
+      const bones = {};
+      for (const [name, pose] of Object.entries(frame.bones)) {
+        if (!available.has(name) || !pose || !vector(pose.quaternion,4)) continue;
+        if (pose.position !== undefined && !vector(pose.position,3)) continue;
+        if (pose.scale !== undefined && !vector(pose.scale,3)) continue;
+        bones[name] = {
+          quaternion: pose.quaternion.slice(),
+          ...(pose.position ? {position:pose.position.slice()} : {}),
+          ...(pose.scale ? {scale:pose.scale.slice()} : {})
+        };
+      }
+      if (!Object.keys(bones).length) return null;
+      return {
+        id: String(frame.id || 'pose-'+index).slice(0,80),
+        label: String(frame.label || 'Pose '+(index+1)).slice(0,80),
+        duration: Math.max(.08,Math.min(10,Number(frame.duration)||1)),
+        bones
+      };
+    }).filter(Boolean);
   }
 
   captureManualKeyframe() {
