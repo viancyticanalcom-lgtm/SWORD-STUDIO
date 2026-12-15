@@ -783,6 +783,66 @@ export class RigAnimationController {
     const speedValue = document.createElement('output'); speedValue.textContent = this.speed.toFixed(2) + '×';
     speed.addEventListener('input', () => { this.speed = Number(speed.value); speedValue.textContent = this.speed.toFixed(2) + '×'; if (this.action) this.action.timeScale = this.speed; });
     speedLabel.append(speedValue, speed); this.host.append(speedLabel);
+    const manualSection=document.createElement('section');
+    manualSection.className='manual-animation-editor';
+    const manualTitle=document.createElement('p');
+    manualTitle.className='human-section-note';
+    manualTitle.textContent='ANIMACIÓN MANUAL · POSES Y LÍNEA DE TIEMPO';
+    const manualIntro=document.createElement('p');
+    manualIntro.className='editor-empty-note';
+    manualIntro.textContent='Selecciona un hueso, ajusta su giro y guarda una pose. Añade otras poses: Sword Studio suaviza el movimiento entre ellas.';
+    const boneSelect=document.createElement('select');boneSelect.className='human-select';
+    for(const bone of this.bones){const option=document.createElement('option');option.value=bone.name;option.textContent=bone.name;boneSelect.append(option);}
+    const poseControls=document.createElement('div');poseControls.className='manual-pose-controls';
+    const selectedManualBone=()=>this.bones.find(b=>b.name===boneSelect.value)||this.bones[0];
+    const rotationInputs={};
+    for(const [axis,label] of [['x','Giro X'],['y','Giro Y'],['z','Giro Z']]){
+      const row=document.createElement('label');row.className='rig-axis';
+      const title=document.createElement('span');title.textContent=label;
+      const output=document.createElement('output');
+      const input=document.createElement('input');input.type='range';input.min='-180';input.max='180';input.step='1';
+      const refresh=()=>{const bone=selectedManualBone();input.value=String(Math.round(THREE_RAD_TO_DEG(bone?.rotation?.[axis]||0)));output.textContent=input.value+'°';};
+      input.addEventListener('input',()=>{const bone=selectedManualBone();if(!bone)return;bone.rotation[axis]=THREE_DEG_TO_RAD(Number(input.value));output.textContent=input.value+'°';this.root?.updateMatrixWorld(true);});
+      row.append(title,output,input);poseControls.append(row);rotationInputs[axis]=refresh;
+    }
+    boneSelect.addEventListener('change',()=>Object.values(rotationInputs).forEach(fn=>fn()));
+    Object.values(rotationInputs).forEach(fn=>fn());
+    const frameDuration=document.createElement('input');frameDuration.className='human-select';frameDuration.type='number';frameDuration.min='.08';frameDuration.max='10';frameDuration.step='.1';frameDuration.value='1';
+    const frameList=document.createElement('div');frameList.className='manual-frame-list';
+    const frameButtons=document.createElement('div');frameButtons.className='rig-actions';
+    const addPose=document.createElement('button');addPose.type='button';addPose.className='rig-button';addPose.textContent='＋ Guardar pose';
+    const removePose=document.createElement('button');removePose.type='button';removePose.className='rig-button';removePose.textContent='Eliminar pose';
+    const playManual=document.createElement('button');playManual.type='button';playManual.className='rig-button';playManual.textContent='▶ Reproducir secuencia';
+    const stopManual=document.createElement('button');stopManual.type='button';stopManual.className='rig-button';stopManual.textContent='■ Detener';
+    const manualLoopLabel=document.createElement('label');manualLoopLabel.className='rig-check';
+    const manualLoop=document.createElement('input');manualLoop.type='checkbox';manualLoop.checked=true;
+    manualLoopLabel.append(manualLoop,document.createTextNode(' Repetir secuencia'));
+    const refreshFrames=()=>{
+      frameList.replaceChildren();
+      this.manualKeyframes.forEach((frame,index)=>{
+        const item=document.createElement('button');item.type='button';item.className='manual-frame-chip';item.textContent=(index+1)+'. '+frame.label+' · '+Number(frame.duration).toFixed(1)+'s';
+        item.addEventListener('click',()=>{this.stop();this.applyManualFrame(frame);});frameList.append(item);
+      });
+      removePose.disabled=!this.manualKeyframes.length;
+      playManual.disabled=this.manualKeyframes.length<2;
+    };
+    addPose.addEventListener('click',()=>{
+      const frame=this.captureManualKeyframe();if(!frame)return;
+      frame.duration=Math.max(.08,Math.min(10,Number(frameDuration.value)||1));
+      frame.label='Pose '+this.manualKeyframes.length;refreshFrames();
+      this.onStatus('Pose guardada. Añade otra para crear la transición.');
+    });
+    removePose.addEventListener('click',()=>{if(!this.manualKeyframes.length)return;this.manualKeyframes.pop();refreshFrames();});
+    playManual.addEventListener('click',()=>{
+      if(this.manualKeyframes.length<2)return;
+      this.stop();this.resetPose();this.manualElapsed=0;this.manualLoop=manualLoop.checked;this.manualPlaying=true;
+      this.onStatus('Reproduciendo tu secuencia manual.');
+    });
+    stopManual.addEventListener('click',()=>{this.manualPlaying=false;this.resetPose();});
+    manualSection.append(manualTitle,manualIntro,boneSelect,poseControls,document.createTextNode('Duración de cada pose (segundos)'),frameDuration,frameButtons,frameList,manualLoopLabel);
+    frameButtons.append(addPose,removePose,playManual,stopManual);
+    this.host.append(manualSection);
+    refreshFrames();
     const smartControls=document.createElement('section');
     smartControls.className='animation-smart-controls';
     const smartTitle=document.createElement('p');
@@ -845,6 +905,78 @@ export class RigAnimationController {
     });
     pause.addEventListener('click', () => { if (this.action) this.action.paused = true; if (this.motion !== 'none') this.motionPaused = true; });
     stop.addEventListener('click', () => { this.stop(); this.resetPose(); this.onStatus('Animación detenida.'); });
+  }
+
+  captureManualKeyframe() {
+    if (!this.root || !this.bones.length) return null;
+    const frame = {
+      id: 'pose-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+      label: 'Pose ' + (this.manualKeyframes.length + 1),
+      duration: 1,
+      bones: Object.fromEntries(this.bones.map(bone => [bone.name, {
+        position: bone.position.toArray(),
+        quaternion: bone.quaternion.toArray(),
+        scale: bone.scale.toArray()
+      }]))
+    };
+    this.manualKeyframes.push(frame);
+    return frame;
+  }
+
+  applyManualFrame(frame) {
+    if (!frame?.bones) return;
+    for (const bone of this.bones) {
+      const saved = frame.bones[bone.name];
+      if (!saved) continue;
+      if (saved.position) bone.position.fromArray(saved.position);
+      if (saved.quaternion) bone.quaternion.fromArray(saved.quaternion);
+      if (saved.scale) bone.scale.fromArray(saved.scale);
+    }
+    this.root?.updateMatrixWorld(true);
+    this.onPoseChange(this.exportRigData());
+  }
+
+  updateManualAnimation(delta) {
+    const frames = this.manualKeyframes;
+    if (!this.manualPlaying || frames.length < 2) return false;
+    const safeDelta = Math.min(Math.max(delta, 0), 0.05) * this.speed;
+    const total = frames.slice(0, -1).reduce((sum, frame) => sum + Math.max(.08, Number(frame.duration) || 1), 0);
+    if (total <= 0) return false;
+    this.manualElapsed += safeDelta;
+    if (this.manualLoop) this.manualElapsed %= total;
+    else if (this.manualElapsed >= total) {
+      this.manualElapsed = total;
+      this.manualPlaying = false;
+    }
+    let cursor = this.manualElapsed;
+    let index = 0;
+    while (index < frames.length - 2 && cursor > Math.max(.08, Number(frames[index].duration) || 1)) {
+      cursor -= Math.max(.08, Number(frames[index].duration) || 1);
+      index++;
+    }
+    const from = frames[index], to = frames[index + 1];
+    const duration = Math.max(.08, Number(from.duration) || 1);
+    const raw = Math.min(1, cursor / duration);
+    const t = raw * raw * (3 - 2 * raw);
+    for (const bone of this.bones) {
+      const a = from.bones?.[bone.name], b = to.bones?.[bone.name];
+      if (!a || !b) continue;
+      const qa = new this.THREE.Quaternion().fromArray(a.quaternion);
+      const qb = new this.THREE.Quaternion().fromArray(b.quaternion);
+      bone.quaternion.copy(qa).slerp(qb, t);
+      if (a.position && b.position) {
+        const pa = new this.THREE.Vector3().fromArray(a.position);
+        const pb = new this.THREE.Vector3().fromArray(b.position);
+        bone.position.copy(pa.lerp(pb, t));
+      }
+      if (a.scale && b.scale) {
+        const sa = new this.THREE.Vector3().fromArray(a.scale);
+        const sb = new this.THREE.Vector3().fromArray(b.scale);
+        bone.scale.copy(sa.lerp(sb, t));
+      }
+    }
+    this.root?.updateMatrixWorld(true);
+    return true;
   }
 
   retargetClip(clip) {
@@ -911,6 +1043,7 @@ export class RigAnimationController {
   }
 
   stop() {
+    this.manualPlaying = false;
     if (this.action) { this.action.stop(); this.action = null; }
     if (this.mixer) this.mixer.stopAllAction();
     this.motion = 'none';
@@ -945,6 +1078,7 @@ export class RigAnimationController {
   }
 
   update(delta) {
+    if (this.updateManualAnimation(delta)) return;
     if (this.mixer) this.mixer.update(delta);
     if (this.motion === 'none' || this.motionPaused || !this.bones.length) return;
     const safeDelta=Math.min(Math.max(delta,0),0.05);
