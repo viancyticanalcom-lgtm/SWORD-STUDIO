@@ -76,3 +76,14 @@ The `sword-studio-integral` branch preserves the existing character-creation run
 - SmartFit now associates a wardrobe item with every matching mesh, so split garments (panels, lining and trim) are not reduced to a single fitted mesh. Per-garment diagnostics aggregate the affected mesh count and vertex corrections.
 
 This branch is a work in progress. These changes have not yet passed the consolidated browser/runtime verification phase; do not treat the branch as a release build. The original `main` branch remains unchanged.
+
+
+### Perfiles de renderizado
+
+El visor incluye tres perfiles seleccionables y persistentes en el navegador:
+
+- **Ligero:** limita la densidad de píxeles del render a 0.85 para priorizar fluidez en móviles modestos.
+- **Equilibrado:** límite 1.15, perfil inicial recomendado para Android de gama baja/media.
+- **Alto:** límite 1.5 para equipos con más margen gráfico.
+
+El perfil limita el pixel ratio efectivo sin cambiar la geometría ni degradar los recursos del proyecto. El ajuste se conserva localmente en el dispositivo. Estos perfiles son controles de resolución de render, no una promesa de FPS; el rendimiento real todavía debe medirse en dispositivos físicos.
