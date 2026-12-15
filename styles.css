@@ -336,3 +336,23 @@ body{letter-spacing:.01em}
   .viewport-toolbar>div:last-child{display:flex;flex:none}
   .bottom-strip span:nth-child(2),.bottom-strip span:nth-child(3){display:none}
 }
+
+
+/* Portrait fallback: the authoring workspace is intentionally landscape-first. */
+@media (orientation:portrait) and (max-width:760px) {
+  body::before{
+    content:"GIRA EL DISPOSITIVO\A SWORD STUDIO INTEGRAL necesita espacio horizontal para trabajar.";
+    white-space:pre-line;
+    position:fixed;inset:0;z-index:9999;
+    display:flex;align-items:center;justify-content:center;
+    padding:28px;text-align:center;
+    background:#101923;color:#e8edf1;
+    font:600 15px/1.7 system-ui,sans-serif;letter-spacing:.04em;
+  }
+  body::after{
+    content:"↻";
+    position:fixed;z-index:10000;left:50%;top:calc(50% - 92px);
+    transform:translateX(-50%);
+    color:#d6ad72;font-size:44px;pointer-events:none;
+  }
+}
