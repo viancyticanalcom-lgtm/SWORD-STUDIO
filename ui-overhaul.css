@@ -43,6 +43,27 @@ body{background:var(--bg);color:var(--text)}.app-shell{background:radial-gradien
 .game-hud-preview:not(.testing) .game-hud-button{pointer-events:none;cursor:default}
 
 
+/* TOUCH SCROLL REFINEMENT · consistent finger scrolling and safe bottom reach */
+.asset-panel{min-height:0}
+#characterDock,.asset-panel .tool-panel,.asset-panel .appearance-catalog{
+  flex:1 1 auto;min-height:0;max-height:100%;
+  overflow-y:auto;overflow-x:hidden;
+  overscroll-behavior-y:contain;
+  -webkit-overflow-scrolling:touch;
+  touch-action:pan-y;
+  scrollbar-width:thin;
+  scrollbar-color:#615480 transparent;
+  padding-bottom:max(30px,env(safe-area-inset-bottom));
+}
+#characterDock{display:flex;flex-direction:column}
+.asset-panel .tool-panel,.asset-panel .appearance-catalog{padding-left:2px;padding-right:2px}
+.asset-panel .tool-panel::-webkit-scrollbar,
+.asset-panel .appearance-catalog::-webkit-scrollbar,
+#characterDock::-webkit-scrollbar{width:5px}
+.asset-panel .tool-panel::-webkit-scrollbar-thumb,
+.asset-panel .appearance-catalog::-webkit-scrollbar-thumb,
+#characterDock::-webkit-scrollbar-thumb{background:#61548088;border-radius:8px}
+
 /* INTEGRAL MOBILE-FIRST PASS · compact chrome, usable editor and right module rail */
 @media(max-width:760px){
   .topbar{height:44px;min-height:44px;padding:0 7px;gap:5px;display:flex;flex-wrap:nowrap}

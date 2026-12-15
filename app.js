@@ -546,34 +546,26 @@ function renderWardrobeImportTools(host){
       const rig=document.createElement('span');rig.textContent=item.rigStatus;
       const statusLine=document.createElement('span');statusLine.className='wardrobe-import-state';statusLine.textContent=item.status;
       if(humanSession){
-        const attached=humanSession.hasImportedWardrobe?.(item.id)||false;
         const adapt=document.createElement('button');adapt.type='button';adapt.className='rig-button wardrobe-import-button';
-        if(Number(item.skinnedMeshes)>0&&!attached){
+        if(Number(item.skinnedMeshes)>0){
           adapt.textContent='Rig por validar';adapt.disabled=true;
           adapt.title='Este modelo ya tiene esqueleto. Se requiere validar nombres, jerarquía y bind pose antes del retarget.';
         }else{
-          adapt.textContent=attached?'Quitar del personaje':'Adaptar al personaje';
+          adapt.textContent='Adaptar al personaje';
           adapt.addEventListener('click',async()=>{
-            adapt.disabled=true;
+            adapt.disabled=true;adapt.textContent='Adaptando…';
             try{
-              if(attached){humanSession.removeImportedWardrobe(item.id);say('Prenda retirada del personaje.');}
-              else{
-                adapt.textContent='Adaptando…';
-                const root=await loadWardrobeImportModel(item.id);
-                try{
-                  const result=humanSession.attachImportedWardrobe(root,item);
-                  say('Prenda vinculada al esqueleto: '+result.meshes+' mallas.');
-                }finally{disposeModel(root);}
-              }
-              renderHumanEditor();
+              const root=await loadWardrobeImportModel(item.id);
+              const result=humanSession.attachImportedWardrobe(root,item);
+              renderHumanEditor();say('Prenda vinculada al esqueleto: '+result.meshes+' mallas.');
             }catch(error){console.error(error);say(error.message||'No se pudo adaptar la prenda.');}
-            finally{adapt.disabled=false;}
+            finally{adapt.disabled=false;adapt.textContent='Adaptar al personaje';}
           });
         }
         card.append(adapt);
       }
       const remove=document.createElement('button');remove.type='button';remove.className='subtle-btn';remove.textContent='Eliminar de biblioteca';
-      remove.addEventListener('click',async()=>{remove.disabled=true;try{humanSession?.removeImportedWardrobe?.(item.id);await deleteWardrobeImport(item.id);renderHumanEditor();say('Recurso eliminado de la biblioteca.');}catch(error){console.error(error);remove.disabled=false;say('No se pudo eliminar el recurso.');}});
+      remove.addEventListener('click',async()=>{remove.disabled=true;try{await deleteWardrobeImport(item.id);renderHumanEditor();say('Recurso eliminado de la biblioteca.');}catch(error){console.error(error);remove.disabled=false;say('No se pudo eliminar el recurso.');}});
       card.append(name,category,meta,dimensions,rig,statusLine,remove);section.append(card);
     }
   }else{
