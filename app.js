@@ -634,7 +634,7 @@ function renderEnvironmentTransformControls(){
   section.append(reset);toolPanel.append(section);
 }
 const worldObjectsRoot=new THREE.Group();worldObjectsRoot.name='SWORD WORLD OBJECTS';scene.add(worldObjectsRoot);
-let selectedWorldObject=null;
+let selectedWorldObject=null,worldSelectionHelper=null,restoringWorldObjects=false;
 const worldRaycaster=new THREE.Raycaster(),worldPointer=new THREE.Vector2();
 let worldPointerStart=null;
 renderer.domElement.addEventListener('pointerdown',event=>{worldPointerStart={x:event.clientX,y:event.clientY};},{passive:true});
@@ -656,7 +656,9 @@ function saveWorldObjects(){
 function selectWorldObject(object){
   selectedWorldObject=object;
   toolPanel.querySelector('.world-object-inspector')?.remove();
+  if(worldSelectionHelper){scene.remove(worldSelectionHelper);worldSelectionHelper.geometry.dispose();worldSelectionHelper.material.dispose();worldSelectionHelper=null;}
   if(!object)return;
+  worldSelectionHelper=new THREE.BoxHelper(object,0x7eb69a);worldSelectionHelper.material.depthTest=false;worldSelectionHelper.material.transparent=true;worldSelectionHelper.material.opacity=.95;worldSelectionHelper.renderOrder=10;scene.add(worldSelectionHelper);
   const section=document.createElement('section');section.className='world-transform-panel world-object-inspector';
   const title=document.createElement('p');title.className='human-section-note';title.textContent='OBJETO SELECCIONADO · '+(object.userData.worldName||'Elemento');section.append(title);
   const fields=[{label:'Posición X',key:'position',axis:0,min:-30,max:30,step:.1},{label:'Posición Y',key:'position',axis:1,min:-10,max:30,step:.1},{label:'Posición Z',key:'position',axis:2,min:-30,max:30,step:.1},{label:'Rotación Y',key:'rotation',axis:1,min:-180,max:180,step:1,degrees:true},{label:'Escala',key:'scale',axis:-1,min:.1,max:5,step:.05}];
@@ -665,10 +667,10 @@ function selectWorldObject(object){
     const input=document.createElement('input');input.type='range';input.min=String(field.min);input.max=String(field.max);input.step=String(field.step);
     const output=document.createElement('output');const vector=field.key==='position'?object.position.toArray():field.key==='rotation'?[object.rotation.x,object.rotation.y,object.rotation.z]:object.scale.toArray();
     const current=field.axis===-1?object.scale.x:vector[field.axis]*(field.degrees?180/Math.PI:1);input.value=String(Math.max(field.min,Math.min(field.max,current)));output.textContent=Number(input.value).toFixed(1);
-    input.addEventListener('input',()=>{const value=Number(input.value);output.textContent=value.toFixed(1);if(field.key==='position')object.position.setComponent(field.axis,value);else if(field.key==='rotation')object.rotation.y=value*Math.PI/180;else object.scale.setScalar(value);saveWorldObjects();});
+    input.addEventListener('input',()=>{const value=Number(input.value);output.textContent=value.toFixed(1);if(field.key==='position')object.position.setComponent(field.axis,value);else if(field.key==='rotation')object.rotation.y=value*Math.PI/180;else object.scale.setScalar(value);worldSelectionHelper?.update();saveWorldObjects();});
     row.append(label,input,output);section.append(row);
   }
-  const remove=document.createElement('button');remove.type='button';remove.className='rig-button';remove.textContent='Eliminar objeto';remove.addEventListener('click',()=>{worldObjectsRoot.remove(object);disposeModel(object);selectedWorldObject=null;saveWorldObjects();section.remove();say('Objeto eliminado.');});
+  const remove=document.createElement('button');remove.type='button';remove.className='rig-button';remove.textContent='Eliminar objeto';remove.addEventListener('click',()=>{selectWorldObject(null);worldObjectsRoot.remove(object);disposeModel(object);saveWorldObjects();say('Objeto eliminado.');});
   section.append(remove);toolPanel.append(section);
 }
 function makeWorldObject(type){
@@ -693,13 +695,25 @@ function makeWorldObject(type){
   }
   group.userData.worldId='world-'+Date.now()+'-'+Math.random().toString(36).slice(2,7);
   group.position.set((worldObjectsRoot.children.length%4-1.5)*2,0,Math.floor(worldObjectsRoot.children.length/4)*2);
-  worldObjectsRoot.add(group);selectWorldObject(group);saveWorldObjects();return group;
+  worldObjectsRoot.add(group);if(!restoringWorldObjects){selectWorldObject(group);saveWorldObjects();}return group;
 }
 function restoreWorldObjects(){
   const saved=projectStore.project.scene.worldObjects;
   if(!Array.isArray(saved)||worldObjectsRoot.children.length)return;
-  for(const record of saved){const object=makeWorldObject(record.type);object.userData.worldId=record.id||object.userData.worldId;object.userData.worldName=record.name||object.userData.worldName;if(Array.isArray(record.position))object.position.fromArray(record.position);if(Array.isArray(record.rotation))object.rotation.set(...record.rotation);if(Array.isArray(record.scale))object.scale.fromArray(record.scale);}
+  restoringWorldObjects=true;
+  try{
+    for(const record of saved){
+      if(!record||!['building','wall','platform','tree','light'].includes(record.type))continue;
+      const object=makeWorldObject(record.type);
+      object.userData.worldId=record.id||object.userData.worldId;
+      object.userData.worldName=record.name||object.userData.worldName;
+      if(Array.isArray(record.position)&&record.position.length===3)object.position.fromArray(record.position);
+      if(Array.isArray(record.rotation)&&record.rotation.length===3)object.rotation.set(...record.rotation);
+      if(Array.isArray(record.scale)&&record.scale.length===3)object.scale.fromArray(record.scale);
+    }
+  }finally{restoringWorldObjects=false;}
   saveWorldObjects();
+  if(worldObjectsRoot.children.length)selectWorldObject(worldObjectsRoot.children[worldObjectsRoot.children.length-1]);
 }
 function renderScenePanel(){
   toolPanel.replaceChildren();
@@ -712,7 +726,7 @@ function renderScenePanel(){
     const button=document.createElement('button');button.type='button';button.className='rig-button';button.textContent='+ '+label;button.addEventListener('click',()=>makeWorldObject(type));palette.append(button);
   }
   build.append(palette);
-  const clear=document.createElement('button');clear.type='button';clear.className='rig-button';clear.textContent='Vaciar objetos de prototipo';clear.addEventListener('click',()=>{for(const object of [...worldObjectsRoot.children]){worldObjectsRoot.remove(object);disposeModel(object);}selectedWorldObject=null;toolPanel.querySelector('.world-object-inspector')?.remove();saveWorldObjects();say('Elementos de prototipo retirados.');});build.append(clear);toolPanel.append(build);
+  const clear=document.createElement('button');clear.type='button';clear.className='rig-button';clear.textContent='Vaciar objetos de prototipo';clear.addEventListener('click',()=>{selectWorldObject(null);for(const object of [...worldObjectsRoot.children]){worldObjectsRoot.remove(object);disposeModel(object);}saveWorldObjects();say('Elementos de prototipo retirados.');});build.append(clear);toolPanel.append(build);
   restoreWorldObjects();
   const scenes=[
     {name:'Dormitorio',detail:'Habitación completa · 24,449 tris · GLB ligero CC0',url:'./assets/environments/bedroom.glb',file:'bedroom.glb',source:'https://grab3d.com/models/furniture/bedroom/',license:'CC0 1.0'},
