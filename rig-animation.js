@@ -1078,6 +1078,7 @@ export class RigAnimationController {
     this.secondaryRootVelocity.set(0,0,0);
     this.secondaryPreviousVelocity.set(0,0,0);
     this.secondaryRootAcceleration.set(0,0,0);
+    this.secondaryTime = 0;
   }
 
   updateSecondaryMotion(delta) {
@@ -1092,11 +1093,12 @@ export class RigAnimationController {
     this.secondaryPreviousVelocity.copy(this.secondaryRootVelocity);
     this.secondaryRootVelocity.copy(velocity).clampLength(0, 8);
     this.secondaryRootPosition.copy(position);
+    this.secondaryTime += dt;
     const settings = this.secondarySettings;
     const strength = Math.max(0, Math.min(1.5, Number(settings.strength) || 0));
     const damping = 5 + Math.max(0, Math.min(1, Number(settings.damping) || 0)) * 15;
     const stiffness = 26;
-    const t = this.elapsed || this.manualElapsed || 0;
+    const t = this.secondaryTime;
     const cadence = this.motion === 'run' ? 7 : this.motion === 'sneak' ? 2.25 : 3.05;
     const moving = ['walk','run','sneak','march','jump','airborne','landing'].includes(this.motion);
     const gait = moving ? Math.sin(t * cadence * 2) : 0;
@@ -1121,14 +1123,15 @@ export class RigAnimationController {
         tz = Math.sin(t*cadence+phase)*.035*(moving?1:.25);
       } else if (type === 'cloth') {
         const name=String(bone.name||'').toLowerCase();
-        const loose=/(cape|skirt|robe|scarf|coat|hood)/.test(name)?1.45:1;
+        const loose=/(cape|scarf|hood|veil)/.test(name)?1.65:/(skirt|dress|robe)/.test(name)?1.3:/(coat|jacket)/.test(name)?.78:/(trouser|pants|shirt|sleeve)/.test(name)?.58:1;
         tx = (-swayZ*.12 + Math.sin(t*2.4+phase)*.035)*loose;
         ty = Math.sin(t*1.6+phase)*.025*loose;
         tz = (swayX*.13 + gait*.035)*loose;
       }
       tx*=strength;ty*=strength;tz*=strength;
       const target=new this.THREE.Vector3(tx,ty,tz);
-      const spring=target.sub(offset).multiplyScalar(stiffness);
+      const localStiffness=type==='cloth'&&/(coat|jacket|trouser|pants)/i.test(bone.name||'')?stiffness*1.35:stiffness;
+      const spring=target.sub(offset).multiplyScalar(localStiffness);
       angularVelocity.addScaledVector(spring,dt);
       angularVelocity.addScaledVector(angularVelocity,-damping*dt);
       offset.addScaledVector(angularVelocity,dt);
@@ -1234,6 +1237,7 @@ export class RigAnimationController {
       bone.quaternion.copy(pose.quaternion);
       bone.scale.copy(pose.scale);
     }
+    for(const state of this.secondaryBones||[]){state.offset.set(0,0,0);state.velocity.set(0,0,0);}
     this.onPoseChange(this.exportRigData());
   }
 
