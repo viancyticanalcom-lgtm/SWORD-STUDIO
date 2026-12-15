@@ -54,7 +54,7 @@ export class ThirdPersonController {
     const THREE=this.THREE,playerRadius=this.height*.14;
     for(const object of this.getWorldObjects()||[]){
       const type=object.userData?.worldType;
-      if(type==='light')continue;
+      if(type==='light'||object.userData?.worldCollision==='none')continue;
       object.updateMatrixWorld(true);
       const feetY=this.root.position.y+(this.feetOffset||0),headY=feetY+this.height;
       if(type==='tree'){
