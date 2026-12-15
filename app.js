@@ -422,6 +422,29 @@ async function storeWardrobeImport(metadata,files){
   index.unshift(metadata);writeWardrobeImportIndex(index);
   rememberLocalResource({id:metadata.id,name:metadata.name,format:metadata.format,size:metadata.fileSize,category:'clothing',categoryLabel:'Prenda importada',detail:'Recurso preparado; compatibilidad de rig pendiente.'});
 }
+async function readWardrobeImportRecord(id){
+  const db=await openModelDatabase();
+  const record=await new Promise((resolve,reject)=>{const request=db.transaction('wardrobe-assets','readonly').objectStore('wardrobe-assets').get(id);request.onsuccess=()=>resolve(request.result||null);request.onerror=()=>reject(request.error);});
+  db.close();return record;
+}
+async function loadWardrobeImportModel(id){
+  const record=await readWardrobeImportRecord(id);
+  if(!record?.files?.length)throw new Error('No se encontraron los archivos originales de esta prenda.');
+  const files=record.files.map(item=>new File([item.blob],item.name,{type:item.type||''}));
+  const main=files.find(file=>/\\.(glb|fbx|obj)$/i.test(file.name));
+  if(!main)throw new Error('El archivo principal ya no está disponible.');
+  const extension=main.name.split('.').pop().toLowerCase();
+  if(extension==='glb')return (await new GLTFLoader().parseAsync(await main.arrayBuffer(),'')).scene;
+  if(extension==='fbx')return await parseFbxFile(main,files);
+  const materialFile=files.find(file=>/\\.mtl$/i.test(file.name));
+  if(!materialFile)return new OBJLoader().parse(await main.text());
+  const urls=[],byName=new Map();
+  for(const file of files){if(file===main||file===materialFile)continue;const url=URL.createObjectURL(file);urls.push(url);byName.set(decodeURIComponent(file.name.split(/[\\\\/]/).pop()).toLowerCase(),url);}
+  const manager=new THREE.LoadingManager();
+  manager.setURLModifier(url=>byName.get(decodeURIComponent(String(url).split(/[\\\\/]/).pop()).toLowerCase())||url);
+  try{const creator=new MTLLoader(manager).parse(await materialFile.text(),'');creator.preload();const root=new OBJLoader(manager).setMaterials(creator).parse(await main.text());if(manager.itemsTotal>0)await new Promise(resolve=>{manager.onLoad=resolve;manager.onError=resolve;});return root;}
+  finally{urls.forEach(URL.revokeObjectURL);}
+}
 async function deleteWardrobeImport(id){
   const db=await openModelDatabase();
   await new Promise((resolve,reject)=>{const tx=db.transaction('wardrobe-assets','readwrite');tx.objectStore('wardrobe-assets').delete(id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});
@@ -522,6 +545,19 @@ function renderWardrobeImportTools(host){
       const category=document.createElement('span');category.textContent='Tipo: '+({top:'Prenda superior',bottom:'Pantalón o falda',dress:'Vestido o conjunto',shoes:'Calzado',accessory:'Accesorio',other:'Otro recurso'}[item.assetCategory]||'Accesorio');
       const rig=document.createElement('span');rig.textContent=item.rigStatus;
       const statusLine=document.createElement('span');statusLine.className='wardrobe-import-state';statusLine.textContent=item.status;
+      if(humanSession){
+        const adapt=document.createElement('button');adapt.type='button';adapt.className='rig-button wardrobe-import-button';adapt.textContent='Adaptar al personaje';
+        adapt.addEventListener('click',async()=>{
+          adapt.disabled=true;adapt.textContent='Adaptando…';
+          try{
+            const root=await loadWardrobeImportModel(item.id);
+            const result=humanSession.attachImportedWardrobe(root,item);
+            renderHumanEditor();say('Prenda vinculada al esqueleto: '+result.meshes+' mallas.');
+          }catch(error){console.error(error);say(error.message||'No se pudo adaptar la prenda.');}
+          finally{adapt.disabled=false;adapt.textContent='Adaptar al personaje';}
+        });
+        card.append(adapt);
+      }
       const remove=document.createElement('button');remove.type='button';remove.className='subtle-btn';remove.textContent='Eliminar de biblioteca';
       remove.addEventListener('click',async()=>{remove.disabled=true;try{await deleteWardrobeImport(item.id);renderHumanEditor();say('Recurso eliminado de la biblioteca.');}catch(error){console.error(error);remove.disabled=false;say('No se pudo eliminar el recurso.');}});
       card.append(name,category,meta,dimensions,rig,statusLine,remove);section.append(card);
