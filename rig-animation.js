@@ -743,7 +743,8 @@ export class RigAnimationController {
     const solved=points.map(point=>point.clone());
     const reachAxis=target.clone().sub(rootPoint).normalize();
     const pole=poleWorld?.clone()||points[1].clone();
-    const poleProjection=pole.sub(rootPoint).addScaledVector(reachAxis,-pole.sub(rootPoint).dot(reachAxis));
+    const poleOffset=pole.clone().sub(rootPoint);
+    const poleProjection=poleOffset.clone().addScaledVector(reachAxis,-poleOffset.dot(reachAxis));
     const fallbackPole=points[1].clone().sub(rootPoint);
     fallbackPole.addScaledVector(reachAxis,-fallbackPole.dot(reachAxis));
     if(poleProjection.lengthSq()<1e-8)poleProjection.copy(fallbackPole);
