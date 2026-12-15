@@ -55,7 +55,7 @@ export class ThirdPersonController {
     const moving=move.lengthSq()>1e-5;
     if(moving){move.normalize();const run=this.keys.has('shift')||this.touch.run;this.root.position.addScaledVector(move,this.speed*(run?1.55:1)*dt);this.root.rotation.y=Math.atan2(-move.x,-move.z);}
     const jumpPressed=this.keys.has(' ')||this.touch.jump;
-    if(jumpPressed&&!this.jumpWasPressed&&this.onGround){this.velocityY=Math.sqrt(2*this.gravity*this.jumpHeight);this.onGround=false;this.setMotion('airborne');}
+    if(jumpPressed&&!this.jumpWasPressed&&this.onGround&&this.landingTimer<=0){this.velocityY=Math.sqrt(2*this.gravity*this.jumpHeight);this.onGround=false;this.landingTimer=0;this.setMotion('airborne');}
     this.jumpWasPressed=jumpPressed;
     if(!this.onGround){this.velocityY-=this.gravity*dt;this.root.position.y+=this.velocityY*dt;if(this.root.position.y<=-this.feetOffset){this.root.position.y=-this.feetOffset;this.velocityY=0;this.onGround=true;this.landingTimer=.22;}}
     if(this.landingTimer>0){this.landingTimer=Math.max(0,this.landingTimer-dt);this.setMotion('landing');}
