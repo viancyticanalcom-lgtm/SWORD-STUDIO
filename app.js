@@ -42,7 +42,7 @@ const grid=new THREE.GridHelper(12,24,0x485158,0x30373c);scene.add(grid);const a
 const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.075;controls.rotateSpeed=.85;controls.autoRotateSpeed=1.5;controls.enableRotate=true;controls.enableZoom=true;controls.enablePan=true;controls.minPolarAngle=0;controls.maxPolarAngle=Math.PI;controls.minDistance=.15;controls.maxDistance=100;controls.target.set(0,1,0);
 let model=null,timer,humanSession=null,humanSection='body',environmentRoot=null;const toast=document.querySelector('#toast');
 const toolPanel=document.querySelector('#toolPanel');
-const rigTools=new RigAnimationController(THREE,toolPanel,scene,say,pose=>projectStore.setRigPose(pose),()=>document.querySelector('#animationInput')?.click(),frames=>projectStore.setManualAnimationSequence(frames));
+const rigTools=new RigAnimationController(THREE,toolPanel,scene,say,pose=>projectStore.setRigPose(pose),()=>document.querySelector('#animationInput')?.click(),frames=>{projectStore.setManualAnimationSequence(frames);if(document.querySelector('.module.active')?.dataset.title==='Animación')renderAnimationLogicStudio();});
 rigTools.setViewport(renderer.domElement,camera);
 const playController=new ThirdPersonController(THREE,camera,controls,rigTools,say,()=>worldObjectsRoot.children,runAnimationRules);
 const gamePlayOverlay=document.querySelector('#gamePlayOverlay');
