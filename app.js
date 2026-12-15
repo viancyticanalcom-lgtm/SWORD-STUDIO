@@ -1036,8 +1036,8 @@ function restoreWorldObjects(){
       const object=makeWorldObject(record.type);
       object.userData.worldId=record.id||object.userData.worldId;
       object.userData.worldName=record.name||object.userData.worldName;
-      object.userData.animationInteractable=!!record.animationInteractable;
-      object.userData.animationTarget=record.animationTarget||null;
+      object.userData.animationInteractable=record.animationInteractable===undefined?!!object.userData.animationInteractable:!!record.animationInteractable;
+      object.userData.animationTarget=record.animationTarget||object.userData.animationTarget||null;
       object.userData.doorOpen=!!record.doorOpen;
       const savedDoor=object.getObjectByName('DoorPivot');if(savedDoor&&Number.isFinite(record.doorRotation))savedDoor.rotation.y=record.doorRotation;
       if(record.materialStyle)applyWorldMaterialStyle(object,record.materialStyle);
