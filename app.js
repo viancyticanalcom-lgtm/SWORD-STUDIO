@@ -573,7 +573,7 @@ function renderWardrobeImportTools(host){
         card.append(adapt);
       }
       const remove=document.createElement('button');remove.type='button';remove.className='subtle-btn';remove.textContent='Eliminar de biblioteca';
-      remove.addEventListener('click',async()=>{remove.disabled=true;try{await deleteWardrobeImport(item.id);renderHumanEditor();say('Recurso eliminado de la biblioteca.');}catch(error){console.error(error);remove.disabled=false;say('No se pudo eliminar el recurso.');}});
+      remove.addEventListener('click',async()=>{remove.disabled=true;try{humanSession?.removeImportedWardrobe?.(item.id);await deleteWardrobeImport(item.id);renderHumanEditor();say('Recurso eliminado de la biblioteca.');}catch(error){console.error(error);remove.disabled=false;say('No se pudo eliminar el recurso.');}});
       card.append(name,category,meta,dimensions,rig,statusLine,remove);section.append(card);
     }
   }else{

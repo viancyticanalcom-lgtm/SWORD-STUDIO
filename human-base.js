@@ -824,7 +824,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
   };
   const removeImportedWardrobe = id => {
     const meshes=importedWardrobeMeshes.get(id)||[];
-    for(const mesh of meshes){mesh.parent?.remove(mesh);mesh.geometry?.dispose();for(const material of (Array.isArray(mesh.material)?mesh.material:[mesh.material]))material?.dispose();}
+    for(const mesh of meshes){mesh.parent?.remove(mesh);mesh.geometry?.dispose();for(const material of (Array.isArray(mesh.material)?mesh.material:[mesh.material])){if(!material)continue;for(const value of Object.values(material))if(value?.isTexture)value.dispose();material.dispose();}}
     importedWardrobeMeshes.delete(id);return meshes.length;
   };
   const hasImportedWardrobe = id => importedWardrobeMeshes.has(id);
