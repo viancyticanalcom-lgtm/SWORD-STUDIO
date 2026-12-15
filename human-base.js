@@ -322,6 +322,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
         }
       }
       if(!vertices.length||!faces.length||refs.length!==vertices.length) throw new Error('La malla/proxy '+bodyType+' no coincide: vértices OBJ '+vertices.length+', referencias '+refs.length+'.');
+      if(!deleteVerts.length) throw new Error('El proxy '+bodyType+' no incluye una máscara delete_verts; se rechaza para evitar una unión con costura.');
       const bodyPrim=avatar.pkg.body;
       const mhAttr=bodyPrim.attributes._MH.array;
       const jointAttr=bodyPrim.attributes.JOINTS_0.array;
@@ -391,6 +392,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     try{return await pending;}catch(error){anatomySourceCache.delete(bodyType);throw error;}
   };
   const applyAnatomy = async bodyType => {
+    anatomyDeleteVerts=new Set();
     const selected=bodyType==='male'?'male':'female';
     const asset=await parseAnatomySource(selected);
     const lowerClothing=(config.clothes||[]).some(id=>{
