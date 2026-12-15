@@ -805,10 +805,39 @@ function makeWorldObject(type){
     const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.16,.22,1.5,10),getWorldSurfaceMaterial('bark'));trunk.position.y=.75;group.add(trunk);
     const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(.92,2),getWorldSurfaceMaterial('foliage'));crown.position.y=2.45;group.add(crown);
     group.userData.worldName='Árbol';group.userData.worldType=type;group.userData.worldCollision='trunk';
-  }else if(type==='light'){
-    const lamp=new THREE.PointLight(0xffd9a0,18,12);lamp.position.y=2.2;group.add(lamp);
-    const marker=new THREE.Mesh(new THREE.SphereGeometry(.12,10,8),new THREE.MeshBasicMaterial({color:0xffd9a0}));marker.position.y=2.2;group.add(marker);
-    group.userData.worldName='Luz cálida';group.userData.worldType=type;group.userData.worldCollision='none';
+  }else if(type==='crosswalk'){
+    for(let x=-2.5;x<=2.5;x+=1){const stripe=addBox(group,.52,.025,2.35,0xe7e5da,x,.15,0);stripe.userData.worldMaterialLock=true;}
+    group.userData.worldName='Paso peatonal';group.userData.worldType=type;group.userData.worldCollision='none';
+  }else if(type==='curb'){
+    addBox(group,14,.28,.22,0xb9b6ad,0,.14,0,getWorldSurfaceMaterial('concrete'));
+    group.userData.worldName='Bordillo';group.userData.worldType=type;group.userData.worldCollision='box';
+  }else if(type==='streetlamp'){
+    const metal=getWorldSurfaceMaterial('metal');
+    const pole=new THREE.Mesh(new THREE.CylinderGeometry(.055,.085,3.4,8),metal);pole.position.y=1.7;group.add(pole);
+    const arm=new THREE.Mesh(new THREE.BoxGeometry(.72,.07,.07),metal);arm.position.set(.3,3.28,0);group.add(arm);
+    const head=new THREE.Mesh(new THREE.BoxGeometry(.38,.12,.3),new THREE.MeshStandardMaterial({color:0xd8d1b7,roughness:.45,emissive:0x4a3d20,emissiveIntensity:.28}));head.position.set(.62,3.2,0);group.add(head);
+    const glow=new THREE.PointLight(0xffd9a0,8,8);glow.position.set(.62,3.05,0);group.add(glow);
+    group.userData.worldName='Farola urbana';group.userData.worldType=type;group.userData.worldCollision='none';
+  }else if(type==='bench'){
+    const wood=getWorldSurfaceMaterial('wood'),metal=getWorldSurfaceMaterial('metal');
+    addBox(group,1.65,.12,.48,0x8b6545,0,.58,0,wood);
+    for(const y of [.86,1.12,1.38])addBox(group,1.65,.11,.09,0x8b6545,0,y,-.2,wood);
+    for(const x of [-.62,.62]){
+      addBox(group,.1,.55,.1,0x58636a,x,.3,0,metal);
+      addBox(group,.1,.55,.1,0x58636a,x,.8,-.2,metal);
+      addBox(group,.12,.08,.48,0x58636a,x,.08,0,metal);
+    }
+    group.userData.worldName='Banco urbano';group.userData.worldType=type;group.userData.worldCollision='box';
+  }else if(type==='bin'){
+    const body=new THREE.Mesh(new THREE.CylinderGeometry(.28,.32,.78,12),getWorldSurfaceMaterial('metal'));body.position.y=.39;group.add(body);
+    const lid=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,.09,12),new THREE.MeshStandardMaterial({color:0x39474b,roughness:.55}));lid.position.y=.82;group.add(lid);
+    const opening=new THREE.Mesh(new THREE.BoxGeometry(.22,.07,.025),new THREE.MeshBasicMaterial({color:0x171d20}));opening.position.set(0,.62,.29);group.add(opening);
+    group.userData.worldName='Papelera urbana';group.userData.worldType=type;group.userData.worldCollision='box';
+  }else if(type==='sign'){
+    const pole=new THREE.Mesh(new THREE.CylinderGeometry(.035,.045,2.1,8),getWorldSurfaceMaterial('metal'));pole.position.y=1.05;group.add(pole);
+    const board=addBox(group,.72,.52,.08,0x326d65,0,2.02,0);
+    const face=new THREE.Mesh(new THREE.PlaneGeometry(.62,.42),new THREE.MeshBasicMaterial({color:0xe9e4d5}));face.position.set(0,2.02,.046);group.add(face);
+    group.userData.worldName='Señal urbana';group.userData.worldType=type;group.userData.worldCollision='none';
   }
   group.userData.worldId='world-'+Date.now()+'-'+Math.random().toString(36).slice(2,7);
   group.position.set((worldObjectsRoot.children.length%4-1.5)*2,0,Math.floor(worldObjectsRoot.children.length/4)*2);
@@ -820,7 +849,7 @@ function restoreWorldObjects(){
   restoringWorldObjects=true;
   try{
     for(const record of saved){
-      if(!record||!['terrain','road','sidewalk','plaza','building','wall','platform','tree','light'].includes(record.type))continue;
+      if(!record||!['terrain','road','sidewalk','plaza','building','wall','platform','tree','light','crosswalk','curb','streetlamp','bench','bin','sign'].includes(record.type))continue;
       const object=makeWorldObject(record.type);
       object.userData.worldId=record.id||object.userData.worldId;
       object.userData.worldName=record.name||object.userData.worldName;
@@ -962,7 +991,7 @@ function renderScenePanel(){
   const buildTitle=document.createElement('p');buildTitle.className='human-section-note';buildTitle.textContent='CONSTRUCCIÓN · PROTOTIPADO DEL MUNDO';build.append(buildTitle);
   const buildNote=document.createElement('p');buildNote.className='editor-empty-note';buildNote.textContent='Coloca elementos, selecciónalos en el visor y ajusta su posición, giro y escala. Los cambios se guardan en el proyecto.';build.append(buildNote);
   const palette=document.createElement('div');palette.className='world-build-palette';
-  for(const [type,label] of [['terrain','Terreno'],['road','Calle'],['sidewalk','Acera'],['plaza','Plaza'],['building','Edificio'],['wall','Muro'],['platform','Plataforma'],['tree','Árbol'],['light','Luz']]){
+  for(const [type,label] of [['terrain','Terreno'],['road','Calle'],['sidewalk','Acera'],['plaza','Plaza'],['building','Edificio'],['wall','Muro'],['platform','Plataforma'],['tree','Árbol'],['light','Luz'],['crosswalk','Paso peatonal'],['curb','Bordillo'],['streetlamp','Farola'],['bench','Banco'],['bin','Papelera'],['sign','Señal']]){
     const button=document.createElement('button');button.type='button';button.className='rig-button';button.textContent='+ '+label;button.addEventListener('click',()=>makeWorldObject(type));palette.append(button);
   }
   build.append(palette);
