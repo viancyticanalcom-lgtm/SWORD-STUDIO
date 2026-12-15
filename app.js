@@ -386,6 +386,7 @@ function renderHumanEditor(){
   humanSectionSelect.value=humanSection;
   const section=editor.sections.find(item=>item.id===humanSection);
   humanEditorHost.replaceChildren();
+  const anatomyNote=document.createElement('p');anatomyNote.className='human-section-note';anatomyNote.textContent=humanSession.getAnatomyStatus?.()||'Anatomía específica pendiente de cargar.';anatomyNote.dataset.anatomyStatus='true';humanEditorHost.append(anatomyNote);
   if(humanSection.startsWith('wardrobe:')){
     const category=humanSection.slice(9);
     const items=wardrobe.filter(item=>item.category===category);
