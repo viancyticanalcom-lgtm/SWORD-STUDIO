@@ -115,3 +115,8 @@ La rama integral incorpora dos espacios nuevos de trabajo, con configuración gu
 - **Game Logic Studio:** construcción de reglas con tres piezas legibles: CUANDO, SI y ENTONCES. Incluye recetas para hablar con personajes, abrir puertas con llave, recoger objetos e iniciar misiones. Las piezas se pueden modificar y eliminar.
 - **Asistente local de lógica:** permite describir brevemente una intención y propone una receta según palabras clave, sin conexión ni API. Es una ayuda heurística inicial, no un modelo de IA generativa.
 - **Estado de integración:** el HUD es una vista previa de diseño y las reglas se guardan como recetas de proyecto. La conexión de esos botones y reglas al runtime de juego en tercera persona todavía está pendiente. No se ha realizado la verificación consolidada ni se ha generado un APK.
+
+
+## Scene Studio: cámara, iluminación y atmósfera
+
+La rama integral añade un panel Scene Studio separado del constructor de mundos. Permite elegir encuadres de tercera persona, cinematográfico, primer plano y gran angular; ajustar el campo de visión; controlar exposición, luz ambiental, luz principal y relleno; cambiar el fondo y activar niebla con color y densidad configurables. La cámara y los ajustes visuales se guardan dentro del proyecto local. Son controles de composición del visor, no un sistema de cámaras cinemáticas con keyframes ni un ciclo meteorológico. Esta capa aún no se ha probado en navegador ni en Android.
