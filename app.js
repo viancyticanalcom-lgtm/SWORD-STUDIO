@@ -619,7 +619,13 @@ async function showResourcePanel(){
   const currentAsset=projectStore.project.scene.asset;if(currentAsset?.name&&!localItems.some(item=>item.name===currentAsset.name))localItems.unshift({name:currentAsset.name,format:currentAsset.format||'GLB',size:currentAsset.size||0,category:'character',categoryLabel:'Personaje activo'});
   const animationAssets=projectStore.project.character?.animationAssets||[];
   for(const asset of animationAssets){if(!localItems.some(item=>item.name===asset.name&&item.category==='animation'))localItems.push({name:asset.name,format:String(asset.format||'').toUpperCase(),size:asset.size||0,category:'animation',categoryLabel:'Animación importada'});}
-  renderResourceLibrary(toolPanel,[...builtins,...localItems]);
+  renderResourceLibrary(toolPanel,[...builtins,...localItems],async item=>{
+    if(item.category!=='environment')return;
+    const key=item.storageKey||item.name;const blob=await readCachedEnvironment(key);
+    if(!blob){say('El archivo original de este escenario ya no está guardado en este dispositivo.');return;}
+    try{const gltf=await new GLTFLoader().parseAsync(await blob.arrayBuffer(),'');if(environmentRoot){scene.remove(environmentRoot);disposeModel(environmentRoot);}environmentRoot=gltf.scene;environmentRoot.name='Fondo · '+item.name;scene.add(environmentRoot);projectStore.project.scene.environment={name:item.name,file:key,local:true,license:'Recurso guardado en este dispositivo'};projectStore.saveLocal();applySavedEnvironmentTransform(environmentRoot,projectStore.project.scene.environment);renderEnvironmentTransformControls();if(model)fit(model);say('Escenario recuperado desde la biblioteca.');}
+    catch(error){console.error(error);say('No se pudo abrir ese escenario guardado.');}
+  });
 }
 function getControlSettings(){let saved={orbit:0.85,zoom:1,move:1,run:1.55,follow:7};try{const parsed=JSON.parse(localStorage.getItem('sword-studio.control-settings')||'{}');saved={...saved,...parsed};}catch{}return saved;}
 function applyControlSettings(){const s=getControlSettings();controls.rotateSpeed=s.orbit;controls.zoomSpeed=s.zoom;playController.speedMultiplier=s.move;playController.runMultiplier=s.run;playController.cameraFollow=s.follow;}
@@ -1397,6 +1403,7 @@ function renderScenePanel(){
         const gltf=await new GLTFLoader().parseAsync(bytes,'');
         if(environmentRoot){scene.remove(environmentRoot);disposeModel(environmentRoot);}
         environmentRoot=gltf.scene;environmentRoot.name='Fondo · '+item.name;scene.add(environmentRoot);
+        rememberLocalResource({name:item.name,format:'GLB',size:bytes.byteLength,category:'environment',categoryLabel:'Escenario integrado',storageKey:item.file});
         projectStore.project.scene.environment={name:item.name,url:item.url,file:item.file,license:item.license,bundled:true};projectStore.saveLocal();
         renderEnvironmentTransformControls();if(model)fit(model);say('Escenario cargado: '+item.name);
       }catch(error){console.error(error);say('No se pudo cargar el escenario. Comprueba la conexión.');}
@@ -1429,8 +1436,9 @@ function renderScenePanel(){
       }
       if(environmentRoot){scene.remove(environmentRoot);disposeModel(environmentRoot);}
       environmentRoot=loaded.scene;environmentRoot.name='Fondo · '+file.name;scene.add(environmentRoot);
-      rememberLocalResource({name:file.name,format:file.name.split('.').pop().toUpperCase(),size:file.size,category:'environment',categoryLabel:'Escenario importado'});
-      projectStore.project.scene.environment={name:file.name,license:'Importación local',local:true};projectStore.saveLocal();
+      await cacheEnvironment(file.name,file);
+      rememberLocalResource({name:file.name,format:file.name.split('.').pop().toUpperCase(),size:file.size,category:'environment',categoryLabel:'Escenario importado',storageKey:file.name});
+      projectStore.project.scene.environment={name:file.name,file:file.name,license:'Importación local',local:true};projectStore.saveLocal();
       renderEnvironmentTransformControls();if(model)fit(model);say('Escenario local cargado: '+file.name);
     }catch(error){console.error(error);say('No se pudo importar ese escenario GLB.');}
     finally{localInput.value='';}
@@ -1599,6 +1607,9 @@ const savedHumanConfig=projectStore.project.character?.humanConfig;
   }
   await restoreSavedAnimationAssets();
 })();
+if(savedEnvironment?.local&&savedEnvironment?.file){
+  (async()=>{try{const blob=await readCachedEnvironment(savedEnvironment.file);if(!blob)return;const gltf=await new GLTFLoader().parseAsync(await blob.arrayBuffer(),'');environmentRoot=gltf.scene;environmentRoot.name='Fondo · '+(savedEnvironment.name||'Escenario guardado');scene.add(environmentRoot);applySavedEnvironmentTransform(environmentRoot,savedEnvironment);}catch(error){console.warn('No se pudo restaurar el escenario local.',error);}})();
+}
 if(savedEnvironment?.url){
   (async()=>{
     try{
