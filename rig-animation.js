@@ -691,7 +691,7 @@ export class RigAnimationController {
 
   renderAnimation(summary) {
     const importButton=document.createElement('button');
-    importButton.type='button';importButton.className='rig-button';importButton.textContent='＋ Importar animaciones FBX / GLB';
+    importButton.type='button';importButton.className='rig-button';importButton.textContent='＋ Importar animaciones FBX / GLB / BVH';
     importButton.addEventListener('click',()=>this.onImportAnimation());
     this.host.append(importButton);
     const imported = this.clips.map((clip, index) => ({ id: 'clip:' + index, label: clip.name || 'Animación importada ' + (index + 1), clip }));
@@ -708,7 +708,7 @@ export class RigAnimationController {
     libraryTitle.textContent='BIBLIOTECA DE MOVIMIENTOS';
     const libraryNote=document.createElement('p');
     libraryNote.className='editor-empty-note';
-    libraryNote.textContent='Filtra por tipo, busca por nombre y guarda tus movimientos favoritos para encontrarlos rápidamente.';
+    libraryNote.textContent='Aquí conviven movimientos de fábrica, clips del personaje y animaciones externas que importes. Filtra, busca y guarda favoritos para encontrarlos rápidamente.';
     const filters=document.createElement('div');
     filters.className='animation-library-filters';
     const category=document.createElement('select');
