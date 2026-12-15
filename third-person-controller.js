@@ -161,7 +161,7 @@ export class ThirdPersonController {
     this.interactWasPressed=interactPressed;this.talkWasPressed=talkPressed;
     const inputStrength=Math.min(1,move.length());
     if(!this.moveVelocity)this.moveVelocity=new THREE.Vector3();
-    const targetVelocity=locked?new THREE.Vector3():move.clone().multiplyScalar(inputStrength);
+    const targetVelocity=locked||inputStrength<=1e-5?new THREE.Vector3():move.clone().normalize().multiplyScalar(inputStrength);
     const smoothing=1-Math.exp(-(inputStrength>.015?this.moveAcceleration:this.moveDeceleration)*dt);
     this.moveVelocity.lerp(targetVelocity,smoothing);
     const movementStrength=Math.min(1,this.moveVelocity.length());
