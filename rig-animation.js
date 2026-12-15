@@ -485,6 +485,47 @@ export class RigAnimationController {
     this.host.append(section);
   }
 
+  addSuggestedAuxiliaryBones() {
+    if(!this.root || !this.bones.length) return {created:0,vertices:0};
+    this.root.updateMatrixWorld(true);
+    const height=new this.THREE.Box3().setFromObject(this.root).getSize(new this.THREE.Vector3()).y;
+    const radius=Math.max(.07,Math.min(.22,height*.105));
+    const pairs=[
+      ['upperarm','forearm','upperarm_twist'],
+      ['forearm','hand','forearm_twist'],
+      ['thigh','calf','thigh_twist'],
+      ['calf','foot','calf_twist']
+    ];
+    let created=0,vertices=0,skipped=0;
+    for(const side of ['l','r']){
+      for(const [parentPart,childPart,label] of pairs){
+        const parent=this.bones.find(b=>canonicalRigBoneName(b.name)===parentPart+side);
+        const child=this.bones.find(b=>canonicalRigBoneName(b.name)===childPart+side);
+        if(!parent||!child) { skipped++; continue; }
+        const definitionLabel=label+'_'+side;
+        if(this.customBoneDefinitions.some(item=>item.label===definitionLabel))continue;
+        const a=parent.getWorldPosition(new this.THREE.Vector3());
+        const b=child.getWorldPosition(new this.THREE.Vector3());
+        const midpoint=a.add(b).multiplyScalar(.5);
+        const local=this.root.worldToLocal(midpoint.clone());
+        this.selectedBone=parent;
+        const result=this.addDeformationBone({
+          name:definitionLabel,
+          x:local.x,y:local.y,z:local.z,
+          radius,strength:.34
+        });
+        created++;
+        vertices+=result.vertices;
+      }
+    }
+    this.root.updateMatrixWorld(true);
+    this.render(this.mode);
+    this.onStatus(created
+      ? created+' huesos auxiliares añadidos; '+vertices+' vértices recibieron nuevas influencias. Revisa cada articulación antes de animar.'
+      : 'No se añadieron huesos: el rig no contiene pares de articulaciones compatibles o ya tiene el paquete.');
+    return {created,vertices,skipped};
+  }
+
   renderRigging() {
     if (!this.bones.length) {
       this.note('Este modelo no trae rig esquelético. Importa un GLB con armature y skin weights para editar huesos. OBJ no conserva rig.');
@@ -533,6 +574,9 @@ export class RigAnimationController {
       this.renderBoneControls();
     });
     this.host.append(select);
+    this.button('＋ Añadir huesos auxiliares de articulación', () => {
+      this.addSuggestedAuxiliaryBones();
+    });
     this.boneControls = document.createElement('div');
     this.host.append(this.boneControls);
     this.renderBoneControls();
