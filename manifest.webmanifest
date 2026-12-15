@@ -1,0 +1,22 @@
+{
+  "id": "./",
+  "name": "SWORD STUDIO INTEGRAL",
+  "short_name": "SWORD STUDIO",
+  "description": "Estudio 3D para crear personajes, mundos, animaciones y juegos en tercera persona.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#101923",
+  "theme_color": "#101923",
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "./assets/brand/sword-studio-mark.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
