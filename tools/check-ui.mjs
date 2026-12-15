@@ -193,3 +193,15 @@ if (!humanBase.includes('restoreFullBodySurface') || !humanBase.includes('avatar
 if (!smartFit.includes('mesh.getVertexPosition') || !smartFit.includes('surface-conform') || !smartFit.includes('gapVertices') || !smartFit.includes('conformDistance=intentionalOpenwork ? 0.022 : (elastic ? 0.06 : 0.04)')) throw new Error('SmartFit must measure skinned garment vertices and close small accidental gaps.');
 if (!humanBase.includes('vertexColors=true') || !humanBase.includes('swordStudioMakeupBaseColors')) throw new Error('Makeup must create localized face color layers instead of relying only on material names.');
 
+
+const uiOverhaul = readFileSync('ui-overhaul.css','utf8');
+const workspaceChecks = [];
+if (!html.includes('id="characterDock"') || !app.includes('append(humanEditorSection)')) workspaceChecks.push('character editor must live in the character workspace dock');
+if (html.includes('class="left-rail"') || html.includes('id="undoBtn"') || html.includes('id="redoBtn"')) workspaceChecks.push('inactive legacy rail and unavailable history buttons must stay out of the UI');
+if (!app.includes("function activateModule(title)") || !app.includes("document.querySelector('#characterDock').hidden=!characterMode")) workspaceChecks.push('workspace navigation must route character and tool panels');
+if (!uiOverhaul.includes('.inspector{display:none') || !uiOverhaul.includes('.viewport-area{width:100%}')) workspaceChecks.push('inspector must be optional and mobile viewport must use full width');
+if (!app.includes('function runGameLogicRules(') || !app.includes('runGameLogicRules(eventName,context);')) workspaceChecks.push('Game Logic recipes must execute from third-person gameplay events');
+if (!app.includes('playController.setInput(action,true)') || !app.includes("action==='inventory'") || !app.includes("action==='mission'")) workspaceChecks.push('custom HUD actions must connect to gameplay and inventory/mission state');
+if (app.includes("['change_scene','Cambiar de escena']") || app.includes("['item_used','Usa un objeto']")) workspaceChecks.push('unsupported Game Logic actions and triggers must not be offered');
+if (workspaceChecks.length) throw new Error('Workspace integration checks failed: ' + workspaceChecks.join('; '));
+console.log('Workspace integration checks passed: character dock, compact navigation, optional inspector, gameplay rules and custom HUD.');
