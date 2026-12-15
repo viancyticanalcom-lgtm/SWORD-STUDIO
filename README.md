@@ -99,3 +99,10 @@ El panel Mundos conserva la biblioteca de escenarios GLB y añade una capa de pr
 - Guardado de la lista y transformaciones en el proyecto local.
 
 Estos elementos son herramientas de blockout para distribuir espacios y probar composición. No sustituyen todavía una biblioteca de edificios modulares de calidad final, herramientas de terreno, carreteras, vegetación avanzada ni un editor de ciudades completo.
+
+### Selección y restauración de objetos del mundo
+
+- El objeto seleccionado ahora recibe un contorno de ayuda verde en el visor, que se actualiza al modificar sus transformaciones.
+- Al restaurar un proyecto, los objetos guardados se reconstruyen sin guardar el proyecto repetidamente durante cada objeto; se realiza un único guardado al finalizar.
+- Los registros desconocidos o incompletos se omiten de forma segura en lugar de intentar crear tipos de objeto no soportados.
+- Esta mejora de flujo no equivale todavía a una prueba visual en navegador o Android; permanece pendiente para la verificación consolidada.
