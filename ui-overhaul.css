@@ -36,3 +36,8 @@ body{background:var(--bg);color:var(--text)}.app-shell{background:radial-gradien
 .game-hud-preview.testing{align-items:flex-start;padding-top:64px;transform-origin:top right}
 .game-hud-preview.testing.position-left{transform-origin:top left}
 .game-hud-preview.testing.position-bottom{align-items:flex-start;justify-content:center;transform-origin:top center}
+
+.character-dock .human-editor-section[hidden]{display:none!important}
+.character-dock .section-label{display:none}
+.asset-panel>.section-label.spaced,.asset-panel>.panel-foot{display:none!important}
+.game-hud-preview:not(.testing) .game-hud-button{pointer-events:none;cursor:default}
