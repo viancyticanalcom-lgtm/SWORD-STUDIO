@@ -157,3 +157,17 @@ El constructor de mundos amplía su paleta con cuatro superficies editables y gu
 - **Plaza peatonal:** pavimento modular para espacios públicos.
 
 Las cuatro superficies se registran como elementos caminables para el controlador de tercera persona. Se pueden seleccionar, mover, girar, escalar, eliminar y restaurar desde el proyecto. Son piezas de composición inicial, no un generador procedural de ciudades ni un sistema de terreno con elevación, curvas o materiales por capas. La integración sigue pendiente de pruebas visuales y de recorrido.
+
+
+## Materiales visuales de World Studio
+
+Las piezas urbanas usan materiales PBR de generación procedural local, sin descargar imágenes ni depender de servicios externos. La biblioteca reutiliza texturas en caché para limitar duplicados:
+
+- **Asfalto:** variación granulada y acabado mate para calzadas.
+- **Hormigón y piedra:** manchas sutiles y juntas para aceras, muros y plazas.
+- **Ladrillo:** patrón modular para fachadas.
+- **Cristal:** material físico translúcido con brillo y transmisión moderada para ventanas.
+- **Vegetación:** variación de tonos y detalle superficial para terreno, copas y follaje.
+- **Corteza:** vetas verticales para troncos.
+
+Los mapas se generan en memoria a partir de canvas, con resolución moderada y anisotropía limitada. Esto aporta una primera identidad visual sin añadir paquetes pesados al repositorio. Son materiales base: todavía falta ampliar la biblioteca con variantes de fachadas (estuco, hormigón visto, metal, madera), cristales tintados, señalización, decals, mapas normales/roughness dedicados y pruebas de rendimiento en Android.
