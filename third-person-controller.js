@@ -3,7 +3,7 @@ export class ThirdPersonController {
     this.THREE=THREE;this.camera=camera;this.orbitControls=orbitControls;this.rigTools=rigTools;this.onStatus=onStatus;this.getWorldObjects=getWorldObjects;this.onAnimationEvent=onAnimationEvent;
     this.root=null;this.active=false;this.keys=new Set();this.touch={forward:false,back:false,left:false,right:false,jump:false,run:false,interact:false,talk:false};
     this.interactWasPressed=false;this.talkWasPressed=false;this.nearbyTarget=null;this.proximityClock=0;this.animationLockTimer=0;
-    this.velocityY=0;this.onGround=true;this.jumpWasPressed=false;this.landingTimer=0;this.height=1.7;this.speed=2.2;this.gravity=16;this.jumpHeight=.6;
+    this.velocityY=0;this.onGround=true;this.jumpWasPressed=false;this.landingTimer=0;this.height=1.7;this.speed=2.2;this.speedMultiplier=1;this.runMultiplier=1.55;this.cameraFollow=7;this.gravity=16;this.jumpHeight=.6;
     this.onKeyDown=e=>{const key=e.key.toLowerCase();if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright',' ','shift','e','f'].includes(key)&&this.active)e.preventDefault();if(this.active)this.keys.add(key);};
     this.onKeyUp=e=>this.keys.delete(e.key.toLowerCase());
     window.addEventListener('keydown',this.onKeyDown,{passive:false});window.addEventListener('keyup',this.onKeyUp);
@@ -122,7 +122,7 @@ export class ThirdPersonController {
   }
   moveWithCollisions(move,dt,run){
     const fromX=this.root.position.x,fromZ=this.root.position.z;
-    const distance=this.speed*(run?1.55:1)*dt;
+    const distance=this.speed*this.speedMultiplier*(run?this.runMultiplier:1)*dt;
     const nextX=fromX+move.x*distance,nextZ=fromZ+move.z*distance;
     if(!this.isBlockedAt(nextX,fromZ,fromX,fromZ))this.root.position.x=nextX;
     if(!this.isBlockedAt(this.root.position.x,nextZ,this.root.position.x,fromZ))this.root.position.z=nextZ;
@@ -133,7 +133,7 @@ export class ThirdPersonController {
     const forward=new this.THREE.Vector3(0,0,-1).applyAxisAngle(new this.THREE.Vector3(0,1,0),this.root.rotation.y);
     const target=this.root.position.clone().add(new this.THREE.Vector3(0,this.height*.66,0));
     const desired=this.root.position.clone().addScaledVector(forward,-this.height*2.75).add(new this.THREE.Vector3(0,this.height*1.25,0));
-    const alpha=1-Math.exp(-Math.max(0,delta)*7);
+    const alpha=1-Math.exp(-Math.max(0,delta)*this.cameraFollow);
     this.camera.position.lerp(desired,alpha);this.camera.lookAt(target);
   }
   update(delta){
