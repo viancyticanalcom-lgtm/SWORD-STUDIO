@@ -703,7 +703,7 @@ function applyWorldMaterialStyle(object,style){
   const material=getWorldSurfaceMaterial(style);
   object.userData.materialStyle=style;
   object.traverse(child=>{
-    if(!child.isMesh)return;
+    if(!child.isMesh||child.userData.worldMaterialLock)return;
     const current=Array.isArray(child.material)?child.material:[child.material];
     if(current.some(item=>item===getWorldGlassMaterial()))return;
     child.material=material;
@@ -751,7 +751,7 @@ function makeWorldObject(type){
     group.userData.worldName='Terreno base';group.userData.worldType=type;group.userData.worldCollision='walkable';
   }else if(type==='road'){
     addBox(group,14,.12,3.2,0x343b40,0,.06,0,getWorldSurfaceMaterial('asphalt'));
-    for(let x=-5.25;x<=5.25;x+=1.5)addBox(group,.8,.025,.12,0xd9d2ad,x,.132,0);
+    for(let x=-5.25;x<=5.25;x+=1.5){const marking=addBox(group,.8,.025,.12,0xd9d2ad,x,.132,0);marking.userData.worldMaterialLock=true;}
     group.userData.worldName='Calle urbana';group.userData.worldType=type;group.userData.worldCollision='walkable';
   }else if(type==='sidewalk'){
     addBox(group,14,.22,1.45,0xb7b4aa,0,.11,0,getWorldSurfaceMaterial('concrete'));
