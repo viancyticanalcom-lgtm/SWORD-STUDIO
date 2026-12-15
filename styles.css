@@ -476,3 +476,7 @@ body{letter-spacing:.01em}
 .manual-animation-editor .rig-button{min-width:0;white-space:normal;line-height:1.25;padding:8px 6px}
 .manual-animation-editor .rig-button:disabled{opacity:.38;cursor:not-allowed}
 @media(min-width:900px){.manual-animation-editor .rig-actions{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+.manual-ik-editor{display:grid;gap:8px;margin-top:14px;padding:12px;border:1px solid var(--panel-border,rgba(255,255,255,.12));border-radius:12px;background:rgba(255,255,255,.025)}
+.manual-ik-editor .manual-pose-controls{display:grid;gap:6px}
+.manual-ik-editor .rig-button{white-space:normal;line-height:1.3}
