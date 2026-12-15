@@ -44,7 +44,7 @@ let model=null,timer,humanSession=null,humanSection='body',environmentRoot=null;
 const toolPanel=document.querySelector('#toolPanel');
 const rigTools=new RigAnimationController(THREE,toolPanel,scene,say,pose=>projectStore.setRigPose(pose),()=>document.querySelector('#animationInput')?.click(),frames=>projectStore.setManualAnimationSequence(frames));
 rigTools.setViewport(renderer.domElement,camera);
-const playController=new ThirdPersonController(THREE,camera,controls,rigTools,say,()=>worldObjectsRoot.children);
+const playController=new ThirdPersonController(THREE,camera,controls,rigTools,say,()=>worldObjectsRoot.children,runAnimationRules);
 const gamePlayOverlay=document.querySelector('#gamePlayOverlay');
 gamePlayOverlay?.querySelectorAll('[data-move]').forEach(button=>{
   const action=button.dataset.move;
@@ -599,7 +599,7 @@ function showCatalog(mode){catalogMode=mode;catalogHost.hidden=false;emptyLibrar
 function hideCatalog(){catalogHost.hidden=true;emptyLibrary.hidden=false;}
 function showToolPanel(mode){
   catalogHost.hidden=true;emptyLibrary.hidden=true;toolPanel.hidden=false;
-  if(mode==='rig'||mode==='animation')rigTools.render(mode);
+  if(mode==='rig'||mode==='animation'){rigTools.render(mode);if(mode==='animation')renderAnimationLogicStudio();}
   else if(mode==='logic')renderLogicStudio();
   else if(mode==='hud')renderHudStudio();
   else if(mode==='scene-studio')renderSceneStudio();
@@ -1057,6 +1057,126 @@ function getHudConfig(){
   if(!Array.isArray(sceneData.hud.buttons))sceneData.hud.buttons=structuredClone(defaultHudButtons);
   return sceneData.hud;
 }
+const activeObjectTweens=[];
+const animationRuleRuns=new Map();
+function getAnimationRules(){
+  const data=projectStore.project.scene;
+  if(!Array.isArray(data.animationRules))data.animationRules=[];
+  return data.animationRules;
+}
+function saveAnimationRules(){projectStore.project.scene.animationRules=getAnimationRules();projectStore.saveLocal();}
+function animationRuleTargetMatches(rule,target){
+  if(!rule.target?.trim())return true;
+  if(!target)return false;
+  const needle=rule.target.trim().toLowerCase();
+  const labels=[target.name,target.userData?.worldName,target.userData?.animationTarget].filter(Boolean).map(value=>String(value).toLowerCase());
+  return labels.some(label=>label.includes(needle)||needle.includes(label));
+}
+function findAnimationTarget(rule,target){
+  if(target&&animationRuleTargetMatches(rule,target))return target;
+  const needle=String(rule.target||'').trim().toLowerCase();
+  if(!needle)return target||null;
+  return worldObjectsRoot.children.find(object=>{
+    const labels=[object.name,object.userData?.worldName,object.userData?.animationTarget].filter(Boolean).map(value=>String(value).toLowerCase());
+    return labels.some(label=>label.includes(needle)||needle.includes(label));
+  })||null;
+}
+function runAnimationRules(eventName,context={}){
+  const now=performance.now();
+  for(const rule of getAnimationRules()){
+    if(rule.enabled===false||rule.trigger!==eventName)continue;
+    if(rule.once&&animationRuleRuns.has(rule.id))continue;
+    const last=animationRuleRuns.get(rule.id+'-time')||0;
+    if(now-last<Math.max(0,Number(rule.cooldown)||0)*1000)continue;
+    if(!animationRuleTargetMatches(rule,context.target))continue;
+    const target=findAnimationTarget(rule,context.target);
+    let ran=false;
+    if(rule.action==='play_animation'){
+      let item=null;
+      if(String(rule.animation||'').startsWith('clip:')){
+        const index=Number(String(rule.animation).slice(5));
+        const clip=rigTools.clips[index];
+        if(clip)item={id:'clip:'+index,label:clip.name||'Animación importada',clip};
+      }else{
+        const id=String(rule.animation||'wave').replace(/^motion:/,'');
+        item={id:'motion:'+id,label:id};
+      }
+      if(item){
+        const duration=item.clip?.duration||Number(rule.duration)||2.2;
+        ran=rigTools.play(item,false);
+        if(ran&&playController.active)playController.lockFor(Math.max(.35,duration));
+      }
+    }else if(rule.action==='open_door'&&target){
+      const from=target.rotation.y,to=from+(target.userData?.doorOpen?-Math.PI/2:Math.PI/2);
+      target.userData.doorOpen=!target.userData.doorOpen;
+      activeObjectTweens.push({object:target,from,to,elapsed:0,duration:.65});
+      ran=true;
+    }
+    if(ran){
+      animationRuleRuns.set(rule.id,rule.once?Number.MAX_SAFE_INTEGER:now);
+      if(rule.speech)say(rule.speech);
+    }
+  }
+}
+function updateAnimationObjectTweens(delta){
+  for(let i=activeObjectTweens.length-1;i>=0;i--){
+    const tween=activeObjectTweens[i];tween.elapsed=Math.min(tween.duration,tween.elapsed+delta);
+    const t=tween.elapsed/tween.duration,eased=t*t*(3-2*t);
+    tween.object.rotation.y=tween.from+(tween.to-tween.from)*eased;
+    if(t>=1)activeObjectTweens.splice(i,1);
+  }
+}
+function renderAnimationLogicStudio(){
+  const section=document.createElement('section');section.className='animation-logic-studio world-transform-panel';
+  const title=document.createElement('p');title.className='human-section-note';title.textContent='ANIMATION LOGIC · CUÁNDO DEBE ACTUAR CADA ANIMACIÓN';section.append(title);
+  const intro=document.createElement('p');intro.className='editor-empty-note';intro.textContent='Las animaciones principales ya responden automáticamente al joystick: reposo, caminar, correr, salto y aterrizaje. Aquí conectas las animaciones especiales y las importadas con situaciones del juego.';section.append(intro);
+  const add=document.createElement('button');add.type='button';add.className='rig-button';add.textContent='+ Crear regla de animación';
+  add.addEventListener('click',()=>{
+    getAnimationRules().push({id:'anim-rule-'+Date.now(),name:'Nueva regla',enabled:true,trigger:'interact',action:'play_animation',animation:'wave',target:'',once:false,cooldown:1,duration:2.2,speech:''});
+    saveAnimationRules();renderAnimationLogicStudio();
+  });section.append(add);
+  const templates=document.createElement('div');templates.className='animation-logic-templates';
+  const presets=[
+    {name:'Al interactuar: abrir puerta',trigger:'interact',action:'open_door',animation:'wave',target:'Puerta',once:false,cooldown:.8,duration:.8},
+    {name:'Al acercarse: saludar',trigger:'player_near',action:'play_animation',animation:'wave',target:'',once:false,cooldown:5,duration:2},
+    {name:'Al aterrizar: gesto de recuperación',trigger:'land',action:'play_animation',animation:'stretch',target:'',once:false,cooldown:1,duration:1.6},
+    {name:'Al hablar: gesticular',trigger:'talk',action:'play_animation',animation:'talk',target:'',once:false,cooldown:1,duration:2.4}
+  ];
+  for(const preset of presets){const button=document.createElement('button');button.type='button';button.className='rig-button';button.textContent='+ '+preset.name;button.addEventListener('click',()=>{getAnimationRules().push({...preset,id:'anim-rule-'+Date.now(),enabled:true,name:preset.name,speech:''});saveAnimationRules();renderAnimationLogicStudio();});templates.append(button);}
+  section.append(templates);
+  const rules=getAnimationRules();
+  const list=document.createElement('div');list.className='animation-logic-rule-list';
+  for(const rule of rules){
+    const card=document.createElement('article');card.className='animation-logic-rule';
+    const heading=document.createElement('strong');heading.textContent=rule.name||'Regla de animación';card.append(heading);
+    const row=(label,control)=>{const wrap=document.createElement('label');wrap.className='logic-select-row';const caption=document.createElement('span');caption.textContent=label;wrap.append(caption,control);card.append(wrap);};
+    const trigger=document.createElement('select');trigger.className='human-select';
+    for(const [value,label] of [['interact','Al pulsar Interactuar'],['talk','Al pulsar Hablar'],['player_near','Al acercarse a un objeto'],['player_leave','Al alejarse'],['jump_start','Al comenzar un salto'],['land','Al aterrizar'],['idle','Al quedarse quieto'],['walk','Al caminar'],['run','Al correr']]){const option=document.createElement('option');option.value=value;option.textContent=label;trigger.append(option);}
+    trigger.value=rule.trigger||'interact';trigger.addEventListener('change',()=>{rule.trigger=trigger.value;saveAnimationRules();});row('CUANDO',trigger);
+    const action=document.createElement('select');action.className='human-select';
+    for(const [value,label] of [['play_animation','Reproducir animación'],['open_door','Abrir / cerrar puerta']]){const option=document.createElement('option');option.value=value;option.textContent=label;action.append(option);}
+    action.value=rule.action||'play_animation';action.addEventListener('change',()=>{rule.action=action.value;saveAnimationRules();renderAnimationLogicStudio();});row('HACER',action);
+    if(rule.action!=='open_door'){
+      const animation=document.createElement('select');animation.className='human-select';
+      const factory=[['wave','Saludar'],['talk','Hablar con gestos'],['laugh','Reír'],['sit','Sentarse'],['dance','Bailar'],['look','Mirar alrededor'],['turn','Girar torso'],['stretch','Estirarse']];
+      for(const [value,label] of factory){const option=document.createElement('option');option.value=value;option.textContent='Fábrica · '+label;animation.append(option);}
+      rigTools.clips.forEach((clip,index)=>{const option=document.createElement('option');option.value='clip:'+index;option.textContent='Importada · '+(clip.name||'Animación '+(index+1));animation.append(option);});
+      animation.value=rule.animation||'wave';animation.addEventListener('change',()=>{rule.animation=animation.value;saveAnimationRules();});row('ANIMACIÓN',animation);
+    }
+    const target=document.createElement('input');target.className='human-select';target.value=rule.target||'';target.placeholder='Nombre del objeto o déjalo vacío';target.addEventListener('change',()=>{rule.target=target.value;saveAnimationRules();});row('OBJETIVO',target);
+    const options=document.createElement('div');options.className='animation-logic-options';
+    const onceLabel=document.createElement('label');const once=document.createElement('input');once.type='checkbox';once.checked=!!rule.once;once.addEventListener('change',()=>{rule.once=once.checked;saveAnimationRules();});onceLabel.append(once,document.createTextNode(' Solo una vez'));
+    const cooldownLabel=document.createElement('label');cooldownLabel.textContent='Espera entre activaciones (s)';const cooldown=document.createElement('input');cooldown.type='number';cooldown.min='0';cooldown.max='60';cooldown.step='.5';cooldown.value=String(rule.cooldown??1);cooldown.addEventListener('change',()=>{rule.cooldown=Math.max(0,Math.min(60,Number(cooldown.value)||0));saveAnimationRules();});cooldownLabel.append(cooldown);
+    options.append(onceLabel,cooldownLabel);card.append(options);
+    const speech=document.createElement('input');speech.className='human-select';speech.value=rule.speech||'';speech.placeholder='Mensaje opcional al activarse';speech.addEventListener('change',()=>{rule.speech=speech.value;saveAnimationRules();});card.append(speech);
+    const remove=document.createElement('button');remove.type='button';remove.className='rig-button';remove.textContent='Eliminar regla';remove.addEventListener('click',()=>{const index=getAnimationRules().findIndex(item=>item.id===rule.id);if(index>=0)getAnimationRules().splice(index,1);animationRuleRuns.delete(rule.id);saveAnimationRules();renderAnimationLogicStudio();});card.append(remove);
+    list.append(card);
+  }
+  if(!rules.length){const empty=document.createElement('p');empty.className='editor-empty-note';empty.textContent='Aún no hay reglas especiales. Usa una receta rápida o crea la primera.';list.append(empty);}
+  section.append(list);
+  const note=document.createElement('p');note.className='editor-empty-note';note.textContent='Las reglas se guardan dentro del proyecto. Para activar “Al acercarse”, “Interactuar” o “Hablar”, usa el control táctil correspondiente o las teclas E y F. El objetivo debe coincidir con el nombre del objeto de la escena.';section.append(note);
+  toolPanel.append(section);
+}
 function renderHudPreview(){
   if(!gameHudPreview)return;
   const hud=getHudConfig();
@@ -1418,4 +1538,4 @@ document.querySelectorAll('.view-tab').forEach(b=>b.onclick=()=>{document.queryS
 
 let worldWaterClock=0,dayNightAccumulator=0;
 const clock=new THREE.Clock();
-function loop(){requestAnimationFrame(loop);const delta=Math.min(clock.getDelta(),.05);updateWorldWater(delta);if(playController.active)playController.update(delta);else controls.update();rigTools.update(delta);renderer.render(scene,camera)}loop();stats();
+function loop(){requestAnimationFrame(loop);const delta=Math.min(clock.getDelta(),.05);updateWorldWater(delta);updateAnimationObjectTweens(delta);if(playController.active)playController.update(delta);else controls.update();rigTools.update(delta);renderer.render(scene,camera)}loop();stats();
