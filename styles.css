@@ -273,3 +273,66 @@ body{letter-spacing:.01em}
 .resource-card a{font-size:12px;color:#d6a76c;text-decoration:underline;text-underline-offset:3px}
 .tattoo-source-links{display:grid;gap:8px;margin:12px 0}
 .tattoo-source-links a{font-size:12px;color:#d6a76c;text-decoration:underline;text-underline-offset:3px}
+
+
+/* SWORD STUDIO INTEGRAL: dedicated landscape workspace for phones and tablets.
+   Keep all three work areas visible in landscape instead of using the portrait drawer UI. */
+@media (orientation:landscape) and (max-height:560px) {
+  .app-shell{min-height:0}
+  .topbar{height:44px;padding:0 9px;gap:10px}
+  .brand{min-width:142px;gap:7px}
+  .brand-mark{width:30px;height:30px}
+  .brand-name{font-size:11px;letter-spacing:.8px}
+  .brand-name small{font-size:7px;letter-spacing:1px}
+  .project-name{font-size:9px;gap:6px}
+  .top-actions{gap:4px}
+  .top-btn{height:27px;padding:0 7px;font-size:9px}
+  .icon-btn{height:27px;width:25px;font-size:16px}
+  .module-nav{height:34px;padding-left:8px;gap:2px;overflow-x:auto}
+  .module{padding:0 9px;font-size:9px}
+  .workspace{min-height:0}
+  .left-rail{width:35px;padding:7px 0;gap:4px}
+  .rail-btn{width:28px;height:28px}
+  .asset-panel{
+    position:relative;z-index:1;inset:auto;transform:none;
+    width:clamp(158px,22vw,205px);min-width:158px;
+    padding:10px 10px 8px;box-shadow:none;transition:none
+  }
+  .asset-panel.mobile-open{transform:none}
+  .panel-heading h1{font-size:16px}
+  .panel-search{height:29px;margin:10px 0}
+  .starter-card{padding:8px 7px;gap:7px}
+  .starter-card p{font-size:9px}
+  .spaced{margin-top:14px}
+  .empty-library{padding-bottom:18px}
+  .panel-foot{padding-top:7px}
+  .viewport-toolbar{height:34px;padding:0 7px}
+  .view-tab{padding:5px 6px;font-size:9px}
+  .tool-btn{height:24px;min-width:25px}
+  .viewport-footer{bottom:7px;left:9px;right:9px}
+  .bottom-strip{height:23px;gap:10px;padding:0 8px;font-size:7px}
+  .inspector{
+    display:block;position:relative;z-index:1;inset:auto;
+    width:clamp(165px,23vw,205px);min-width:165px;
+    max-height:100%;overflow:auto;padding:10px 10px 8px;
+    box-shadow:none;border-left:1px solid var(--line)
+  }
+  #inspector.mobile-open{display:block;position:relative;right:auto;top:auto;bottom:auto;height:auto;width:clamp(165px,23vw,205px)}
+  .inspector-head h2{font-size:16px}
+  .inspector-empty{margin:18px 0 14px}
+  .inspector-section{padding:9px 0}
+  .character-editor-section{max-height:34vh}
+  .mobile-editor-toggle{display:none}
+}
+@media (orientation:landscape) and (max-height:560px) and (max-width:760px) {
+  .project-name{display:none}
+  .brand{min-width:112px;flex:1}
+  .brand-name small{display:none}
+  .top-actions .icon-btn:not(.menu-toggle){display:none}
+  .top-actions .menu-toggle{display:none}
+  .top-btn{padding:0 6px;font-size:8px}
+  .module{padding:0 7px}
+  .view-tabs{overflow-x:auto;white-space:nowrap}
+  .viewport-toolbar>div:last-child{display:flex;flex:none}
+  .bottom-strip span:nth-child(2),.bottom-strip span:nth-child(3){display:none}
+}
