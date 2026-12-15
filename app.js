@@ -595,7 +595,7 @@ document.querySelector('#gridToggle').onclick=e=>{grid.visible=!grid.visible;axe
 document.querySelector('#homeView').onclick=()=>{camera.up.set(0,1,0);camera.position.set(4.2,2.7,5.2);controls.target.set(0,1,0);controls.update()};
 document.querySelector('#fullscreenBtn').onclick=()=>{if(!document.fullscreenElement)host.requestFullscreen?.();else document.exitFullscreen?.()};
 document.querySelector('#autoRotateBtn').onclick=e=>{controls.autoRotate=!controls.autoRotate;e.currentTarget.classList.toggle('active',controls.autoRotate);e.currentTarget.setAttribute('aria-pressed',String(controls.autoRotate));};
-document.querySelector('#collapsePanel').onclick=()=>document.querySelector('#assetPanel').classList.toggle('collapsed');document.querySelector('#collapseInspector').onclick=()=>document.querySelector('#inspector').classList.toggle('collapsed');
+document.querySelector('#collapsePanel').onclick=()=>{const panel=document.querySelector('#assetPanel');panel.classList.toggle('collapsed');document.querySelector('#collapsePanel').setAttribute('aria-expanded',String(!panel.classList.contains('collapsed')));requestAnimationFrame(resize);};document.querySelector('#collapseInspector').onclick=()=>{const panel=document.querySelector('#inspector');panel.classList.toggle('collapsed');document.querySelector('#collapseInspector').setAttribute('aria-expanded',String(!panel.classList.contains('collapsed')));requestAnimationFrame(resize);};
 document.querySelector('#menuToggle').onclick=()=>document.querySelector('#assetPanel').classList.toggle('mobile-open');
 document.querySelector('#toggleInspectorMobile').onclick=()=>{const inspector=document.querySelector('#inspector');const open=inspector.classList.toggle('open');inspector.classList.toggle('mobile-open',open);document.querySelector('#toggleInspectorMobile').setAttribute('aria-expanded',String(open));};
 const catalogHost=document.querySelector('#appearanceCatalog'),emptyLibrary=document.querySelector('#emptyLibrary'),assetSearch=document.querySelector('#assetSearch');
@@ -1575,6 +1575,9 @@ function activateModule(title){
 }
 document.querySelectorAll('.module').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('.module').forEach(x=>x.classList.toggle('active',x===b));
+  b.scrollIntoView?.({behavior:'smooth',block:'nearest',inline:'nearest'});
+  document.querySelector('#assetPanel')?.classList.remove('mobile-open');
+  document.querySelector('#inspector')?.classList.remove('mobile-open');
   const title=b.dataset.title;
   document.querySelector('#panelTitle').textContent=title;
   if(playController.active){playController.stop();if(gamePlayOverlay)gamePlayOverlay.hidden=true;}
