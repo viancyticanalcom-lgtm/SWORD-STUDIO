@@ -616,6 +616,7 @@ async function showResourcePanel(){
   const packs=[{url:'./assets/wardrobe/manifest.json',category:'wardrobe',label:'Ropa y accesorios'},{url:'./assets/hair/manifest.json',category:'hair',label:'Cabello'},{url:'./assets/facehair/manifest.json',category:'accessory',label:'Barbas y bigotes'}];
   const builtins=[];
   await Promise.all(packs.map(async pack=>{try{const response=await fetch(pack.url,{cache:'force-cache'});if(!response.ok)return;const manifest=await response.json();for(const item of manifest.proxies||[])builtins.push({name:item.name||item.label||item.id,format:'Recurso 3D integrado',category:pack.category,categoryLabel:pack.label,size:0,source:'Incluido en Sword Studio'});}catch(error){console.warn('No se pudo leer el manifiesto de recursos:',pack.url,error);}}));
+  const currentAsset=projectStore.project.scene.asset;if(currentAsset?.name&&!localItems.some(item=>item.name===currentAsset.name))localItems.unshift({name:currentAsset.name,format:currentAsset.format||'GLB',size:currentAsset.size||0,category:'character',categoryLabel:'Personaje activo'});
   const animationAssets=projectStore.project.character?.animationAssets||[];
   for(const asset of animationAssets){if(!localItems.some(item=>item.name===asset.name&&item.category==='animation'))localItems.push({name:asset.name,format:String(asset.format||'').toUpperCase(),size:asset.size||0,category:'animation',categoryLabel:'Animación importada'});}
   renderResourceLibrary(toolPanel,[...builtins,...localItems]);
