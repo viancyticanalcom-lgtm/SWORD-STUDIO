@@ -768,11 +768,14 @@ function renderHudStudio(){
   const buttons=document.createElement('section');buttons.className='world-transform-panel';
   const buttonsTitle=document.createElement('p');buttonsTitle.className='human-section-note';buttonsTitle.textContent='BOTONES DEL JUGADOR';buttons.append(buttonsTitle);
   for(const item of hud.buttons){
-    const row=document.createElement('label');row.className='hud-toggle-row';
-    const check=document.createElement('input');check.type='checkbox';check.checked=!!item.enabled;
-    const name=document.createElement('span');name.textContent=item.icon+' '+item.label;
+    const row=document.createElement('div');row.className='hud-toggle-row';
+    const check=document.createElement('input');check.type='checkbox';check.checked=!!item.enabled;check.setAttribute('aria-label','Mostrar '+item.label);
     check.addEventListener('change',()=>{item.enabled=check.checked;saveHud();});
-    row.append(check,name);buttons.append(row);
+    const icon=document.createElement('input');icon.className='hud-icon-input';icon.value=item.icon||'●';icon.maxLength=2;icon.setAttribute('aria-label','Icono de '+item.label);
+    icon.addEventListener('change',()=>{item.icon=icon.value||'●';saveHud();});
+    const name=document.createElement('input');name.className='human-select hud-name-input';name.value=item.label;name.maxLength=18;name.setAttribute('aria-label','Texto del botón');
+    name.addEventListener('change',()=>{item.label=name.value.trim()||'Acción';saveHud();});
+    row.append(check,icon,name);buttons.append(row);
   }
   toolPanel.append(buttons);
   const note=document.createElement('p');note.className='editor-empty-note';note.textContent='La vista previa muestra el diseño y la distribución. Los botones se conectarán a las acciones del juego al activar el modo de prueba.';toolPanel.append(note);
