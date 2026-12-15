@@ -799,6 +799,14 @@ function getWorldWaterMaterial(kind='lake'){
 function updateWorldWater(delta){
   const time=(worldWaterClock+=delta);
   const sceneConfig=projectStore.project.scene?.studio||{};
+  if(sceneConfig.cycleEnabled&&sceneConfig.cycleRunning){
+    dayNightAccumulator+=delta;
+    if(dayNightAccumulator>=.2){
+      sceneConfig.timeOfDay=((Number(sceneConfig.timeOfDay)||0)+dayNightAccumulator*.08)%24;
+      dayNightAccumulator=0;
+      applySceneStudioConfig();
+    }
+  }
   const windStrength=Math.max(0,Math.min(1,Number(sceneConfig.windStrength??.35)));
   const foliage=worldSurfaceMaterials.foliage;
   if(foliage?.userData?.windUniforms){foliage.userData.windUniforms.time.value=time;foliage.userData.windUniforms.strength.value=windStrength;}
@@ -1249,10 +1257,11 @@ function renderThirdPersonStudio(){
 
 function getSceneStudioConfig(){
   const sceneData=projectStore.project.scene;
-  if(!sceneData.studio||typeof sceneData.studio!=='object')sceneData.studio={exposure:1.05,hemi:2,key:2.5,fill:1,background:'#171b1e',fog:false,fogColor:'#87949a',fogDensity:.018,cameraPreset:'third',cycleEnabled:false,timeOfDay:14,windStrength:.35};
+  if(!sceneData.studio||typeof sceneData.studio!=='object')sceneData.studio={exposure:1.05,hemi:2,key:2.5,fill:1,background:'#171b1e',fog:false,fogColor:'#87949a',fogDensity:.018,cameraPreset:'third',cycleEnabled:false,cycleRunning:false,timeOfDay:14,windStrength:.35};
   if(sceneData.studio.cycleEnabled===undefined)sceneData.studio.cycleEnabled=false;
   if(sceneData.studio.timeOfDay===undefined)sceneData.studio.timeOfDay=14;
   if(sceneData.studio.windStrength===undefined)sceneData.studio.windStrength=.35;
+  if(sceneData.studio.cycleRunning===undefined)sceneData.studio.cycleRunning=false;
   return sceneData.studio;
 }
 function applySceneStudioConfig(){
@@ -1269,9 +1278,9 @@ function applySceneStudioConfig(){
     const warmth=THREE.MathUtils.clamp(1-Math.abs(hour-12)/7,0,1);
     key.position.set(Math.cos(angle)*8,Math.max(.7,sunHeight*9),Math.sin(angle)*8);
     key.color.setRGB(1,.72+.22*daylight,.52+.43*daylight);
-    key.intensity=(Number(config.key)||2.5)*(.12+daylight*.88);
-    hemi.intensity=(Number(config.hemi)||2)*(.28+daylight*.72);
-    fill.intensity=(Number(config.fill)||1)*(.35+daylight*.65);
+    key.intensity=(Number(config.key??2.5))*(.12+daylight*.88);
+    hemi.intensity=(Number(config.hemi??2))*(.28+daylight*.72);
+    fill.intensity=(Number(config.fill??1))*(.35+daylight*.65);
     const night=new THREE.Color('#111b2c'),dawn=new THREE.Color('#b98268'),day=new THREE.Color(config.background||'#91b4c4');
     const sky=night.clone().lerp(dawn,warmth*.5).lerp(day,daylight);
     scene.background=sky;
@@ -1298,7 +1307,8 @@ function renderSceneStudio(){
   addRange(lightSection,'Exposición','exposure',.4,2,.05);addRange(lightSection,'Luz ambiental','hemi',0,4,.1);addRange(lightSection,'Luz principal','key',0,5,.1);addRange(lightSection,'Luz de relleno','fill',0,3,.1);toolPanel.append(lightSection);
   const nature=document.createElement('section');nature.className='world-transform-panel';
   const natureTitle=document.createElement('p');natureTitle.className='human-section-note';natureTitle.textContent='CICLO NATURAL Y VIENTO';nature.append(natureTitle);
-  const cycleRow=document.createElement('label');cycleRow.className='world-transform-row';const cycleCheck=document.createElement('input');cycleCheck.type='checkbox';cycleCheck.checked=!!config.cycleEnabled;const cycleLabel=document.createElement('span');cycleLabel.textContent='Activar ciclo día y noche';cycleCheck.addEventListener('change',()=>{config.cycleEnabled=cycleCheck.checked;timeInput.disabled=!config.cycleEnabled;applySceneStudioConfig();save();});cycleRow.append(cycleCheck,cycleLabel);nature.append(cycleRow);
+  const cycleRow=document.createElement('label');cycleRow.className='world-transform-row';const cycleCheck=document.createElement('input');cycleCheck.type='checkbox';cycleCheck.checked=!!config.cycleEnabled;const cycleLabel=document.createElement('span');cycleLabel.textContent='Activar ciclo día y noche';cycleCheck.addEventListener('change',()=>{config.cycleEnabled=cycleCheck.checked;timeInput.disabled=!config.cycleEnabled;autoCheck.disabled=!config.cycleEnabled;if(!config.cycleEnabled)config.cycleRunning=false;autoCheck.checked=!!config.cycleRunning;applySceneStudioConfig();save();});cycleRow.append(cycleCheck,cycleLabel);nature.append(cycleRow);
+  const autoRow=document.createElement('label');autoRow.className='world-transform-row';const autoCheck=document.createElement('input');autoCheck.type='checkbox';autoCheck.checked=!!config.cycleRunning;autoCheck.disabled=!config.cycleEnabled;const autoLabel=document.createElement('span');autoLabel.textContent='Avanzar el tiempo automáticamente';autoCheck.addEventListener('change',()=>{config.cycleRunning=autoCheck.checked;save();});autoRow.append(autoCheck,autoLabel);nature.append(autoRow);
   const timeRow=document.createElement('label');timeRow.className='world-transform-row';const timeLabel=document.createElement('span');timeLabel.textContent='Hora del día';const timeInput=document.createElement('input');timeInput.type='range';timeInput.min='0';timeInput.max='23.9';timeInput.step='.1';timeInput.value=String(config.timeOfDay??14);timeInput.disabled=!config.cycleEnabled;const timeOutput=document.createElement('output');const formatHour=value=>{const h=Math.floor(value),m=Math.round((value-h)*60);return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');};timeOutput.textContent=formatHour(Number(timeInput.value));timeInput.addEventListener('input',()=>{config.timeOfDay=Number(timeInput.value);timeOutput.textContent=formatHour(config.timeOfDay);applySceneStudioConfig();save();});timeRow.append(timeLabel,timeInput,timeOutput);nature.append(timeRow);
   const windRow=document.createElement('label');windRow.className='world-transform-row';const windLabel=document.createElement('span');windLabel.textContent='Fuerza del viento';const windInput=document.createElement('input');windInput.type='range';windInput.min='0';windInput.max='1';windInput.step='.05';windInput.value=String(config.windStrength??.35);const windOutput=document.createElement('output');windOutput.textContent=Math.round(Number(windInput.value)*100)+'%';windInput.addEventListener('input',()=>{config.windStrength=Number(windInput.value);windOutput.textContent=Math.round(config.windStrength*100)+'%';save();});windRow.append(windLabel,windInput,windOutput);nature.append(windRow);toolPanel.append(nature);
   const atmosphere=document.createElement('section');atmosphere.className='world-transform-panel';const atmosphereTitle=document.createElement('p');atmosphereTitle.className='human-section-note';atmosphereTitle.textContent='AMBIENTE';atmosphere.append(atmosphereTitle);
@@ -1306,7 +1316,7 @@ function renderSceneStudio(){
   const fogRow=document.createElement('label');fogRow.className='world-transform-row';const fogCheck=document.createElement('input');fogCheck.type='checkbox';fogCheck.checked=!!config.fog;const fogLabel=document.createElement('span');fogLabel.textContent='Activar niebla ambiental';fogCheck.addEventListener('change',()=>{config.fog=fogCheck.checked;fogColor.disabled=!config.fog;fogDensity.disabled=!config.fog;applySceneStudioConfig();save();});fogRow.append(fogCheck,fogLabel);atmosphere.append(fogRow);
   const fogColor=document.createElement('input');fogColor.type='color';fogColor.value=config.fogColor||'#87949a';fogColor.disabled=!config.fog;fogColor.addEventListener('input',()=>{config.fogColor=fogColor.value;applySceneStudioConfig();save();});atmosphere.append(fogColor);
   const fogDensity=document.createElement('input');fogDensity.type='range';fogDensity.min='.002';fogDensity.max='.08';fogDensity.step='.001';fogDensity.value=String(config.fogDensity||.018);fogDensity.disabled=!config.fog;fogDensity.addEventListener('input',()=>{config.fogDensity=Number(fogDensity.value);applySceneStudioConfig();save();});atmosphere.append(fogDensity);toolPanel.append(atmosphere);
-  const reset=document.createElement('button');reset.type='button';reset.className='rig-button';reset.textContent='Restablecer cámara, luz y ambiente';reset.addEventListener('click',()=>{projectStore.project.scene.studio={exposure:1.05,hemi:2,key:2.5,fill:1,background:'#171b1e',fog:false,fogColor:'#87949a',fogDensity:.018,cameraPreset:'third',cycleEnabled:false,timeOfDay:14,windStrength:.35};camera.position.set(4.2,2.7,5.2);camera.fov=42;camera.updateProjectionMatrix();controls.target.set(0,1,0);controls.update();applySceneStudioConfig();save();renderSceneStudio();});toolPanel.append(reset);
+  const reset=document.createElement('button');reset.type='button';reset.className='rig-button';reset.textContent='Restablecer cámara, luz y ambiente';reset.addEventListener('click',()=>{projectStore.project.scene.studio={exposure:1.05,hemi:2,key:2.5,fill:1,background:'#171b1e',fog:false,fogColor:'#87949a',fogDensity:.018,cameraPreset:'third',cycleEnabled:false,cycleRunning:false,timeOfDay:14,windStrength:.35};camera.position.set(4.2,2.7,5.2);camera.fov=42;camera.updateProjectionMatrix();controls.target.set(0,1,0);controls.update();applySceneStudioConfig();save();renderSceneStudio();});toolPanel.append(reset);
   function save(){projectStore.project.scene.studio=config;projectStore.project.scene.camera={position:camera.position.toArray(),target:controls.target.toArray(),fov:camera.fov};projectStore.saveLocal();}
 }
 
@@ -1401,6 +1411,6 @@ if(savedEnvironment?.url){
 }
 document.querySelectorAll('.view-tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.view-tab').forEach(x=>x.classList.toggle('active',x===b));const target=controls.target.clone(),distance=Math.max(controls.getDistance(),3);const v=b.dataset.view;let direction;if(v==='front')direction=new THREE.Vector3(0,0,1);else if(v==='side')direction=new THREE.Vector3(1,0,0);else if(v==='back')direction=new THREE.Vector3(0,0,-1);else if(v==='top')direction=new THREE.Vector3(0,1,0);else if(v==='bottom')direction=new THREE.Vector3(0,-1,0);else direction=new THREE.Vector3(4.2,2.7,5.2).normalize();camera.position.copy(target).add(direction.multiplyScalar(distance));camera.up=(v==='top'||v==='bottom')?new THREE.Vector3(0,0,-1):new THREE.Vector3(0,1,0);controls.update()});
 
-let worldWaterClock=0;
+let worldWaterClock=0,dayNightAccumulator=0;
 const clock=new THREE.Clock();
 function loop(){requestAnimationFrame(loop);const delta=Math.min(clock.getDelta(),.05);updateWorldWater(delta);if(playController.active)playController.update(delta);else controls.update();rigTools.update(delta);renderer.render(scene,camera)}loop();stats();
