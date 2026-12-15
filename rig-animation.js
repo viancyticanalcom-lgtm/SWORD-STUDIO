@@ -1549,21 +1549,22 @@ export class RigAnimationController {
     for (const bone of this.bones) {
       const raw = String(bone.name || '');
       const n = raw.toLowerCase().replace(/[^a-z0-9]/g, '');
+      const semantic = canonicalRigBoneName(raw);
       const base = this.originalPose.get(bone.uuid);
       if (!base) continue;
       const side = sideOf(bone);
       const s = side || 1;
-      const left = side > 0;
-      const leg = /(thigh|upleg|upperleg|femur|calf|shin|lowerleg|leg|foot|ankle|toe)/.test(n);
-      const upperLeg = /(thigh|upleg|upperleg|femur)/.test(n);
-      const lowerLeg = /(calf|shin|lowerleg)/.test(n);
-      const foot = /(foot|ankle|toe)/.test(n);
-      const arm = /(upperarm|arm|forearm|lowerarm|shoulder)/.test(n);
-      const forearm = /(forearm|lowerarm)/.test(n);
-      const hand = /(hand|wrist|finger)/.test(n);
-      const pelvis = /(hips|pelvis|root)/.test(n);
-      const spine = /(spine|chest|torso)/.test(n);
-      const head = /(neck|head)/.test(n);
+      const upperLeg = /(thigh|upleg|upperleg|femur)/.test(n) || /^thigh[lr]$/.test(semantic);
+      const lowerLeg = /(calf|shin|lowerleg)/.test(n) || /^calf[lr]$/.test(semantic);
+      const foot = /(foot|ankle)/.test(n) || /^foot[lr]$/.test(semantic);
+      const toe = /toe/.test(n) || /^toe[lr]$/.test(semantic);
+      const arm = /(upperarm|arm|forearm|lowerarm|shoulder|clavicle)/.test(n) || /^(upperarm|forearm|shoulder|clavicle)[lr]$/.test(semantic);
+      const forearm = /(forearm|lowerarm)/.test(n) || /^forearm[lr]$/.test(semantic);
+      const hand = /(hand|wrist|finger)/.test(n) || /^(hand|thumb|index|middle|ring|pinky)[lr]$/.test(semantic);
+      const pelvis = /(hips|pelvis|root)/.test(n) || semantic==='pelvis';
+      const spine = /(spine|chest|torso)/.test(n) || /^(spine\d*|chest)$/.test(semantic);
+      const head = /(neck|head)/.test(n) || /^(neck|head)$/.test(semantic);
+      const clavicle = /clavicle/.test(n) || /^clavicle[lr]$/.test(semantic);
       const thighPhase = phase + (s < 0 ? Math.PI : 0);
       const strideWave = sin(thighPhase);
       let x=0,y=0,z=0;
@@ -1575,10 +1576,11 @@ export class RigAnimationController {
         if (upperLeg) x = strideWave * stride;
         else if (lowerLeg) x = kneeLift * (motion==='run' ? .42 : motion==='sneak' ? .14 : .23);
         else if (foot) x = -kneeLift * .10 + Math.max(0,-strideWave) * .045;
+        else if (toe) x = Math.max(0,-strideWave) * .09 - kneeLift * .035;
         if (arm) {
           const opposite = -strideWave;
-          x = opposite * (forearm ? .055 : .16);
-          z = side * .012;
+          x = opposite * (forearm ? .055 : clavicle ? .035 : .16);
+          z = side * (clavicle ? .025 : .012);
         }
         if (hand) x = -strideWave * .025;
         if (pelvis) {
@@ -1588,6 +1590,11 @@ export class RigAnimationController {
         }
         if (spine) { x = -Math.abs(sin(phase * 2)) * .018; z = -sin(phase) * .012; y = -sin(phase) * .012; }
         if (head) { z = -sin(phase) * .008; y = -sin(phase) * .01; }
+        if (clavicle) z += side * .012 * sin(phase);
+        if (/twist/.test(n)) {
+          const limbWave = upperLeg || lowerLeg ? strideWave : -strideWave;
+          y = limbWave * .035;
+        }
       } else if (motion === 'airborne') {
         if (upperLeg) x = -.22;
         if (lowerLeg) x = .38;

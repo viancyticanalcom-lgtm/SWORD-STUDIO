@@ -47,13 +47,13 @@ export class ThirdPersonController {
     this.orbitControls.enabled=false;
     this.velocityY=0;this.onGround=true;this.jumpWasPressed=false;this.landingTimer=0;this.keys.clear();this.nearbyTarget=null;this.animationLockTimer=0;this.justLanded=false;this.interactWasPressed=false;this.talkWasPressed=false;this.justLanded=false;
     this.speed=this.height*1.35;this.gravity=this.height*3.5;this.jumpHeight=Math.max(.22,this.height*.34);
-    this.moveVelocity=new this.THREE.Vector3();this.moveAcceleration=12;this.moveDeceleration=16;
+    this.moveVelocity=new this.THREE.Vector3();this.moveAcceleration=12;this.moveDeceleration=16;this.rigTools.speed=1;
     this.active=true;this.setMotion('idle');this.updateCamera(1);
     this.onStatus('Prueba activa. WASD o flechas para moverte, espacio para saltar.');
   }
   stop(){
     if(!this.active)return;
-    this.active=false;this.moveVelocity?.set(0,0,0);this.keys.clear();this.touch={forward:false,back:false,left:false,right:false,jump:false,run:false,interact:false,talk:false,analogX:0,analogY:0};this.runMode=false;this.nearbyTarget=null;this.animationLockTimer=0;
+    this.active=false;this.moveVelocity?.set(0,0,0);this.rigTools.speed=1;this.keys.clear();this.touch={forward:false,back:false,left:false,right:false,jump:false,run:false,interact:false,talk:false,analogX:0,analogY:0};this.runMode=false;this.nearbyTarget=null;this.animationLockTimer=0;
     if(this.root&&this.startPosition){this.root.position.copy(this.startPosition);this.root.rotation.copy(this.startRotation);}
     this.camera.position.copy(this.cameraStart);this.camera.up.copy(this.cameraUpStart);this.orbitControls.target.copy(this.targetStart);this.orbitControls.enabled=true;this.orbitControls.update();
     this.rigTools.stop();this.rigTools.resetPose();this.root=null;this.onStatus('Prueba detenida. Cámara y personaje restaurados.');
@@ -166,7 +166,11 @@ export class ThirdPersonController {
     this.moveVelocity.lerp(targetVelocity,smoothing);
     const movementStrength=Math.min(1,this.moveVelocity.length());
     const moving=!locked&&movementStrength>.025;
-    if(moving){const direction=this.moveVelocity.clone().normalize();const run=this.keys.has('shift')||this.touch.run||this.runMode;this.moveWithCollisions(direction,dt,run,movementStrength);}
+    const run=this.keys.has('shift')||this.touch.run||this.runMode;
+    // Match the gait cycle to actual joystick travel so a light thumb press
+    // does not produce full-speed legs sliding over a slow-moving character.
+    if(!locked)this.rigTools.speed=moving?Math.max(.18,movementStrength):1;
+    if(moving){const direction=this.moveVelocity.clone().normalize();this.moveWithCollisions(direction,dt,run,movementStrength);}
     const jumpPressed=!locked&&(this.keys.has(' ')||this.touch.jump);
     if(jumpPressed&&!this.jumpWasPressed&&this.onGround&&this.landingTimer<=0){this.velocityY=Math.sqrt(2*this.gravity*this.jumpHeight);this.onGround=false;this.landingTimer=0;this.setMotion('airborne');this.onAnimationEvent('jump_start',{target:this.nearbyTarget});}
     this.jumpWasPressed=jumpPressed;
