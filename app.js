@@ -1586,8 +1586,9 @@ document.querySelectorAll('.module').forEach(b=>b.onclick=()=>{
   const characterMode=['Personajes','Personalización','Vestuario'].includes(title);
   document.querySelector('#characterDock').hidden=!characterMode;
   humanEditorSection.hidden=!humanSession||!characterMode;
-  document.querySelector('#createCharacterBtn').hidden=title!=='Personajes'||!!humanSession;
-  document.querySelector('.starter-label').hidden=title!=='Personajes'||!!humanSession;
+  document.querySelector('#createCharacterBtn').hidden=!!humanSession;
+  document.querySelector('.starter-label').hidden=!!humanSession;
+  document.querySelector('.panel-search').hidden=!['Personalización','Vestuario'].includes(title);
   toolPanel.hidden=true;catalogHost.hidden=true;emptyLibrary.hidden=true;
   if(title==='Personajes'){
     if(humanSession)renderHumanEditor();
