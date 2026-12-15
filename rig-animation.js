@@ -1013,7 +1013,16 @@ export class RigAnimationController {
       this.root.updateMatrixWorld(true);
       const endpoint=chain.end.getWorldPosition(new this.THREE.Vector3());
       ikTarget.copy(this.root.worldToLocal(endpoint));
-      for(const axis of ['x','y','z']){const input=ikInputs[axis];input.value=String(ikTarget[axis]);input.dispatchEvent(new Event('input'));}
+      const worldBounds=new this.THREE.Box3().setFromObject(this.root);
+      const corners=[];
+      for(const x of [worldBounds.min.x,worldBounds.max.x])for(const y of [worldBounds.min.y,worldBounds.max.y])for(const z of [worldBounds.min.z,worldBounds.max.z])corners.push(this.root.worldToLocal(new this.THREE.Vector3(x,y,z)));
+      for(const axis of ['x','y','z']){
+        const input=ikInputs[axis];
+        const values=corners.map(point=>point[axis]);
+        input.min=String(Math.min(...values)-.25);input.max=String(Math.max(...values)+.25);
+        input.value=String(Math.max(Number(input.min),Math.min(Number(input.max),ikTarget[axis])));
+        input.dispatchEvent(new Event('input'));
+      }
       ikNote.textContent='Cadena detectada: '+chain.upper.name+' → '+chain.lower.name+' → '+chain.end.name+'. El objetivo se expresa en coordenadas locales del personaje.';
     };
     for(const [axis,label] of [['x','Objetivo X'],['y','Objetivo Y'],['z','Objetivo Z']]){
