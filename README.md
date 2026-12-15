@@ -171,3 +171,8 @@ Las piezas urbanas usan materiales PBR de generación procedural local, sin desc
 - **Corteza:** vetas verticales para troncos.
 
 Los mapas se generan en memoria a partir de canvas, con resolución moderada y anisotropía limitada. Esto aporta una primera identidad visual sin añadir paquetes pesados al repositorio. Son materiales base: todavía falta ampliar la biblioteca con variantes de fachadas (estuco, hormigón visto, metal, madera), cristales tintados, señalización, decals, mapas normales/roughness dedicados y pruebas de rendimiento en Android.
+
+
+### Variantes de materiales desde el inspector
+
+Al seleccionar terreno, calles, aceras, plazas, edificios, muros o plataformas, el inspector permite cambiar el acabado entre asfalto, hormigón, piedra, ladrillo, estuco, metal, madera y vegetación. La elección se guarda por objeto y se restaura al abrir el proyecto. Las marcas viales y los cristales quedan protegidos del cambio general de superficie. Los materiales se generan y comparten en memoria; no requieren descargar texturas externas.
