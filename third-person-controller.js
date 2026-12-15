@@ -12,6 +12,7 @@ export class ThirdPersonController {
   start(root){
     if(!root)throw new Error('Primero crea o importa un personaje 3D.');
     if(this.active)this.stop();
+    this.rigTools.stop();this.rigTools.resetPose();
     this.root=root;root.updateMatrixWorld(true);
     const bounds=new this.THREE.Box3().setFromObject(root);
     if(bounds.isEmpty())throw new Error('El personaje no tiene geometría visible.');
@@ -23,7 +24,7 @@ export class ThirdPersonController {
     this.cameraStart=this.camera.position.clone();this.targetStart=this.orbitControls.target.clone();this.cameraUpStart=this.camera.up.clone();
     this.orbitControls.enabled=false;
     this.velocityY=0;this.onGround=true;this.jumpWasPressed=false;this.landingTimer=0;this.keys.clear();
-    this.speed=this.height*1.35;this.gravity=this.height*9.5;this.jumpHeight=Math.min(.9,Math.max(.32,this.height*.36));
+    this.speed=this.height*1.35;this.gravity=this.height*3.5;this.jumpHeight=Math.max(.22,this.height*.34);
     this.active=true;this.setMotion('idle');this.updateCamera(1);
     this.onStatus('Prueba activa. WASD o flechas para moverte, espacio para saltar.');
   }
