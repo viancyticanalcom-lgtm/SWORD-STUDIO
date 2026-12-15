@@ -633,9 +633,87 @@ function renderEnvironmentTransformControls(){
   reset.addEventListener('click',()=>{environmentRoot.position.set(0,0,0);environmentRoot.rotation.set(0,0,0);environmentRoot.scale.set(1,1,1);save();renderEnvironmentTransformControls();});
   section.append(reset);toolPanel.append(section);
 }
+const worldObjectsRoot=new THREE.Group();worldObjectsRoot.name='SWORD WORLD OBJECTS';scene.add(worldObjectsRoot);
+let selectedWorldObject=null;
+const worldRaycaster=new THREE.Raycaster(),worldPointer=new THREE.Vector2();
+let worldPointerStart=null;
+renderer.domElement.addEventListener('pointerdown',event=>{worldPointerStart={x:event.clientX,y:event.clientY};},{passive:true});
+renderer.domElement.addEventListener('pointerup',event=>{
+  if(!worldPointerStart)return;
+  const moved=Math.hypot(event.clientX-worldPointerStart.x,event.clientY-worldPointerStart.y);worldPointerStart=null;
+  if(moved>5||!worldObjectsRoot.children.length)return;
+  const rect=renderer.domElement.getBoundingClientRect();
+  worldPointer.x=((event.clientX-rect.left)/rect.width)*2-1;worldPointer.y=-((event.clientY-rect.top)/rect.height)*2+1;
+  worldRaycaster.setFromCamera(worldPointer,camera);
+  const hits=worldRaycaster.intersectObjects(worldObjectsRoot.children,true);
+  if(hits.length){let root=hits[0].object;while(root.parent&&root.parent!==worldObjectsRoot)root=root.parent;selectWorldObject(root);}
+  else selectWorldObject(null);
+},{passive:true});
+function saveWorldObjects(){
+  projectStore.project.scene.worldObjects=worldObjectsRoot.children.map(object=>({id:object.userData.worldId,name:object.userData.worldName,type:object.userData.worldType,position:object.position.toArray(),rotation:[object.rotation.x,object.rotation.y,object.rotation.z],scale:object.scale.toArray()}));
+  projectStore.saveLocal();
+}
+function selectWorldObject(object){
+  selectedWorldObject=object;
+  toolPanel.querySelector('.world-object-inspector')?.remove();
+  if(!object)return;
+  const section=document.createElement('section');section.className='world-transform-panel world-object-inspector';
+  const title=document.createElement('p');title.className='human-section-note';title.textContent='OBJETO SELECCIONADO · '+(object.userData.worldName||'Elemento');section.append(title);
+  const fields=[{label:'Posición X',key:'position',axis:0,min:-30,max:30,step:.1},{label:'Posición Y',key:'position',axis:1,min:-10,max:30,step:.1},{label:'Posición Z',key:'position',axis:2,min:-30,max:30,step:.1},{label:'Rotación Y',key:'rotation',axis:1,min:-180,max:180,step:1,degrees:true},{label:'Escala',key:'scale',axis:-1,min:.1,max:5,step:.05}];
+  for(const field of fields){
+    const row=document.createElement('label');row.className='world-transform-row';const label=document.createElement('span');label.textContent=field.label;
+    const input=document.createElement('input');input.type='range';input.min=String(field.min);input.max=String(field.max);input.step=String(field.step);
+    const output=document.createElement('output');const vector=field.key==='position'?object.position.toArray():field.key==='rotation'?[object.rotation.x,object.rotation.y,object.rotation.z]:object.scale.toArray();
+    const current=field.axis===-1?object.scale.x:vector[field.axis]*(field.degrees?180/Math.PI:1);input.value=String(Math.max(field.min,Math.min(field.max,current)));output.textContent=Number(input.value).toFixed(1);
+    input.addEventListener('input',()=>{const value=Number(input.value);output.textContent=value.toFixed(1);if(field.key==='position')object.position.setComponent(field.axis,value);else if(field.key==='rotation')object.rotation.y=value*Math.PI/180;else object.scale.setScalar(value);saveWorldObjects();});
+    row.append(label,input,output);section.append(row);
+  }
+  const remove=document.createElement('button');remove.type='button';remove.className='rig-button';remove.textContent='Eliminar objeto';remove.addEventListener('click',()=>{worldObjectsRoot.remove(object);disposeModel(object);selectedWorldObject=null;saveWorldObjects();section.remove();say('Objeto eliminado.');});
+  section.append(remove);toolPanel.append(section);
+}
+function makeWorldObject(type){
+  const group=new THREE.Group();const solid=(color,roughness=.82)=>new THREE.MeshStandardMaterial({color,roughness});
+  const addBox=(parent,w,h,d,color,x,y,z)=>{const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),solid(color));mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;};
+  if(type==='building'){
+    addBox(group,2.4,2.8,2.1,0x8b969b,0,1.4,0);addBox(group,2.55,.18,2.25,0x39464d,0,2.88,0);
+    for(let floor=0;floor<2;floor++)for(let side=-1;side<=1;side+=2){addBox(group,.48,.62,.035,0x6da5b5,side*.58,1.05+floor*1.15,1.07);addBox(group,.48,.62,.035,0x6da5b5,side*.58,1.05+floor*1.15,-1.07);}
+    group.userData.worldName='Edificio moderno';group.userData.worldType=type;
+  }else if(type==='wall'){
+    addBox(group,3,2.4,.18,0xb0aaa0,0,1.2,0);group.userData.worldName='Muro';group.userData.worldType=type;
+  }else if(type==='platform'){
+    addBox(group,4,.2,4,0x697b73,0,.1,0);group.userData.worldName='Plataforma';group.userData.worldType=type;
+  }else if(type==='tree'){
+    const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.16,.22,1.5,8),solid(0x76543a));trunk.position.y=.75;group.add(trunk);
+    const crown=new THREE.Mesh(new THREE.ConeGeometry(.9,2.4,9),solid(0x47765a));crown.position.y=2.45;group.add(crown);
+    group.userData.worldName='Árbol';group.userData.worldType=type;
+  }else if(type==='light'){
+    const lamp=new THREE.PointLight(0xffd9a0,18,12);lamp.position.y=2.2;group.add(lamp);
+    const marker=new THREE.Mesh(new THREE.SphereGeometry(.12,10,8),new THREE.MeshBasicMaterial({color:0xffd9a0}));marker.position.y=2.2;group.add(marker);
+    group.userData.worldName='Luz cálida';group.userData.worldType=type;
+  }
+  group.userData.worldId='world-'+Date.now()+'-'+Math.random().toString(36).slice(2,7);
+  group.position.set((worldObjectsRoot.children.length%4-1.5)*2,0,Math.floor(worldObjectsRoot.children.length/4)*2);
+  worldObjectsRoot.add(group);selectWorldObject(group);saveWorldObjects();return group;
+}
+function restoreWorldObjects(){
+  const saved=projectStore.project.scene.worldObjects;
+  if(!Array.isArray(saved)||worldObjectsRoot.children.length)return;
+  for(const record of saved){const object=makeWorldObject(record.type);object.userData.worldId=record.id||object.userData.worldId;object.userData.worldName=record.name||object.userData.worldName;if(Array.isArray(record.position))object.position.fromArray(record.position);if(Array.isArray(record.rotation))object.rotation.set(...record.rotation);if(Array.isArray(record.scale))object.scale.fromArray(record.scale);}
+  saveWorldObjects();
+}
 function renderScenePanel(){
   toolPanel.replaceChildren();
   const intro=document.createElement('p');intro.className='human-section-note';intro.textContent='ESCENARIOS 3D · FONDOS CC0';toolPanel.append(intro);
+  const build=document.createElement('section');build.className='world-transform-panel';
+  const buildTitle=document.createElement('p');buildTitle.className='human-section-note';buildTitle.textContent='CONSTRUCCIÓN · PROTOTIPADO DEL MUNDO';build.append(buildTitle);
+  const buildNote=document.createElement('p');buildNote.className='editor-empty-note';buildNote.textContent='Coloca elementos, selecciónalos en el visor y ajusta su posición, giro y escala. Los cambios se guardan en el proyecto.';build.append(buildNote);
+  const palette=document.createElement('div');palette.className='world-build-palette';
+  for(const [type,label] of [['building','Edificio'],['wall','Muro'],['platform','Plataforma'],['tree','Árbol'],['light','Luz']]){
+    const button=document.createElement('button');button.type='button';button.className='rig-button';button.textContent='+ '+label;button.addEventListener('click',()=>makeWorldObject(type));palette.append(button);
+  }
+  build.append(palette);
+  const clear=document.createElement('button');clear.type='button';clear.className='rig-button';clear.textContent='Vaciar objetos de prototipo';clear.addEventListener('click',()=>{for(const object of [...worldObjectsRoot.children]){worldObjectsRoot.remove(object);disposeModel(object);}selectedWorldObject=null;toolPanel.querySelector('.world-object-inspector')?.remove();saveWorldObjects();say('Elementos de prototipo retirados.');});build.append(clear);toolPanel.append(build);
+  restoreWorldObjects();
   const scenes=[
     {name:'Dormitorio',detail:'Habitación completa · 24,449 tris · GLB ligero CC0',url:'./assets/environments/bedroom.glb',file:'bedroom.glb',source:'https://grab3d.com/models/furniture/bedroom/',license:'CC0 1.0'},
     {name:'Baño',detail:'Bañera, inodoro, lavabo y espejo · 21,419 tris · GLB ligero CC0',url:'./assets/environments/bathroom.glb',file:'bathroom.glb',source:'https://grab3d.com/models/furniture/bathroom/',license:'CC0 1.0'},
