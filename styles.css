@@ -602,3 +602,5 @@ body{background:#0d0f11;color:var(--text)}
  .viewport-watermark{top:8px;left:8px;width:65px}
 }
 @media(max-width:420px){.brand-name small{display:none}.top-actions .top-btn:first-of-type{display:none}.module{padding:0 8px}.module span{font-size:8px}}
+
+.human-editor-section[hidden]{display:none!important}
