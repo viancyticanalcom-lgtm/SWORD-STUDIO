@@ -585,6 +585,8 @@ function hideCatalog(){catalogHost.hidden=true;emptyLibrary.hidden=false;}
 function showToolPanel(mode){
   catalogHost.hidden=true;emptyLibrary.hidden=true;toolPanel.hidden=false;
   if(mode==='rig'||mode==='animation')rigTools.render(mode);
+  else if(mode==='logic')renderLogicStudio();
+  else if(mode==='hud')renderHudStudio();
   else renderScenePanel();
 }
 function showResourcePanel(){catalogHost.hidden=true;emptyLibrary.hidden=true;toolPanel.hidden=false;renderResourceLibrary(toolPanel);}
@@ -715,6 +717,125 @@ function restoreWorldObjects(){
   saveWorldObjects();
   if(worldObjectsRoot.children.length)selectWorldObject(worldObjectsRoot.children[worldObjectsRoot.children.length-1]);
 }
+const gameHudPreview=document.querySelector('#gameHudPreview');
+const defaultHudButtons=[
+  {id:'interact',label:'Interactuar',icon:'◎',enabled:true},
+  {id:'talk',label:'Hablar',icon:'◌',enabled:true},
+  {id:'inventory',label:'Inventario',icon:'▤',enabled:true},
+  {id:'mission',label:'Misiones',icon:'◇',enabled:false}
+];
+function getHudConfig(){
+  const sceneData=projectStore.project.scene;
+  if(!sceneData.hud)sceneData.hud={theme:'steel',scale:1,position:'right',buttons:structuredClone(defaultHudButtons)};
+  if(!Array.isArray(sceneData.hud.buttons))sceneData.hud.buttons=structuredClone(defaultHudButtons);
+  return sceneData.hud;
+}
+function renderHudPreview(){
+  if(!gameHudPreview)return;
+  const hud=getHudConfig();
+  gameHudPreview.replaceChildren();
+  gameHudPreview.className='game-hud-preview theme-'+hud.theme+' position-'+hud.position;
+  gameHudPreview.style.setProperty('--hud-scale',String(hud.scale||1));
+  for(const item of hud.buttons.filter(button=>button.enabled)){
+    const button=document.createElement('div');button.className='game-hud-button';
+    const icon=document.createElement('span');icon.textContent=item.icon||'●';
+    const label=document.createElement('small');label.textContent=item.label;
+    button.append(icon,label);gameHudPreview.append(button);
+  }
+  gameHudPreview.hidden=gameHudPreview.children.length===0;
+}
+function renderHudStudio(){
+  toolPanel.replaceChildren();
+  const hud=getHudConfig();
+  const intro=document.createElement('p');intro.className='human-section-note';intro.textContent='HUD PERSONALIZABLE · VISTA PREVIA EN EL VISOR';toolPanel.append(intro);
+  const themeSection=document.createElement('section');themeSection.className='world-transform-panel';
+  const themeTitle=document.createElement('p');themeTitle.className='human-section-note';themeTitle.textContent='ESTILO VISUAL';themeSection.append(themeTitle);
+  const theme=document.createElement('select');theme.className='human-select';
+  for(const [value,label] of [['steel','Acero táctico'],['arcane','Místico luminoso'],['minimal','Minimalista'],['neon','Neón urbano']]){const option=document.createElement('option');option.value=value;option.textContent=label;theme.append(option);}
+  theme.value=hud.theme;theme.addEventListener('change',()=>{hud.theme=theme.value;saveHud();});
+  themeSection.append(theme);toolPanel.append(themeSection);
+  const layout=document.createElement('section');layout.className='world-transform-panel';
+  const layoutTitle=document.createElement('p');layoutTitle.className='human-section-note';layoutTitle.textContent='DISTRIBUCIÓN';layout.append(layoutTitle);
+  const position=document.createElement('select');position.className='human-select';
+  for(const [value,label] of [['right','Lado derecho'],['left','Lado izquierdo'],['bottom','Parte inferior']]){const option=document.createElement('option');option.value=value;option.textContent=label;position.append(option);}
+  position.value=hud.position;position.addEventListener('change',()=>{hud.position=position.value;saveHud();});
+  layout.append(position);
+  const scaleLabel=document.createElement('label');scaleLabel.className='world-transform-row';scaleLabel.textContent='Tamaño de botones';
+  const scale=document.createElement('input');scale.type='range';scale.min='.75';scale.max='1.35';scale.step='.05';scale.value=String(hud.scale||1);
+  const scaleOut=document.createElement('output');scaleOut.textContent=Number(scale.value).toFixed(2)+'×';
+  scale.addEventListener('input',()=>{hud.scale=Number(scale.value);scaleOut.textContent=scale.value+'×';saveHud();});
+  scaleLabel.append(scale,scaleOut);layout.append(scaleLabel);toolPanel.append(layout);
+  const buttons=document.createElement('section');buttons.className='world-transform-panel';
+  const buttonsTitle=document.createElement('p');buttonsTitle.className='human-section-note';buttonsTitle.textContent='BOTONES DEL JUGADOR';buttons.append(buttonsTitle);
+  for(const item of hud.buttons){
+    const row=document.createElement('label');row.className='hud-toggle-row';
+    const check=document.createElement('input');check.type='checkbox';check.checked=!!item.enabled;
+    const name=document.createElement('span');name.textContent=item.icon+' '+item.label;
+    check.addEventListener('change',()=>{item.enabled=check.checked;saveHud();});
+    row.append(check,name);buttons.append(row);
+  }
+  toolPanel.append(buttons);
+  const note=document.createElement('p');note.className='editor-empty-note';note.textContent='La vista previa muestra el diseño y la distribución. Los botones se conectarán a las acciones del juego al activar el modo de prueba.';toolPanel.append(note);
+  renderHudPreview();
+  function saveHud(){projectStore.project.scene.hud=hud;projectStore.saveLocal();renderHudPreview();}
+}
+const logicTemplates=[
+  {id:'talk',name:'Personaje que habla',trigger:'player_near',condition:'has_character',action:'show_dialogue',target:'Personaje',speech:'Hola. ¿Qué necesitas?',hint:'Cuando el jugador se acerque, aparece el botón Hablar y se muestra el diálogo.'},
+  {id:'door',name:'Abrir una puerta',trigger:'interact',condition:'has_key',action:'open_door',target:'Puerta principal',speech:'La puerta se abre.',hint:'Al interactuar, comprueba si el jugador tiene la llave y abre la puerta.'},
+  {id:'pickup',name:'Recoger un objeto',trigger:'player_near',condition:'always',action:'pickup_item',target:'Objeto brillante',speech:'Objeto recogido.',hint:'Al acercarse, permite recoger el objeto y añadirlo al inventario.'},
+  {id:'mission',name:'Iniciar una misión',trigger:'talk',condition:'mission_available',action:'start_mission',target:'Nueva misión',speech:'Tengo algo que pedirte.',hint:'Al hablar con el personaje, inicia una misión disponible.'}
+];
+function getLogicRecipes(){const sceneData=projectStore.project.scene;if(!Array.isArray(sceneData.logicRecipes))sceneData.logicRecipes=[];return sceneData.logicRecipes;}
+function saveLogicRecipes(){projectStore.project.scene.logicRecipes=getLogicRecipes();projectStore.saveLocal();}
+function logicText(recipe){
+  const triggers={player_near:'el jugador se acerca',interact:'el jugador pulsa Interactuar',talk:'el jugador pulsa Hablar',item_used:'el jugador usa un objeto'};
+  const conditions={always:'sin condición adicional',has_key:'si tiene la llave',has_character:'si el personaje está disponible',mission_available:'si hay una misión disponible',has_item:'si tiene el objeto requerido'};
+  const actions={show_dialogue:'mostrar el diálogo',open_door:'abrir la puerta',pickup_item:'recoger el objeto',start_mission:'iniciar la misión',play_animation:'reproducir una animación',change_scene:'cambiar de escena'};
+  return 'CUANDO '+(triggers[recipe.trigger]||recipe.trigger)+' · COMPROBAR '+(conditions[recipe.condition]||recipe.condition)+' · HACER '+(actions[recipe.action]||recipe.action)+' → '+(recipe.target||'elemento');
+}
+function renderLogicStudio(){
+  toolPanel.replaceChildren();
+  const intro=document.createElement('p');intro.className='human-section-note';intro.textContent='GAME LOGIC · CONECTA PIEZAS, NO ESCRIBAS CÓDIGO';toolPanel.append(intro);
+  const helper=document.createElement('section');helper.className='world-transform-panel logic-helper';
+  const helperTitle=document.createElement('p');helperTitle.className='human-section-note';helperTitle.textContent='ASISTENTE DE LÓGICA';helper.append(helperTitle);
+  const helperText=document.createElement('p');helperText.className='editor-empty-note';helperText.textContent='Cuéntale qué quieres que ocurra. La ayuda local lo convierte en una receta editable.';helper.append(helperText);
+  const prompt=document.createElement('input');prompt.className='human-select';prompt.placeholder='Ej.: quiero que una persona me hable';helper.append(prompt);
+  const suggest=document.createElement('button');suggest.type='button';suggest.className='rig-button';suggest.textContent='Crear lógica sencilla';
+  suggest.addEventListener('click',()=>{
+    const text=prompt.value.toLowerCase();
+    let template=logicTemplates[0];
+    if(/puerta|abrir|llave/.test(text))template=logicTemplates[1];
+    else if(/recoger|tomar|objeto|inventario/.test(text))template=logicTemplates[2];
+    else if(/misión|mision|encargo|tarea/.test(text))template=logicTemplates[3];
+    const recipe={...template,id:template.id+'-'+Date.now(),name:template.name,target:prompt.value.trim()||template.target};
+    getLogicRecipes().push(recipe);saveLogicRecipes();renderLogicStudio();
+  });helper.append(suggest);toolPanel.append(helper);
+  const templates=document.createElement('section');templates.className='world-transform-panel';
+  const templateTitle=document.createElement('p');templateTitle.className='human-section-note';templateTitle.textContent='RECETAS RÁPIDAS';templates.append(templateTitle);
+  for(const item of logicTemplates){const button=document.createElement('button');button.type='button';button.className='rig-button';button.textContent='+ '+item.name;button.addEventListener('click',()=>{getLogicRecipes().push({...item,id:item.id+'-'+Date.now()});saveLogicRecipes();renderLogicStudio();});templates.append(button);}
+  toolPanel.append(templates);
+  const recipes=getLogicRecipes();
+  const list=document.createElement('section');list.className='world-transform-panel';
+  const listTitle=document.createElement('p');listTitle.className='human-section-note';listTitle.textContent='TU PUZLE DE REGLAS · '+recipes.length;list.append(listTitle);
+  if(!recipes.length){const empty=document.createElement('p');empty.className='editor-empty-note';empty.textContent='Todavía no hay reglas. Elige una receta o describe lo que quieres crear.';list.append(empty);}
+  for(const recipe of recipes){
+    const card=document.createElement('article');card.className='logic-recipe-card';
+    const name=document.createElement('strong');name.textContent=recipe.name;card.append(name);
+    const selects=[
+      {label:'CUANDO',key:'trigger',options:[['player_near','Jugador se acerca'],['interact','Pulsa Interactuar'],['talk','Pulsa Hablar'],['item_used','Usa un objeto']]},
+      {label:'SI',key:'condition',options:[['always','Siempre'],['has_key','Tiene la llave'],['has_character','Personaje disponible'],['mission_available','Misión disponible'],['has_item','Tiene el objeto']]},
+      {label:'ENTONCES',key:'action',options:[['show_dialogue','Mostrar diálogo'],['open_door','Abrir puerta'],['pickup_item','Recoger objeto'],['start_mission','Iniciar misión'],['play_animation','Reproducir animación'],['change_scene','Cambiar de escena']]}
+    ];
+    for(const field of selects){const label=document.createElement('label');label.className='logic-select-row';const span=document.createElement('span');span.textContent=field.label;const select=document.createElement('select');select.className='human-select';for(const [value,title] of field.options){const option=document.createElement('option');option.value=value;option.textContent=title;select.append(option);}select.value=recipe[field.key];select.addEventListener('change',()=>{recipe[field.key]=select.value;saveLogicRecipes();summary.textContent=logicText(recipe);});label.append(span,select);card.append(label);}
+    const target=document.createElement('input');target.className='human-select';target.value=recipe.target||'';target.placeholder='¿Sobre quién o qué actúa?';target.addEventListener('change',()=>{recipe.target=target.value;saveLogicRecipes();summary.textContent=logicText(recipe);});card.append(target);
+    const speech=document.createElement('textarea');speech.className='human-select logic-speech';speech.value=recipe.speech||'';speech.placeholder='Texto que verá o escuchará el jugador';speech.addEventListener('change',()=>{recipe.speech=speech.value;saveLogicRecipes();});card.append(speech);
+    const summary=document.createElement('p');summary.className='logic-summary';summary.textContent=logicText(recipe);card.append(summary);
+    const remove=document.createElement('button');remove.type='button';remove.className='rig-button';remove.textContent='Quitar esta regla';remove.addEventListener('click',()=>{const index=getLogicRecipes().findIndex(item=>item.id===recipe.id);if(index>=0)getLogicRecipes().splice(index,1);saveLogicRecipes();renderLogicStudio();});card.append(remove);list.append(card);
+  }
+  toolPanel.append(list);
+  const note=document.createElement('p');note.className='editor-empty-note';note.textContent='La asistencia actual funciona localmente con recetas y reglas sencillas. No necesita conexión ni programación. La ejecución real de estas reglas dentro del juego se integrará en el siguiente bloque del motor.';toolPanel.append(note);
+}
+
 function renderScenePanel(){
   toolPanel.replaceChildren();
   const intro=document.createElement('p');intro.className='human-section-note';intro.textContent='ESCENARIOS 3D · FONDOS CC0';toolPanel.append(intro);
@@ -841,7 +962,9 @@ document.querySelectorAll('.module').forEach(b=>b.onclick=()=>{
   else if(title==='Vestuario')showCatalog('wardrobe');
   else if(title==='Animación')showToolPanel('animation');
   else if(title==='Mundos')showToolPanel('scene');
-   else if(title==='Recursos')showResourcePanel();
+  else if(title==='Lógica')showToolPanel('logic');
+  else if(title==='HUD')showToolPanel('hud');
+  else if(title==='Recursos')showResourcePanel();
   else hideCatalog();
 });
 assetSearch.addEventListener('input',()=>{if(!catalogHost.hidden)renderAppearanceCatalog(catalogHost,assetSearch.value,catalogMode)});
