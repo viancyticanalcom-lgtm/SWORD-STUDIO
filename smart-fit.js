@@ -47,39 +47,45 @@ export class SmartFitEngine {
       }
     }
     const proxyById = new Map(proxies.map(proxy => [proxy.id, proxy]));
-    const meshById = new Map();
+    // A single catalog garment may be split into several meshes (fabric panels,
+    // trims, lining, buttons). Keep every matching mesh instead of overwriting the
+    // previous match: fitting only the last mesh leaves visible parts penetrating.
+    const meshesById = new Map(clothes.map(id => [id, new Set()]));
     this.avatar.group.traverse(object => {
       if(!object.isMesh || object===body || object.userData?.swordStudioIntegratedSkin===true || !object.geometry?.attributes?.position)return;
       const tags=[object.name,object.userData?.proxyId,object.userData?.assetId,object.userData?.id].filter(Boolean).map(String);
       for(const id of clothes) {
-        if(tags.some(tag=>tag===id || tag.toLowerCase().includes(id.toLowerCase()))) meshById.set(id,object);
+        if(tags.some(tag=>tag===id || tag.toLowerCase().includes(id.toLowerCase()))) meshesById.get(id)?.add(object);
       }
     });
     const results=[];
     let movedVertices=0;
     let penetratingBefore=0;
     for(const id of clothes) {
-      const mesh=meshById.get(id);
-      if(!mesh){results.push({id,status:'not-found'});continue;}
+      const meshes=[...(meshesById.get(id)||[])];
+      if(!meshes.length){results.push({id,status:'not-found',meshCount:0});continue;}
       const proxy=proxyById.get(id)||{};
       const category=String(proxy.category||'').toLowerCase();
       const fabricTags=[proxy.fit,proxy.fitType,proxy.fabric,proxy.material,proxy.label,proxy.name].filter(Boolean).join(' ').toLowerCase();
       // Openwork is still fitted geometrically. SmartFit never creates faces or fills
       // alpha holes, so lace and fishnet keep their real openings while following the body.
       const lace=/(?:lace|encaje|openwork|guipure|fishnet|netting|netted|mesh[ _-]?(?:fabric|panel|top|dress)|tulle|embroider)/i;
-      const intentionalOpenwork=mesh.userData?.swordStudioIntentionalOpenwork===true || lace.test(id+' '+fabricTags+' '+mesh.name);
       const elastic=/underweartop|underwearbottom|stockings|garters|swimwear|shapewear|leggings/.test(category)
         ||/(lycra|spandex|elastic|stretch|compression|tight|fitted|legging|shapewear|sport.?bra|panty|brief|thong|bikini|stocking|bodycon)/i.test(id+' '+fabricTags);
-      const conformDistance=intentionalOpenwork ? 0.022 : (elastic ? 0.06 : 0.04);
-      const targetClearance=elastic?.004:clearance;
-      if(!this.originals.has(mesh))this.originals.set(mesh,mesh.geometry.clone());
-      mesh.geometry=this.originals.get(mesh).clone();
-      mesh.updateMatrixWorld(true);
-      const geometry=mesh.geometry;
-      const position=geometry.attributes.position;
-      const world=new THREE.Vector3();
-      const local=new THREE.Vector3();
-      let corrected=0,penetrating=0,gapVertices=0,minDistance=Infinity;
+      let totalVertices=0,totalCorrected=0,totalPenetrating=0,totalGapVertices=0,minDistance=Infinity;
+      const fitModes=new Set();
+      for(const mesh of meshes){
+        const intentionalOpenwork=mesh.userData?.swordStudioIntentionalOpenwork===true || lace.test(id+' '+fabricTags+' '+mesh.name);
+        fitModes.add(intentionalOpenwork?'openwork-preserved':(elastic?'elastic-contour':'surface-conform'));
+        const conformDistance=intentionalOpenwork ? 0.022 : (elastic ? 0.06 : 0.04);
+        const targetClearance=elastic?.004:clearance;
+        if(!this.originals.has(mesh))this.originals.set(mesh,mesh.geometry.clone());
+        mesh.geometry=this.originals.get(mesh).clone();
+        mesh.updateMatrixWorld(true);
+        const geometry=mesh.geometry;
+        const position=geometry.attributes.position;
+        const world=new THREE.Vector3();
+        let corrected=0,penetrating=0,gapVertices=0,meshMinDistance=Infinity;
       for(let i=0;i<position.count;i++) {
         if(mesh.getVertexPosition) mesh.getVertexPosition(i,world);
         else world.fromBufferAttribute(position,i);
@@ -93,7 +99,7 @@ export class SmartFitEngine {
         }
         if(!nearest)continue;
         const distance=Math.sqrt(best);
-        minDistance=Math.min(minDistance,distance);
+        meshMinDistance=Math.min(meshMinDistance,distance);
         // Use the body's outward surface normal, not the vector to the nearest
         // vertex. That vector is often tangential and can push fabric sideways.
         const signedDepth=world.clone().sub(nearest.point).dot(nearest.normal);
@@ -123,9 +129,15 @@ export class SmartFitEngine {
         geometry.computeBoundingBox();
         geometry.computeBoundingSphere();
       }
-      movedVertices+=corrected;
-      penetratingBefore+=penetrating;
-      results.push({id,status:'fitted',fit:intentionalOpenwork?'openwork-preserved':(elastic?'elastic-contour':'surface-conform'),category,vertices:position.count,corrected,penetrating,gapVertices,minDistance:Number.isFinite(minDistance)?minDistance:null});
+        totalVertices+=position.count;
+        totalCorrected+=corrected;
+        totalPenetrating+=penetrating;
+        totalGapVertices+=gapVertices;
+        if(Number.isFinite(meshMinDistance))minDistance=Math.min(minDistance,meshMinDistance);
+      }
+      movedVertices+=totalCorrected;
+      penetratingBefore+=totalPenetrating;
+      results.push({id,status:'fitted',fit:[...fitModes].join('+'),category,meshCount:meshes.length,vertices:totalVertices,corrected:totalCorrected,penetrating:totalPenetrating,gapVertices:totalGapVertices,minDistance:Number.isFinite(minDistance)?minDistance:null});
     }
     return {
       status: results.some(item=>item.status==='fitted')?'completed':'no-meshes',
