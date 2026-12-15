@@ -1,6 +1,6 @@
 export class ThirdPersonController {
-  constructor(THREE,camera,orbitControls,rigTools,onStatus=()=>{}){
-    this.THREE=THREE;this.camera=camera;this.orbitControls=orbitControls;this.rigTools=rigTools;this.onStatus=onStatus;
+  constructor(THREE,camera,orbitControls,rigTools,onStatus=()=>{},getWorldObjects=()=>[]){
+    this.THREE=THREE;this.camera=camera;this.orbitControls=orbitControls;this.rigTools=rigTools;this.onStatus=onStatus;this.getWorldObjects=getWorldObjects;
     this.root=null;this.active=false;this.keys=new Set();this.touch={forward:false,back:false,left:false,right:false,jump:false,run:false};
     this.velocityY=0;this.onGround=true;this.jumpWasPressed=false;this.landingTimer=0;this.height=1.7;this.speed=2.2;this.gravity=16;this.jumpHeight=.6;
     this.onKeyDown=e=>{const key=e.key.toLowerCase();if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright',' ','shift'].includes(key)&&this.active)e.preventDefault();if(this.active)this.keys.add(key);};
@@ -35,6 +35,43 @@ export class ThirdPersonController {
     this.camera.position.copy(this.cameraStart);this.camera.up.copy(this.cameraUpStart);this.orbitControls.target.copy(this.targetStart);this.orbitControls.enabled=true;this.orbitControls.update();
     this.rigTools.stop();this.rigTools.resetPose();this.root=null;this.onStatus('Prueba detenida. Cámara y personaje restaurados.');
   }
+  isBlockedAt(x,z,fromX,fromZ){
+    const THREE=this.THREE,playerRadius=this.height*.14;
+    for(const object of this.getWorldObjects()||[]){
+      const type=object.userData?.worldType;
+      if(type==='platform'||type==='light')continue;
+      object.updateMatrixWorld(true);
+      if(type==='tree'){
+        const scale=Math.max(Math.abs(object.scale.x),Math.abs(object.scale.z));
+        const radius=.27*scale+playerRadius;
+        const dx=x-object.position.x,dz=z-object.position.z;
+        if(dx*dx+dz*dz<radius*radius){
+          const oldDx=fromX-object.position.x,oldDz=fromZ-object.position.z;
+          if(oldDx*oldDx+oldDz*oldDz>=radius*radius) return true;
+          if(dx*dx+dz*dz<oldDx*oldDx+oldDz*oldDz) return true;
+        }
+        continue;
+      }
+      const bounds=new THREE.Box3().setFromObject(object);
+      if(bounds.isEmpty())continue;
+      bounds.min.x-=playerRadius;bounds.max.x+=playerRadius;
+      bounds.min.z-=playerRadius;bounds.max.z+=playerRadius;
+      const inside=(px,pz)=>px>bounds.min.x&&px<bounds.max.x&&pz>bounds.min.z&&pz<bounds.max.z;
+      if(!inside(x,z))continue;
+      const clearance=(px,pz)=>Math.min(px-bounds.min.x,bounds.max.x-px,pz-bounds.min.z,bounds.max.z-pz);
+      if(!inside(fromX,fromZ)||clearance(x,z)>=clearance(fromX,fromZ)-1e-5)return true;
+    }
+    return false;
+  }
+  moveWithCollisions(move,dt,run){
+    const fromX=this.root.position.x,fromZ=this.root.position.z;
+    const distance=this.speed*(run?1.55:1)*dt;
+    const nextX=fromX+move.x*distance,nextZ=fromZ+move.z*distance;
+    if(!this.isBlockedAt(nextX,fromZ,fromX,fromZ))this.root.position.x=nextX;
+    if(!this.isBlockedAt(this.root.position.x,nextZ,this.root.position.x,fromZ))this.root.position.z=nextZ;
+    const dx=this.root.position.x-fromX,dz=this.root.position.z-fromZ;
+    if(dx*dx+dz*dz>1e-7)this.root.rotation.y=Math.atan2(-dx,-dz);
+  }
   updateCamera(delta){
     const forward=new this.THREE.Vector3(0,0,-1).applyAxisAngle(new this.THREE.Vector3(0,1,0),this.root.rotation.y);
     const target=this.root.position.clone().add(new this.THREE.Vector3(0,this.height*.66,0));
@@ -54,7 +91,7 @@ export class ThirdPersonController {
     const move=new THREE.Vector3();
     if(forwardKey)move.add(forward);if(backKey)move.sub(forward);if(rightKey)move.add(right);if(leftKey)move.sub(right);
     const moving=move.lengthSq()>1e-5;
-    if(moving){move.normalize();const run=this.keys.has('shift')||this.touch.run;this.root.position.addScaledVector(move,this.speed*(run?1.55:1)*dt);this.root.rotation.y=Math.atan2(-move.x,-move.z);}
+    if(moving){move.normalize();const run=this.keys.has('shift')||this.touch.run;this.moveWithCollisions(move,dt,run);}
     const jumpPressed=this.keys.has(' ')||this.touch.jump;
     if(jumpPressed&&!this.jumpWasPressed&&this.onGround&&this.landingTimer<=0){this.velocityY=Math.sqrt(2*this.gravity*this.jumpHeight);this.onGround=false;this.landingTimer=0;this.setMotion('airborne');}
     this.jumpWasPressed=jumpPressed;
