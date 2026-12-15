@@ -87,3 +87,15 @@ El visor incluye tres perfiles seleccionables y persistentes en el navegador:
 - **Alto:** límite 1.5 para equipos con más margen gráfico.
 
 El perfil limita el pixel ratio efectivo sin cambiar la geometría ni degradar los recursos del proyecto. El ajuste se conserva localmente en el dispositivo. Estos perfiles son controles de resolución de render, no una promesa de FPS; el rendimiento real todavía debe medirse en dispositivos físicos.
+
+
+### World Studio: primera capa de construcción
+
+El panel Mundos conserva la biblioteca de escenarios GLB y añade una capa de prototipado persistente:
+- Colocación de edificios de prueba, muros, plataformas, árboles y luces.
+- Selección de objetos directamente desde el visor mediante toque/clic.
+- Ajuste de posición XYZ, rotación Y y escala uniforme.
+- Eliminación individual o limpieza de los objetos de prototipo.
+- Guardado de la lista y transformaciones en el proyecto local.
+
+Estos elementos son herramientas de blockout para distribuir espacios y probar composición. No sustituyen todavía una biblioteca de edificios modulares de calidad final, herramientas de terreno, carreteras, vegetación avanzada ni un editor de ciudades completo.
