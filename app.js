@@ -618,8 +618,10 @@ async function showResourcePanel(){
   await Promise.all(packs.map(async pack=>{try{const response=await fetch(pack.url,{cache:'force-cache'});if(!response.ok)return;const manifest=await response.json();for(const item of manifest.proxies||[])builtins.push({name:item.name||item.label||item.id,format:'Recurso 3D integrado',category:pack.category,categoryLabel:pack.label,size:0,source:'Incluido en Sword Studio'});}catch(error){console.warn('No se pudo leer el manifiesto de recursos:',pack.url,error);}}));
   const currentAsset=projectStore.project.scene.asset;if(currentAsset?.name&&!localItems.some(item=>item.name===currentAsset.name))localItems.unshift({name:currentAsset.name,format:currentAsset.format||'GLB',size:currentAsset.size||0,category:'character',categoryLabel:'Personaje activo'});
   const animationAssets=projectStore.project.character?.animationAssets||[];
-  for(const asset of animationAssets){if(!localItems.some(item=>item.name===asset.name&&item.category==='animation'))localItems.push({name:asset.name,format:String(asset.format||'').toUpperCase(),size:asset.size||0,category:'animation',categoryLabel:'Animación importada'});}
+  for(const asset of animationAssets){if(!localItems.some(item=>item.name===asset.name&&item.category==='animation'))localItems.push({id:asset.id,name:asset.name,format:String(asset.format||'').toUpperCase(),size:asset.size||0,category:'animation',categoryLabel:'Animación importada'});}
   renderResourceLibrary(toolPanel,[...builtins,...localItems],async item=>{
+    if(item.category==='animation'){document.querySelector('.module[data-title="Animación"]')?.click();return;}
+    if(item.category==='character'){if(model){const bounds=new THREE.Box3().setFromObject(model),center=bounds.getCenter(new THREE.Vector3());controls.target.copy(center);camera.position.copy(center).add(new THREE.Vector3(3.2,1.9,4.2));controls.update();say('Personaje centrado en el visor.');}return;}
     if(item.category!=='environment')return;
     const key=item.storageKey||item.name;const blob=await readCachedEnvironment(key);
     if(!blob){say('El archivo original de este escenario ya no está guardado en este dispositivo.');return;}
@@ -1541,7 +1543,7 @@ animationInput.onchange=async()=>{
           const storedFile=new File([entry.fileBlob],entry.fileName,{type:'model/gltf-binary'});
           await cacheAnimationAsset(storedFile,id);
           assets.push({id,name:entry.fileName,format:'glb',size:entry.fileBlob.size});
-          rememberLocalResource({name:entry.fileName,format:'GLB',size:entry.fileBlob.size,category:'animation',categoryLabel:'Animación'});
+          rememberLocalResource({id, name:entry.fileName,format:'GLB',size:entry.fileBlob.size,category:'animation',categoryLabel:'Animación'});
           totalClips+=rigTools.addExternalClips(entry.clips,entry.fileName.replace(/\.glb$/i,''));
         }
         if(!entries.length)console.warn('El ZIP no contiene animaciones GLB compatibles:',file.name);
@@ -1552,7 +1554,7 @@ animationInput.onchange=async()=>{
       const id='animation-'+Date.now()+'-'+index;
       await cacheAnimationAsset(file,id);
       assets.push({id,name:file.name,format:file.name.split('.').pop().toLowerCase(),size:file.size});
-      rememberLocalResource({name:file.name,format:file.name.split('.').pop().toUpperCase(),size:file.size,category:'animation',categoryLabel:'Animación'});
+      rememberLocalResource({id, name:file.name,format:file.name.split('.').pop().toUpperCase(),size:file.size,category:'animation',categoryLabel:'Animación'});
       totalClips+=rigTools.addExternalClips(clips,file.name.replace(/\.[^.]+$/,''));
     }catch(error){console.warn('No se pudo importar '+file.name,error);}
 
