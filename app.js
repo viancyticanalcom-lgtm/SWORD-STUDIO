@@ -1091,8 +1091,14 @@ function runAnimationRules(eventName,context={}){
     const target=findAnimationTarget(rule,context.target);
     if(rule.target?.trim()){
       if(!target)continue;
-      if(playController.active&&target.getWorldPosition(new THREE.Vector3()).distanceTo(playController.root.position)>Math.max(1.25,playController.height*1.5))continue;
+      const radius=Math.max(.5,Math.min(12,Number(rule.radius)||2));
+      if(playController.active&&target.getWorldPosition(new THREE.Vector3()).distanceTo(playController.root.position)>radius)continue;
     }
+    const condition=rule.condition||'always';
+    if(condition==='target_found'&&!target)continue;
+    if(condition==='player_grounded'&&playController.active&&!playController.onGround)continue;
+    if(condition==='player_idle'&&playController.active&&!['idle','none'].includes(rigTools.motion))continue;
+    if(condition==='player_moving'&&playController.active&&!['walk','run'].includes(rigTools.motion))continue;
     let ran=false;
     if(rule.action==='play_animation'){
       let item=null;
@@ -1145,10 +1151,10 @@ function renderAnimationLogicStudio(){
   });section.append(add);
   const templates=document.createElement('div');templates.className='animation-logic-templates';
   const presets=[
-    {name:'Al interactuar: abrir puerta',trigger:'interact',action:'open_door',animation:'wave',target:'Puerta',once:false,cooldown:.8,duration:.8},
-    {name:'Al acercarse: saludar',trigger:'player_near',action:'play_animation',animation:'wave',target:'',once:false,cooldown:5,duration:2},
-    {name:'Al aterrizar: gesto de recuperación',trigger:'land',action:'play_animation',animation:'stretch',target:'',once:false,cooldown:1,duration:1.6},
-    {name:'Al hablar: gesticular',trigger:'talk',action:'play_animation',animation:'talk',target:'',once:false,cooldown:1,duration:2.4}
+    {name:'Al interactuar: abrir puerta',trigger:'interact',condition:'target_found',action:'open_door',animation:'wave',target:'Puerta',radius:2,once:false,cooldown:.8,duration:.8},
+    {name:'Al acercarse: saludar',trigger:'player_near',condition:'always',action:'play_animation',animation:'wave',target:'',radius:2,once:false,cooldown:5,duration:2},
+    {name:'Al aterrizar: gesto de recuperación',trigger:'land',condition:'player_grounded',action:'play_animation',animation:'stretch',target:'',radius:2,once:false,cooldown:1,duration:1.6},
+    {name:'Al hablar: gesticular',trigger:'talk',condition:'always',action:'play_animation',animation:'talk',target:'',radius:2,once:false,cooldown:1,duration:2.4}
   ];
   for(const preset of presets){const button=document.createElement('button');button.type='button';button.className='rig-button';button.textContent='+ '+preset.name;button.addEventListener('click',()=>{getAnimationRules().push({...preset,id:'anim-rule-'+Date.now(),enabled:true,name:preset.name,speech:''});saveAnimationRules();renderAnimationLogicStudio();});templates.append(button);}
   section.append(templates);
@@ -1163,6 +1169,9 @@ function renderAnimationLogicStudio(){
     const trigger=document.createElement('select');trigger.className='human-select';
     for(const [value,label] of [['interact','Al pulsar Interactuar'],['talk','Al pulsar Hablar'],['player_near','Al acercarse a un objeto'],['player_leave','Al alejarse'],['jump_start','Al comenzar un salto'],['land','Al aterrizar'],['idle','Al quedarse quieto'],['walk','Al caminar'],['run','Al correr']]){const option=document.createElement('option');option.value=value;option.textContent=label;trigger.append(option);}
     trigger.value=rule.trigger||'interact';trigger.addEventListener('change',()=>{rule.trigger=trigger.value;saveAnimationRules();});row('CUANDO',trigger);
+    const condition=document.createElement('select');condition.className='human-select';
+    for(const [value,label] of [['always','Siempre'],['target_found','Hay un objetivo cercano'],['player_grounded','El personaje está en el suelo'],['player_idle','El personaje está quieto'],['player_moving','El personaje está caminando o corriendo']]){const option=document.createElement('option');option.value=value;option.textContent=label;condition.append(option);}
+    condition.value=rule.condition||'always';condition.addEventListener('change',()=>{rule.condition=condition.value;saveAnimationRules();});row('SOLO SI',condition);
     const action=document.createElement('select');action.className='human-select';
     for(const [value,label] of [['play_animation','Reproducir animación'],['open_door','Abrir / cerrar puerta']]){const option=document.createElement('option');option.value=value;option.textContent=label;action.append(option);}
     action.value=rule.action||'play_animation';action.addEventListener('change',()=>{rule.action=action.value;saveAnimationRules();renderAnimationLogicStudio();});row('HACER',action);
@@ -1175,6 +1184,7 @@ function renderAnimationLogicStudio(){
       animation.value=rule.animation||'wave';animation.addEventListener('change',()=>{rule.animation=animation.value;saveAnimationRules();});row('ANIMACIÓN',animation);
     }
     const target=document.createElement('input');target.className='human-select';target.value=rule.target||'';target.placeholder='Nombre del objeto o déjalo vacío';target.addEventListener('change',()=>{rule.target=target.value;saveAnimationRules();});row('OBJETIVO',target);
+    const radius=document.createElement('input');radius.className='human-select';radius.type='number';radius.min='.5';radius.max='12';radius.step='.25';radius.value=String(rule.radius??2);radius.addEventListener('change',()=>{rule.radius=Math.max(.5,Math.min(12,Number(radius.value)||2));saveAnimationRules();});row('DISTANCIA MÁXIMA (m)',radius);
     const options=document.createElement('div');options.className='animation-logic-options';
     const onceLabel=document.createElement('label');const once=document.createElement('input');once.type='checkbox';once.checked=!!rule.once;once.addEventListener('change',()=>{rule.once=once.checked;saveAnimationRules();});onceLabel.append(once,document.createTextNode(' Solo una vez'));
     const cooldownLabel=document.createElement('label');cooldownLabel.textContent='Espera entre activaciones (s)';const cooldown=document.createElement('input');cooldown.type='number';cooldown.min='0';cooldown.max='60';cooldown.step='.5';cooldown.value=String(rule.cooldown??1);cooldown.addEventListener('change',()=>{rule.cooldown=Math.max(0,Math.min(60,Number(cooldown.value)||0));saveAnimationRules();});cooldownLabel.append(cooldown);
