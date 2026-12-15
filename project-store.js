@@ -51,6 +51,12 @@ export class ProjectStore {
     this.saveLocal();
   }
 
+  setManualAnimationSequence(frames) {
+    this.project.character = { ...(this.project.character || {}), manualAnimation: structuredClone(Array.isArray(frames) ? frames : []) };
+    this.touch();
+    this.saveLocal();
+  }
+
   setModelState(state) {
     this.project.modelState = state ? structuredClone(state) : null;
     this.touch();
