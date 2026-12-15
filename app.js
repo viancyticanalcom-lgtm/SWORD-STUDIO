@@ -1522,6 +1522,7 @@ animationInput.onchange=async()=>{
           const storedFile=new File([entry.fileBlob],entry.fileName,{type:'model/gltf-binary'});
           await cacheAnimationAsset(storedFile,id);
           assets.push({id,name:entry.fileName,format:'glb',size:entry.fileBlob.size});
+          rememberLocalResource({name:entry.fileName,format:'GLB',size:entry.fileBlob.size,category:'animation',categoryLabel:'Animación'});
           totalClips+=rigTools.addExternalClips(entry.clips,entry.fileName.replace(/\.glb$/i,''));
         }
         if(!entries.length)console.warn('El ZIP no contiene animaciones GLB compatibles:',file.name);
@@ -1532,6 +1533,7 @@ animationInput.onchange=async()=>{
       const id='animation-'+Date.now()+'-'+index;
       await cacheAnimationAsset(file,id);
       assets.push({id,name:file.name,format:file.name.split('.').pop().toLowerCase(),size:file.size});
+      rememberLocalResource({name:file.name,format:file.name.split('.').pop().toUpperCase(),size:file.size,category:'animation',categoryLabel:'Animación'});
       totalClips+=rigTools.addExternalClips(clips,file.name.replace(/\.[^.]+$/,''));
     }catch(error){console.warn('No se pudo importar '+file.name,error);}
 
