@@ -6,7 +6,7 @@ import { loadHumanBase } from './human-base.js';
 import { TATTOO_ZONES, prepareTattooImage } from './tattoo-engine.js';
 import { renderAppearanceCatalog } from './appearance-library.js';
 import { renderResourceLibrary } from './resource-library.js';
-import { normalizeWardrobeSelection } from './wardrobe-rules.js';
+import { normalizeWardrobeSelection, wardrobeProfile } from './wardrobe-rules.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
@@ -408,6 +408,46 @@ function renderWardrobeOutfitTools(host){
   }
   host.append(section);
 }
+function renderWardrobeFitTools(host,category,items){
+  if(!humanSession||!['shoes','hats','glasses','gloves','jewelry'].includes(category))return;
+  const equipped=items.filter(item=>humanSession.getConfig().clothes.includes(item.id));
+  if(!equipped.length)return;
+  const section=document.createElement('section');section.className='wardrobe-fit-tools';
+  const heading=document.createElement('div');heading.className='human-section-note';heading.textContent='AJUSTE FINO · anclaje al esqueleto';section.append(heading);
+  const note=document.createElement('p');note.className='editor-note';note.textContent='Estos recursos siguen el rig del cuerpo. Ajusta pequeños desplazamientos para corregir el encaje sin modificar la malla original.';section.append(note);
+  for(const item of equipped){
+    const details=document.createElement('details');details.className='wardrobe-fit-item';
+    const summary=document.createElement('summary');summary.textContent=item.label||item.id;details.append(summary);
+    const current=humanSession.getWardrobeTransform(item.id)||{};
+    const controls=[
+      {label:'Desplazamiento X',key:'position',index:0,min:-.12,max:.12,step:.002,value:current.position?.[0]??0},
+      {label:'Desplazamiento Y',key:'position',index:1,min:-.12,max:.12,step:.002,value:current.position?.[1]??0},
+      {label:'Desplazamiento Z',key:'position',index:2,min:-.12,max:.12,step:.002,value:current.position?.[2]??0},
+      {label:'Rotación Y',key:'rotation',index:1,min:-.8,max:.8,step:.01,value:current.rotation?.[1]??0},
+      {label:'Escala',key:'scale',index:-1,min:.75,max:1.25,step:.01,value:current.scale?.[0]??1}
+    ];
+    for(const control of controls){
+      const label=document.createElement('label');label.className='wardrobe-fit-control';
+      const title=document.createElement('span');title.textContent=control.label;
+      const output=document.createElement('output');output.textContent=Number(control.value).toFixed(2);
+      const input=document.createElement('input');input.type='range';input.min=String(control.min);input.max=String(control.max);input.step=String(control.step);input.value=String(control.value);
+      input.addEventListener('change',async()=>{
+        const saved=humanSession.getWardrobeTransform(item.id)||{};
+        const next={position:[...(saved.position||[0,0,0])],rotation:[...(saved.rotation||[0,0,0])],scale:[...(saved.scale||[1,1,1])]};
+        if(control.key==='scale')next.scale=[Number(input.value),Number(input.value),Number(input.value)];
+        else next[control.key][control.index]=Number(input.value);
+        output.textContent=Number(input.value).toFixed(2);
+        try{const config=await humanSession.setWardrobeTransform(item.id,next);projectStore.setHumanConfig(config);}
+        catch(error){console.error(error);say('No se pudo ajustar el accesorio.');}
+      });
+      label.append(title,output,input);details.append(label);
+    }
+    const reset=document.createElement('button');reset.type='button';reset.className='subtle-btn';reset.textContent='Restablecer ajuste';
+    reset.addEventListener('click',async()=>{try{const config=await humanSession.setWardrobeTransform(item.id,null);projectStore.setHumanConfig(config);renderHumanEditor();}catch(error){console.error(error);say('No se pudo restablecer el accesorio.');}});
+    details.append(reset);section.append(details);
+  }
+  host.append(section);
+}
 function renderHumanEditor(){
   const activeTitle=document.querySelector('.module.active')?.dataset.title||'Personajes';
   const characterMode=['Personajes','Personalización','Vestuario'].includes(activeTitle);
@@ -464,7 +504,8 @@ function renderHumanEditor(){
         // Use the same wardrobe conflict and layer rules as the model normalizer.
         // Innerwear remains equipped beneath outerwear; mutually exclusive outer slots
         // (top, bottom, skirt, dress, full outfit, shoes) are resolved consistently.
-        let clothes=currentConfig.clothes.filter(id=>!wardrobe.some(item=>item.id===id&&item.category===category));
+        const multiSlot=wardrobeProfile(choice.id||{category},wardrobe).multi;
+        let clothes=multiSlot?[...currentConfig.clothes]:currentConfig.clothes.filter(id=>!wardrobe.some(item=>item.id===id&&item.category===category));
         if(choice.id)clothes.push(choice.id);
         clothes=normalizeWardrobeSelection(clothes,wardrobe);
         const nextConfig={...currentConfig,clothes};
@@ -473,6 +514,7 @@ function renderHumanEditor(){
       grid.append(button);
     }
     humanEditorHost.append(grid);
+    renderWardrobeFitTools(humanEditorHost,category,items);
     if(items.length && !['shoes','hats','glasses','gloves','headwear','facialHair','nails','jewelry'].includes(category)){
       const smartTitle=document.createElement('p');smartTitle.className='human-section-note';smartTitle.textContent='SMARTFIT · ajuste de toda la ropa equipada';humanEditorHost.append(smartTitle);
       const smartButton=document.createElement('button');smartButton.type='button';smartButton.className='rig-button';smartButton.textContent='Ajustar ropa al cuerpo';smartButton.addEventListener('click',()=>{

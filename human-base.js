@@ -20,7 +20,7 @@ async function loadHumanForgeModules(){
   return { ...runtime, createHumanEditor:editor.createHumanEditor };
 }
 import { TattooLayerManager } from './tattoo-engine.js';
-import { normalizeWardrobeSelection } from './wardrobe-rules.js';
+import { normalizeWardrobeSelection, wardrobeProfile } from './wardrobe-rules.js';
 import { SmartFitEngine } from './smart-fit.js';
 
 export const HUMAN_ASSET_BASE = 'https://cdn.jsdelivr.net/gh/abdulrehman043/humanforge@b629cbc9106f0565c909c4fa15cd91e5c98b38cf/assets/human';
@@ -431,19 +431,32 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     const proxies=pkg.manifest.proxies||[];
     avatar.group.traverse(object=>{
       if(!object.isMesh || object===avatar.body) return;
-      const tags=[object.name,object.userData?.proxyId,object.userData?.assetId,object.userData?.id]
-        .filter(Boolean).map(String);
+      const tags=[object.name,object.userData?.proxyId,object.userData?.assetId,object.userData?.id].filter(Boolean).map(String);
       const proxy=proxies.find(item=>tags.some(tag=>tag===item.id || tag.toLowerCase().includes(item.id.toLowerCase())));
       if(!proxy) return;
-      const priority=wardrobeRenderPriority[proxy.category];
-      if(priority===undefined) return;
-      object.renderOrder=10+priority;
+      object.renderOrder=10+wardrobeProfile(proxy,proxies).layer;
       const materials=Array.isArray(object.material)?object.material:[object.material];
-      for(const material of materials){
-        if(!material) continue;
-        material.depthTest=true;
-        material.needsUpdate=true;
-      }
+      for(const material of materials){if(!material)continue;material.depthTest=true;material.needsUpdate=true;}
+    });
+  };
+  // Reversible transforms adjust a worn proxy without editing its source mesh,
+  // UVs, skin weights or the character body.
+  const applyWardrobeTransforms = () => {
+    const transforms=config.wardrobeTransforms||{},proxies=pkg.manifest.proxies||[];
+    avatar.group.traverse(object=>{
+      if(!object.isMesh||object===avatar.body)return;
+      const tags=[object.name,object.userData?.proxyId,object.userData?.assetId,object.userData?.id].filter(Boolean).map(String);
+      const proxy=proxies.find(item=>tags.some(tag=>tag===item.id||tag.toLowerCase().includes(item.id.toLowerCase())));
+      if(!proxy)return;
+      if(!object.userData.swordWardrobeBaseTransform)object.userData.swordWardrobeBaseTransform={position:object.position.clone(),rotation:object.rotation.clone(),scale:object.scale.clone()};
+      const base=object.userData.swordWardrobeBaseTransform;
+      object.position.copy(base.position);object.rotation.copy(base.rotation);object.scale.copy(base.scale);
+      const adjustment=transforms[proxy.id];if(!adjustment)return;
+      const p=adjustment.position||[0,0,0],r=adjustment.rotation||[0,0,0],s=adjustment.scale||[1,1,1];
+      object.position.add(new object.position.constructor(Number(p[0])||0,Number(p[1])||0,Number(p[2])||0));
+      object.rotation.x+=Number(r[0])||0;object.rotation.y+=Number(r[1])||0;object.rotation.z+=Number(r[2])||0;
+      object.scale.multiply(new object.scale.constructor(Number(s[0])||1,Number(s[1])||1,Number(s[2])||1));
+      object.updateMatrix();
     });
   };
   avatar.textureSize = '512';
@@ -502,6 +515,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     const requestedClothes = Array.isArray(nextConfig.clothes) ? nextConfig.clothes : normalized.clothes;
     normalized.clothes = normalizeWardrobeSelection(requestedClothes, pkg.manifest.proxies);
     normalized.nailsColor = nextConfig.nailsColor || '#e9bfc0';
+    normalized.wardrobeTransforms = nextConfig.wardrobeTransforms && typeof nextConfig.wardrobeTransforms === 'object' ? nextConfig.wardrobeTransforms : {};
     normalized.makeup = { enabled:true, lipstick:'#a83e55', eyeshadow:'#76506f', eyeliner:'#25212a', blush:'#c87878', lashes:'#211d20', intensity:.72, ...(nextConfig.makeup || normalized.makeup || {}) };
     normalized.tattoos = (Array.isArray(nextConfig.tattoos) ? nextConfig.tattoos : (Array.isArray(normalized.tattoos) ? normalized.tattoos : [])).filter(layer => !!layer?.image || !!layer?.design || !!layer?.imageRef);
     return normalized;
@@ -695,6 +709,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
   try { await applyAnatomy(initialBodyType); } catch(error) { anatomyStatus='No se pudo cargar la anatomía '+initialBodyType+': '+(error?.message||error); console.warn('SWORD STUDIO anatomy proxy:',error); }
   restoreFullBodySurface();
   applyWardrobeRenderLayers();
+  applyWardrobeTransforms();
   applyNailColor();
   applyMakeup();
   await tattooManager.setLayers(config.tattoos);
@@ -713,10 +728,18 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     try { await applyAnatomy(nextGender); } catch(error) { anatomyStatus='No se pudo cargar la anatomía '+nextGender+': '+(error?.message||error); console.warn('SWORD STUDIO anatomy proxy:',error); }
     restoreFullBodySurface();
     applyWardrobeRenderLayers();
+    applyWardrobeTransforms();
     applyNailColor();
     applyMakeup();
     await tattooManager.setLayers(config.tattoos);
     return { editor, config };
+  };
+  const setWardrobeTransform = async (id, adjustment = null) => {
+    const transforms={...(config.wardrobeTransforms||{})};
+    if(adjustment)transforms[id]={...(transforms[id]||{}),...adjustment};else delete transforms[id];
+    config=normalize({...config,wardrobeTransforms:transforms},editor);
+    applyWardrobeTransforms();
+    return config;
   };
   const setConfig = async (nextConfig) => {
     config = normalize(nextConfig, editor);
@@ -741,6 +764,8 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     getMakeupTargetCount: () => makeupTargetCount,
     getAnatomyStatus: () => anatomyStatus,
     smartFit: () => smartFitEngine.analyzeAndFit(config.clothes, pkg.manifest.proxies),
+    setWardrobeTransform,
+    getWardrobeTransform: id => config.wardrobeTransforms?.[id] || null,
     resetSmartFit: () => smartFitEngine.reset(config.clothes),
     setGender,
     setConfig,
