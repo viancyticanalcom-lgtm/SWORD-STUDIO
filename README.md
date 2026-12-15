@@ -7,6 +7,7 @@ SWORD STUDIO is a browser-based modular 3D character creation and animation work
 - Responsive graphite interface with a real-time Three.js viewport, orbit/pan/zoom, lighting, grid and camera presets.
 - Local import of GLB and OBJ, plus glTF with companion .bin and texture files selected together.
 - GLB export of the loaded scene model.
+- External animation import from FBX, animated GLB and BVH motion-capture files; clips are retargeted by compatible bone names when the target rig supports them. ZIP import currently extracts GLB animation files.
 - HumanForge character runtime connected in source: shared MakeHuman-derived body, male/female morph controls, rig/skin weights and fitting-aware proxy system.
 - Dedicated character editor controls for body, face, skin, eyes, brows, lashes, hair, outfits, footwear, removable underwear layers and nails.
 - Five CC0 beard/moustache proxy meshes, textures and previews hosted as an optional facial-hair overlay.
