@@ -1,0 +1,33 @@
+name: SWORD STUDIO INTEGRAL Preview
+on:
+  push:
+    branches:
+      - sword-studio-integral
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: sword-studio-integral-pages
+  cancel-in-progress: true
+jobs:
+  deploy-preview:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout branch under test
+        uses: actions/checkout@v4
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Check JavaScript and project rules
+        run: npm run check
+      - name: Package static app
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: '.'
+      - name: Publish preview
+        id: deployment
+        uses: actions/deploy-pages@v4
