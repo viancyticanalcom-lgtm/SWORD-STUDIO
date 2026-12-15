@@ -803,7 +803,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
           for(const candidate of bucket){const d=point.distanceToSquared(local.fromBufferAttribute(bodyPosition,candidate));if(d<best){best=d;nearest=candidate;}}
         }
         if(nearest<0){let dBest=Infinity;for(let j=0;j<bodyPosition.count;j++){const d=point.distanceToSquared(local.fromBufferAttribute(bodyPosition,j));if(d<dBest){dBest=d;nearest=j;}}}
-        for(let lane=0;lane<4;lane++){skinIndices[i*4+lane]=bodyIndex.getComponent(nearest,lane);skinWeights[i*4+lane]=bodyWeight.getComponent(nearest,lane);}
+        for(let lane=0;lane<4;lane++){skinIndices[i*4+lane]=bodyIndex.array[nearest*bodyIndex.itemSize+lane]||0;skinWeights[i*4+lane]=bodyWeight.array[nearest*bodyWeight.itemSize+lane]||0;}
       }
       position.needsUpdate=true;geometry.setAttribute('skinIndex',new Uint16BufferAttribute(skinIndices,4));geometry.setAttribute('skinWeight',new Float32BufferAttribute(skinWeights,4));
       geometry.computeVertexNormals();geometry.computeBoundingBox();geometry.computeBoundingSphere();
