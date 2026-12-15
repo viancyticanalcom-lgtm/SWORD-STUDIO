@@ -417,7 +417,7 @@ function renderWardrobeFitTools(host,category,items){
   const note=document.createElement('p');note.className='editor-note';note.textContent='Estos recursos siguen el rig del cuerpo. Ajusta pequeños desplazamientos para corregir el encaje sin modificar la malla original.';section.append(note);
   for(const item of equipped){
     const details=document.createElement('details');details.className='wardrobe-fit-item';
-    const summary=document.createElement('summary');summary.textContent=item.label||item.id;details.append(summary);
+    const summary=document.createElement('summary');summary.textContent=(item.label||item.id)+' · anclaje '+(item.anchor||'corporal');details.append(summary);
     const current=humanSession.getWardrobeTransform(item.id)||{};
     const controls=[
       {label:'Desplazamiento X',key:'position',index:0,min:-.12,max:.12,step:.002,value:current.position?.[0]??0},
@@ -505,8 +505,10 @@ function renderHumanEditor(){
         // Innerwear remains equipped beneath outerwear; mutually exclusive outer slots
         // (top, bottom, skirt, dress, full outfit, shoes) are resolved consistently.
         const multiSlot=wardrobeProfile(choice.id||{category},wardrobe).multi;
-        let clothes=multiSlot?[...currentConfig.clothes]:currentConfig.clothes.filter(id=>!wardrobe.some(item=>item.id===id&&item.category===category));
-        if(choice.id)clothes.push(choice.id);
+        let clothes;
+        if(!choice.id) clothes=currentConfig.clothes.filter(id=>!wardrobe.some(item=>item.id===id&&item.category===category));
+        else if(multiSlot) clothes=currentConfig.clothes.includes(choice.id)?currentConfig.clothes.filter(id=>id!==choice.id):[...currentConfig.clothes,choice.id];
+        else clothes=currentConfig.clothes.filter(id=>!wardrobe.some(item=>item.id===id&&item.category===category)).concat(choice.id);
         clothes=normalizeWardrobeSelection(clothes,wardrobe);
         const nextConfig={...currentConfig,clothes};
         humanSession.setConfig(nextConfig).then(config=>{projectStore.setHumanConfig(config);renderHumanEditor();}).catch(error=>{console.error(error);say('No se pudo aplicar esa prenda.');});
