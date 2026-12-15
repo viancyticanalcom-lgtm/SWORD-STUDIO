@@ -15,7 +15,26 @@ const projectStore=new ProjectStore();
 const characterEditor=new CharacterEditor(document.querySelector('#characterControls'), values=>projectStore.setCharacterState(values));
 const host=document.querySelector('#viewport'),scene=new THREE.Scene();scene.background=new THREE.Color(0x171b1e);
 const camera=new THREE.PerspectiveCamera(42,1,.01,1000);camera.position.set(4.2,2.7,5.2);
-const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;host.prepend(renderer.domElement);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});
+const renderQualitySelect=document.querySelector('#renderQualitySelect');
+const renderQualityCaps={light:.85,balanced:1.15,high:1.5};
+let renderQuality='balanced';
+try{const savedQuality=localStorage.getItem('sword-studio.render-quality');if(savedQuality in renderQualityCaps)renderQuality=savedQuality;}catch{}
+if(renderQualitySelect)renderQualitySelect.value=renderQuality;
+function applyRenderQuality(){
+  const cap=renderQualityCaps[renderQuality]||renderQualityCaps.balanced;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,cap));
+  try{localStorage.setItem('sword-studio.render-quality',renderQuality);}catch{}
+  if(renderQualitySelect)renderQualitySelect.value=renderQuality;
+}
+applyRenderQuality();
+renderQualitySelect?.addEventListener('change',()=>{
+  renderQuality=renderQualityCaps[renderQualitySelect.value]?renderQualitySelect.value:'balanced';
+  applyRenderQuality();
+  resize();
+  say('Calidad visual: '+({light:'Ligero',balanced:'Equilibrado',high:'Alto'}[renderQuality])+'.');
+});
+renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;host.prepend(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xc9d5df,0x30343a,2));const key=new THREE.DirectionalLight(0xf2f5f7,2.5);key.position.set(4,7,5);scene.add(key);const fill=new THREE.DirectionalLight(0x8ca8bd,1);fill.position.set(-5,3,-4);scene.add(fill);
 const grid=new THREE.GridHelper(12,24,0x485158,0x30373c);scene.add(grid);const axes=new THREE.AxesHelper(.75);axes.position.y=.01;scene.add(axes);
 const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.075;controls.rotateSpeed=.85;controls.autoRotateSpeed=1.5;controls.enableRotate=true;controls.enableZoom=true;controls.enablePan=true;controls.minPolarAngle=0;controls.maxPolarAngle=Math.PI;controls.minDistance=.15;controls.maxDistance=100;controls.target.set(0,1,0);
@@ -165,7 +184,7 @@ async function restoreCachedModel(){
   }catch(error){console.warn('No se pudo restaurar el GLB local.',error);return false;}
 }
 function say(s){toast.textContent=s;toast.classList.add('show');clearTimeout(timer);timer=setTimeout(()=>toast.classList.remove('show'),2400)}
-function resize(){const rect=host.getBoundingClientRect(),w=Math.floor(rect.width),h=Math.floor(rect.height);if(!w||!h){requestAnimationFrame(resize);return;}camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setSize(w,h,false);renderer.domElement.style.width='100%';renderer.domElement.style.height='100%';}const viewportObserver=new ResizeObserver(()=>requestAnimationFrame(resize));viewportObserver.observe(host);window.addEventListener('resize',resize,{passive:true});requestAnimationFrame(resize);
+function resize(){const rect=host.getBoundingClientRect(),w=Math.floor(rect.width),h=Math.floor(rect.height);if(!w||!h){requestAnimationFrame(resize);return;}camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);renderer.domElement.style.width='100%';renderer.domElement.style.height='100%';}const viewportObserver=new ResizeObserver(()=>requestAnimationFrame(resize));viewportObserver.observe(host);window.addEventListener('resize',resize,{passive:true});requestAnimationFrame(resize);
 const importedSection=document.querySelector('#importedModelSection');
 const importedEditor=document.querySelector('#importedModelEditor');
 let selectedImportedMesh=null;
