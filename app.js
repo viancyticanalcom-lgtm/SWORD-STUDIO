@@ -643,7 +643,7 @@ function renderScenePanel(){
         }
         const gltf=await new GLTFLoader().parseAsync(bytes,'');
         if(environmentRoot){scene.remove(environmentRoot);disposeModel(environmentRoot);}
-        environmentRoot=gltf.scene;environmentRoot.name='Fondo · '+item.name;scene.add(environmentRoot);applySavedEnvironmentTransform(environmentRoot,projectStore.project.scene.environment);
+        environmentRoot=gltf.scene;environmentRoot.name='Fondo · '+item.name;scene.add(environmentRoot);
         projectStore.project.scene.environment={name:item.name,url:item.url,file:item.file,license:item.license,bundled:true};projectStore.saveLocal();
         renderEnvironmentTransformControls();if(model)fit(model);say('Escenario cargado: '+item.name);
       }catch(error){console.error(error);say('No se pudo cargar el escenario. Comprueba la conexión.');}
@@ -675,7 +675,7 @@ function renderScenePanel(){
         objectUrls.forEach(URL.revokeObjectURL);
       }
       if(environmentRoot){scene.remove(environmentRoot);disposeModel(environmentRoot);}
-      environmentRoot=loaded.scene;environmentRoot.name='Fondo · '+file.name;scene.add(environmentRoot);applySavedEnvironmentTransform(environmentRoot,projectStore.project.scene.environment);
+      environmentRoot=loaded.scene;environmentRoot.name='Fondo · '+file.name;scene.add(environmentRoot);
       projectStore.project.scene.environment={name:file.name,license:'Importación local',local:true};projectStore.saveLocal();
       renderEnvironmentTransformControls();if(model)fit(model);say('Escenario local cargado: '+file.name);
     }catch(error){console.error(error);say('No se pudo importar ese escenario GLB.');}
@@ -683,7 +683,7 @@ function renderScenePanel(){
   };
   const more=document.createElement('p');more.className='editor-empty-note';more.textContent='6 escenarios CC0 incluidos en los recursos de Sword Sexi Studio. Se descargan una vez y quedan guardados en este navegador para reutilizarlos incluso sin conexión.';
   toolPanel.append(more);
-  const remove=document.createElement('button');remove.type='button';remove.className='rig-button';remove.textContent='Quitar escenario';remove.addEventListener('click',()=>{if(environmentRoot){scene.remove(environmentRoot);disposeModel(environmentRoot);environmentRoot=null;projectStore.project.scene.environment=null;projectStore.saveLocal();say('Escenario retirado.');}});toolPanel.append(remove);
+  const remove=document.createElement('button');remove.type='button';remove.className='rig-button';remove.textContent='Quitar escenario';remove.addEventListener('click',()=>{if(environmentRoot){scene.remove(environmentRoot);disposeModel(environmentRoot);environmentRoot=null;projectStore.project.scene.environment=null;projectStore.saveLocal();renderEnvironmentTransformControls();say('Escenario retirado.');}});toolPanel.append(remove);
   renderEnvironmentTransformControls();
 }
 const animationInput=document.querySelector('#animationInput');
