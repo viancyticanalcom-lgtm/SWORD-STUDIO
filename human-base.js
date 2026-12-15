@@ -691,7 +691,8 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     });
   };
   await avatar.setConfig(config);
-  try { await applyAnatomy(gender); } catch(error) { anatomyStatus='No se pudo cargar la anatomía '+gender+': '+(error?.message||error); console.warn('SWORD STUDIO anatomy proxy:',error); }
+  const initialBodyType=Number(config.gender)>=.5?'male':'female';
+  try { await applyAnatomy(initialBodyType); } catch(error) { anatomyStatus='No se pudo cargar la anatomía '+initialBodyType+': '+(error?.message||error); console.warn('SWORD STUDIO anatomy proxy:',error); }
   restoreFullBodySurface();
   applyWardrobeRenderLayers();
   applyNailColor();
