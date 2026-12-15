@@ -17,6 +17,8 @@ export class ThirdPersonController {
     let nearest=null,nearestDistance=Infinity;
     for(const object of this.getWorldObjects()||[]){
       if(!object||object.visible===false)continue;
+      const identity=[object.name,object.userData?.worldName,object.userData?.animationTarget,object.userData?.worldType].filter(Boolean).join(' ').toLowerCase();
+      if(!object.userData?.animationInteractable&&!/(door|npc|character|person|interactable|chest|switch|lever)/.test(identity))continue;
       const point=object.getWorldPosition(new this.THREE.Vector3());
       const distance=point.distanceTo(this.root.position);
       if(distance<Math.max(1.25,this.height*1.35)&&distance<nearestDistance){nearest=object;nearestDistance=distance;}
