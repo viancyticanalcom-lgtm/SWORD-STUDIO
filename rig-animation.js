@@ -701,13 +701,71 @@ export class RigAnimationController {
       this.note('No hay clips en este archivo y el rig no tiene nombres de huesos reconocibles para los ciclos básicos. Puedes importar un GLB animado o un rig humanoide compatible.');
       return;
     }
-    const select = document.createElement('select');
-    select.className = 'human-select';
-    for (const item of all) {
-      const option = document.createElement('option');
-      option.value = item.id; option.textContent = item.label; select.append(option);
-    }
-    this.host.append(select);
+    const library=document.createElement('section');
+    library.className='animation-library';
+    const libraryTitle=document.createElement('p');
+    libraryTitle.className='human-section-note';
+    libraryTitle.textContent='BIBLIOTECA DE MOVIMIENTOS';
+    const libraryNote=document.createElement('p');
+    libraryNote.className='editor-empty-note';
+    libraryNote.textContent='Filtra por tipo, busca por nombre y guarda tus movimientos favoritos para encontrarlos rápidamente.';
+    const filters=document.createElement('div');
+    filters.className='animation-library-filters';
+    const category=document.createElement('select');
+    category.className='human-select';
+    category.innerHTML='<option value="all">Todas las categorías</option><option value="locomotion">Desplazamiento</option><option value="body">Cuerpo y gestos</option><option value="social">Social y expresiones</option><option value="dance">Baile</option><option value="imported">Importadas</option><option value="favorites">Favoritas ★</option>';
+    const search=document.createElement('input');
+    search.className='human-select animation-search';
+    search.type='search';search.placeholder='Buscar movimiento…';
+    filters.append(category,search);
+    const select=document.createElement('select');
+    select.className='human-select';
+    const favoriteButton=document.createElement('button');
+    favoriteButton.type='button';favoriteButton.className='rig-button animation-favorite';
+    const favoriteKey='sword-studio.animation-favorites';
+    let favorites=new Set();
+    try{favorites=new Set(JSON.parse(localStorage.getItem(favoriteKey)||'[]'));}catch{}
+    const groupFor=item=>{
+      if(item.clip)return 'imported';
+      if(['walk','run','sneak','march','jump','sit'].includes(item.id))return 'locomotion';
+      if(['dance'].includes(item.id))return 'dance';
+      if(['talk','laugh','wave','look','turn'].includes(item.id))return 'social';
+      return 'body';
+    };
+    const updateFavoriteButton=()=>{
+      favoriteButton.textContent=favorites.has(select.value)?'★ Quitar de favoritas':'☆ Guardar favorita';
+    };
+    const populate=()=>{
+      const previous=select.value;
+      const query=search.value.trim().toLocaleLowerCase();
+      const filtered=all.filter(item=>{
+        const group=groupFor(item);
+        const matchesCategory=category.value==='all'||(category.value==='favorites'?favorites.has(item.id):group===category.value);
+        return matchesCategory&&item.label.toLocaleLowerCase().includes(query);
+      });
+      select.replaceChildren();
+      for(const item of filtered){
+        const option=document.createElement('option');
+        option.value=item.id;option.textContent=(favorites.has(item.id)?'★ ':'')+item.label;
+        select.append(option);
+      }
+      if(filtered.some(item=>item.id===previous))select.value=previous;
+      if(!filtered.length){
+        const option=document.createElement('option');option.value='';option.textContent='No hay movimientos en este filtro';select.append(option);
+      }
+      updateFavoriteButton();
+    };
+    category.addEventListener('change',populate);
+    search.addEventListener('input',populate);
+    favoriteButton.addEventListener('click',()=>{
+      if(!select.value)return;
+      if(favorites.has(select.value))favorites.delete(select.value);else favorites.add(select.value);
+      try{localStorage.setItem(favoriteKey,JSON.stringify([...favorites]));}catch{}
+      populate();
+    });
+    library.append(libraryTitle,libraryNote,filters,select,favoriteButton);
+    this.host.append(library);
+    populate();
     const actions = document.createElement('div');
     actions.className = 'rig-actions';
     const play = document.createElement('button');
