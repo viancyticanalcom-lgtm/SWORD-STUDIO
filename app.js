@@ -30,7 +30,6 @@ function applyRenderQuality(){
   if(renderQualitySelect)renderQualitySelect.value=renderQuality;
 }
 applyRenderQuality();
-applyControlSettings();
 renderQualitySelect?.addEventListener('change',()=>{
   renderQuality=renderQualityCaps[renderQualitySelect.value]?renderQualitySelect.value:'balanced';
   applyRenderQuality();
@@ -46,6 +45,7 @@ const toolPanel=document.querySelector('#toolPanel');
 const rigTools=new RigAnimationController(THREE,toolPanel,scene,say,pose=>projectStore.setRigPose(pose),()=>document.querySelector('#animationInput')?.click(),frames=>{projectStore.setManualAnimationSequence(frames);if(document.querySelector('.module.active')?.dataset.title==='Animación')renderAnimationLogicStudio();});
 rigTools.setViewport(renderer.domElement,camera);
 const playController=new ThirdPersonController(THREE,camera,controls,rigTools,say,()=>worldObjectsRoot.children,runAnimationRules);
+applyControlSettings();
 const gamePlayOverlay=document.querySelector('#gamePlayOverlay');
 gamePlayOverlay?.querySelectorAll('[data-move]').forEach(button=>{
   const action=button.dataset.move;
@@ -340,6 +340,7 @@ async function importFiles(selection){
     const importedName=main.name.replace(/\.[^.]+$/,'');
     obj=await recoverCharacterEditor(obj,main.name);
     add(obj,importedName,main,animations);
+    rememberLocalResource({name:main.name,format:ext.toUpperCase(),size:main.size,category:animations.length?'animation':'character',categoryLabel:animations.length?'Personaje con animaciones':'Personaje'});
     if(humanSession)renderHumanEditor();
     try{await cacheOriginalModel(main)}catch(cacheError){console.warn('No se pudo guardar copia local del modelo.',cacheError)}
     if(window.innerWidth<=650)document.querySelector('#inspector').classList.add('mobile-open');
