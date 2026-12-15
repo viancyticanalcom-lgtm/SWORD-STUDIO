@@ -815,7 +815,12 @@ export class RigAnimationController {
     const syncManualHandle=()=>{
       const bone=selectedManualBone();if(!bone)return;
       this.selectedBone=bone;
-      if(this.selectedHandle?.parent)this.selectedHandle.parent.remove(this.selectedHandle);
+      if(this.selectedHandle){
+        if(this.selectedHandle.parent)this.selectedHandle.parent.remove(this.selectedHandle);
+        this.selectedHandle.geometry?.dispose();
+        if(Array.isArray(this.selectedHandle.material))this.selectedHandle.material.forEach(material=>material.dispose());
+        else this.selectedHandle.material?.dispose();
+      }
       const handle=new this.THREE.Mesh(new this.THREE.SphereGeometry(.032,14,10),new this.THREE.MeshBasicMaterial({color:0x75d7ff,depthTest:false}));
       handle.name='SWORD-RIG-TOUCH-HANDLE';handle.renderOrder=1000;handle.userData.swordStudioRigHandle=true;
       bone.add(handle);this.selectedHandle=handle;
@@ -828,7 +833,7 @@ export class RigAnimationController {
       const output=document.createElement('output');
       const input=document.createElement('input');input.type='range';input.min='-180';input.max='180';input.step='1';
       const refresh=()=>{const bone=selectedManualBone();input.value=String(Math.round(THREE_RAD_TO_DEG(bone?.rotation?.[axis]||0)));output.textContent=input.value+'°';};
-      input.addEventListener('input',()=>{const bone=selectedManualBone();if(!bone)return;bone.rotation[axis]=THREE_DEG_TO_RAD(Number(input.value));output.textContent=input.value+'°';this.root?.updateMatrixWorld(true);});
+      input.addEventListener('input',()=>{const bone=selectedManualBone();if(!bone)return;bone.rotation[axis]=THREE_DEG_TO_RAD(Number(input.value));output.textContent=input.value+'°';this.root?.updateMatrixWorld(true);this.onPoseChange(this.exportRigData());});
       row.append(title,output,input);poseControls.append(row);rotationInputs[axis]=refresh;
     }
     boneSelect.addEventListener('change',()=>{syncManualHandle();Object.values(rotationInputs).forEach(fn=>fn());});
@@ -836,6 +841,7 @@ export class RigAnimationController {
     Object.values(rotationInputs).forEach(fn=>fn());
     this.manualPoseRefresh=()=>Object.values(rotationInputs).forEach(fn=>fn());
     const frameDuration=document.createElement('input');frameDuration.className='human-select';frameDuration.type='number';frameDuration.min='.08';frameDuration.max='10';frameDuration.step='.1';frameDuration.value='1';
+    frameDuration.addEventListener('change',()=>{const frame=this.manualKeyframes[selectedFrameIndex];if(!frame)return;frame.duration=Math.max(.08,Math.min(10,Number(frameDuration.value)||1));refreshFrames();this.onManualSequenceChange(this.manualKeyframes);});
     const frameList=document.createElement('div');frameList.className='manual-frame-list';
     const frameButtons=document.createElement('div');frameButtons.className='rig-actions';
     let selectedFrameIndex=-1;
