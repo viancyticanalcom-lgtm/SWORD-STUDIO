@@ -1,14 +1,16 @@
 export class ThirdPersonController {
   constructor(THREE,camera,orbitControls,rigTools,onStatus=()=>{},getWorldObjects=()=>[],onAnimationEvent=()=>{}){
     this.THREE=THREE;this.camera=camera;this.orbitControls=orbitControls;this.rigTools=rigTools;this.onStatus=onStatus;this.getWorldObjects=getWorldObjects;this.onAnimationEvent=onAnimationEvent;
-    this.root=null;this.active=false;this.keys=new Set();this.touch={forward:false,back:false,left:false,right:false,jump:false,run:false,interact:false,talk:false};
-    this.interactWasPressed=false;this.talkWasPressed=false;this.nearbyTarget=null;this.proximityClock=0;this.animationLockTimer=0;
+    this.root=null;this.active=false;this.keys=new Set();this.touch={forward:false,back:false,left:false,right:false,jump:false,run:false,interact:false,talk:false,analogX:0,analogY:0};
+    this.runMode=false;this.interactWasPressed=false;this.talkWasPressed=false;this.nearbyTarget=null;this.proximityClock=0;this.animationLockTimer=0;
     this.velocityY=0;this.onGround=true;this.jumpWasPressed=false;this.landingTimer=0;this.height=1.7;this.speed=2.2;this.speedMultiplier=1;this.runMultiplier=1.55;this.cameraFollow=7;this.gravity=16;this.jumpHeight=.6;
     this.onKeyDown=e=>{const key=e.key.toLowerCase();if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright',' ','shift','e','f'].includes(key)&&this.active)e.preventDefault();if(this.active)this.keys.add(key);};
     this.onKeyUp=e=>this.keys.delete(e.key.toLowerCase());
     window.addEventListener('keydown',this.onKeyDown,{passive:false});window.addEventListener('keyup',this.onKeyUp);
   }
   setInput(name,pressed){if(name in this.touch)this.touch[name]=pressed;}
+  setAnalogInput(x,y){this.touch.analogX=Math.max(-1,Math.min(1,Number(x)||0));this.touch.analogY=Math.max(-1,Math.min(1,Number(y)||0));}
+  toggleRunMode(){this.runMode=!this.runMode;this.onStatus(this.runMode?'Modo correr activado.':'Modo andar activado.');return this.runMode;}
   lockFor(seconds){this.animationLockTimer=Math.max(this.animationLockTimer,Math.min(30,Math.max(0,Number(seconds)||0)));}
   setMotion(name){if(this.rigTools.motion!==name){if(this.rigTools.action){this.rigTools.stop();}this.rigTools.motion=name;this.rigTools.elapsed=0;this.onAnimationEvent(name,{motion:name});}this.rigTools.motionPaused=false;}
   updateNearbyTarget(delta){
@@ -50,7 +52,7 @@ export class ThirdPersonController {
   }
   stop(){
     if(!this.active)return;
-    this.active=false;this.keys.clear();this.touch={forward:false,back:false,left:false,right:false,jump:false,run:false,interact:false,talk:false};this.nearbyTarget=null;this.animationLockTimer=0;
+    this.active=false;this.keys.clear();this.touch={forward:false,back:false,left:false,right:false,jump:false,run:false,interact:false,talk:false,analogX:0,analogY:0};this.runMode=false;this.nearbyTarget=null;this.animationLockTimer=0;
     if(this.root&&this.startPosition){this.root.position.copy(this.startPosition);this.root.rotation.copy(this.startRotation);}
     this.camera.position.copy(this.cameraStart);this.camera.up.copy(this.cameraUpStart);this.orbitControls.target.copy(this.targetStart);this.orbitControls.enabled=true;this.orbitControls.update();
     this.rigTools.stop();this.rigTools.resetPose();this.root=null;this.onStatus('Prueba detenida. Cámara y personaje restaurados.');
@@ -147,6 +149,8 @@ export class ThirdPersonController {
     const right=new THREE.Vector3().crossVectors(forward,new THREE.Vector3(0,1,0)).normalize();
     const move=new THREE.Vector3();
     if(forwardKey)move.add(forward);if(backKey)move.sub(forward);if(rightKey)move.add(right);if(leftKey)move.sub(right);
+    const ax=this.touch.analogX||0,ay=this.touch.analogY||0;
+    if(Math.abs(ax)+Math.abs(ay)>.04)move.addScaledVector(forward,-ay).addScaledVector(right,ax);
     const locked=this.animationLockTimer>0;
     if(this.animationLockTimer>0){this.animationLockTimer=Math.max(0,this.animationLockTimer-dt);if(this.animationLockTimer===0&&this.rigTools.action)this.rigTools.stop();}
     const interactPressed=this.keys.has('e')||this.touch.interact;
@@ -155,7 +159,7 @@ export class ThirdPersonController {
     const talkStarted=talkPressed&&!this.talkWasPressed;
     this.interactWasPressed=interactPressed;this.talkWasPressed=talkPressed;
     const moving=!locked&&move.lengthSq()>1e-5;
-    if(moving){move.normalize();const run=this.keys.has('shift')||this.touch.run;this.moveWithCollisions(move,dt,run);}
+    if(moving){move.normalize();const run=this.keys.has('shift')||this.touch.run||this.runMode;this.moveWithCollisions(move,dt,run);}
     const jumpPressed=!locked&&(this.keys.has(' ')||this.touch.jump);
     if(jumpPressed&&!this.jumpWasPressed&&this.onGround&&this.landingTimer<=0){this.velocityY=Math.sqrt(2*this.gravity*this.jumpHeight);this.onGround=false;this.landingTimer=0;this.setMotion('airborne');this.onAnimationEvent('jump_start',{target:this.nearbyTarget});}
     this.jumpWasPressed=jumpPressed;
@@ -169,7 +173,7 @@ export class ThirdPersonController {
     }
     if(this.landingTimer>0){this.landingTimer=Math.max(0,this.landingTimer-dt);if(!locked)this.setMotion('landing');}
     else if(!this.onGround){if(!locked)this.setMotion('airborne');}
-    else if(!locked)this.setMotion(moving?(this.keys.has('shift')||this.touch.run?'run':'walk'):'idle');
+    else if(!locked)this.setMotion(moving?(this.keys.has('shift')||this.touch.run||this.runMode?'run':'walk'):'idle');
     if(this.justLanded){this.justLanded=false;this.onAnimationEvent('land',{target:this.nearbyTarget});}
     if(interactStarted)this.onAnimationEvent('interact',{target:this.nearbyTarget});
     if(talkStarted)this.onAnimationEvent('talk',{target:this.nearbyTarget});

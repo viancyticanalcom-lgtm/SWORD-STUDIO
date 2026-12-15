@@ -51,13 +51,23 @@ rigTools.setViewport(renderer.domElement,camera);
 const playController=new ThirdPersonController(THREE,camera,controls,rigTools,say,()=>worldObjectsRoot.children,runAnimationRules);
 applyControlSettings();
 const gamePlayOverlay=document.querySelector('#gamePlayOverlay');
-gamePlayOverlay?.querySelectorAll('[data-move]').forEach(button=>{
-  const action=button.dataset.move;
-  const release=()=>playController.setInput(action,false);
-  button.addEventListener('pointerdown',event=>{event.preventDefault();button.setPointerCapture?.(event.pointerId);playController.setInput(action,true);});
-  button.addEventListener('pointerup',release);button.addEventListener('pointercancel',release);button.addEventListener('lostpointercapture',release);
-  button.addEventListener('contextmenu',event=>event.preventDefault());
-});
+const gameJoystick=document.querySelector('#gameJoystick'),gameJoystickThumb=document.querySelector('#gameJoystickThumb'),gameHudEdit=document.querySelector('#gameHudEdit');
+let hudEditMode=false,joystickPointer=null;
+const HUD_LAYOUT_KEY='sword-studio.game-hud-layout.v1';
+function loadHudLayout(){try{return JSON.parse(localStorage.getItem(HUD_LAYOUT_KEY)||'{}')||{};}catch{return {};}}
+function saveHudLayout(){const layout={};for(const node of gamePlayOverlay?.querySelectorAll('[data-hud-id]')||[]){layout[node.dataset.hudId]={left:node.style.left,top:node.style.top,right:node.style.right,bottom:node.style.bottom};}try{localStorage.setItem(HUD_LAYOUT_KEY,JSON.stringify(layout));}catch{}}
+function applyHudLayout(){const layout=loadHudLayout();for(const node of gamePlayOverlay?.querySelectorAll('[data-hud-id]')||[]){const p=layout[node.dataset.hudId];if(p)Object.assign(node.style,p);}}
+gamePlayOverlay?.querySelectorAll('.game-joystick,.game-action-buttons,.game-hud-edit').forEach(node=>{node.dataset.hudId=node.id||'game-actions';node.addEventListener('pointerdown',event=>{if(!hudEditMode||node===gameHudEdit)return;event.preventDefault();event.stopPropagation();const rect=node.getBoundingClientRect(),parent=gamePlayOverlay.getBoundingClientRect(),sx=event.clientX-rect.left,sy=event.clientY-rect.top;node.setPointerCapture?.(event.pointerId);const move=e=>{node.style.left=Math.max(0,Math.min(parent.width-rect.width,e.clientX-parent.left-sx))+'px';node.style.top=Math.max(0,Math.min(parent.height-rect.height,e.clientY-parent.top-sy))+'px';node.style.right='auto';node.style.bottom='auto';};const end=()=>{node.removeEventListener('pointermove',move);node.removeEventListener('pointerup',end);node.removeEventListener('pointercancel',end);saveHudLayout();};node.addEventListener('pointermove',move);node.addEventListener('pointerup',end);node.addEventListener('pointercancel',end);});});
+applyHudLayout();
+gameHudEdit?.addEventListener('click',()=>{hudEditMode=!hudEditMode;gamePlayOverlay.classList.toggle('hud-edit-mode',hudEditMode);gameHudEdit.textContent=hudEditMode?'✓ GUARDAR':'↔ HUD';gameHudEdit.setAttribute('aria-pressed',String(hudEditMode));if(!hudEditMode)saveHudLayout();});
+function updateJoystick(event){const rect=gameJoystick.getBoundingClientRect(),cx=rect.left+rect.width/2,cy=rect.top+rect.height/2,dx=event.clientX-cx,dy=event.clientY-cy,limit=rect.width*.31,len=Math.hypot(dx,dy),scale=len>limit?limit/len:1,x=dx*scale,y=dy*scale;gameJoystickThumb.style.transform='translate('+x+'px,'+y+'px)';playController.setAnalogInput(x/limit,-y/limit);}
+function resetJoystick(){joystickPointer=null;if(gameJoystickThumb)gameJoystickThumb.style.transform='translate(0,0)';playController.setAnalogInput(0,0);}
+gameJoystick?.addEventListener('pointerdown',event=>{if(hudEditMode)return;event.preventDefault();joystickPointer=event.pointerId;gameJoystick.setPointerCapture?.(event.pointerId);updateJoystick(event);});
+gameJoystick?.addEventListener('pointermove',event=>{if(event.pointerId===joystickPointer)updateJoystick(event);});
+gameJoystick?.addEventListener('pointerup',event=>{if(event.pointerId===joystickPointer)resetJoystick();});gameJoystick?.addEventListener('pointercancel',resetJoystick);
+gamePlayOverlay?.querySelectorAll('[data-move]').forEach(button=>{const action=button.dataset.move;const release=()=>playController.setInput(action,false);button.addEventListener('pointerdown',event=>{if(hudEditMode)return;event.preventDefault();button.setPointerCapture?.(event.pointerId);playController.setInput(action,true);});button.addEventListener('pointerup',release);button.addEventListener('pointercancel',release);button.addEventListener('lostpointercapture',release);});
+gamePlayOverlay?.querySelector('[data-action="run-toggle"]')?.addEventListener('click',()=>{if(hudEditMode)return;const active=playController.toggleRunMode(),button=gamePlayOverlay.querySelector('[data-action="run-toggle"]');button.textContent=active?'CORRER':'ANDAR';button.setAttribute('aria-pressed',String(active));});
+gamePlayOverlay?.querySelectorAll('button').forEach(button=>button.addEventListener('contextmenu',event=>event.preventDefault()));
 const MODEL_DB='sword-studio-assets';
 function openModelDatabase(){
   return new Promise((resolve,reject)=>{
@@ -969,6 +979,23 @@ const worldObjectsRoot=new THREE.Group();worldObjectsRoot.name='SWORD WORLD OBJE
 let selectedWorldObject=null,worldSelectionHelper=null,restoringWorldObjects=false;
 const worldRaycaster=new THREE.Raycaster(),worldPointer=new THREE.Vector2();
 let worldPointerStart=null;
+let worldObjectDragMode=false,worldObjectDragPointer=null,worldObjectDragPlane=new THREE.Plane(),worldObjectDragOffset=new THREE.Vector3();
+renderer.domElement.addEventListener('pointerdown',event=>{
+  if(!worldObjectDragMode||!selectedWorldObject||playController.active)return;
+  const rect=renderer.domElement.getBoundingClientRect(),pointer=new THREE.Vector2(((event.clientX-rect.left)/rect.width)*2-1,-((event.clientY-rect.top)/rect.height)*2+1);
+  worldRaycaster.setFromCamera(pointer,camera);worldObjectDragPlane.set(new THREE.Vector3(0,1,0),-selectedWorldObject.position.y);
+  const hit=new THREE.Vector3();if(!worldRaycaster.ray.intersectPlane(worldObjectDragPlane,hit))return;
+  event.preventDefault();event.stopImmediatePropagation();worldObjectDragPointer=event.pointerId;renderer.domElement.setPointerCapture?.(event.pointerId);controls.enabled=false;worldObjectDragOffset.copy(selectedWorldObject.position).sub(hit);
+},true);
+renderer.domElement.addEventListener('pointermove',event=>{
+  if(event.pointerId!==worldObjectDragPointer||!selectedWorldObject)return;
+  const rect=renderer.domElement.getBoundingClientRect(),pointer=new THREE.Vector2(((event.clientX-rect.left)/rect.width)*2-1,-((event.clientY-rect.top)/rect.height)*2+1);
+  worldRaycaster.setFromCamera(pointer,camera);const hit=new THREE.Vector3();
+  if(worldRaycaster.ray.intersectPlane(worldObjectDragPlane,hit)){selectedWorldObject.position.copy(hit.add(worldObjectDragOffset));worldSelectionHelper?.update();}
+},true);
+const finishWorldObjectDrag=event=>{if(event.pointerId!==worldObjectDragPointer)return;worldObjectDragPointer=null;controls.enabled=!playController.active;saveWorldObjects();};
+renderer.domElement.addEventListener('pointerup',finishWorldObjectDrag,true);renderer.domElement.addEventListener('pointercancel',finishWorldObjectDrag,true);
+
 renderer.domElement.addEventListener('pointerdown',event=>{worldPointerStart={x:event.clientX,y:event.clientY};},{passive:true});
 renderer.domElement.addEventListener('pointerup',event=>{
   if(!worldPointerStart)return;
@@ -993,7 +1020,7 @@ function selectWorldObject(object){
   worldSelectionHelper=new THREE.BoxHelper(object,0x7eb69a);worldSelectionHelper.material.depthTest=false;worldSelectionHelper.material.transparent=true;worldSelectionHelper.material.opacity=.95;worldSelectionHelper.renderOrder=10;scene.add(worldSelectionHelper);
   const section=document.createElement('section');section.className='world-transform-panel world-object-inspector';
   const title=document.createElement('p');title.className='human-section-note';title.textContent='OBJETO SELECCIONADO · '+(object.userData.worldName||'Elemento');section.append(title);
-  if(['terrain','hill','slope','trail','road','sidewalk','plaza','building','wall','platform'].includes(object.userData.worldType)){
+  if(['terrain','hill','slope','trail','road','sidewalk','plaza','building','house','tower','wall','platform'].includes(object.userData.worldType)){
     const materialRow=document.createElement('label');materialRow.className='world-transform-row';
     const materialLabel=document.createElement('span');materialLabel.textContent='Material de superficie';
     const materialSelect=document.createElement('select');materialSelect.className='human-select';
@@ -1004,6 +1031,7 @@ function selectWorldObject(object){
     materialSelect.addEventListener('change',()=>{applyWorldMaterialStyle(object,materialSelect.value);saveWorldObjects();});
     materialRow.append(materialLabel,materialSelect);section.append(materialRow);
   }
+  const drag=document.createElement('button');drag.type='button';drag.className='rig-button';drag.textContent=worldObjectDragMode?'✓ Terminar colocación':'↔ Mover pieza directamente';drag.setAttribute('aria-pressed',String(worldObjectDragMode));drag.addEventListener('click',()=>{worldObjectDragMode=!worldObjectDragMode;drag.textContent=worldObjectDragMode?'✓ Terminar colocación':'↔ Mover pieza directamente';drag.setAttribute('aria-pressed',String(worldObjectDragMode));renderer.domElement.style.cursor=worldObjectDragMode?'move':'';say(worldObjectDragMode?'Arrastra la pieza por el suelo para colocarla.':'Colocación directa terminada.');});section.append(drag);
   const fields=[{label:'Posición X',key:'position',axis:0,min:-30,max:30,step:.1},{label:'Posición Y',key:'position',axis:1,min:-10,max:30,step:.1},{label:'Posición Z',key:'position',axis:2,min:-30,max:30,step:.1},{label:'Rotación Y',key:'rotation',axis:1,min:-180,max:180,step:1,degrees:true},{label:'Escala',key:'scale',axis:-1,min:.1,max:5,step:.05}];
   for(const field of fields){
     const row=document.createElement('label');row.className='world-transform-row';const label=document.createElement('span');label.textContent=field.label;
@@ -1216,6 +1244,21 @@ function makeWorldObject(type){
     detail(2.5,.18,.12,0x39464d,0,2.91,1.02,getWorldSurfaceMaterial('metal'));
     detail(1.7,.09,.62,0x52646c,0,1.72,1.38,getWorldSurfaceMaterial('metal'));
     group.userData.worldName='Edificio moderno';group.userData.worldType=type;group.userData.worldCollision='box';group.userData.animationInteractable=true;group.userData.animationTarget='Puerta principal';
+  }else if(type==='house'){
+    const wall=getWorldSurfaceMaterial('stucco'),roof=getWorldSurfaceMaterial('brick'),glass=getWorldGlassMaterial(),wood=getWorldSurfaceMaterial('wood');
+    addBox(group,3.8,2.5,3.2,0xe1d4bc,0,1.25,0,wall);
+    const roofMesh=new THREE.Mesh(new THREE.ConeGeometry(2.75,1.35,4),roof);roofMesh.position.set(0,3.15,0);roofMesh.rotation.y=Math.PI/4;roofMesh.scale.set(1,.72,.92);group.add(roofMesh);
+    addBox(group,.92,1.9,.08,0x75533d,0,.95,1.64,wood);
+    for(const x of [-1.1,1.1]){addBox(group,.78,.82,.06,0x8bc2cc,x,1.62,1.64,glass);addBox(group,.86,.07,.09,0xe9e1d2,x,1.62,1.69);addBox(group,.07,.9,.09,0xe9e1d2,x,1.62,1.69);}
+    addBox(group,4.3,.16,3.65,0xd0c7b7,0,.08,0,getWorldSurfaceMaterial('concrete'));
+    group.userData.worldName='Casa residencial';group.userData.worldType=type;group.userData.worldCollision='box';
+  }else if(type==='tower'){
+    const glass=getWorldGlassMaterial(),frame=getWorldSurfaceMaterial('metal');
+    addBox(group,3.2,10,3.2,0x66818a,0,5,0,glass);
+    for(let y=.2;y<10;y+=1.35)addBox(group,3.28,.08,3.28,0xb8c6c8,0,y,0,frame);
+    for(const x of [-1.08,0,1.08])for(const z of [-1.08,0,1.08]){if(Math.abs(x)+Math.abs(z)<.1)continue;addBox(group,.055,10,.055,0xd1d9d9,x,5,z,frame);}
+    addBox(group,3.5,.22,3.5,0x39474c,0,10.08,0,frame);
+    group.userData.worldName='Torre de oficinas';group.userData.worldType=type;group.userData.worldCollision='box';
   }else if(type==='wall'){
     addBox(group,3,2.4,.18,0xb0aaa0,0,1.2,0,getWorldSurfaceMaterial('concrete'));group.userData.worldName='Muro';group.userData.worldType=type;group.userData.worldCollision='box';
   }else if(type==='platform'){
@@ -1708,7 +1751,7 @@ function renderScenePanel(){
   const buildTitle=document.createElement('p');buildTitle.className='human-section-note';buildTitle.textContent='CONSTRUCCIÓN · PROTOTIPADO DEL MUNDO';build.append(buildTitle);
   const buildNote=document.createElement('p');buildNote.className='editor-empty-note';buildNote.textContent='Coloca elementos, selecciónalos en el visor y ajusta su posición, giro y escala. Los cambios se guardan en el proyecto.';build.append(buildNote);
   const palette=document.createElement('div');palette.className='world-build-palette';
-  for(const [type,label] of [['terrain','Terreno'],['hill','Colina'],['slope','Pendiente'],['trail','Sendero'],['road','Calle'],['sidewalk','Acera'],['plaza','Plaza'],['building','Edificio'],['wall','Muro'],['platform','Plataforma'],['tree','Árbol'],['broadleaf','Árbol frondoso'],['palm','Palmera'],['pine','Pino'],['bush','Arbusto'],['fern','Helecho'],['grass-clump','Mata de hierba'],['flower','Flor silvestre'],['vegetation-patch','Macizo vegetal'],['light','Luz'],['crosswalk','Paso peatonal'],['curb','Bordillo'],['streetlamp','Farola'],['bench','Banco'],['bin','Papelera'],['sign','Señal'],['lake','Lago'],['river','Río'],['fountain','Fuente'],['puddle','Charco'],['beach','Playa'],['shoreline','Orilla'],['rock','Rocas']]){
+  for(const [type,label] of [['terrain','Terreno'],['hill','Colina'],['slope','Pendiente'],['trail','Sendero'],['road','Calle'],['sidewalk','Acera'],['plaza','Plaza'],['building','Edificio moderno'],['house','Casa residencial'],['tower','Torre de oficinas'],['wall','Muro'],['platform','Plataforma'],['tree','Árbol'],['broadleaf','Árbol frondoso'],['palm','Palmera'],['pine','Pino'],['bush','Arbusto'],['fern','Helecho'],['grass-clump','Mata de hierba'],['flower','Flor silvestre'],['vegetation-patch','Macizo vegetal'],['light','Luz'],['crosswalk','Paso peatonal'],['curb','Bordillo'],['streetlamp','Farola'],['bench','Banco'],['bin','Papelera'],['sign','Señal'],['lake','Lago'],['river','Río'],['fountain','Fuente'],['puddle','Charco'],['beach','Playa'],['shoreline','Orilla'],['rock','Rocas']]){
     const button=document.createElement('button');button.type='button';button.className='rig-button';button.textContent='+ '+label;button.addEventListener('click',()=>makeWorldObject(type));palette.append(button);
   }
   build.append(palette);
@@ -1791,11 +1834,11 @@ function renderThirdPersonStudio(){
   if(gamePlayOverlay)gamePlayOverlay.hidden=!playController.active;
   toolPanel.replaceChildren();
   const intro=document.createElement('p');intro.className='human-section-note';intro.textContent='PRUEBA DE JUEGO · TERCERA PERSONA';toolPanel.append(intro);
-  const note=document.createElement('p');note.className='editor-empty-note';note.textContent='Controla al personaje con el joystick táctil o WASD/flechas. Salta con el botón o espacio, corre con Shift, interactúa con E o el botón táctil y habla con F. Las animaciones principales responden automáticamente al movimiento.';toolPanel.append(note);
+  const note=document.createElement('p');note.className='editor-empty-note';note.textContent='Joystick analógico para moverte, botón de salto y alternancia ANDAR / CORRER. Pulsa ↔ HUD para recolocar los controles y guardar su posición. También puedes usar WASD, espacio y Shift.';toolPanel.append(note);
   const start=document.createElement('button');start.type='button';start.className='rig-button';start.textContent=playController.active?'■ Terminar prueba':'▶ Iniciar prueba';
-  start.addEventListener('click',()=>{try{if(playController.active){playController.stop();gamePlayOverlay.hidden=true;gameHudPreview.hidden=true;start.textContent='▶ Iniciar prueba';}else{animationRuleRuns.clear();playController.start(model);gamePlayOverlay.hidden=false;renderHudPreview();start.textContent='■ Terminar prueba';}}catch(error){say(error.message||'No se pudo iniciar la prueba.');}});
+  start.addEventListener('click',()=>{try{if(playController.active){playController.stop();resetJoystick();gamePlayOverlay.classList.remove('hud-edit-mode');hudEditMode=false;gamePlayOverlay.hidden=true;gameHudPreview.hidden=true;start.textContent='▶ Iniciar prueba';}else{animationRuleRuns.clear();playController.start(model);gamePlayOverlay.hidden=false;applyHudLayout();renderHudPreview();start.textContent='■ Terminar prueba';}}catch(error){say(error.message||'No se pudo iniciar la prueba.');}});
   toolPanel.append(start);
-  const status=document.createElement('p');status.className='editor-empty-note';status.textContent='La prueba usa el mismo personaje y el mismo mundo del editor. Movimiento: caminar, correr con Shift, saltar una vez por cada aterrizaje. La física del escenario sigue siendo una primera capa ligera.';toolPanel.append(status);
+  const status=document.createElement('p');status.className='editor-empty-note';status.textContent='El HUD se puede mover y guardar. El joystick controla dirección y velocidad; ANDAR / CORRER cambia el ritmo sin mantener pulsado el botón.';toolPanel.append(status);
 }
 
 function getSceneStudioConfig(){
