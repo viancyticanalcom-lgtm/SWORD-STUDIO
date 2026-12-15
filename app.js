@@ -1113,7 +1113,8 @@ function runAnimationRules(eventName,context={}){
       ran=true;
     }
     if(ran){
-      animationRuleRuns.set(rule.id,rule.once?Number.MAX_SAFE_INTEGER:now);
+      if(rule.once)animationRuleRuns.set(rule.id,true);
+      animationRuleRuns.set(rule.id+'-time',now);
       if(rule.speech)say(rule.speech);
     }
   }
