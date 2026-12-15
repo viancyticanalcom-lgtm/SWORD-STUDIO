@@ -460,3 +460,13 @@ body{letter-spacing:.01em}
 .manual-animation-editor .rig-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
 .manual-animation-editor button:disabled{opacity:.4}
 @media(max-width:650px){.manual-animation-editor{padding:10px}.manual-animation-editor .rig-actions{grid-template-columns:1fr 1fr}}
+
+/* Adaptive secondary-motion controls */
+.secondary-physics-editor{display:grid;gap:9px;margin:14px 0;padding:12px;border:1px solid #455c59;border-radius:9px;background:linear-gradient(145deg,#1b302e,#172321)}
+.secondary-physics-editor>.human-section-note{margin:0;color:#b9d7c7;font-weight:800;letter-spacing:.06em}
+.secondary-physics-editor>.editor-empty-note{margin:0;color:#aabdb5;line-height:1.5}
+.secondary-physics-toggles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px}
+.secondary-physics-editor .rig-check{margin:0;padding:5px 0}
+.secondary-physics-editor input[type=range]{width:100%;accent-color:#8dc7a6}
+.secondary-physics-editor output{color:#b8d9c6;font-variant-numeric:tabular-nums}
+@media(max-width:650px){.secondary-physics-editor{padding:10px}.secondary-physics-toggles{grid-template-columns:1fr 1fr}}
