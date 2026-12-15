@@ -748,7 +748,22 @@ function getWorldSurfaceMaterial(kind){
   }
   const texture=new THREE.CanvasTexture(canvas);texture.wrapS=texture.wrapT=THREE.RepeatWrapping;texture.repeat.set(kind==='asphalt'?3:kind==='grass'?5:2,kind==='grass'?5:2);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
   const options={map:texture,roughness:kind==='asphalt'?.94:kind==='metal'?.32:.86,metalness:kind==='metal'?.72:0};
-  const material=new THREE.MeshStandardMaterial(options);material.userData.swordShared=true;worldSurfaceMaterials[kind]=material;return material;
+  const material=new THREE.MeshStandardMaterial(options);material.userData.swordShared=true;
+  if(kind==='foliage'){
+    material.userData.windUniforms={time:{value:0},strength:{value:.35}};
+    material.onBeforeCompile=shader=>{
+      shader.uniforms.uSwordWindTime=material.userData.windUniforms.time;
+      shader.uniforms.uSwordWindStrength=material.userData.windUniforms.strength;
+      shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nuniform float uSwordWindTime;\nuniform float uSwordWindStrength;');
+      shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+        float windMask=clamp(position.y*.32+.18,0.0,1.0);
+        float windWave=sin(uSwordWindTime*1.35+position.x*1.7+position.z*1.1);
+        transformed.x+=windWave*uSwordWindStrength*windMask*.11;
+        transformed.z+=cos(uSwordWindTime*.92+position.x*.8-position.z*1.4)*uSwordWindStrength*windMask*.07;`);
+    };
+    material.customProgramCacheKey=()=> 'sword-foliage-wind-v1';
+  }
+  worldSurfaceMaterials[kind]=material;return material;
 }
 function getWorldGlassMaterial(){
   if(!worldSurfaceMaterials.glass){worldSurfaceMaterials.glass=new THREE.MeshPhysicalMaterial({color:0x9fc8d5,metalness:.18,roughness:.12,transparent:true,opacity:.68,transmission:.12,thickness:.08,clearcoat:.8,side:THREE.DoubleSide});worldSurfaceMaterials.glass.userData.swordShared=true;}
@@ -783,6 +798,10 @@ function getWorldWaterMaterial(kind='lake'){
 }
 function updateWorldWater(delta){
   const time=(worldWaterClock+=delta);
+  const sceneConfig=projectStore.project.scene?.studio||{};
+  const windStrength=Math.max(0,Math.min(1,Number(sceneConfig.windStrength??.35)));
+  const foliage=worldSurfaceMaterials.foliage;
+  if(foliage?.userData?.windUniforms){foliage.userData.windUniforms.time.value=time;foliage.userData.windUniforms.strength.value=windStrength;}
   for(const [key,material] of Object.entries(worldSurfaceMaterials)){
     if(!key.startsWith('water-')||!material.userData?.waterUniforms)continue;
     material.userData.waterUniforms.time.value=time;
@@ -1230,7 +1249,10 @@ function renderThirdPersonStudio(){
 
 function getSceneStudioConfig(){
   const sceneData=projectStore.project.scene;
-  if(!sceneData.studio||typeof sceneData.studio!=='object')sceneData.studio={exposure:1.05,hemi:2,key:2.5,fill:1,background:'#171b1e',fog:false,fogColor:'#87949a',fogDensity:.018,cameraPreset:'third'};
+  if(!sceneData.studio||typeof sceneData.studio!=='object')sceneData.studio={exposure:1.05,hemi:2,key:2.5,fill:1,background:'#171b1e',fog:false,fogColor:'#87949a',fogDensity:.018,cameraPreset:'third',cycleEnabled:false,timeOfDay:14,windStrength:.35};
+  if(sceneData.studio.cycleEnabled===undefined)sceneData.studio.cycleEnabled=false;
+  if(sceneData.studio.timeOfDay===undefined)sceneData.studio.timeOfDay=14;
+  if(sceneData.studio.windStrength===undefined)sceneData.studio.windStrength=.35;
   return sceneData.studio;
 }
 function applySceneStudioConfig(){
@@ -1239,7 +1261,24 @@ function applySceneStudioConfig(){
   hemi.intensity=Number(config.hemi)||0;
   key.intensity=Number(config.key)||0;
   fill.intensity=Number(config.fill)||0;
-  scene.background=new THREE.Color(config.background||'#171b1e');
+  if(config.cycleEnabled){
+    const hour=Number(config.timeOfDay)||0;
+    const angle=(hour/24)*Math.PI*2-Math.PI/2;
+    const sunHeight=Math.sin(angle);
+    const daylight=THREE.MathUtils.clamp((sunHeight+.12)/.82,0,1);
+    const warmth=THREE.MathUtils.clamp(1-Math.abs(hour-12)/7,0,1);
+    key.position.set(Math.cos(angle)*8,Math.max(.7,sunHeight*9),Math.sin(angle)*8);
+    key.color.setRGB(1,.72+.22*daylight,.52+.43*daylight);
+    key.intensity=(Number(config.key)||2.5)*(.12+daylight*.88);
+    hemi.intensity=(Number(config.hemi)||2)*(.28+daylight*.72);
+    fill.intensity=(Number(config.fill)||1)*(.35+daylight*.65);
+    const night=new THREE.Color('#111b2c'),dawn=new THREE.Color('#b98268'),day=new THREE.Color(config.background||'#91b4c4');
+    const sky=night.clone().lerp(dawn,warmth*.5).lerp(day,daylight);
+    scene.background=sky;
+  }else{
+    hemi.intensity=Number(config.hemi)||0;key.intensity=Number(config.key)||0;fill.intensity=Number(config.fill)||0;
+    scene.background=new THREE.Color(config.background||'#171b1e');
+  }
   scene.fog=config.fog?new THREE.FogExp2(config.fogColor||'#87949a',Number(config.fogDensity)||.018):null;
 }
 function renderSceneStudio(){
@@ -1257,12 +1296,17 @@ function renderSceneStudio(){
   const lightSection=document.createElement('section');lightSection.className='world-transform-panel';const lightTitle=document.createElement('p');lightTitle.className='human-section-note';lightTitle.textContent='ILUMINACIÓN';lightSection.append(lightTitle);
   const addRange=(parent,label,keyName,min,max,step,unit='')=>{const row=document.createElement('label');row.className='world-transform-row';const title=document.createElement('span');title.textContent=label;const input=document.createElement('input');input.type='range';input.min=String(min);input.max=String(max);input.step=String(step);input.value=String(config[keyName]);const output=document.createElement('output');output.textContent=Number(input.value).toFixed(2)+unit;input.addEventListener('input',()=>{config[keyName]=Number(input.value);output.textContent=Number(input.value).toFixed(2)+unit;applySceneStudioConfig();save();});row.append(title,input,output);parent.append(row);};
   addRange(lightSection,'Exposición','exposure',.4,2,.05);addRange(lightSection,'Luz ambiental','hemi',0,4,.1);addRange(lightSection,'Luz principal','key',0,5,.1);addRange(lightSection,'Luz de relleno','fill',0,3,.1);toolPanel.append(lightSection);
+  const nature=document.createElement('section');nature.className='world-transform-panel';
+  const natureTitle=document.createElement('p');natureTitle.className='human-section-note';natureTitle.textContent='CICLO NATURAL Y VIENTO';nature.append(natureTitle);
+  const cycleRow=document.createElement('label');cycleRow.className='world-transform-row';const cycleCheck=document.createElement('input');cycleCheck.type='checkbox';cycleCheck.checked=!!config.cycleEnabled;const cycleLabel=document.createElement('span');cycleLabel.textContent='Activar ciclo día y noche';cycleCheck.addEventListener('change',()=>{config.cycleEnabled=cycleCheck.checked;timeInput.disabled=!config.cycleEnabled;applySceneStudioConfig();save();});cycleRow.append(cycleCheck,cycleLabel);nature.append(cycleRow);
+  const timeRow=document.createElement('label');timeRow.className='world-transform-row';const timeLabel=document.createElement('span');timeLabel.textContent='Hora del día';const timeInput=document.createElement('input');timeInput.type='range';timeInput.min='0';timeInput.max='23.9';timeInput.step='.1';timeInput.value=String(config.timeOfDay??14);timeInput.disabled=!config.cycleEnabled;const timeOutput=document.createElement('output');const formatHour=value=>{const h=Math.floor(value),m=Math.round((value-h)*60);return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');};timeOutput.textContent=formatHour(Number(timeInput.value));timeInput.addEventListener('input',()=>{config.timeOfDay=Number(timeInput.value);timeOutput.textContent=formatHour(config.timeOfDay);applySceneStudioConfig();save();});timeRow.append(timeLabel,timeInput,timeOutput);nature.append(timeRow);
+  const windRow=document.createElement('label');windRow.className='world-transform-row';const windLabel=document.createElement('span');windLabel.textContent='Fuerza del viento';const windInput=document.createElement('input');windInput.type='range';windInput.min='0';windInput.max='1';windInput.step='.05';windInput.value=String(config.windStrength??.35);const windOutput=document.createElement('output');windOutput.textContent=Math.round(Number(windInput.value)*100)+'%';windInput.addEventListener('input',()=>{config.windStrength=Number(windInput.value);windOutput.textContent=Math.round(config.windStrength*100)+'%';save();});windRow.append(windLabel,windInput,windOutput);nature.append(windRow);toolPanel.append(nature);
   const atmosphere=document.createElement('section');atmosphere.className='world-transform-panel';const atmosphereTitle=document.createElement('p');atmosphereTitle.className='human-section-note';atmosphereTitle.textContent='AMBIENTE';atmosphere.append(atmosphereTitle);
   const backgroundLabel=document.createElement('label');backgroundLabel.className='human-field-label';backgroundLabel.textContent='Color de fondo';const background=document.createElement('input');background.type='color';background.value=config.background||'#171b1e';background.addEventListener('input',()=>{config.background=background.value;applySceneStudioConfig();save();});atmosphere.append(backgroundLabel,background);
   const fogRow=document.createElement('label');fogRow.className='world-transform-row';const fogCheck=document.createElement('input');fogCheck.type='checkbox';fogCheck.checked=!!config.fog;const fogLabel=document.createElement('span');fogLabel.textContent='Activar niebla ambiental';fogCheck.addEventListener('change',()=>{config.fog=fogCheck.checked;fogColor.disabled=!config.fog;fogDensity.disabled=!config.fog;applySceneStudioConfig();save();});fogRow.append(fogCheck,fogLabel);atmosphere.append(fogRow);
   const fogColor=document.createElement('input');fogColor.type='color';fogColor.value=config.fogColor||'#87949a';fogColor.disabled=!config.fog;fogColor.addEventListener('input',()=>{config.fogColor=fogColor.value;applySceneStudioConfig();save();});atmosphere.append(fogColor);
   const fogDensity=document.createElement('input');fogDensity.type='range';fogDensity.min='.002';fogDensity.max='.08';fogDensity.step='.001';fogDensity.value=String(config.fogDensity||.018);fogDensity.disabled=!config.fog;fogDensity.addEventListener('input',()=>{config.fogDensity=Number(fogDensity.value);applySceneStudioConfig();save();});atmosphere.append(fogDensity);toolPanel.append(atmosphere);
-  const reset=document.createElement('button');reset.type='button';reset.className='rig-button';reset.textContent='Restablecer cámara, luz y ambiente';reset.addEventListener('click',()=>{projectStore.project.scene.studio={exposure:1.05,hemi:2,key:2.5,fill:1,background:'#171b1e',fog:false,fogColor:'#87949a',fogDensity:.018,cameraPreset:'third'};camera.position.set(4.2,2.7,5.2);camera.fov=42;camera.updateProjectionMatrix();controls.target.set(0,1,0);controls.update();applySceneStudioConfig();save();renderSceneStudio();});toolPanel.append(reset);
+  const reset=document.createElement('button');reset.type='button';reset.className='rig-button';reset.textContent='Restablecer cámara, luz y ambiente';reset.addEventListener('click',()=>{projectStore.project.scene.studio={exposure:1.05,hemi:2,key:2.5,fill:1,background:'#171b1e',fog:false,fogColor:'#87949a',fogDensity:.018,cameraPreset:'third',cycleEnabled:false,timeOfDay:14,windStrength:.35};camera.position.set(4.2,2.7,5.2);camera.fov=42;camera.updateProjectionMatrix();controls.target.set(0,1,0);controls.update();applySceneStudioConfig();save();renderSceneStudio();});toolPanel.append(reset);
   function save(){projectStore.project.scene.studio=config;projectStore.project.scene.camera={position:camera.position.toArray(),target:controls.target.toArray(),fov:camera.fov};projectStore.saveLocal();}
 }
 
