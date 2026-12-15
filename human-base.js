@@ -1,4 +1,4 @@
-import { SRGBColorSpace, Color, Float32BufferAttribute, BufferAttribute, BufferGeometry, DoubleSide, SkinnedMesh } from 'three';
+import { SRGBColorSpace, Color, Float32BufferAttribute, Uint16BufferAttribute, BufferAttribute, BufferGeometry, Box3, Vector3, DoubleSide, SkinnedMesh } from 'three';
 
 const HUMANFORGE_SOURCE='https://esm.sh/gh/abdulrehman043/humanforge@b629cbc9106f0565c909c4fa15cd91e5c98b38cf/src/human/';
 let humanRuntimePromise=null;
@@ -773,15 +773,15 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
       minZ:(bounds.min.z+bounds.max.z)/2-depth*depthFactor/2,
       maxZ:(bounds.min.z+bounds.max.z)/2+depth*depthFactor/2
     };
-    const sourceBox=new THREE.Box3();
+    const sourceBox=new Box3();
     sourceMeshes.forEach(mesh=>{mesh.geometry.computeBoundingBox();const box=mesh.geometry.boundingBox.clone().applyMatrix4(mesh.matrixWorld);sourceBox.union(box);});
     const corners=[];
-    for(const x of [sourceBox.min.x,sourceBox.max.x])for(const y of [sourceBox.min.y,sourceBox.max.y])for(const z of [sourceBox.min.z,sourceBox.max.z])corners.push(body.worldToLocal(new THREE.Vector3(x,y,z)));
-    const localBox=new THREE.Box3().setFromPoints(corners),sourceSize=localBox.getSize(new THREE.Vector3());
+    for(const x of [sourceBox.min.x,sourceBox.max.x])for(const y of [sourceBox.min.y,sourceBox.max.y])for(const z of [sourceBox.min.z,sourceBox.max.z])corners.push(body.worldToLocal(new Vector3(x,y,z)));
+    const localBox=new Box3().setFromPoints(corners),sourceSize=localBox.getSize(new Vector3());
     if(sourceSize.x<1e-5||sourceSize.y<1e-5||sourceSize.z<1e-5)throw new Error('La prenda tiene dimensiones degeneradas.');
-    const scale=new THREE.Vector3((targetBox.maxX-targetBox.minX)/sourceSize.x,(targetBox.maxY-targetBox.minY)/sourceSize.y,(targetBox.maxZ-targetBox.minZ)/sourceSize.z);
-    const targetCenter=new THREE.Vector3((targetBox.minX+targetBox.maxX)/2,(targetBox.minY+targetBox.maxY)/2,(targetBox.minZ+targetBox.maxZ)/2);
-    const sourceCenter=localBox.getCenter(new THREE.Vector3());
+    const scale=new Vector3((targetBox.maxX-targetBox.minX)/sourceSize.x,(targetBox.maxY-targetBox.minY)/sourceSize.y,(targetBox.maxZ-targetBox.minZ)/sourceSize.z);
+    const targetCenter=new Vector3((targetBox.minX+targetBox.maxX)/2,(targetBox.minY+targetBox.maxY)/2,(targetBox.minZ+targetBox.maxZ)/2);
+    const sourceCenter=localBox.getCenter(new Vector3());
     const cell=.035,grid=new Map(),key=(x,y,z)=>Math.floor(x/cell)+','+Math.floor(y/cell)+','+Math.floor(z/cell);
     for(let i=0;i<bodyPosition.count;i++){
       const k=key(bodyPosition.getX(i),bodyPosition.getY(i),bodyPosition.getZ(i));
@@ -791,7 +791,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     for(let meshIndex=0;meshIndex<sourceMeshes.length;meshIndex++){
       const source=sourceMeshes[meshIndex],geometry=source.geometry.clone(),position=geometry.getAttribute('position');
       const skinIndices=new Uint16Array(position.count*4),skinWeights=new Float32Array(position.count*4);
-      const point=new THREE.Vector3(),local=new THREE.Vector3();
+      const point=new Vector3(),local=new Vector3();
       for(let i=0;i<position.count;i++){
         point.fromBufferAttribute(position,i);source.localToWorld(point);body.worldToLocal(point);
         point.sub(sourceCenter).multiply(scale).add(targetCenter);
@@ -803,11 +803,15 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
           for(const candidate of bucket){const d=point.distanceToSquared(local.fromBufferAttribute(bodyPosition,candidate));if(d<best){best=d;nearest=candidate;}}
         }
         if(nearest<0){let dBest=Infinity;for(let j=0;j<bodyPosition.count;j++){const d=point.distanceToSquared(local.fromBufferAttribute(bodyPosition,j));if(d<dBest){dBest=d;nearest=j;}}}
-        for(let lane=0;lane<4;lane++){skinIndices[i*4+lane]=bodyIndex.getComponent(nearest,lane);skinWeights[i*4+lane]=bodyWeight.getComponent(nearest,lane);}
+        for(let lane=0;lane<4;lane++){skinIndices[i*4+lane]=bodyIndex.array[nearest*bodyIndex.itemSize+lane]||0;skinWeights[i*4+lane]=bodyWeight.array[nearest*bodyWeight.itemSize+lane]||0;}
       }
-      position.needsUpdate=true;geometry.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(skinIndices,4));geometry.setAttribute('skinWeight',new THREE.Float32BufferAttribute(skinWeights,4));
+      position.needsUpdate=true;geometry.setAttribute('skinIndex',new Uint16BufferAttribute(skinIndices,4));geometry.setAttribute('skinWeight',new Float32BufferAttribute(skinWeights,4));
       geometry.computeVertexNormals();geometry.computeBoundingBox();geometry.computeBoundingSphere();
-      const materials=(Array.isArray(source.material)?source.material:[source.material]).filter(Boolean).map(material=>material.clone());
+      const materials=(Array.isArray(source.material)?source.material:[source.material]).filter(Boolean).map(material=>{
+        const clone=material.clone();
+        for(const [key,value] of Object.entries(clone))if(value?.isTexture){clone[key]=value.clone();clone[key].needsUpdate=true;}
+        return clone;
+      });
       const skinned=new SkinnedMesh(geometry,materials.length>1?materials:(materials[0]||body.material.clone()));
       skinned.name=baseName+'-'+meshIndex;skinned.userData.swordStudioImportedWardrobeId=baseName;
       skinned.frustumCulled=false;skinned.castShadow=true;skinned.receiveShadow=true;
@@ -820,9 +824,10 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
   };
   const removeImportedWardrobe = id => {
     const meshes=importedWardrobeMeshes.get(id)||[];
-    for(const mesh of meshes){mesh.parent?.remove(mesh);mesh.geometry?.dispose();for(const material of (Array.isArray(mesh.material)?mesh.material:[mesh.material]))material?.dispose();}
+    for(const mesh of meshes){mesh.parent?.remove(mesh);mesh.geometry?.dispose();for(const material of (Array.isArray(mesh.material)?mesh.material:[mesh.material])){if(!material)continue;for(const value of Object.values(material))if(value?.isTexture)value.dispose();material.dispose();}}
     importedWardrobeMeshes.delete(id);return meshes.length;
   };
+  const hasImportedWardrobe = id => importedWardrobeMeshes.has(id);
   const setConfig = async (nextConfig) => {
     config = normalize(nextConfig, editor);
     await avatar.setConfig(config);
@@ -850,6 +855,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     setWardrobeTransform,
     attachImportedWardrobe,
     removeImportedWardrobe,
+    hasImportedWardrobe,
     getWardrobeTransform: id => config.wardrobeTransforms?.[id] || null,
     resetSmartFit: () => smartFitEngine.reset(config.clothes),
     setGender,
