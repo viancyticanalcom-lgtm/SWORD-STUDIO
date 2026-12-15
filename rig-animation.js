@@ -739,7 +739,7 @@ export class RigAnimationController {
     const rootPoint=points[0].clone();
     const target=targetWorld.clone();
     const total=lengths[0]+lengths[1];
-    if(target.distanceTo(rootPoint)>total*.995)target.copy(rootPoint).add(target.sub(rootPoint).normalize().multiplyScalar(total*.995));
+    if(target.distanceTo(rootPoint)>total*.995){const reachDirection=target.clone().sub(rootPoint).normalize();target.copy(rootPoint).addScaledVector(reachDirection,total*.995);}
     const solved=points.map(point=>point.clone());
     for(let iteration=0;iteration<12;iteration++){
       solved[2].copy(target);
@@ -764,7 +764,7 @@ export class RigAnimationController {
       const parent=bone.parent;
       const parentWorld=new THREE.Quaternion();
       parent?.getWorldQuaternion(parentWorld);
-      const localDelta=parentWorld.invert().multiply(worldDelta).multiply(parentWorld);
+      const localDelta=parentWorld.clone().invert().multiply(worldDelta).multiply(parentWorld);
       bone.quaternion.premultiply(localDelta).normalize();
       this.root.updateMatrixWorld(true);
     };
