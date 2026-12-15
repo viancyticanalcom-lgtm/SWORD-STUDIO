@@ -429,3 +429,12 @@ body{letter-spacing:.01em}
 .game-run-button{min-width:68px;height:44px;padding:0 10px;border:1px solid #d9e4e6aa;border-radius:12px;background:#18252ddd;color:#f4f7f8;font-size:10px;font-weight:800;letter-spacing:.6px;box-shadow:0 4px 14px #0008;touch-action:none;user-select:none;-webkit-user-select:none}
 .game-run-button:active{background:#526d63}
 @media(max-width:650px){.game-action-buttons{gap:7px}.game-run-button{min-width:58px;height:40px;font-size:9px}}
+
+
+/* Animation Studio: high-quality motion with simple controls */
+.animation-smart-controls{display:grid;gap:9px;margin:14px 0;padding:12px;border:1px solid #405366;border-radius:10px;background:linear-gradient(145deg,#1b2a38,#17222d)}
+.animation-smart-controls>.human-section-note{margin:0;color:#e0b783;font-weight:800;letter-spacing:.08em}
+.animation-smart-controls>.editor-empty-note{margin:0;color:#aebdca}
+.animation-smart-controls .rig-axis{margin:0}
+.animation-smart-controls input[type=range]{width:100%;accent-color:#d3a16a}
+.animation-smart-controls output{color:#e6c393;font-variant-numeric:tabular-nums}
