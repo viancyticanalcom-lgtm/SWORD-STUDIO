@@ -807,7 +807,11 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
       }
       position.needsUpdate=true;geometry.setAttribute('skinIndex',new Uint16BufferAttribute(skinIndices,4));geometry.setAttribute('skinWeight',new Float32BufferAttribute(skinWeights,4));
       geometry.computeVertexNormals();geometry.computeBoundingBox();geometry.computeBoundingSphere();
-      const materials=(Array.isArray(source.material)?source.material:[source.material]).filter(Boolean).map(material=>material.clone());
+      const materials=(Array.isArray(source.material)?source.material:[source.material]).filter(Boolean).map(material=>{
+        const clone=material.clone();
+        for(const [key,value] of Object.entries(clone))if(value?.isTexture){clone[key]=value.clone();clone[key].needsUpdate=true;}
+        return clone;
+      });
       const skinned=new SkinnedMesh(geometry,materials.length>1?materials:(materials[0]||body.material.clone()));
       skinned.name=baseName+'-'+meshIndex;skinned.userData.swordStudioImportedWardrobeId=baseName;
       skinned.frustumCulled=false;skinned.castShadow=true;skinned.receiveShadow=true;
@@ -823,6 +827,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     for(const mesh of meshes){mesh.parent?.remove(mesh);mesh.geometry?.dispose();for(const material of (Array.isArray(mesh.material)?mesh.material:[mesh.material]))material?.dispose();}
     importedWardrobeMeshes.delete(id);return meshes.length;
   };
+  const hasImportedWardrobe = id => importedWardrobeMeshes.has(id);
   const setConfig = async (nextConfig) => {
     config = normalize(nextConfig, editor);
     await avatar.setConfig(config);
@@ -850,6 +855,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     setWardrobeTransform,
     attachImportedWardrobe,
     removeImportedWardrobe,
+    hasImportedWardrobe,
     getWardrobeTransform: id => config.wardrobeTransforms?.[id] || null,
     resetSmartFit: () => smartFitEngine.reset(config.clothes),
     setGender,

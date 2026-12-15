@@ -546,20 +546,28 @@ function renderWardrobeImportTools(host){
       const rig=document.createElement('span');rig.textContent=item.rigStatus;
       const statusLine=document.createElement('span');statusLine.className='wardrobe-import-state';statusLine.textContent=item.status;
       if(humanSession){
+        const attached=humanSession.hasImportedWardrobe?.(item.id)||false;
         const adapt=document.createElement('button');adapt.type='button';adapt.className='rig-button wardrobe-import-button';
-        if(Number(item.skinnedMeshes)>0){
+        if(Number(item.skinnedMeshes)>0&&!attached){
           adapt.textContent='Rig por validar';adapt.disabled=true;
           adapt.title='Este modelo ya tiene esqueleto. Se requiere validar nombres, jerarquía y bind pose antes del retarget.';
         }else{
-          adapt.textContent='Adaptar al personaje';
+          adapt.textContent=attached?'Quitar del personaje':'Adaptar al personaje';
           adapt.addEventListener('click',async()=>{
-            adapt.disabled=true;adapt.textContent='Adaptando…';
+            adapt.disabled=true;
             try{
-              const root=await loadWardrobeImportModel(item.id);
-              const result=humanSession.attachImportedWardrobe(root,item);
-              renderHumanEditor();say('Prenda vinculada al esqueleto: '+result.meshes+' mallas.');
+              if(attached){humanSession.removeImportedWardrobe(item.id);say('Prenda retirada del personaje.');}
+              else{
+                adapt.textContent='Adaptando…';
+                const root=await loadWardrobeImportModel(item.id);
+                try{
+                  const result=humanSession.attachImportedWardrobe(root,item);
+                  say('Prenda vinculada al esqueleto: '+result.meshes+' mallas.');
+                }finally{disposeModel(root);}
+              }
+              renderHumanEditor();
             }catch(error){console.error(error);say(error.message||'No se pudo adaptar la prenda.');}
-            finally{adapt.disabled=false;adapt.textContent='Adaptar al personaje';}
+            finally{adapt.disabled=false;}
           });
         }
         card.append(adapt);
