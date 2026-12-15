@@ -683,7 +683,7 @@ document.querySelectorAll('.module').forEach(b=>b.onclick=()=>{
   if(title==='Personalización')showCatalog('personal');
   else if(title==='Vestuario')showCatalog('wardrobe');
   else if(title==='Animación')showToolPanel('animation');
-  else if(title==='Escena')showToolPanel('scene');
+  else if(title==='Mundos')showToolPanel('scene');
    else if(title==='Recursos')showResourcePanel();
   else hideCatalog();
 });
