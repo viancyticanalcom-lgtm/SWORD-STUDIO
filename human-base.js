@@ -286,17 +286,17 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
       const refs=[],scale=[[0,0,1],[0,0,1],[0,0,1]],deleteVerts=[];
       const meta={};
       let mode='';
-      for(const raw of proxyText.split(/\\r?\\n/)){
+      for(const raw of proxyText.split(/\r?\n/)){
         const line=raw.trim();
         if(!line||line.startsWith('#')) continue;
-        const p=line.split(/\\s+/);
+        const p=line.split(/\s+/);
         if(p[0]==='verts'){mode='verts';continue;}
         if(p[0]==='delete_verts'){mode='delete';continue;}
-        if(mode==='verts'&&/^-?\\d/.test(p[0])){
+        if(mode==='verts'&&/^-?\d/.test(p[0])){
           refs.push(p.length>=9?p.slice(0,9).map(Number):[Number(p[0]),Number(p[0]),Number(p[0]),1,0,0,0,0,0]);
           continue;
         }
-        if(mode==='delete'&&/^\\d/.test(p[0])){
+        if(mode==='delete'&&/^\d/.test(p[0])){
           for(let i=0;i<p.length;i++){
             if(p[i+1]==='-'){for(let v=Number(p[i]);v<=Number(p[i+2]);v++)deleteVerts.push(v);i+=2;}
             else deleteVerts.push(Number(p[i]));
@@ -308,9 +308,9 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
       }
       if(meta.basemesh&&meta.basemesh!=='hm08') throw new Error('La anatomía '+bodyType+' usa una topología '+meta.basemesh+' incompatible con HumanForge hm08.');
       const vertices=[],uvs=[],faces=[];
-      for(const raw of objText.split(/\\r?\\n/)){
+      for(const raw of objText.split(/\r?\n/)){
         const line=raw.trim(); if(!line||line.startsWith('#')) continue;
-        const p=line.split(/\\s+/);
+        const p=line.split(/\s+/);
         if(p[0]==='v') vertices.push([Number(p[1]),Number(p[2]),Number(p[3])]);
         else if(p[0]==='vt') uvs.push([Number(p[1]),Number(p[2])]);
         else if(p[0]==='f'){
