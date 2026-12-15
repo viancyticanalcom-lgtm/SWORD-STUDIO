@@ -377,9 +377,8 @@ function renderWardrobeOutfitTools(host){
   const save=document.createElement('button');save.type='button';save.className='rig-button';save.textContent='Guardar conjunto';
   save.addEventListener('click',()=>{
     const label=name.value.trim()||('Conjunto '+(readWardrobeOutfits().length+1));
-    const outfits=readWardrobeOutfits();
     const outfit={id:'outfit-'+Date.now().toString(36),name:label,gender:config.gender,clothes:[...config.clothes],createdAt:Date.now(),version:1};
-    if(!saveWardrobeOutfits([outfit,...outfits])){say('No hay espacio disponible para guardar el conjunto.');return;}
+    if(!saveWardrobeOutfits([outfit,...readWardrobeOutfits()])){say('No hay espacio disponible para guardar el conjunto.');return;}
     name.value='';renderWardrobeOutfitTools(host);say('Conjunto guardado en la biblioteca local.');
   });
   row.append(name,save);section.append(row);
@@ -403,9 +402,8 @@ function renderWardrobeOutfitTools(host){
         projectStore.setHumanConfig(next);renderHumanEditor();say('Conjunto aplicado al personaje.');
       }catch(error){console.error(error);say('No se pudo aplicar el conjunto.');}
     });
-    const remove=document.createElement('button');remove.type='button';remove.className='subtle-btn';remove.textContent='Eliminar';remove.addEventListener('click',()=>{
-      saveWardrobeOutfits(readWardrobeOutfits().filter(entry=>entry.id!==outfit.id));renderWardrobeOutfitTools(host);say('Conjunto eliminado. Los recursos originales siguen en la biblioteca.');
-    });
+    const remove=document.createElement('button');remove.type='button';remove.className='subtle-btn';remove.textContent='Eliminar';
+    remove.addEventListener('click',()=>{saveWardrobeOutfits(readWardrobeOutfits().filter(entry=>entry.id!==outfit.id));renderWardrobeOutfitTools(host);say('Conjunto eliminado. Los recursos originales siguen en la biblioteca.');});
     actions.append(apply,remove);item.append(info,actions);section.append(item);
   }
   host.append(section);
@@ -426,19 +424,19 @@ function renderHumanEditor(){
   humanGenderSelect.disabled=false;humanGenderSelect.value=config.gender>=.5?'male':'female';
   humanSectionSelect.disabled=false;
   const previous=humanSection;
-  const sectionOptions=editor.sections.map(section=>{
+  const sectionOptions=(activeTitle==='Vestuario'?[]:editor.sections).map(section=>{
     const option=document.createElement('option');option.value=section.id;option.textContent=sectionNames[section.id]||section.label;return option;
   });
   const facialHair=humanSession.getFacialHair();
   const bodyType=config.gender>=.5?'male':'female';
   const wardrobe=humanSession.getWardrobe().filter(item=>item.fit==='unisex'||item.fit===bodyType);
-  if(facialHair.length){const option=document.createElement('option');option.value='facialHair';option.textContent=sectionNames.facialHair;sectionOptions.push(option);}
-  {const option=document.createElement('option');option.value='tattoos';option.textContent=sectionNames.tattoos;sectionOptions.push(option);}
-  {const option=document.createElement('option');option.value='makeup';option.textContent=sectionNames.makeup;sectionOptions.push(option);}
+  if(facialHair.length&&activeTitle!=='Vestuario'){const option=document.createElement('option');option.value='facialHair';option.textContent=sectionNames.facialHair;sectionOptions.push(option);}
+  if(activeTitle!=='Vestuario'){const option=document.createElement('option');option.value='tattoos';option.textContent=sectionNames.tattoos;sectionOptions.push(option);}
+  if(activeTitle!=='Vestuario'){const option=document.createElement('option');option.value='makeup';option.textContent=sectionNames.makeup;sectionOptions.push(option);}
   const wardrobeCategories=[...new Set(wardrobe.map(item=>item.category))];
   for(const category of wardrobeCategories){const option=document.createElement('option');option.value='wardrobe:'+category;option.textContent=sectionNames[category]||wardrobe.find(item=>item.category===category)?.categoryLabel||category;sectionOptions.push(option);}
   humanSectionSelect.replaceChildren(...sectionOptions);
-  humanSection=editor.sections.some(section=>section.id===previous)?previous:(previous==='facialHair'&&facialHair.length?'facialHair':(['tattoos','makeup'].includes(previous)?previous:(previous.startsWith('wardrobe:')&&wardrobeCategories.includes(previous.slice(9))?previous:editor.sections[0]?.id||'body')));
+  humanSection=activeTitle==='Vestuario'?(previous.startsWith('wardrobe:')&&wardrobeCategories.includes(previous.slice(9))?previous:'wardrobe:'+(wardrobeCategories.includes('tops')?'tops':wardrobeCategories[0]||'tops')):editor.sections.some(section=>section.id===previous)?previous:(previous==='facialHair'&&facialHair.length?'facialHair':(['tattoos','makeup'].includes(previous)?previous:(previous.startsWith('wardrobe:')&&wardrobeCategories.includes(previous.slice(9))?previous:editor.sections[0]?.id||'body')));
   humanSectionSelect.value=humanSection;
   const section=editor.sections.find(item=>item.id===humanSection);
   humanEditorHost.replaceChildren();
