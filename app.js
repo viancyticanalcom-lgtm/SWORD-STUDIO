@@ -935,6 +935,7 @@ function renderScenePanel(){
 }
 
 function renderThirdPersonStudio(){
+  if(gamePlayOverlay)gamePlayOverlay.hidden=!playController.active;
   toolPanel.replaceChildren();
   const intro=document.createElement('p');intro.className='human-section-note';intro.textContent='PRUEBA DE JUEGO · TERCERA PERSONA';toolPanel.append(intro);
   const note=document.createElement('p');note.className='editor-empty-note';note.textContent='Controla el personaje dentro del visor. En móvil usa los controles táctiles; en teclado, WASD o flechas y espacio para saltar. El salto usa gravedad y una altura limitada según la escala del personaje.';toolPanel.append(note);
