@@ -219,3 +219,10 @@ La biblioteca de World Studio amplía la vegetación con árboles frondosos, hel
 ### Viento y ciclo de día/noche
 
 Scene Studio incorpora un control de fuerza del viento que anima de forma ligera los materiales compartidos de follaje mediante desplazamiento de vértices en el shader. El ajuste se aplica a copas, hojas y vegetación que utiliza el material de follaje, sin añadir esqueletos ni animaciones por objeto. También incluye iluminación por hora: se puede elegir una hora manual o activar el avance automático del tiempo, que modifica la posición y el color de la luz principal, la intensidad ambiental y el color del cielo. La velocidad del ciclo está fijada en esta primera versión y no representa un reloj real. Todavía no hay nubes, lluvia, tormentas ni simulación meteorológica; tampoco se ha validado el shader en todos los dispositivos o medido el coste en Android.
+
+
+### Animation Studio: movimiento de calidad con controles sencillos
+
+La primera mejora de Animation Studio añade un ajuste de movimiento que evita exigir edición manual de pesos de piel (skin weights) para crear o probar ciclos. El usuario selecciona un clip importado o un movimiento procedural, controla su velocidad, intensidad y suavidad de transición. Los cambios de pose se mezclan progresivamente mediante interpolación de cuaterniones, en lugar de saltar bruscamente desde la pose de reposo. La intensidad también modula los gestos faciales disponibles y la altura del salto de muestra.
+
+El retargeting existente normaliza nombres habituales de esqueletos humanoides y adapta los canales de rotación que encuentra compatibles. Esto reduce el trabajo manual, pero no garantiza compatibilidad universal: rigs con jerarquías, ejes locales, proporciones o poses de reposo muy diferentes pueden necesitar un paso de corrección. La edición directa de pesos y la simulación física de tejidos no forman parte de este flujo simplificado. Esta integración está pendiente de la verificación consolidada y de pruebas visuales con varios modelos GLB/FBX.
