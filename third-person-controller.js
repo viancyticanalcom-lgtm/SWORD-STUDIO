@@ -2,7 +2,7 @@ export class ThirdPersonController {
   constructor(THREE,camera,orbitControls,rigTools,onStatus=()=>{}){
     this.THREE=THREE;this.camera=camera;this.orbitControls=orbitControls;this.rigTools=rigTools;this.onStatus=onStatus;
     this.root=null;this.active=false;this.keys=new Set();this.touch={forward:false,back:false,left:false,right:false,jump:false,run:false};
-    this.velocityY=0;this.onGround=true;this.landingTimer=0;this.height=1.7;this.speed=2.2;this.gravity=16;this.jumpHeight=.6;
+    this.velocityY=0;this.onGround=true;this.jumpWasPressed=false;this.landingTimer=0;this.height=1.7;this.speed=2.2;this.gravity=16;this.jumpHeight=.6;
     this.onKeyDown=e=>{const key=e.key.toLowerCase();if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright',' ','shift'].includes(key)&&this.active)e.preventDefault();if(this.active)this.keys.add(key);};
     this.onKeyUp=e=>this.keys.delete(e.key.toLowerCase());
     window.addEventListener('keydown',this.onKeyDown,{passive:false});window.addEventListener('keyup',this.onKeyUp);
@@ -22,7 +22,7 @@ export class ThirdPersonController {
     this.feetOffset=localFeet;root.position.y=-localFeet;
     this.cameraStart=this.camera.position.clone();this.targetStart=this.orbitControls.target.clone();this.cameraUpStart=this.camera.up.clone();
     this.orbitControls.enabled=false;
-    this.velocityY=0;this.onGround=true;this.landingTimer=0;this.keys.clear();
+    this.velocityY=0;this.onGround=true;this.jumpWasPressed=false;this.landingTimer=0;this.keys.clear();
     this.speed=this.height*1.35;this.gravity=this.height*9.5;this.jumpHeight=Math.min(.9,Math.max(.32,this.height*.36));
     this.active=true;this.setMotion('idle');this.updateCamera(1);
     this.onStatus('Prueba activa. WASD o flechas para moverte, espacio para saltar.');
@@ -55,7 +55,8 @@ export class ThirdPersonController {
     const moving=move.lengthSq()>1e-5;
     if(moving){move.normalize();const run=this.keys.has('shift')||this.touch.run;this.root.position.addScaledVector(move,this.speed*(run?1.55:1)*dt);this.root.rotation.y=Math.atan2(-move.x,-move.z);}
     const jumpPressed=this.keys.has(' ')||this.touch.jump;
-    if(jumpPressed&&this.onGround){this.velocityY=Math.sqrt(2*this.gravity*this.jumpHeight);this.onGround=false;this.setMotion('airborne');}
+    if(jumpPressed&&!this.jumpWasPressed&&this.onGround){this.velocityY=Math.sqrt(2*this.gravity*this.jumpHeight);this.onGround=false;this.setMotion('airborne');}
+    this.jumpWasPressed=jumpPressed;
     if(!this.onGround){this.velocityY-=this.gravity*dt;this.root.position.y+=this.velocityY*dt;if(this.root.position.y<=-this.feetOffset){this.root.position.y=-this.feetOffset;this.velocityY=0;this.onGround=true;this.landingTimer=.22;}}
     if(this.landingTimer>0){this.landingTimer=Math.max(0,this.landingTimer-dt);this.setMotion('landing');}
     else if(!this.onGround)this.setMotion('airborne');
