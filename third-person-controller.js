@@ -40,7 +40,7 @@ export class ThirdPersonController {
     const feetY=this.root.position.y+feetOffset,stepHeight=this.height*.22;
     let groundY=-feetOffset;
     for(const object of this.getWorldObjects()||[]){
-      if(object.userData?.worldType!=='platform')continue;
+      if(object.userData?.worldCollision!=='walkable'&&object.userData?.worldType!=='platform')continue;
       object.updateMatrixWorld(true);
       const bounds=new THREE.Box3().setFromObject(object);
       if(bounds.isEmpty()||bounds.max.y>feetY+stepHeight)continue;
@@ -72,7 +72,7 @@ export class ThirdPersonController {
       }
       const bounds=new THREE.Box3().setFromObject(object);
       if(bounds.isEmpty())continue;
-      if(type==='platform'&&bounds.max.y-feetY<=this.height*.22)continue;
+      if((object.userData?.worldCollision==='walkable'||type==='platform')&&bounds.max.y-feetY<=this.height*.22)continue;
       if(headY<=bounds.min.y||feetY>=bounds.max.y)continue;
       bounds.min.x-=playerRadius;bounds.max.x+=playerRadius;
       bounds.min.z-=playerRadius;bounds.max.z+=playerRadius;
