@@ -363,6 +363,12 @@ function applyHumanControl(control,value){
   }).catch(error=>{console.error(error);say('No se pudo aplicar ese ajuste.');});
 }
 function renderHumanEditor(){
+  const activeTitle=document.querySelector('.module.active')?.dataset.title||'Personajes';
+  const characterMode=['Personajes','Personalización','Vestuario'].includes(activeTitle);
+  document.querySelector('#characterDock').hidden=!characterMode;
+  humanEditorSection.hidden=!humanSession||!characterMode;
+  document.querySelector('#createCharacterBtn').hidden=!!humanSession||!characterMode;
+  document.querySelector('.starter-label').hidden=!!humanSession||!characterMode;
   document.querySelector('.inspector-empty').hidden=!!humanSession;
   if(!humanSession){
     humanEditorHost.innerHTML='<p class="editor-empty-note">Crea una base humana para activar la personalización.</p>';
@@ -1369,7 +1375,7 @@ function runGameLogicRules(eventName,context={}){
   }
 }
 function logicText(recipe){
-  const triggers={player_near:'el jugador se acerca',interact:'el jugador pulsa Interactuar',talk:'el jugador pulsa Hablar',item_used:'el jugador usa un objeto'};
+  const triggers={player_near:'el jugador se acerca',interact:'el jugador pulsa Interactuar',talk:'el jugador pulsa Hablar'};
   const conditions={always:'sin condición adicional',has_key:'si tiene la llave',has_character:'si el personaje está disponible',mission_available:'si hay una misión disponible',has_item:'si tiene el objeto requerido'};
   const actions={show_dialogue:'mostrar el diálogo',open_door:'abrir la puerta',pickup_item:'recoger el objeto',start_mission:'iniciar la misión',play_animation:'reproducir una animación',};
   return 'CUANDO '+(triggers[recipe.trigger]||recipe.trigger)+' · COMPROBAR '+(conditions[recipe.condition]||recipe.condition)+' · HACER '+(actions[recipe.action]||recipe.action)+' → '+(recipe.target||'elemento');
