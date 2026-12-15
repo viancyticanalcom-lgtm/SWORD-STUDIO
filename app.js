@@ -609,19 +609,19 @@ function showToolPanel(mode){
   else renderScenePanel();
 }
 function readLocalResourceIndex(){try{const value=JSON.parse(localStorage.getItem('sword-studio.resource-index')||'[]');return Array.isArray(value)?value:[];}catch{return [];}}
-function rememberLocalResource(item){const list=readLocalResourceIndex();const key=(item.name||'').toLowerCase()+'|'+(item.category||'other');const next={...item,addedAt:Date.now()};const filtered=list.filter(entry=>(entry.name||'').toLowerCase()+'|'+(entry.category||'other')!==key);filtered.unshift(next);try{localStorage.setItem('sword-studio.resource-index',JSON.stringify(filtered.slice(0,300)));}catch{}}
+function rememberLocalResource(item){const list=readLocalResourceIndex();const key=(item.name||'').toLowerCase()+'|'+(item.category||'other');const next={...item,addedAt:Date.now()};if(item.category==='character'){next.isActive=true;for(const entry of list)if(entry.category==='character')entry.isActive=false;}const filtered=list.filter(entry=>(entry.name||'').toLowerCase()+'|'+(entry.category||'other')!==key);filtered.unshift(next);try{localStorage.setItem('sword-studio.resource-index',JSON.stringify(filtered.slice(0,300)));}catch{}}
 async function showResourcePanel(){
   catalogHost.hidden=true;emptyLibrary.hidden=true;toolPanel.hidden=false;toolPanel.replaceChildren();
   const localItems=readLocalResourceIndex();
   const packs=[{url:'./assets/wardrobe/manifest.json',category:'wardrobe',label:'Ropa y accesorios'},{url:'./assets/hair/manifest.json',category:'hair',label:'Cabello'},{url:'./assets/facehair/manifest.json',category:'accessory',label:'Barbas y bigotes'}];
   const builtins=[];
   await Promise.all(packs.map(async pack=>{try{const response=await fetch(pack.url,{cache:'force-cache'});if(!response.ok)return;const manifest=await response.json();for(const item of manifest.proxies||[])builtins.push({name:item.name||item.label||item.id,format:'Recurso 3D integrado',category:pack.category,categoryLabel:pack.label,size:0,source:'Incluido en Sword Studio'});}catch(error){console.warn('No se pudo leer el manifiesto de recursos:',pack.url,error);}}));
-  const currentAsset=projectStore.project.scene.asset;if(currentAsset?.name&&!localItems.some(item=>item.name===currentAsset.name))localItems.unshift({name:currentAsset.name,format:currentAsset.format||'GLB',size:currentAsset.size||0,category:'character',categoryLabel:'Personaje activo'});
+  const currentAsset=projectStore.project.scene.asset;if(currentAsset?.name&&!localItems.some(item=>item.name===currentAsset.name))localItems.unshift({name:currentAsset.name,format:currentAsset.format||'GLB',size:currentAsset.size||0,category:'character',categoryLabel:'Personaje activo',isActive:true});
   const animationAssets=projectStore.project.character?.animationAssets||[];
   for(const asset of animationAssets){if(!localItems.some(item=>item.name===asset.name&&item.category==='animation'))localItems.push({id:asset.id,name:asset.name,format:String(asset.format||'').toUpperCase(),size:asset.size||0,category:'animation',categoryLabel:'Animación importada'});}
   renderResourceLibrary(toolPanel,[...builtins,...localItems],async item=>{
     if(item.category==='animation'){document.querySelector('.module[data-title="Animación"]')?.click();return;}
-    if(item.category==='character'){if(model){const bounds=new THREE.Box3().setFromObject(model),center=bounds.getCenter(new THREE.Vector3());controls.target.copy(center);camera.position.copy(center).add(new THREE.Vector3(3.2,1.9,4.2));controls.update();say('Personaje centrado en el visor.');}return;}
+    if(item.category==='character'&&item.isActive){if(model){const bounds=new THREE.Box3().setFromObject(model),center=bounds.getCenter(new THREE.Vector3());controls.target.copy(center);camera.position.copy(center).add(new THREE.Vector3(3.2,1.9,4.2));controls.update();say('Personaje centrado en el visor.');}return;}
     if(item.category!=='environment')return;
     const key=item.storageKey||item.name;const blob=await readCachedEnvironment(key);
     if(!blob){say('El archivo original de este escenario ya no está guardado en este dispositivo.');return;}
