@@ -364,14 +364,59 @@ function applyHumanControl(control,value){
     if(control.kind!=='slider')renderHumanEditor();
   }).catch(error=>{console.error(error);say('No se pudo aplicar ese ajuste.');});
 }
+const WARDROBE_OUTFITS_KEY='sword-studio.wardrobe-outfits.v1';
+function readWardrobeOutfits(){try{const value=JSON.parse(localStorage.getItem(WARDROBE_OUTFITS_KEY)||'[]');return Array.isArray(value)?value:[];}catch{return [];}}
+function saveWardrobeOutfits(items){try{localStorage.setItem(WARDROBE_OUTFITS_KEY,JSON.stringify(items.slice(0,80)));return true;}catch{return false;}}
+function renderWardrobeOutfitTools(host){
+  if(!humanSession)return;
+  const config=humanSession.getConfig();
+  const section=document.createElement('section');section.className='wardrobe-outfit-tools';
+  const heading=document.createElement('div');heading.className='human-section-note';heading.textContent='CONJUNTOS · guarda combinaciones sin duplicar modelos 3D';section.append(heading);
+  const row=document.createElement('div');row.className='wardrobe-outfit-save-row';
+  const name=document.createElement('input');name.type='text';name.maxLength=48;name.placeholder='Nombre del conjunto';name.setAttribute('aria-label','Nombre del conjunto');
+  const save=document.createElement('button');save.type='button';save.className='rig-button';save.textContent='Guardar conjunto';
+  save.addEventListener('click',()=>{
+    const label=name.value.trim()||('Conjunto '+(readWardrobeOutfits().length+1));
+    const outfits=readWardrobeOutfits();
+    const outfit={id:'outfit-'+Date.now().toString(36),name:label,gender:config.gender,clothes:[...config.clothes],createdAt:Date.now(),version:1};
+    if(!saveWardrobeOutfits([outfit,...outfits])){say('No hay espacio disponible para guardar el conjunto.');return;}
+    name.value='';renderWardrobeOutfitTools(host);say('Conjunto guardado en la biblioteca local.');
+  });
+  row.append(name,save);section.append(row);
+  const outfits=readWardrobeOutfits();
+  if(!outfits.length){const empty=document.createElement('p');empty.className='editor-note';empty.textContent='Todavía no hay conjuntos guardados.';section.append(empty);}
+  for(const outfit of outfits){
+    const item=document.createElement('div');item.className='wardrobe-outfit-item';
+    const info=document.createElement('div');info.className='wardrobe-outfit-info';
+    const title=document.createElement('strong');title.textContent=outfit.name;
+    const detail=document.createElement('small');detail.textContent=(outfit.clothes?.length||0)+' piezas · '+(Number(outfit.gender)>=.5?'masculino':'femenino');
+    info.append(title,detail);
+    const actions=document.createElement('div');actions.className='wardrobe-outfit-actions';
+    const apply=document.createElement('button');apply.type='button';apply.className='subtle-btn';apply.textContent='Aplicar';
+    apply.addEventListener('click',async()=>{
+      try{
+        const current=humanSession.getConfig();
+        const compatible=humanSession.getWardrobe().filter(part=>part.fit==='unisex'||part.fit===(Number(current.gender)>=.5?'male':'female'));
+        const ids=new Set(compatible.map(part=>part.id));
+        const clothes=normalizeWardrobeSelection((outfit.clothes||[]).filter(id=>!ids.size||ids.has(id)),compatible);
+        const next=await humanSession.setConfig({...current,clothes});
+        projectStore.setHumanConfig(next);renderHumanEditor();say('Conjunto aplicado al personaje.');
+      }catch(error){console.error(error);say('No se pudo aplicar el conjunto.');}
+    });
+    const remove=document.createElement('button');remove.type='button';remove.className='subtle-btn';remove.textContent='Eliminar';remove.addEventListener('click',()=>{
+      saveWardrobeOutfits(readWardrobeOutfits().filter(entry=>entry.id!==outfit.id));renderWardrobeOutfitTools(host);say('Conjunto eliminado. Los recursos originales siguen en la biblioteca.');
+    });
+    actions.append(apply,remove);item.append(info,actions);section.append(item);
+  }
+  host.append(section);
+}
 function renderHumanEditor(){
   const activeTitle=document.querySelector('.module.active')?.dataset.title||'Personajes';
   const characterMode=['Personajes','Personalización','Vestuario'].includes(activeTitle);
   document.querySelector('#characterDock').hidden=!characterMode;
   humanEditorSection.hidden=!humanSession||!characterMode;
-  const isCharacterHome=activeTitle==='Personajes';
-  document.querySelector('#createCharacterBtn').hidden=!isCharacterHome||!!humanSession;
-  document.querySelector('.starter-label').hidden=!isCharacterHome||!!humanSession;
+  document.querySelector('#createCharacterBtn').hidden=!!humanSession||!characterMode;
+  document.querySelector('.starter-label').hidden=!!humanSession||!characterMode;
   document.querySelector('.inspector-empty').hidden=!!humanSession;
   if(!humanSession){
     humanEditorHost.innerHTML='<p class="editor-empty-note">Crea una base humana para activar la personalización.</p>';
@@ -398,6 +443,7 @@ function renderHumanEditor(){
   const section=editor.sections.find(item=>item.id===humanSection);
   humanEditorHost.replaceChildren();
   const anatomyNote=document.createElement('p');anatomyNote.className='human-section-note';anatomyNote.textContent=humanSession.getAnatomyStatus?.()||'Anatomía específica pendiente de cargar.';anatomyNote.dataset.anatomyStatus='true';humanEditorHost.append(anatomyNote);
+  if(activeTitle==='Vestuario')renderWardrobeOutfitTools(humanEditorHost);
   if(humanSection.startsWith('wardrobe:')){
     const category=humanSection.slice(9);
     const items=wardrobe.filter(item=>item.category===category);
@@ -599,7 +645,7 @@ document.querySelector('#createCharacterBtn').onclick=async()=>{const button=doc
 document.querySelector('#saveProjectBtn').textContent='Guardar';document.querySelector('#saveProjectBtn').onclick=()=>{try{if(!projectStore.saveLocal())throw new Error('No se pudo guardar en este dispositivo.');const data=JSON.stringify(projectStore.snapshot(),null,2);const blob=new Blob([data],{type:'application/json'});const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download=(projectStore.project.name||'sword-studio-proyecto').replace(/[^a-z0-9_-]+/gi,'-')+'.swordproject';link.click();setTimeout(()=>URL.revokeObjectURL(url),1500);say('Proyecto guardado y archivo exportado.');}catch(error){console.error(error);say(error.message||'No se pudo guardar el proyecto.');}};
 document.querySelector('#openProjectBtn').onclick=()=>document.querySelector('#projectInput').click();
 document.querySelector('#projectInput').addEventListener('change',async event=>{const file=event.target.files?.[0];if(!file)return;try{const data=JSON.parse(await file.text());if(data?.schema!=='sword-studio-project'||data.schemaVersion!==1)throw new Error('El archivo no es un proyecto válido de Sword Studio.');localStorage.setItem('sword-studio.project.v1',JSON.stringify(data));sessionStorage.setItem(OPEN_PROJECT_FLAG,'1');location.reload();}catch(error){console.error(error);say(error.message||'No se pudo abrir el proyecto.');event.target.value='';}});
-window.addEventListener('pagehide',()=>{saveWorkspaceState();projectStore.saveLocal();});
+window.addEventListener('pagehide',()=>projectStore.saveLocal());
 document.querySelector('#fileInput').onchange=e=>{if(e.target.files.length)importFiles(e.target.files);e.target.value=''};
 document.querySelector('#exportBtn').onclick=()=>{if(!model){say('No hay ningún modelo para exportar.');return}if(humanSession)model.userData.swordStudio={version:1,humanConfig:projectStore.project.character?.humanConfig||humanSession.getConfig()};new GLTFExporter().parse(model,result=>{const blob=new Blob([result],{type:'model/gltf-binary'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='sword-studio-model.glb';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);say(humanSession?'GLB exportado con datos de edición de cuerpo y vestuario.':'Exportación GLB iniciada.')},e=>{console.error(e);say('Error al exportar.')},{binary:true})};
 document.querySelector('#gridToggle').onclick=e=>{grid.visible=!grid.visible;axes.visible=grid.visible;e.currentTarget.classList.toggle('active',grid.visible)};
@@ -1641,54 +1687,12 @@ function activateModule(title){
   const button=[...document.querySelectorAll('.module')].find(item=>item.dataset.title===title);
   if(button)button.click();
 }
-const WORKSPACE_STATE_KEY='sword-studio.workspace-state.v1';
-function readWorkspaceStates(){try{const value=JSON.parse(localStorage.getItem(WORKSPACE_STATE_KEY)||'{}');return value&&typeof value==='object'?value:{};}catch{return {};}}
-function activePanelScroller(){
-  if(!toolPanel.hidden)return toolPanel;
-  if(!catalogHost.hidden)return catalogHost;
-  const dock=document.querySelector('#characterDock');
-  if(!dock.hidden)return dock;
-  return leftPanel;
-}
-function saveWorkspaceState(title=document.querySelector('.module.active')?.dataset.title){
-  if(!title)return;
-  const states=readWorkspaceStates(),scroller=activePanelScroller();
-  states[title]={scrollTop:scroller?.scrollTop||0,search:assetSearch?.value||'',humanSection,updatedAt:Date.now()};
-  try{localStorage.setItem(WORKSPACE_STATE_KEY,JSON.stringify(states));}catch{}
-}
-function restoreWorkspaceState(title){
-  const state=readWorkspaceStates()[title];
-  if(!state)return;
-  if(typeof state.search==='string'&&assetSearch)assetSearch.value=state.search;
-  if(typeof state.humanSection==='string'&&['Personajes','Personalización','Vestuario'].includes(title))humanSection=state.humanSection;
-}
-const moduleMoreToggle=document.querySelector('#moduleMoreToggle');
-const moduleMoreMenu=document.querySelector('#moduleMoreMenu');
-moduleMoreToggle?.addEventListener('click',()=>{
-  const open=moduleMoreMenu.hidden;
-  moduleMoreMenu.hidden=!open;
-  moduleMoreToggle.setAttribute('aria-expanded',String(open));
-  moduleMoreToggle.classList.toggle('active',open);
-});
-document.addEventListener('pointerdown',event=>{
-  if(moduleMoreMenu&&!moduleMoreMenu.hidden&&!event.target.closest('.module-more')){
-    moduleMoreMenu.hidden=true;moduleMoreToggle?.setAttribute('aria-expanded','false');
-    const active=document.querySelector('.module.active')?.dataset.title||'Personajes';
-    moduleMoreToggle?.classList.toggle('active',!['Personajes','Vestuario','Animación','Mundos'].includes(active));
-  }
-});
 document.querySelectorAll('.module').forEach(b=>b.onclick=()=>{
-  saveWorkspaceState();
   document.querySelectorAll('.module').forEach(x=>x.classList.toggle('active',x===b));
-  const title=b.dataset.title;
-  const primaryTitles=['Personajes','Vestuario','Animación','Mundos'];
-  moduleMoreToggle?.classList.toggle('active',!primaryTitles.includes(title));
-  if(moduleMoreMenu)moduleMoreMenu.hidden=true;
-  moduleMoreToggle?.setAttribute('aria-expanded','false');
   b.scrollIntoView?.({behavior:'smooth',block:'nearest',inline:'nearest'});
   document.querySelector('#assetPanel')?.classList.remove('mobile-open');
   document.querySelector('#inspector')?.classList.remove('mobile-open');
-  restoreWorkspaceState(title);
+  const title=b.dataset.title;
   document.querySelector('#panelTitle').textContent=title;
   if(playController.active){playController.stop();if(gamePlayOverlay)gamePlayOverlay.hidden=true;}
   if(gameHudPreview)gameHudPreview.hidden=!['HUD','Prueba'].includes(title);
@@ -1696,8 +1700,8 @@ document.querySelectorAll('.module').forEach(b=>b.onclick=()=>{
   const characterMode=['Personajes','Personalización','Vestuario'].includes(title);
   document.querySelector('#characterDock').hidden=!characterMode;
   humanEditorSection.hidden=!humanSession||!characterMode;
-  document.querySelector('#createCharacterBtn').hidden=title!=='Personajes'||!!humanSession;
-  document.querySelector('.starter-label').hidden=title!=='Personajes'||!!humanSession;
+  document.querySelector('#createCharacterBtn').hidden=!characterMode||!!humanSession;
+  document.querySelector('.starter-label').hidden=!characterMode||!!humanSession;
   document.querySelector('.panel-search').hidden=!['Personalización','Vestuario'].includes(title);
   toolPanel.hidden=true;catalogHost.hidden=true;emptyLibrary.hidden=true;
   if(title==='Personajes'){
@@ -1718,17 +1722,9 @@ document.querySelectorAll('.module').forEach(b=>b.onclick=()=>{
   else if(title==='Recursos')showResourcePanel();
   else if(title==='Controles'){applyControlSettings();renderControlStudio();}
   if(window.innerWidth<=760){setLeftPanelOpen(true);}
-  requestAnimationFrame(()=>{const scroller=activePanelScroller();const saved=readWorkspaceStates()[title];if(scroller&&saved)scroller.scrollTop=Math.max(0,Number(saved.scrollTop)||0);});
 });
 
-let workspaceSaveQueued=false;
-function queueWorkspaceSave(){
-  if(workspaceSaveQueued)return;
-  workspaceSaveQueued=true;
-  requestAnimationFrame(()=>{workspaceSaveQueued=false;saveWorkspaceState();});
-}
-[document.querySelector('#characterDock'),catalogHost,toolPanel].forEach(element=>element?.addEventListener('scroll',queueWorkspaceSave,{passive:true}));
-assetSearch.addEventListener('input',()=>{if(!catalogHost.hidden)renderAppearanceCatalog(catalogHost,assetSearch.value,catalogMode);queueWorkspaceSave();});
+assetSearch.addEventListener('input',()=>{if(!catalogHost.hidden)renderAppearanceCatalog(catalogHost,assetSearch.value,catalogMode)});
 const savedCamera=projectStore.project.scene.camera;
 const savedStudio=projectStore.project.scene.studio;
 if(savedCamera?.position?.length===3){camera.position.fromArray(savedCamera.position);if(savedCamera.target?.length===3)controls.target.fromArray(savedCamera.target);if(Number.isFinite(savedCamera.fov))camera.fov=savedCamera.fov;camera.updateProjectionMatrix();controls.update();}
