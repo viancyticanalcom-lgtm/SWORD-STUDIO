@@ -687,34 +687,68 @@ function selectWorldObject(object){
   const remove=document.createElement('button');remove.type='button';remove.className='rig-button';remove.textContent='Eliminar objeto';remove.addEventListener('click',()=>{selectWorldObject(null);worldObjectsRoot.remove(object);disposeModel(object);saveWorldObjects();say('Objeto eliminado.');});
   section.append(remove);toolPanel.append(section);
 }
+const worldSurfaceMaterials={};
+function getWorldSurfaceMaterial(kind){
+  if(worldSurfaceMaterials[kind])return worldSurfaceMaterials[kind];
+  const canvas=document.createElement('canvas');canvas.width=256;canvas.height=256;
+  const ctx=canvas.getContext('2d');
+  const palettes={
+    asphalt:['#45494b','#565a5b','#35393b'],concrete:['#aaa79e','#c0bcb2','#918e87'],
+    grass:['#526c45','#718552','#3e5b3c'],brick:['#9b7460','#b38b72','#795b4c'],
+    stone:['#858984','#aaa99f','#686e6c'],bark:['#60452f','#866044','#493728'],
+    foliage:['#426a43','#63834d','#2f5739']
+  };
+  const colors=palettes[kind]||palettes.concrete;
+  ctx.fillStyle=colors[0];ctx.fillRect(0,0,256,256);
+  let seed=kind.split('').reduce((n,ch)=>n+ch.charCodeAt(0),17);
+  const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
+  if(kind==='brick'){
+    for(let y=0;y<256;y+=32){const offset=(Math.floor(y/32)%2)*32;for(let x=-32;x<288;x+=64){ctx.fillStyle=colors[1];ctx.fillRect(x+offset+1,y+1,62,30);ctx.fillStyle=colors[2];ctx.fillRect(x+offset,y+31,64,1);}}
+  }else if(kind==='grass'||kind==='foliage'){
+    for(let i=0;i<1700;i++){ctx.strokeStyle=rand()>.5?colors[1]:colors[2];ctx.globalAlpha=.22+rand()*.35;ctx.lineWidth=1+rand()*2;const x=rand()*256,y=rand()*256;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-3+rand()*6,y-3-rand()*8);ctx.stroke();}
+    ctx.globalAlpha=1;
+  }else if(kind==='bark'){
+    for(let x=0;x<256;x+=9+rand()*13){ctx.strokeStyle=rand()>.5?colors[1]:colors[2];ctx.globalAlpha=.55;ctx.lineWidth=1+rand()*3;ctx.beginPath();ctx.moveTo(x,0);ctx.bezierCurveTo(x-8,80,x+8,170,x-3,256);ctx.stroke();}ctx.globalAlpha=1;
+  }else{
+    for(let i=0;i<1500;i++){ctx.fillStyle=rand()>.5?colors[1]:colors[2];ctx.globalAlpha=.12+rand()*.2;const x=rand()*256,y=rand()*256,s=rand()*3+1;ctx.fillRect(x,y,s,s);}ctx.globalAlpha=1;
+    if(kind==='concrete'||kind==='stone'){ctx.strokeStyle=colors[2];ctx.globalAlpha=.18;for(let y=32;y<256;y+=64){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(256,y);ctx.stroke();}ctx.globalAlpha=1;}
+  }
+  const texture=new THREE.CanvasTexture(canvas);texture.wrapS=texture.wrapT=THREE.RepeatWrapping;texture.repeat.set(kind==='asphalt'?3:kind==='grass'?5:2,kind==='grass'?5:2);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
+  const options={map:texture,roughness:kind==='asphalt'?.94:kind==='glass'?.18:.86};
+  const material=new THREE.MeshStandardMaterial(options);worldSurfaceMaterials[kind]=material;return material;
+}
+function getWorldGlassMaterial(){
+  if(!worldSurfaceMaterials.glass)worldSurfaceMaterials.glass=new THREE.MeshPhysicalMaterial({color:0x9fc8d5,metalness:.18,roughness:.12,transparent:true,opacity:.68,transmission:.12,thickness:.08,clearcoat:.8,side:THREE.DoubleSide});
+  return worldSurfaceMaterials.glass;
+}
 function makeWorldObject(type){
   const group=new THREE.Group();const solid=(color,roughness=.82)=>new THREE.MeshStandardMaterial({color,roughness});
-  const addBox=(parent,w,h,d,color,x,y,z)=>{const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),solid(color));mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;};
+  const addBox=(parent,w,h,d,color,x,y,z,material=null)=>{const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material||solid(color));mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;};
   if(type==='terrain'){
-    addBox(group,20,.18,20,0x667b65,0,.09,0);
+    addBox(group,20,.18,20,0x667b65,0,.09,0,getWorldSurfaceMaterial('grass'));
     group.userData.worldName='Terreno base';group.userData.worldType=type;group.userData.worldCollision='walkable';
   }else if(type==='road'){
-    addBox(group,14,.12,3.2,0x343b40,0,.06,0);
+    addBox(group,14,.12,3.2,0x343b40,0,.06,0,getWorldSurfaceMaterial('asphalt'));
     for(let x=-5.25;x<=5.25;x+=1.5)addBox(group,.8,.025,.12,0xd9d2ad,x,.132,0);
     group.userData.worldName='Calle urbana';group.userData.worldType=type;group.userData.worldCollision='walkable';
   }else if(type==='sidewalk'){
-    addBox(group,14,.22,1.45,0xb7b4aa,0,.11,0);
+    addBox(group,14,.22,1.45,0xb7b4aa,0,.11,0,getWorldSurfaceMaterial('concrete'));
     group.userData.worldName='Acera';group.userData.worldType=type;group.userData.worldCollision='walkable';
   }else if(type==='plaza'){
-    addBox(group,8,.18,8,0x9b9b91,0,.09,0);
+    addBox(group,8,.18,8,0x9b9b91,0,.09,0,getWorldSurfaceMaterial('stone'));
     for(let x=-3;x<=3;x+=1.5)for(let z=-3;z<=3;z+=1.5)addBox(group,1.42,.012,1.42,0xb8b5aa,x,.186,z);
     group.userData.worldName='Plaza peatonal';group.userData.worldType=type;group.userData.worldCollision='walkable';
   }else if(type==='building'){
-    addBox(group,2.4,2.8,2.1,0x8b969b,0,1.4,0);addBox(group,2.55,.18,2.25,0x39464d,0,2.88,0);
-    for(let floor=0;floor<2;floor++)for(let side=-1;side<=1;side+=2){addBox(group,.48,.62,.035,0x6da5b5,side*.58,1.05+floor*1.15,1.07);addBox(group,.48,.62,.035,0x6da5b5,side*.58,1.05+floor*1.15,-1.07);}
+    addBox(group,2.4,2.8,2.1,0x8b969b,0,1.4,0,getWorldSurfaceMaterial('brick'));addBox(group,2.55,.18,2.25,0x39464d,0,2.88,0);
+    for(let floor=0;floor<2;floor++)for(let side=-1;side<=1;side+=2){addBox(group,.48,.62,.035,0x6da5b5,side*.58,1.05+floor*1.15,1.07,getWorldGlassMaterial());addBox(group,.48,.62,.035,0x6da5b5,side*.58,1.05+floor*1.15,-1.07,getWorldGlassMaterial());}
     group.userData.worldName='Edificio moderno';group.userData.worldType=type;group.userData.worldCollision='box';
   }else if(type==='wall'){
-    addBox(group,3,2.4,.18,0xb0aaa0,0,1.2,0);group.userData.worldName='Muro';group.userData.worldType=type;group.userData.worldCollision='box';
+    addBox(group,3,2.4,.18,0xb0aaa0,0,1.2,0,getWorldSurfaceMaterial('concrete'));group.userData.worldName='Muro';group.userData.worldType=type;group.userData.worldCollision='box';
   }else if(type==='platform'){
     addBox(group,4,.2,4,0x697b73,0,.1,0);group.userData.worldName='Plataforma';group.userData.worldType=type;group.userData.worldCollision='walkable';
   }else if(type==='tree'){
-    const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.16,.22,1.5,8),solid(0x76543a));trunk.position.y=.75;group.add(trunk);
-    const crown=new THREE.Mesh(new THREE.ConeGeometry(.9,2.4,9),solid(0x47765a));crown.position.y=2.45;group.add(crown);
+    const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.16,.22,1.5,10),getWorldSurfaceMaterial('bark'));trunk.position.y=.75;group.add(trunk);
+    const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(.92,2),getWorldSurfaceMaterial('foliage'));crown.position.y=2.45;group.add(crown);
     group.userData.worldName='Árbol';group.userData.worldType=type;group.userData.worldCollision='trunk';
   }else if(type==='light'){
     const lamp=new THREE.PointLight(0xffd9a0,18,12);lamp.position.y=2.2;group.add(lamp);
