@@ -376,17 +376,17 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
       geo.setAttribute('normal',new BufferAttribute(new Float32Array(count*3),3));
       geo.setAttribute('uv',new BufferAttribute(new Float32Array(uv),2));
       const skinIndex=new Uint16Array(count*4),skinWeight=new Float32Array(count*4);
-      const refs=new Uint16Array(count*3),refw=new Float32Array(count*3),offs=new Float32Array(count*3);
+      const proxyRefs=new Uint16Array(count*3),refw=new Float32Array(count*3),offs=new Float32Array(count*3);
       for(let i=0;i<count;i++){
         const v=vertexRefs[i];
         skinIndex.set(joints.subarray(v*4,v*4+4),i*4);skinWeight.set(weights.subarray(v*4,v*4+4),i*4);
-        refs.set(refIndices.subarray(v*3,v*3+3),i*3);refw.set(refWeights.subarray(v*3,v*3+3),i*3);offs.set(offsets.subarray(v*3,v*3+3),i*3);
+        proxyRefs.set(refIndices.subarray(v*3,v*3+3),i*3);refw.set(refWeights.subarray(v*3,v*3+3),i*3);offs.set(offsets.subarray(v*3,v*3+3),i*3);
       }
       geo.setAttribute('skinIndex',new BufferAttribute(skinIndex,4));
       geo.setAttribute('skinWeight',new BufferAttribute(skinWeight,4));
       geo.setIndex(count>65535?new Uint32Array(indices):new Uint16Array(indices));
       const ranges=[];for(const v of [...new Set(deleteVerts)].sort((a,b)=>a-b)){const last=ranges[ranges.length-1];if(last&&v===last[1]+1)last[1]=v;else ranges.push([v,v]);}
-      return {source,geometry:geo,refs,refw,offs,scale,deleteVerts:[...new Set(deleteVerts)],deleteRanges:ranges};
+      return {source,geometry:geo,refs:proxyRefs,refw,offs,scale,deleteVerts:[...new Set(deleteVerts)],deleteRanges:ranges};
     })();
     anatomySourceCache.set(bodyType,pending);
     try{return await pending;}catch(error){anatomySourceCache.delete(bodyType);throw error;}
