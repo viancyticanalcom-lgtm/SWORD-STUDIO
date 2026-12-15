@@ -270,7 +270,7 @@ function renderImportedModelEditor(){
 }
 function stats(){let meshes=0;const geometries=new Set();if(model)model.traverse(o=>{if(o.isMesh){meshes++;if(o.geometry)geometries.add(o.geometry)}});document.querySelector('#objectCount').textContent=meshes;document.querySelector('#geometryCount').textContent=geometries.size;document.querySelector('#objectName').textContent=model?(model.name||'Modelo importado'):'Ninguno seleccionado';document.querySelector('#sceneStatus').textContent=model?'MODELO CARGADO':'ESCENA VACÍA';document.querySelector('#viewportHint').hidden=!!model}
 function fit(root){root.visible=true;const b=new THREE.Box3().setFromObject(root);if(b.isEmpty())throw new Error('El archivo se abrió, pero no contiene geometría 3D visible.');const s=b.getSize(new THREE.Vector3()),c=b.getCenter(new THREE.Vector3()),d=Math.max(s.x,s.y,s.z);if(!Number.isFinite(d)||d<1e-5)throw new Error('El modelo no tiene dimensiones válidas.');controls.target.copy(c);camera.up.set(0,1,0);camera.position.copy(c).add(new THREE.Vector3(d*1.65,d*.95,d*2.05));camera.near=Math.max(d/1500,.001);camera.far=d*120;camera.updateProjectionMatrix();controls.update();requestAnimationFrame(resize)}
-function disposeModel(root){root.traverse(o=>{if(o.geometry)o.geometry.dispose();const mats=Array.isArray(o.material)?o.material:[o.material];for(const mat of mats){if(!mat)continue;for(const value of Object.values(mat)){if(value?.isTexture)value.dispose()}mat.dispose()}})}
+function disposeModel(root){root.traverse(o=>{if(o.geometry)o.geometry.dispose();const mats=Array.isArray(o.material)?o.material:[o.material];for(const mat of mats){if(!mat||mat.userData?.swordShared)continue;for(const value of Object.values(mat)){if(value?.isTexture)value.dispose()}mat.dispose()}})}
 function add(root,name,file,animations=[]){if(playController.active)playController.stop();if(model){scene.remove(model);disposeModel(model)}model=root;model.name=name;scene.add(model);const saved=projectStore.project.modelState?.assetName===name?projectStore.project.modelState:null;if(saved)applyModelState(saved);characterEditor.attach(model,projectStore.project.character?.morphs||{});rigTools.attach(model,animations,projectStore.project.character?.rigPose||{});fit(model);projectStore.setSceneAsset({name:file?.name||name,format:file?.name?.split('.').pop()?.toLowerCase()||'unknown',size:file?.size||0});renderImportedModelEditor();stats();say('Modelo cargado y listo para editar. Rig: '+rigTools.summary().bones+' huesos; clips: '+animations.length+'.');}
 async function recoverCharacterEditor(root,fileName){
   const embeddedConfig=root.userData?.swordStudio?.humanConfig||root.userData?.swordStudioHumanConfig||null;
@@ -726,7 +726,9 @@ function getWorldSurfaceMaterial(kind){
   const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
   if(kind==='brick'){
     for(let y=0;y<256;y+=32){const offset=(Math.floor(y/32)%2)*32;for(let x=-32;x<288;x+=64){ctx.fillStyle=colors[1];ctx.fillRect(x+offset+1,y+1,62,30);ctx.fillStyle=colors[2];ctx.fillRect(x+offset,y+31,64,1);}}
-  }else if(kind==='wood'||kind==='metal'){\n    for(let y=0;y<256;y+=kind==='wood'?5:18){ctx.strokeStyle=rand()>.5?colors[1]:colors[2];ctx.globalAlpha=kind==='wood'?.42:.24;ctx.lineWidth=kind==='wood'?1+rand()*2:1;ctx.beginPath();ctx.moveTo(0,y+rand()*4);ctx.lineTo(256,y+rand()*4);ctx.stroke();}ctx.globalAlpha=1;\n  }else if(kind==='grass'||kind==='foliage'){
+  }else if(kind==='wood'||kind==='metal'){
+    for(let y=0;y<256;y+=kind==='wood'?5:18){ctx.strokeStyle=rand()>.5?colors[1]:colors[2];ctx.globalAlpha=kind==='wood'?.42:.24;ctx.lineWidth=kind==='wood'?1+rand()*2:1;ctx.beginPath();ctx.moveTo(0,y+rand()*4);ctx.lineTo(256,y+rand()*4);ctx.stroke();}ctx.globalAlpha=1;
+  }else if(kind==='grass'||kind==='foliage'){
     for(let i=0;i<1700;i++){ctx.strokeStyle=rand()>.5?colors[1]:colors[2];ctx.globalAlpha=.22+rand()*.35;ctx.lineWidth=1+rand()*2;const x=rand()*256,y=rand()*256;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-3+rand()*6,y-3-rand()*8);ctx.stroke();}
     ctx.globalAlpha=1;
   }else if(kind==='bark'){
@@ -737,10 +739,10 @@ function getWorldSurfaceMaterial(kind){
   }
   const texture=new THREE.CanvasTexture(canvas);texture.wrapS=texture.wrapT=THREE.RepeatWrapping;texture.repeat.set(kind==='asphalt'?3:kind==='grass'?5:2,kind==='grass'?5:2);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
   const options={map:texture,roughness:kind==='asphalt'?.94:kind==='metal'?.32:.86,metalness:kind==='metal'?.72:0};
-  const material=new THREE.MeshStandardMaterial(options);worldSurfaceMaterials[kind]=material;return material;
+  const material=new THREE.MeshStandardMaterial(options);material.userData.swordShared=true;worldSurfaceMaterials[kind]=material;return material;
 }
 function getWorldGlassMaterial(){
-  if(!worldSurfaceMaterials.glass)worldSurfaceMaterials.glass=new THREE.MeshPhysicalMaterial({color:0x9fc8d5,metalness:.18,roughness:.12,transparent:true,opacity:.68,transmission:.12,thickness:.08,clearcoat:.8,side:THREE.DoubleSide});
+  if(!worldSurfaceMaterials.glass){worldSurfaceMaterials.glass=new THREE.MeshPhysicalMaterial({color:0x9fc8d5,metalness:.18,roughness:.12,transparent:true,opacity:.68,transmission:.12,thickness:.08,clearcoat:.8,side:THREE.DoubleSide});worldSurfaceMaterials.glass.userData.swordShared=true;}
   return worldSurfaceMaterials.glass;
 }
 function makeWorldObject(type){
@@ -761,8 +763,39 @@ function makeWorldObject(type){
     for(let x=-3;x<=3;x+=1.5)for(let z=-3;z<=3;z+=1.5)addBox(group,1.42,.012,1.42,0xb8b5aa,x,.186,z);
     group.userData.worldName='Plaza peatonal';group.userData.worldType=type;group.userData.worldCollision='walkable';
   }else if(type==='building'){
-    addBox(group,2.4,2.8,2.1,0x8b969b,0,1.4,0,getWorldSurfaceMaterial('brick'));addBox(group,2.55,.18,2.25,0x39464d,0,2.88,0);
-    for(let floor=0;floor<2;floor++)for(let side=-1;side<=1;side+=2){addBox(group,.48,.62,.035,0x6da5b5,side*.58,1.05+floor*1.15,1.07,getWorldGlassMaterial());addBox(group,.48,.62,.035,0x6da5b5,side*.58,1.05+floor*1.15,-1.07,getWorldGlassMaterial());}
+    const detail=(w,h,d,color,x,y,z,material=null)=>{const mesh=addBox(group,w,h,d,color,x,y,z,material);mesh.userData.worldMaterialLock=true;return mesh;};
+    addBox(group,2.4,2.8,2.1,0x8b969b,0,1.4,0,getWorldSurfaceMaterial('brick'));
+    detail(2.55,.16,2.25,0x39464d,0,2.88,0,getWorldSurfaceMaterial('metal'));
+    detail(2.48,.12,2.18,0xd0c9bb,0,.12,0,getWorldSurfaceMaterial('concrete'));
+    // Ground-floor shopfront and entrance.
+    detail(1.48,1.42,.045,0x6da5b5,-.32,.88,1.075,getWorldGlassMaterial());
+    detail(.68,1.55,.07,0x25343b,.82,.9,1.08,getWorldSurfaceMaterial('metal'));
+    detail(.055,1.52,.09,0xc4bba8,.45,.9,1.13,getWorldSurfaceMaterial('metal'));
+    detail(.045,.12,.08,0xd5bd83,1.03,.88,1.14);
+    // Upper windows with slim frames.
+    for(let floor=0;floor<2;floor++)for(let side=-1;side<=1;side+=2){
+      const x=side*.58,y=1.88+floor*.0;
+      detail(.66,.72,.045,0x6da5b5,x,y,1.075,getWorldGlassMaterial());
+      detail(.72,.055,.075,0xe0d8c8,x,y+.39,1.09,getWorldSurfaceMaterial('metal'));
+      detail(.72,.055,.075,0xe0d8c8,x,y-.39,1.09,getWorldSurfaceMaterial('metal'));
+      detail(.05,.78,.075,0xe0d8c8,x-.36,y,1.09,getWorldSurfaceMaterial('metal'));
+      detail(.05,.78,.075,0xe0d8c8,x+.36,y,1.09,getWorldSurfaceMaterial('metal'));
+      detail(.035,.72,.07,0xe0d8c8,x,y,1.12,getWorldSurfaceMaterial('metal'));
+    }
+    // Shallow balconies, slab, side returns and rail.
+    for(const x of [-.58,.58]){
+      detail(.86,.09,.48,0x9b9f9d,x,1.43,1.28,getWorldSurfaceMaterial('concrete'));
+      detail(.055,.34,.055,0x66757b,x-.39,1.64,1.49,getWorldSurfaceMaterial('metal'));
+      detail(.055,.34,.055,0x66757b,x+.39,1.64,1.49,getWorldSurfaceMaterial('metal'));
+      detail(.84,.045,.055,0xc2c8c7,x,1.81,1.49,getWorldSurfaceMaterial('metal'));
+      for(let rail=-.25;rail<=.26;rail+=.25)detail(.025,.29,.025,0x9da9aa,x+rail,1.64,1.49,getWorldSurfaceMaterial('metal'));
+    }
+    // Side and rear windows, roof parapet and a compact canopy.
+    for(const side of [-1,1])for(let floor=0;floor<2;floor++){
+      detail(.045,.58,.62,0x6da5b5,side*1.205,1.05+floor*1.15,-.25,getWorldGlassMaterial());
+    }
+    detail(2.5,.18,.12,0x39464d,0,2.91,1.02,getWorldSurfaceMaterial('metal'));
+    detail(1.7,.09,.62,0x52646c,0,1.72,1.38,getWorldSurfaceMaterial('metal'));
     group.userData.worldName='Edificio moderno';group.userData.worldType=type;group.userData.worldCollision='box';
   }else if(type==='wall'){
     addBox(group,3,2.4,.18,0xb0aaa0,0,1.2,0,getWorldSurfaceMaterial('concrete'));group.userData.worldName='Muro';group.userData.worldType=type;group.userData.worldCollision='box';
@@ -790,7 +823,8 @@ function restoreWorldObjects(){
       if(!record||!['terrain','road','sidewalk','plaza','building','wall','platform','tree','light'].includes(record.type))continue;
       const object=makeWorldObject(record.type);
       object.userData.worldId=record.id||object.userData.worldId;
-      object.userData.worldName=record.name||object.userData.worldName;\n      if(record.materialStyle)applyWorldMaterialStyle(object,record.materialStyle);
+      object.userData.worldName=record.name||object.userData.worldName;
+      if(record.materialStyle)applyWorldMaterialStyle(object,record.materialStyle);
       if(Array.isArray(record.position)&&record.position.length===3)object.position.fromArray(record.position);
       if(Array.isArray(record.rotation)&&record.rotation.length===3)object.rotation.set(...record.rotation);
       if(Array.isArray(record.scale)&&record.scale.length===3)object.scale.fromArray(record.scale);
