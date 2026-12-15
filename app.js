@@ -1,6 +1,7 @@
 import { ProjectStore } from './project-store.js';
 import { CharacterEditor } from './character-editor.js';
 import { RigAnimationController } from './rig-animation.js';
+import { ThirdPersonController } from './third-person-controller.js';
 import { loadHumanBase } from './human-base.js';
 import { TATTOO_ZONES, prepareTattooImage } from './tattoo-engine.js';
 import { renderAppearanceCatalog } from './appearance-library.js';
@@ -42,6 +43,15 @@ let model=null,timer,humanSession=null,humanSection='body',environmentRoot=null;
 const toolPanel=document.querySelector('#toolPanel');
 const rigTools=new RigAnimationController(THREE,toolPanel,scene,say,pose=>projectStore.setRigPose(pose),()=>document.querySelector('#animationInput')?.click());
 rigTools.setViewport(renderer.domElement,camera);
+const playController=new ThirdPersonController(THREE,camera,controls,rigTools,say);
+const gamePlayOverlay=document.querySelector('#gamePlayOverlay');
+gamePlayOverlay?.querySelectorAll('[data-move]').forEach(button=>{
+  const action=button.dataset.move;
+  const release=()=>playController.setInput(action,false);
+  button.addEventListener('pointerdown',event=>{event.preventDefault();button.setPointerCapture?.(event.pointerId);playController.setInput(action,true);});
+  button.addEventListener('pointerup',release);button.addEventListener('pointercancel',release);button.addEventListener('lostpointercapture',release);
+  button.addEventListener('contextmenu',event=>event.preventDefault());
+});
 const MODEL_DB='sword-studio-assets';
 function openModelDatabase(){
   return new Promise((resolve,reject)=>{
@@ -261,7 +271,7 @@ function renderImportedModelEditor(){
 function stats(){let meshes=0;const geometries=new Set();if(model)model.traverse(o=>{if(o.isMesh){meshes++;if(o.geometry)geometries.add(o.geometry)}});document.querySelector('#objectCount').textContent=meshes;document.querySelector('#geometryCount').textContent=geometries.size;document.querySelector('#objectName').textContent=model?(model.name||'Modelo importado'):'Ninguno seleccionado';document.querySelector('#sceneStatus').textContent=model?'MODELO CARGADO':'ESCENA VACÍA';document.querySelector('#viewportHint').hidden=!!model}
 function fit(root){root.visible=true;const b=new THREE.Box3().setFromObject(root);if(b.isEmpty())throw new Error('El archivo se abrió, pero no contiene geometría 3D visible.');const s=b.getSize(new THREE.Vector3()),c=b.getCenter(new THREE.Vector3()),d=Math.max(s.x,s.y,s.z);if(!Number.isFinite(d)||d<1e-5)throw new Error('El modelo no tiene dimensiones válidas.');controls.target.copy(c);camera.up.set(0,1,0);camera.position.copy(c).add(new THREE.Vector3(d*1.65,d*.95,d*2.05));camera.near=Math.max(d/1500,.001);camera.far=d*120;camera.updateProjectionMatrix();controls.update();requestAnimationFrame(resize)}
 function disposeModel(root){root.traverse(o=>{if(o.geometry)o.geometry.dispose();const mats=Array.isArray(o.material)?o.material:[o.material];for(const mat of mats){if(!mat)continue;for(const value of Object.values(mat)){if(value?.isTexture)value.dispose()}mat.dispose()}})}
-function add(root,name,file,animations=[]){if(model){scene.remove(model);disposeModel(model)}model=root;model.name=name;scene.add(model);const saved=projectStore.project.modelState?.assetName===name?projectStore.project.modelState:null;if(saved)applyModelState(saved);characterEditor.attach(model,projectStore.project.character?.morphs||{});rigTools.attach(model,animations,projectStore.project.character?.rigPose||{});fit(model);projectStore.setSceneAsset({name:file?.name||name,format:file?.name?.split('.').pop()?.toLowerCase()||'unknown',size:file?.size||0});renderImportedModelEditor();stats();say('Modelo cargado y listo para editar. Rig: '+rigTools.summary().bones+' huesos; clips: '+animations.length+'.');}
+function add(root,name,file,animations=[]){if(playController.active)playController.stop();if(model){scene.remove(model);disposeModel(model)}model=root;model.name=name;scene.add(model);const saved=projectStore.project.modelState?.assetName===name?projectStore.project.modelState:null;if(saved)applyModelState(saved);characterEditor.attach(model,projectStore.project.character?.morphs||{});rigTools.attach(model,animations,projectStore.project.character?.rigPose||{});fit(model);projectStore.setSceneAsset({name:file?.name||name,format:file?.name?.split('.').pop()?.toLowerCase()||'unknown',size:file?.size||0});renderImportedModelEditor();stats();say('Modelo cargado y listo para editar. Rig: '+rigTools.summary().bones+' huesos; clips: '+animations.length+'.');}
 async function recoverCharacterEditor(root,fileName){
   const embeddedConfig=root.userData?.swordStudio?.humanConfig||root.userData?.swordStudioHumanConfig||null;
   const localConfig=projectStore.project.character?.humanConfig||null;
@@ -588,6 +598,7 @@ function showToolPanel(mode){
   else if(mode==='logic')renderLogicStudio();
   else if(mode==='hud')renderHudStudio();
   else if(mode==='scene-studio')renderSceneStudio();
+  else if(mode==='third-person')renderThirdPersonStudio();
   else renderScenePanel();
 }
 function showResourcePanel(){catalogHost.hidden=true;emptyLibrary.hidden=true;toolPanel.hidden=false;renderResourceLibrary(toolPanel);}
@@ -923,6 +934,16 @@ function renderScenePanel(){
   renderEnvironmentTransformControls();
 }
 
+function renderThirdPersonStudio(){
+  toolPanel.replaceChildren();
+  const intro=document.createElement('p');intro.className='human-section-note';intro.textContent='PRUEBA DE JUEGO · TERCERA PERSONA';toolPanel.append(intro);
+  const note=document.createElement('p');note.className='editor-empty-note';note.textContent='Controla el personaje dentro del visor. En móvil usa los controles táctiles; en teclado, WASD o flechas y espacio para saltar. El salto usa gravedad y una altura limitada según la escala del personaje.';toolPanel.append(note);
+  const start=document.createElement('button');start.type='button';start.className='rig-button';start.textContent=playController.active?'■ Terminar prueba':'▶ Iniciar prueba';
+  start.addEventListener('click',()=>{try{if(playController.active){playController.stop();gamePlayOverlay.hidden=true;gameHudPreview.hidden=true;start.textContent='▶ Iniciar prueba';}else{playController.start(model);gamePlayOverlay.hidden=false;renderHudPreview();start.textContent='■ Terminar prueba';}}catch(error){say(error.message||'No se pudo iniciar la prueba.');}});
+  toolPanel.append(start);
+  const status=document.createElement('p');status.className='editor-empty-note';status.textContent='Movimiento: caminar, correr con Shift, saltar una vez por cada aterrizaje. El prototipo todavía no incluye colisiones con edificios ni obstáculos.';toolPanel.append(status);
+}
+
 function getSceneStudioConfig(){
   const sceneData=projectStore.project.scene;
   if(!sceneData.studio||typeof sceneData.studio!=='object')sceneData.studio={exposure:1.05,hemi:2,key:2.5,fill:1,background:'#171b1e',fog:false,fogColor:'#87949a',fogDensity:.018,cameraPreset:'third'};
@@ -1000,13 +1021,16 @@ animationInput.onchange=async()=>{
 document.querySelectorAll('.module').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('.module').forEach(x=>x.classList.toggle('active',x===b));
   const title=b.dataset.title;document.querySelector('#panelTitle').textContent=title;
+  if(playController.active){playController.stop();if(gamePlayOverlay)gamePlayOverlay.hidden=true;}
   if(gameHudPreview)gameHudPreview.hidden=title!=='HUD';
+  if(gamePlayOverlay)gamePlayOverlay.hidden=title!=='Prueba';
   toolPanel.hidden=true;catalogHost.hidden=true;emptyLibrary.hidden=false;
   if(title==='Personalización')showCatalog('personal');
   else if(title==='Vestuario')showCatalog('wardrobe');
   else if(title==='Animación')showToolPanel('animation');
   else if(title==='Mundos')showToolPanel('scene');
   else if(title==='Escenas')showToolPanel('scene-studio');
+  else if(title==='Prueba')showToolPanel('third-person');
   else if(title==='Lógica')showToolPanel('logic');
   else if(title==='HUD')showToolPanel('hud');
   else if(title==='Recursos')showResourcePanel();
@@ -1050,4 +1074,4 @@ if(savedEnvironment?.url){
 document.querySelectorAll('.view-tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.view-tab').forEach(x=>x.classList.toggle('active',x===b));const target=controls.target.clone(),distance=Math.max(controls.getDistance(),3);const v=b.dataset.view;let direction;if(v==='front')direction=new THREE.Vector3(0,0,1);else if(v==='side')direction=new THREE.Vector3(1,0,0);else if(v==='back')direction=new THREE.Vector3(0,0,-1);else if(v==='top')direction=new THREE.Vector3(0,1,0);else if(v==='bottom')direction=new THREE.Vector3(0,-1,0);else direction=new THREE.Vector3(4.2,2.7,5.2).normalize();camera.position.copy(target).add(direction.multiplyScalar(distance));camera.up=(v==='top'||v==='bottom')?new THREE.Vector3(0,0,-1):new THREE.Vector3(0,1,0);controls.update()});
 
 const clock=new THREE.Clock();
-function loop(){requestAnimationFrame(loop);const delta=Math.min(clock.getDelta(),.05);controls.update();rigTools.update(delta);renderer.render(scene,camera)}loop();stats();
+function loop(){requestAnimationFrame(loop);const delta=Math.min(clock.getDelta(),.05);if(playController.active)playController.update(delta);else controls.update();rigTools.update(delta);renderer.render(scene,camera)}loop();stats();
