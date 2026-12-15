@@ -996,6 +996,23 @@ renderer.domElement.addEventListener('pointermove',event=>{
 const finishWorldObjectDrag=event=>{if(event.pointerId!==worldObjectDragPointer)return;worldObjectDragPointer=null;controls.enabled=!playController.active;saveWorldObjects();};
 renderer.domElement.addEventListener('pointerup',finishWorldObjectDrag,true);renderer.domElement.addEventListener('pointercancel',finishWorldObjectDrag,true);
 
+let worldObjectDragMode=false,worldObjectDragPointer=null,worldObjectDragPlane=new THREE.Plane(),worldObjectDragOffset=new THREE.Vector3();
+renderer.domElement.addEventListener('pointerdown',event=>{
+  if(!worldObjectDragMode||!selectedWorldObject||playController.active)return;
+  const rect=renderer.domElement.getBoundingClientRect(),pointer=new THREE.Vector2(((event.clientX-rect.left)/rect.width)*2-1,-((event.clientY-rect.top)/rect.height)*2+1);
+  worldRaycaster.setFromCamera(pointer,camera);worldObjectDragPlane.set(new THREE.Vector3(0,1,0),-selectedWorldObject.position.y);
+  const hit=new THREE.Vector3();if(!worldRaycaster.ray.intersectPlane(worldObjectDragPlane,hit))return;
+  event.preventDefault();event.stopImmediatePropagation();worldObjectDragPointer=event.pointerId;renderer.domElement.setPointerCapture?.(event.pointerId);controls.enabled=false;worldObjectDragOffset.copy(selectedWorldObject.position).sub(hit);
+},true);
+renderer.domElement.addEventListener('pointermove',event=>{
+  if(event.pointerId!==worldObjectDragPointer||!selectedWorldObject)return;
+  const rect=renderer.domElement.getBoundingClientRect(),pointer=new THREE.Vector2(((event.clientX-rect.left)/rect.width)*2-1,-((event.clientY-rect.top)/rect.height)*2+1);
+  worldRaycaster.setFromCamera(pointer,camera);const hit=new THREE.Vector3();
+  if(worldRaycaster.ray.intersectPlane(worldObjectDragPlane,hit)){selectedWorldObject.position.copy(hit.add(worldObjectDragOffset));worldSelectionHelper?.update();}
+},true);
+const finishWorldObjectDrag=event=>{if(event.pointerId!==worldObjectDragPointer)return;worldObjectDragPointer=null;controls.enabled=!playController.active;saveWorldObjects();};
+renderer.domElement.addEventListener('pointerup',finishWorldObjectDrag,true);renderer.domElement.addEventListener('pointercancel',finishWorldObjectDrag,true);
+
 renderer.domElement.addEventListener('pointerdown',event=>{worldPointerStart={x:event.clientX,y:event.clientY};},{passive:true});
 renderer.domElement.addEventListener('pointerup',event=>{
   if(!worldPointerStart)return;
@@ -1031,6 +1048,7 @@ function selectWorldObject(object){
     materialSelect.addEventListener('change',()=>{applyWorldMaterialStyle(object,materialSelect.value);saveWorldObjects();});
     materialRow.append(materialLabel,materialSelect);section.append(materialRow);
   }
+  const drag=document.createElement('button');drag.type='button';drag.className='rig-button';drag.textContent=worldObjectDragMode?'✓ Terminar colocación':'↔ Mover pieza directamente';drag.setAttribute('aria-pressed',String(worldObjectDragMode));drag.addEventListener('click',()=>{worldObjectDragMode=!worldObjectDragMode;drag.textContent=worldObjectDragMode?'✓ Terminar colocación':'↔ Mover pieza directamente';drag.setAttribute('aria-pressed',String(worldObjectDragMode));renderer.domElement.style.cursor=worldObjectDragMode?'move':'';say(worldObjectDragMode?'Arrastra la pieza por el suelo para colocarla.':'Colocación directa terminada.');});section.append(drag);
   const drag=document.createElement('button');drag.type='button';drag.className='rig-button';drag.textContent=worldObjectDragMode?'✓ Terminar colocación':'↔ Mover pieza directamente';drag.setAttribute('aria-pressed',String(worldObjectDragMode));drag.addEventListener('click',()=>{worldObjectDragMode=!worldObjectDragMode;drag.textContent=worldObjectDragMode?'✓ Terminar colocación':'↔ Mover pieza directamente';drag.setAttribute('aria-pressed',String(worldObjectDragMode));renderer.domElement.style.cursor=worldObjectDragMode?'move':'';say(worldObjectDragMode?'Arrastra la pieza por el suelo para colocarla.':'Colocación directa terminada.');});section.append(drag);
   const fields=[{label:'Posición X',key:'position',axis:0,min:-30,max:30,step:.1},{label:'Posición Y',key:'position',axis:1,min:-10,max:30,step:.1},{label:'Posición Z',key:'position',axis:2,min:-30,max:30,step:.1},{label:'Rotación Y',key:'rotation',axis:1,min:-180,max:180,step:1,degrees:true},{label:'Escala',key:'scale',axis:-1,min:.1,max:5,step:.05}];
   for(const field of fields){
