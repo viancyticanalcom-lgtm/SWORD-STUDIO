@@ -706,6 +706,74 @@ export class RigAnimationController {
     }
   }
 
+  findIkChain(kind='arm', side='l') {
+    const part = name => canonicalRigBoneName(name);
+    const upperPart = kind==='leg' ? 'thigh' : 'upperarm';
+    const lowerPart = kind==='leg' ? 'calf' : 'forearm';
+    const endPart = kind==='leg' ? 'foot' : 'hand';
+    const upper = this.bones.find(b => part(b.name)===upperPart+side);
+    if(!upper)return null;
+    const descendants=[];
+    const visit=node=>{for(const child of node.children||[]){if(child.isBone)descendants.push(child);visit(child);}};
+    visit(upper);
+    const lower=descendants.find(b=>part(b.name)===lowerPart+side);
+    if(!lower)return null;
+    const endDescendants=[];
+    const visitEnd=node=>{for(const child of node.children||[]){if(child.isBone)endDescendants.push(child);visitEnd(child);}};
+    visitEnd(lower);
+    const end=endDescendants.find(b=>part(b.name)===endPart+side);
+    return end?{upper,lower,end,kind,side}:null;
+  }
+
+  solveIkChain(chain, targetWorld) {
+    if(!chain||!this.root)return false;
+    const THREE=this.THREE;
+    this.root.updateMatrixWorld(true);
+    const points=[
+      chain.upper.getWorldPosition(new THREE.Vector3()),
+      chain.lower.getWorldPosition(new THREE.Vector3()),
+      chain.end.getWorldPosition(new THREE.Vector3())
+    ];
+    const lengths=[points[0].distanceTo(points[1]),points[1].distanceTo(points[2])];
+    if(lengths.some(length=>!Number.isFinite(length)||length<.0001))return false;
+    const rootPoint=points[0].clone();
+    const target=targetWorld.clone();
+    const total=lengths[0]+lengths[1];
+    if(target.distanceTo(rootPoint)>total*.995)target.copy(rootPoint).add(target.sub(rootPoint).normalize().multiplyScalar(total*.995));
+    const solved=points.map(point=>point.clone());
+    for(let iteration=0;iteration<12;iteration++){
+      solved[2].copy(target);
+      for(let i=1;i>=0;i--){
+        const direction=solved[i].clone().sub(solved[i+1]).normalize();
+        solved[i].copy(solved[i+1]).addScaledVector(direction,lengths[i]);
+      }
+      solved[0].copy(rootPoint);
+      for(let i=0;i<2;i++){
+        const direction=solved[i+1].clone().sub(solved[i]).normalize();
+        solved[i+1].copy(solved[i]).addScaledVector(direction,lengths[i]);
+      }
+    }
+    const rotateToward=(bone,child,desiredStart,desiredEnd)=>{
+      this.root.updateMatrixWorld(true);
+      const currentStart=bone.getWorldPosition(new THREE.Vector3());
+      const currentEnd=child.getWorldPosition(new THREE.Vector3());
+      const currentDirection=currentEnd.sub(currentStart).normalize();
+      const desiredDirection=desiredEnd.clone().sub(desiredStart).normalize();
+      if(currentDirection.lengthSq()<.5||desiredDirection.lengthSq()<.5)return;
+      const worldDelta=new THREE.Quaternion().setFromUnitVectors(currentDirection,desiredDirection);
+      const parent=bone.parent;
+      const parentWorld=new THREE.Quaternion();
+      parent?.getWorldQuaternion(parentWorld);
+      const localDelta=parentWorld.invert().multiply(worldDelta).multiply(parentWorld);
+      bone.quaternion.premultiply(localDelta).normalize();
+      this.root.updateMatrixWorld(true);
+    };
+    rotateToward(chain.upper,chain.lower,solved[0],solved[1]);
+    rotateToward(chain.lower,chain.end,solved[1],solved[2]);
+    this.root.updateMatrixWorld(true);
+    return true;
+  }
+
   renderAnimation(summary) {
     const importButton=document.createElement('button');
     importButton.type='button';importButton.className='rig-button';importButton.textContent='＋ Importar animaciones FBX / GLB / BVH';
@@ -927,6 +995,50 @@ export class RigAnimationController {
     manualSection.append(manualTitle,manualIntro,boneSelect,poseControls,document.createTextNode('Duración de cada pose (segundos)'),frameDuration,frameButtons,frameList,manualLoopLabel);
     frameButtons.append(addPose,updatePose,removePose,movePoseUp,movePoseDown,renamePose,playManual,stopManual,exportManual,importManual);
     manualSection.append(manualFile);
+    const ikSection=document.createElement('section');
+    ikSection.className='manual-ik-editor';
+    const ikTitle=document.createElement('p');ikTitle.className='human-section-note';ikTitle.textContent='COLOCACIÓN INTELIGENTE · MANOS Y PIES';
+    const ikNote=document.createElement('p');ikNote.className='editor-empty-note';ikNote.textContent='Elige una extremidad, define dónde quieres colocar su mano o pie en el espacio del personaje y Sword Studio resolverá el codo o la rodilla conservando las longitudes de los segmentos.';
+    const ikKind=document.createElement('select');ikKind.className='human-select';
+    ikKind.innerHTML='<option value="arm">Brazo</option><option value="leg">Pierna</option>';
+    const ikSide=document.createElement('select');ikSide.className='human-select';
+    ikSide.innerHTML='<option value="l">Izquierda</option><option value="r">Derecha</option>';
+    const ikInputs={};
+    const ikTarget=new this.THREE.Vector3();
+    const ikRows=document.createElement('div');ikRows.className='manual-pose-controls';
+    const refreshIkTarget=()=>{
+      const chain=this.findIkChain(ikKind.value,ikSide.value);
+      if(!chain){ikApply.disabled=true;ikNote.textContent='Este personaje no tiene una cadena de huesos reconocible para esa extremidad. Prueba el otro lado o importa un rig humanoide.';return;}
+      ikApply.disabled=false;
+      this.root.updateMatrixWorld(true);
+      const endpoint=chain.end.getWorldPosition(new this.THREE.Vector3());
+      ikTarget.copy(this.root.worldToLocal(endpoint));
+      for(const axis of ['x','y','z']){const input=ikInputs[axis];input.value=String(ikTarget[axis]);input.dispatchEvent(new Event('input'));}
+      ikNote.textContent='Cadena detectada: '+chain.upper.name+' → '+chain.lower.name+' → '+chain.end.name+'. El objetivo se expresa en coordenadas locales del personaje.';
+    };
+    for(const [axis,label] of [['x','Objetivo X'],['y','Objetivo Y'],['z','Objetivo Z']]){
+      const row=document.createElement('label');row.className='rig-axis';
+      const title=document.createElement('span');title.textContent=label;
+      const output=document.createElement('output');
+      const input=document.createElement('input');input.type='range';input.min='-2';input.max='2';input.step='.01';
+      input.addEventListener('input',()=>{ikTarget[axis]=Number(input.value);output.textContent=Number(input.value).toFixed(2);});
+      row.append(title,output,input);ikRows.append(row);ikInputs[axis]=input;
+    }
+    const ikApply=document.createElement('button');ikApply.type='button';ikApply.className='rig-button';ikApply.textContent='Resolver posición de la extremidad';
+    ikApply.disabled=true;
+    ikApply.addEventListener('click',()=>{
+      const chain=this.findIkChain(ikKind.value,ikSide.value);
+      if(!chain){this.onStatus('No se encontró una cadena compatible de brazo o pierna.');return;}
+      const target=this.root.localToWorld(ikTarget.clone());
+      if(!this.solveIkChain(chain,target)){this.onStatus('No se pudo resolver esta cadena. Comprueba que los huesos tengan longitudes válidas.');return;}
+      this.onPoseChange(this.exportRigData());
+      this.manualPoseRefresh?.();
+      this.onStatus('Extremidad colocada. El codo o la rodilla se ajustaron automáticamente.');
+    });
+    ikKind.addEventListener('change',refreshIkTarget);ikSide.addEventListener('change',refreshIkTarget);
+    ikSection.append(ikTitle,ikNote,ikKind,ikSide,ikRows,ikApply);
+    manualSection.append(ikSection);
+    refreshIkTarget();
     this.host.append(manualSection);
     refreshFrames();
     const physicsSection=document.createElement('section');
