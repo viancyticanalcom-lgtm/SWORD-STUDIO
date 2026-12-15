@@ -269,3 +269,10 @@ Se añade una sección de sensibilidad para giro de cámara, zoom, velocidad al 
 ## Revisión de anatomía de modelos base
 
 La base actual se carga desde HumanForge, que deriva de recursos MakeHuman. La documentación de MakeHuman confirma que la geometría genital no está necesariamente incluida en la malla base: históricamente se incorporaba mediante proxies/topologías adicionales, y los proxies genitales se retiraron del paquete oficial y pasaron a la sección de recursos aportados por usuarios. Por tanto, no se debe presentar el modelo actual como anatómicamente completo. La sustitución definitiva queda condicionada a descargar e inspeccionar bases masculina y femenina, comprobar la continuidad de la malla, UV, pesos, rig, licencia y ajuste de vestuario. No se cambiará por una malla candidata sin inspección, para evitar romper el creador que ya funciona.
+
+
+## Biblioteca reutilizable y persistencia de escenarios
+
+Los escenarios GLB importados desde el dispositivo se guardan en IndexedDB junto con su metadato de biblioteca. Los escenarios integrados que ya se descargaron también se registran. Al volver a abrir el proyecto, el escenario local puede restaurarse desde el almacenamiento del navegador; desde Biblioteca se puede volver a cargar sin seleccionar el archivo otra vez. Las animaciones importadas abren directamente Animation Studio y las entradas de personaje permiten centrar el actor activo en el visor. El catálogo no debe prometer restaurar archivos cuyo blob no esté presente en el dispositivo.
+
+La biblioteca mantiene un índice ligero en localStorage y los binarios en IndexedDB. Borrar datos del navegador puede eliminar los binarios aunque el proyecto conserve metadatos; en ese caso se informa que el archivo original ya no está disponible.
