@@ -42,6 +42,7 @@ export class RigAnimationController {
     this.mode = 'rig';
     this.motion = 'none';
     this.elapsed = 0;
+    this.motionRootBasePosition = null;
     this.speed = 1;
     this.selectedBone = null;
     this.customBoneDefinitions = [];
@@ -805,6 +806,7 @@ export class RigAnimationController {
       this.onStatus('Animación adaptada al rig: '+this.lastRetargetSummary.matched+'/'+this.lastRetargetSummary.source+' canales de huesos compatibles.');
     } else {
       this.motion = item.id.replace('motion:', '');
+      this.motionRootBasePosition = this.root?.position?.clone() || null;
     }
   }
 
@@ -813,6 +815,7 @@ export class RigAnimationController {
     if (this.mixer) this.mixer.stopAllAction();
     this.motion = 'none';
     this.motionPaused = false;
+    if(this.motionRootBasePosition&&this.root?.position){this.root.position.copy(this.motionRootBasePosition);this.motionRootBasePosition=null;}
   }
 
   exportPose() {
@@ -844,7 +847,7 @@ export class RigAnimationController {
     this.elapsed += Math.min(Math.max(delta, 0), 0.05) * this.speed;
     const t = this.elapsed;
     const motion = this.motion;
-    const cadence = motion === 'run' ? 7.2 : motion === 'sneak' ? 2.0 : motion === 'march' ? 3.3 : 2.35;
+    const cadence = motion === 'run' ? 7.0 : motion === 'sneak' ? 2.25 : motion === 'march' ? 3.2 : 3.05;
     const walking = ['walk','run','sneak','march'].includes(motion);
     const phase = t * cadence;
     const sin = Math.sin;
@@ -883,24 +886,25 @@ export class RigAnimationController {
       let x=0,y=0,z=0;
 
       if (walking) {
-        const stride = motion==='run' ? .38 : motion==='sneak' ? .13 : motion==='march' ? .27 : .22;
-        const kneeLift = Math.max(0, sin(thighPhase + Math.PI * .15));
+        const stride = motion==='run' ? .34 : motion==='sneak' ? .12 : motion==='march' ? .25 : .19;
+        const swing = Math.max(0, strideWave);
+        const kneeLift = Math.pow(Math.max(0, sin(thighPhase + Math.PI * .12)),1.35);
         if (upperLeg) x = strideWave * stride;
-        else if (lowerLeg) x = kneeLift * (motion==='run' ? .48 : motion==='sneak' ? .18 : .30);
-        else if (foot) x = -kneeLift * .13 - strideWave * .035;
+        else if (lowerLeg) x = kneeLift * (motion==='run' ? .42 : motion==='sneak' ? .14 : .23);
+        else if (foot) x = -kneeLift * .10 + Math.max(0,-strideWave) * .045;
         if (arm) {
           const opposite = -strideWave;
-          x = opposite * (forearm ? .045 : .13);
-          z = side * .018;
+          x = opposite * (forearm ? .055 : .16);
+          z = side * .012;
         }
         if (hand) x = -strideWave * .025;
         if (pelvis) {
-          y = Math.abs(sin(phase * 2)) * (motion==='run' ? .008 : .003);
-          z = sin(phase) * .012;
-          x = sin(phase) * .012;
+          y = Math.abs(sin(phase * 2)) * (motion==='run' ? .012 : .006);
+          z = sin(phase) * .018;
+          x = sin(phase) * .008;
         }
-        if (spine) { x = -Math.abs(sin(phase * 2)) * .012; z = -sin(phase) * .008; }
-        if (head) z = -sin(phase) * .006;
+        if (spine) { x = -Math.abs(sin(phase * 2)) * .018; z = -sin(phase) * .012; y = -sin(phase) * .012; }
+        if (head) { z = -sin(phase) * .008; y = -sin(phase) * .01; }
       } else if (motion === 'idle') {
         if (spine) x = sin(t*1.35)*.009;
         if (pelvis) y = sin(t*1.35)*.0025;
@@ -936,13 +940,25 @@ export class RigAnimationController {
         if (pelvis) y = -.015;
         if (arm) x = -.10;
       } else if (motion === 'jump') {
-        const jump = Math.max(0,sin(t*2.6));
-        if (upperLeg) x = -.20*jump;
-        if (lowerLeg) x = .35*jump;
-        if (foot) x = -.18*jump;
-        if (arm) x = -.45*jump;
-        if (spine) x = -.08*jump;
-        if (pelvis) y = .018*jump;
+        const cycle = 1.05;
+        const u = (t % cycle) / cycle;
+        const anticipation = u < .14 ? Math.sin((u/.14)*Math.PI/2) : 0;
+        const flight = u >= .14 && u <= .82 ? Math.sin(((u-.14)/.68)*Math.PI) : 0;
+        const landing = u > .82 ? 1-smooth((u-.82)/.18) : 0;
+        const jump = Math.max(flight,landing*.35);
+        if (this.root && this.motionRootBasePosition) {
+          const bounds = new this.THREE.Box3().setFromObject(this.root);
+          const characterHeight = Math.max(.8,bounds.max.y-bounds.min.y);
+          const jumpHeight = Math.min(.55,Math.max(.22,characterHeight*.16));
+          this.root.position.y = this.motionRootBasePosition.y + jumpHeight*flight - characterHeight*.025*anticipation + characterHeight*.012*landing;
+        }
+        if (upperLeg) x = .12*anticipation - .24*jump + .08*landing;
+        if (lowerLeg) x = .08*anticipation + .42*jump - .12*landing;
+        if (foot) x = -.04*anticipation - .16*jump + .10*landing;
+        if (arm) x = -.12*anticipation - .38*jump + .10*landing;
+        if (forearm) x += -.08*jump;
+        if (spine) x = .035*anticipation - .07*jump + .045*landing;
+        if (pelvis) y = -.01*anticipation + .008*landing;
       } else if (motion === 'laugh') {
         if (spine) { x = .045 + Math.max(0,sin(t*3.0))*.035; z = sin(t*1.5)*.018; }
         if (head) { x = .04 + Math.max(0,sin(t*3.0+.3))*.035; y = sin(t*1.5)*.025; }
