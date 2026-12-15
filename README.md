@@ -230,3 +230,8 @@ El retargeting existente normaliza nombres habituales de esqueletos humanoides y
 
 
 La biblioteca de Animation Studio ahora permite filtrar movimientos por desplazamiento, cuerpo/gestos, interacción social, baile o clips importados; también incluye búsqueda por nombre y favoritos persistentes en el navegador. Los favoritos se guardan localmente en el dispositivo y no se sincronizan entre equipos. Los filtros organizan los clips existentes: no generan automáticamente nuevas animaciones ni sustituyen la importación de recursos. Las transiciones suaves de esta etapa se aplican a los movimientos procedurales; el crossfade avanzado entre clips importados queda pendiente.
+
+
+### Manual keyframe animation editor
+
+Animation Studio now includes an initial manual pose-sequence editor. The user selects a rig bone, adjusts its local X/Y/Z rotation with direct sliders, captures a pose, sets the segment duration, and captures further poses. The timeline interpolates bone position, quaternion rotation and scale with eased transitions; sequences can loop or play once. This first implementation is session-local: the sequence is not yet serialized into project files or exported as a reusable animation clip. It also uses direct bone controls rather than full inverse kinematics, so hands/feet are not automatically pinned to targets. Runtime compatibility and visual quality still require the consolidated verification phase.
