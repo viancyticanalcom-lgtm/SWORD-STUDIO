@@ -235,3 +235,10 @@ La biblioteca de Animation Studio ahora permite filtrar movimientos por desplaza
 ### Manual keyframe animation editor
 
 Animation Studio now includes an initial manual pose-sequence editor. The user selects a rig bone, adjusts its local X/Y/Z rotation with direct sliders, captures a pose, sets the segment duration, and captures further poses. The timeline interpolates bone position, quaternion rotation and scale with eased transitions; sequences can loop or play once. Sequences can be exported and imported as a portable JSON file, with bone-name matching when brought onto another compatible rig. They are not yet embedded automatically in the main project save or exported as standalone GLB animation clips. This first pass uses direct local bone-rotation controls rather than full inverse kinematics, so hands/feet are not automatically pinned to targets. Runtime compatibility and visual quality still require the consolidated verification phase.
+
+
+### Adaptive secondary motion
+
+Animation Studio includes an initial low-cost spring response layer for secondary rig bones. It detects named hair chains, garment/accessory bones, and explicit breast/glute bones when those exist in the character skeleton. It reacts to root acceleration and locomotion, with controls for global strength, damping, and each detected category. Garment response is varied by recognizable garment names (loose capes/scarves, skirts/dresses, and heavier jackets/trousers). The system adds small local rotations after the primary animation and does not modify skin weights.
+
+Important limits: this is bone-based secondary motion, not a full cloth or soft-body solver. It cannot animate a rigid hair/garment mesh that has no suitable weighted secondary bones, and it does not yet provide garment-body collision, cloth tearing, compression, or mesh self-collision. Breast and glute response is applied only when the imported rig explicitly contains corresponding bones; it does not assume anatomy or create missing geometry. Runtime appearance and stability still need the consolidated verification phase.
