@@ -106,3 +106,12 @@ Estos elementos son herramientas de blockout para distribuir espacios y probar c
 - Al restaurar un proyecto, los objetos guardados se reconstruyen sin guardar el proyecto repetidamente durante cada objeto; se realiza un único guardado al finalizar.
 - Los registros desconocidos o incompletos se omiten de forma segura en lugar de intentar crear tipos de objeto no soportados.
 - Esta mejora de flujo no equivale todavía a una prueba visual en navegador o Android; permanece pendiente para la verificación consolidada.
+
+### Custom HUD y Game Logic Studio
+
+La rama integral incorpora dos espacios nuevos de trabajo, con configuración guardada en el proyecto local:
+
+- **Custom HUD:** vista previa superpuesta al visor; cuatro acciones iniciales (Interactuar, Hablar, Inventario y Misiones); activar/desactivar cada botón; editar sus iconos y etiquetas; elegir cuatro estilos visuales (acero táctico, místico luminoso, minimalista y neón urbano); cambiar ubicación y escala.
+- **Game Logic Studio:** construcción de reglas con tres piezas legibles: CUANDO, SI y ENTONCES. Incluye recetas para hablar con personajes, abrir puertas con llave, recoger objetos e iniciar misiones. Las piezas se pueden modificar y eliminar.
+- **Asistente local de lógica:** permite describir brevemente una intención y propone una receta según palabras clave, sin conexión ni API. Es una ayuda heurística inicial, no un modelo de IA generativa.
+- **Estado de integración:** el HUD es una vista previa de diseño y las reglas se guardan como recetas de proyecto. La conexión de esos botones y reglas al runtime de juego en tercera persona todavía está pendiente. No se ha realizado la verificación consolidada ni se ha generado un APK.
