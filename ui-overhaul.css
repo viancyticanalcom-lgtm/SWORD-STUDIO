@@ -104,3 +104,21 @@ body{background:var(--bg);color:var(--text)}.app-shell{background:radial-gradien
   .top-actions .top-btn{padding:0 5px;font-size:7px}
   .module{padding:0 7px}
 }
+
+/* MOBILE LANDSCAPE: left tools become an intentional drawer, not a permanent wall */
+.panel-toggle{display:none}
+@media(orientation:landscape) and (max-height:560px) and (max-width:760px){
+  .panel-toggle{display:inline-flex;align-items:center;justify-content:center;flex:0 0 34px;width:34px;height:29px;min-width:34px;border:1px solid #514875;border-radius:7px;background:#242038;color:#e5dcff;font-size:15px}
+  .view-tabs{gap:4px}
+  .asset-panel{position:absolute!important;z-index:30!important;left:0!important;top:0!important;bottom:0!important;width:min(290px,58vw)!important;max-width:calc(100vw - 70px)!important;min-width:0!important;flex:0 0 auto!important;transform:translateX(-110%)!important;transition:transform .2s ease!important;box-shadow:14px 0 38px #000b;border-right:1px solid #4a4265;padding:10px 12px 12px!important;overflow:hidden!important}
+  .asset-panel.mobile-open{transform:translateX(0)!important}
+  .asset-panel .character-dock,.asset-panel .tool-panel,.asset-panel .appearance-catalog{min-height:0;max-height:calc(100% - 92px);overflow-y:auto;overscroll-behavior:contain}
+  .asset-panel .panel-heading{min-height:30px}
+  .asset-panel .panel-heading h1{font-size:15px}
+  .asset-panel .panel-search{flex:0 0 30px;margin:7px 0 10px}
+  .asset-panel .starter-card{min-height:42px}
+  .asset-panel .human-select,.asset-panel .tool-panel button,.asset-panel .tool-panel select{min-height:38px}
+  .asset-panel .human-field-label{margin-top:11px}
+  .workspace{position:relative;overflow:hidden}
+  .viewport-area{min-width:0}
+}
