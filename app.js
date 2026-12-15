@@ -710,6 +710,15 @@ function applyWorldMaterialStyle(object,style){
   });
 }
 const worldSurfaceMaterials={};
+const worldAccentMaterials={};
+function getWorldAccentMaterial(key,color,roughness=.72){
+  if(!worldAccentMaterials[key]){
+    const material=new THREE.MeshStandardMaterial({color,roughness});
+    material.userData.swordShared=true;
+    worldAccentMaterials[key]=material;
+  }
+  return worldAccentMaterials[key];
+}
 function getWorldSurfaceMaterial(kind){
   if(worldSurfaceMaterials[kind])return worldSurfaceMaterials[kind];
   const canvas=document.createElement('canvas');canvas.width=256;canvas.height=256;
@@ -883,6 +892,37 @@ function makeWorldObject(type){
     const foliage=getWorldSurfaceMaterial('foliage');
     for(let i=0;i<5;i++){const angle=i*Math.PI*2/5;const puff=new THREE.Mesh(new THREE.IcosahedronGeometry(.42,1),foliage);puff.position.set(Math.cos(angle)*.28,.38+(i%2)*.08,Math.sin(angle)*.28);group.add(puff);}
     group.userData.worldName='Arbusto costero';group.userData.worldType=type;group.userData.worldCollision='none';
+
+  }else if(type==='broadleaf'){
+    const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.16,.25,2.25,9),getWorldSurfaceMaterial('bark'));trunk.position.y=1.125;group.add(trunk);
+    const foliage=getWorldSurfaceMaterial('foliage');
+    for(let i=0;i<6;i++){const angle=i*Math.PI/3;const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(.82+(i%2)*.12,1),foliage);crown.position.set(Math.cos(angle)*.48,2.55+(i%3)*.22,Math.sin(angle)*.48);crown.scale.set(1,.82,1);group.add(crown);}
+    group.userData.worldName='Árbol frondoso';group.userData.worldType=type;group.userData.worldCollision='trunk';group.userData.worldTrunkHeight=2.25;group.userData.worldTrunkRadius=.25;
+  }else if(type==='fern'){
+    const leaves=getWorldSurfaceMaterial('foliage');
+    for(let i=0;i<9;i++){const angle=i*Math.PI*2/9;const frond=new THREE.Mesh(new THREE.ConeGeometry(.12,1.18,5,1),leaves);frond.position.set(Math.cos(angle)*.32,.55,Math.sin(angle)*.32);frond.rotation.z=-Math.cos(angle)*.72;frond.rotation.x=Math.sin(angle)*.72;frond.rotation.y=-angle;group.add(frond);}
+    const center=new THREE.Mesh(new THREE.SphereGeometry(.12,7,5),getWorldAccentMaterial('fern-center',0x9aa65d));center.position.y=.18;group.add(center);
+    group.userData.worldName='Helecho';group.userData.worldType=type;group.userData.worldCollision='none';
+  }else if(type==='grass-clump'){
+    const grass=getWorldAccentMaterial('grass-blades',0x789052);
+    for(let i=0;i<13;i++){const angle=i*2.399963,rad=.08+(i%4)*.075;const blade=new THREE.Mesh(new THREE.ConeGeometry(.055,.62+(i%3)*.16,4,1),grass);blade.position.set(Math.cos(angle)*rad,.3,Math.sin(angle)*rad);blade.rotation.z=-Math.cos(angle)*.22;blade.rotation.x=Math.sin(angle)*.22;group.add(blade);}
+    group.userData.worldName='Mata de hierba';group.userData.worldType=type;group.userData.worldCollision='none';
+  }else if(type==='flower'){
+    const stemMat=getWorldAccentMaterial('flower-stem',0x587744);
+    const stem=new THREE.Mesh(new THREE.CylinderGeometry(.025,.035,.72,5),stemMat);stem.position.y=.36;group.add(stem);
+    const leafMat=getWorldSurfaceMaterial('foliage');
+    for(const side of [-1,1]){const leaf=new THREE.Mesh(new THREE.SphereGeometry(.16,7,5),leafMat);leaf.scale.set(1,.22,.48);leaf.position.set(side*.12,.28,.02);leaf.rotation.z=side*-.32;group.add(leaf);}
+    const petalMat=getWorldAccentMaterial('flower-petal',0xdf8294);
+    for(let i=0;i<5;i++){const angle=i*Math.PI*2/5;const petal=new THREE.Mesh(new THREE.SphereGeometry(.105,7,5),petalMat);petal.position.set(Math.cos(angle)*.12,.78,Math.sin(angle)*.12);petal.scale.set(1,.62,.8);group.add(petal);}
+    const center=new THREE.Mesh(new THREE.SphereGeometry(.075,7,5),getWorldAccentMaterial('flower-center',0xe9d16b));center.position.y=.8;group.add(center);
+    group.userData.worldName='Flor silvestre';group.userData.worldType=type;group.userData.worldCollision='none';
+  }else if(type==='vegetation-patch'){
+    const foliage=getWorldSurfaceMaterial('foliage'),grass=getWorldAccentMaterial('patch-grass',0x82985a);
+    for(let i=0;i<4;i++){const shrub=new THREE.Mesh(new THREE.IcosahedronGeometry(.42+(i%2)*.1,1),foliage);shrub.position.set((i-1.5)*.55,.36+(i%2)*.06,(i%2)*.28-.12);shrub.scale.set(1,.78,1);group.add(shrub);}
+    for(let i=0;i<9;i++){const angle=i*2.399963,rad=.3+(i%3)*.18;const blade=new THREE.Mesh(new THREE.ConeGeometry(.045,.48+(i%3)*.12,4,1),grass);blade.position.set(Math.cos(angle)*rad,.24,Math.sin(angle)*rad);blade.rotation.z=-Math.cos(angle)*.18;blade.rotation.x=Math.sin(angle)*.18;group.add(blade);}
+    const flowerMat=getWorldAccentMaterial('patch-flower',0xd8a1b0);
+    for(let i=0;i<3;i++){const stem=new THREE.Mesh(new THREE.CylinderGeometry(.014,.022,.42,5),getWorldAccentMaterial('patch-stem',0x587744));stem.position.set((i-1)*.48,.21,(i%2)*.22);group.add(stem);const bloom=new THREE.Mesh(new THREE.SphereGeometry(.095,7,5),flowerMat);bloom.position.set((i-1)*.48,.46,(i%2)*.22);group.add(bloom);}
+    group.userData.worldName='Macizo de vegetación';group.userData.worldType=type;group.userData.worldCollision='none';
   }else if(type==='beach'){
     const shape=new THREE.Shape();shape.moveTo(-5,-2.1);shape.bezierCurveTo(-3.2,-3.3,.2,-3.1,2.1,-2.2);shape.bezierCurveTo(4.7,-1.3,5.5,.2,3.7,1.8);shape.bezierCurveTo(1.2,3.2,-2.6,2.8,-4.3,1.2);shape.bezierCurveTo(-5.4,.2,-5.8,-1.1,-5,-2.1);
     const sand=new THREE.Mesh(new THREE.ShapeGeometry(shape,24),getWorldSurfaceMaterial('sand'));sand.rotation.x=-Math.PI/2;sand.position.y=.018;sand.receiveShadow=true;group.add(sand);
@@ -959,7 +999,7 @@ function restoreWorldObjects(){
   restoringWorldObjects=true;
   try{
     for(const record of saved){
-      if(!record||!['terrain','hill','slope','trail','road','sidewalk','plaza','building','wall','platform','tree','light','crosswalk','curb','streetlamp','bench','bin','sign','lake','river','fountain','puddle','beach','shoreline','rock','palm','pine','bush'].includes(record.type))continue;
+      if(!record||!['terrain','hill','slope','trail','road','sidewalk','plaza','building','wall','platform','tree','light','crosswalk','curb','streetlamp','bench','bin','sign','lake','river','fountain','puddle','beach','shoreline','rock','palm','pine','bush','broadleaf','fern','grass-clump','flower','vegetation-patch'].includes(record.type))continue;
       const object=makeWorldObject(record.type);
       object.userData.worldId=record.id||object.userData.worldId;
       object.userData.worldName=record.name||object.userData.worldName;
@@ -1101,7 +1141,7 @@ function renderScenePanel(){
   const buildTitle=document.createElement('p');buildTitle.className='human-section-note';buildTitle.textContent='CONSTRUCCIÓN · PROTOTIPADO DEL MUNDO';build.append(buildTitle);
   const buildNote=document.createElement('p');buildNote.className='editor-empty-note';buildNote.textContent='Coloca elementos, selecciónalos en el visor y ajusta su posición, giro y escala. Los cambios se guardan en el proyecto.';build.append(buildNote);
   const palette=document.createElement('div');palette.className='world-build-palette';
-  for(const [type,label] of [['terrain','Terreno'],['hill','Colina'],['slope','Pendiente'],['trail','Sendero'],['road','Calle'],['sidewalk','Acera'],['plaza','Plaza'],['building','Edificio'],['wall','Muro'],['platform','Plataforma'],['tree','Árbol'],['light','Luz'],['crosswalk','Paso peatonal'],['curb','Bordillo'],['streetlamp','Farola'],['bench','Banco'],['bin','Papelera'],['sign','Señal'],['lake','Lago'],['river','Río'],['fountain','Fuente'],['puddle','Charco'],['beach','Playa'],['shoreline','Orilla'],['rock','Rocas'],['palm','Palmera'],['pine','Pino'],['bush','Arbusto']]){
+  for(const [type,label] of [['terrain','Terreno'],['hill','Colina'],['slope','Pendiente'],['trail','Sendero'],['road','Calle'],['sidewalk','Acera'],['plaza','Plaza'],['building','Edificio'],['wall','Muro'],['platform','Plataforma'],['tree','Árbol'],['broadleaf','Árbol frondoso'],['palm','Palmera'],['pine','Pino'],['bush','Arbusto'],['fern','Helecho'],['grass-clump','Mata de hierba'],['flower','Flor silvestre'],['vegetation-patch','Macizo vegetal'],['light','Luz'],['crosswalk','Paso peatonal'],['curb','Bordillo'],['streetlamp','Farola'],['bench','Banco'],['bin','Papelera'],['sign','Señal'],['lake','Lago'],['river','Río'],['fountain','Fuente'],['puddle','Charco'],['beach','Playa'],['shoreline','Orilla'],['rock','Rocas'],['palm','Palmera'],['pine','Pino'],['bush','Arbusto']]){
     const button=document.createElement('button');button.type='button';button.className='rig-button';button.textContent='+ '+label;button.addEventListener('click',()=>makeWorldObject(type));palette.append(button);
   }
   build.append(palette);
