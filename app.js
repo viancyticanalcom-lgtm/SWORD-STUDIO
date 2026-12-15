@@ -343,7 +343,7 @@ async function importFiles(selection){
     rememberLocalResource({name:main.name,format:ext.toUpperCase(),size:main.size,category:animations.length?'animation':'character',categoryLabel:animations.length?'Personaje con animaciones':'Personaje'});
     if(humanSession)renderHumanEditor();
     try{await cacheOriginalModel(main)}catch(cacheError){console.warn('No se pudo guardar copia local del modelo.',cacheError)}
-    if(window.innerWidth<=650)document.querySelector('#inspector').classList.add('mobile-open');
+    document.querySelector('#characterDock').hidden=false;humanEditorSection.hidden=false;
   }catch(error){console.error(error);say(error.message||'No se pudo abrir el modelo.');}
   finally{for(const url of urls)URL.revokeObjectURL(url);}
 }
@@ -351,6 +351,8 @@ async function importFiles(selection){
 const humanEditorHost=document.querySelector('#humanEditorControls');
 const humanSectionSelect=document.querySelector('#humanSectionSelect');
 const humanGenderSelect=document.querySelector('#humanGenderSelect');
+const humanEditorSection=document.querySelector('.human-editor-section');
+document.querySelector('#characterDock').append(humanEditorSection);
 const sectionNames={body:'Cuerpo',face:'Rostro',skin:'Piel',eyes:'Ojos',brows:'Cejas',nose:'Nariz',mouth:'Boca',ears:'Orejas',hair:'Cabello',outfit:'Ropa',shoes:'Calzado',hat:'Sombreros',headwear:'Accesorios',facialHair:'Barba y bigote',tops:'Camisetas y tops',pants:'Pantalones',skirts:'Faldas',dresses:'Vestidos',glasses:'Gafas',gloves:'Guantes',hats:'Sombreros',underwearTop:'Ropa interior superior',underwearBottom:'Ropa interior inferior',stockings:'Medias y pantimedias',garters:'Ligas y ligueros',jewelry:'Joyas y piercings',nails:'Uñas',tattoos:'Tatuajes y marcas',makeup:'Maquillaje'};
 function applyHumanControl(control,value){
   if(!humanSession)return;
@@ -584,7 +586,7 @@ humanGenderSelect.addEventListener('change',async()=>{
 });
 
 document.querySelector('#importBtn').onclick=()=>document.querySelector('#fileInput').click();
-document.querySelector('#createCharacterBtn').onclick=async()=>{const button=document.querySelector('#createCharacterBtn');const hint=document.querySelector('#viewportHint');button.disabled=true;button.classList.add('loading');hint.hidden=false;hint.querySelector('span').textContent='◌';hint.querySelector('strong').textContent='Construyendo personaje';hint.querySelector('small').textContent='Conectando con el motor 3D y preparando la figura…';say('Preparando cuerpo, morphs y apariencia 3D…');try{const saved=await hydrateHumanConfig(projectStore.project.character?.humanConfig||null);const gender=saved?.gender>=.5?'male':'female';const session=await loadHumanBase({gender,config:saved});humanSession=null;add(session.root,'SWORD SEXI STUDIO · Personaje 3D',{name:'HumanForge CC0'});humanSession=session;projectStore.setHumanConfig(session.getConfig());projectStore.setSceneAsset({name:'HumanForge · Personaje 3D',format:'GLB runtime',size:0,source:'HumanForge / MakeHuman / MPFB2',license:'CC0-1.0',triangles:session.manifest.body?.triangles||0});renderHumanEditor();if(window.innerWidth<=650)document.querySelector('#inspector').classList.add('mobile-open');say('Personaje listo. Cuerpo, rostro, cabello y vestuario están conectados.');}catch(error){console.error('SWORD SEXI STUDIO model load:',error);hint.hidden=false;hint.querySelector('span').textContent='!';hint.querySelector('strong').textContent='No se pudo cargar el personaje';hint.querySelector('small').textContent=error.message||'Comprueba la conexión y vuelve a intentarlo.';say(error.message||'No se pudo cargar el personaje.');}finally{button.disabled=false;button.classList.remove('loading');}};
+document.querySelector('#createCharacterBtn').onclick=async()=>{const button=document.querySelector('#createCharacterBtn');const hint=document.querySelector('#viewportHint');button.disabled=true;button.classList.add('loading');hint.hidden=false;hint.querySelector('span').textContent='◌';hint.querySelector('strong').textContent='Construyendo personaje';hint.querySelector('small').textContent='Conectando con el motor 3D y preparando la figura…';say('Preparando cuerpo, morphs y apariencia 3D…');try{const saved=await hydrateHumanConfig(projectStore.project.character?.humanConfig||null);const gender=saved?.gender>=.5?'male':'female';const session=await loadHumanBase({gender,config:saved});humanSession=null;add(session.root,'SWORD SEXI STUDIO · Personaje 3D',{name:'HumanForge CC0'});humanSession=session;projectStore.setHumanConfig(session.getConfig());projectStore.setSceneAsset({name:'HumanForge · Personaje 3D',format:'GLB runtime',size:0,source:'HumanForge / MakeHuman / MPFB2',license:'CC0-1.0',triangles:session.manifest.body?.triangles||0});renderHumanEditor();document.querySelector('#characterDock').hidden=false;humanEditorSection.hidden=false;document.querySelector('#assetPanel').classList.add('mobile-open');say('Personaje listo.');}catch(error){console.error('SWORD SEXI STUDIO model load:',error);hint.hidden=false;hint.querySelector('span').textContent='!';hint.querySelector('strong').textContent='No se pudo cargar el personaje';hint.querySelector('small').textContent=error.message||'Comprueba la conexión y vuelve a intentarlo.';say(error.message||'No se pudo cargar el personaje.');}finally{button.disabled=false;button.classList.remove('loading');}};
 document.querySelector('#saveProjectBtn').textContent='Guardar en este dispositivo';document.querySelector('#saveProjectBtn').onclick=()=>{if(projectStore.saveLocal())say('Proyecto guardado dentro de Sword Sexi Studio en este dispositivo.');else say('No se pudo guardar. Comprueba el almacenamiento disponible.');};
 window.addEventListener('pagehide',()=>projectStore.saveLocal());
 document.querySelector('#fileInput').onchange=e=>{if(e.target.files.length)importFiles(e.target.files);e.target.value=''};
@@ -595,7 +597,7 @@ document.querySelector('#fullscreenBtn').onclick=()=>{if(!document.fullscreenEle
 document.querySelector('#autoRotateBtn').onclick=e=>{controls.autoRotate=!controls.autoRotate;e.currentTarget.classList.toggle('active',controls.autoRotate);e.currentTarget.setAttribute('aria-pressed',String(controls.autoRotate));};
 document.querySelector('#collapsePanel').onclick=()=>document.querySelector('#assetPanel').classList.toggle('collapsed');document.querySelector('#collapseInspector').onclick=()=>document.querySelector('#inspector').classList.toggle('collapsed');
 document.querySelector('#menuToggle').onclick=()=>document.querySelector('#assetPanel').classList.toggle('mobile-open');
-document.querySelector('#toggleInspectorMobile').onclick=()=>document.querySelector('#inspector').classList.toggle('mobile-open');
+document.querySelector('#toggleInspectorMobile').onclick=()=>{const inspector=document.querySelector('#inspector');const open=inspector.classList.toggle('open');inspector.classList.toggle('mobile-open',open);document.querySelector('#toggleInspectorMobile').setAttribute('aria-expanded',String(open));};
 const catalogHost=document.querySelector('#appearanceCatalog'),emptyLibrary=document.querySelector('#emptyLibrary'),assetSearch=document.querySelector('#assetSearch');
 let catalogMode='all';
 function showCatalog(mode){catalogMode=mode;catalogHost.hidden=false;emptyLibrary.hidden=true;renderAppearanceCatalog(catalogHost,assetSearch.value,mode);}
@@ -621,7 +623,7 @@ async function showResourcePanel(){
   const animationAssets=projectStore.project.character?.animationAssets||[];
   for(const asset of animationAssets){if(!localItems.some(item=>item.name===asset.name&&item.category==='animation'))localItems.push({id:asset.id,name:asset.name,format:String(asset.format||'').toUpperCase(),size:asset.size||0,category:'animation',categoryLabel:'Animación importada'});}
   renderResourceLibrary(toolPanel,[...builtins,...localItems],async item=>{
-    if(item.category==='animation'){document.querySelector('.module[data-title="Animación"]')?.click();return;}
+    if(item.category==='animation'){activateModule('Animación');return;}
     if(item.category==='character'&&item.isActive){if(model){const bounds=new THREE.Box3().setFromObject(model),center=bounds.getCenter(new THREE.Vector3());controls.target.copy(center);camera.position.copy(center).add(new THREE.Vector3(3.2,1.9,4.2));controls.update();say('Personaje centrado en el visor.');}return;}
     if(item.category!=='environment')return;
     const key=item.storageKey||item.name;const blob=await readCachedEnvironment(key);
@@ -1365,9 +1367,9 @@ function renderScenePanel(){
   const actorTitle=document.createElement('strong');actorTitle.textContent='PERSONAJE ACTIVO EN ESTE MUNDO';actor.append(actorTitle);
   const actorNote=document.createElement('p');actorNote.textContent=model?'El personaje que editas es el mismo objeto 3D que vive en este escenario. Cambios de cuerpo, vestuario y animación se aplican sobre esta instancia.':'Todavía no hay personaje en el mundo. Crea uno desde Personajes o importa un modelo para convertirlo en el actor de este escenario.';actor.append(actorNote);
   const actorActions=document.createElement('div');actorActions.className='world-actor-actions';
-  const editActor=document.createElement('button');editActor.type='button';editActor.className='rig-button';editActor.textContent='Editar personaje';editActor.addEventListener('click',()=>document.querySelector('.module[data-title="Personajes"]')?.click());
+  const editActor=document.createElement('button');editActor.type='button';editActor.className='rig-button';editActor.textContent='Editar personaje';editActor.addEventListener('click',()=>activateModule('Personajes'));
   const focusActor=document.createElement('button');focusActor.type='button';focusActor.className='rig-button';focusActor.textContent='Centrar en el mundo';focusActor.disabled=!model;focusActor.addEventListener('click',()=>{if(!model)return;const bounds=new THREE.Box3().setFromObject(model),center=bounds.getCenter(new THREE.Vector3());controls.target.copy(center);camera.position.copy(center).add(new THREE.Vector3(3.2,1.9,4.2));controls.update();});
-  const animateActor=document.createElement('button');animateActor.type='button';animateActor.className='rig-button';animateActor.textContent='Abrir animaciones';animateActor.addEventListener('click',()=>document.querySelector('.module[data-title="Animación"]')?.click());
+  const animateActor=document.createElement('button');animateActor.type='button';animateActor.className='rig-button';animateActor.textContent='Abrir animaciones';animateActor.addEventListener('click',()=>activateModule('Animación'));
   actorActions.append(editActor,focusActor,animateActor);actor.append(actorActions);toolPanel.append(actor);
   const build=document.createElement('section');build.className='world-transform-panel';
   const buildTitle=document.createElement('p');buildTitle.className='human-section-note';buildTitle.textContent='CONSTRUCCIÓN · PROTOTIPADO DEL MUNDO';build.append(buildTitle);
@@ -1567,26 +1569,43 @@ animationInput.onchange=async()=>{
   }else say('No se encontraron clips válidos en los archivos seleccionados.');
   animationInput.value='';
 };
+function activateModule(title){
+  const button=[...document.querySelectorAll('.module')].find(item=>item.dataset.title===title);
+  if(button)button.click();
+}
 document.querySelectorAll('.module').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('.module').forEach(x=>x.classList.toggle('active',x===b));
-  const title=b.dataset.title;document.querySelector('#panelTitle').textContent=title;
-  if(title==='Controles')applyControlSettings();
+  const title=b.dataset.title;
+  document.querySelector('#panelTitle').textContent=title;
   if(playController.active){playController.stop();if(gamePlayOverlay)gamePlayOverlay.hidden=true;}
   if(gameHudPreview)gameHudPreview.hidden=title!=='HUD';
   if(gamePlayOverlay)gamePlayOverlay.hidden=title!=='Prueba';
-  toolPanel.hidden=true;catalogHost.hidden=true;emptyLibrary.hidden=false;
-  if(title==='Personalización')showCatalog('personal');
-  else if(title==='Vestuario')showCatalog('wardrobe');
-  else if(title==='Animación')showToolPanel('animation');
+  const characterMode=['Personajes','Personalización','Vestuario'].includes(title);
+  document.querySelector('#characterDock').hidden=!characterMode;
+  humanEditorSection.hidden=!humanSession||!characterMode;
+  document.querySelector('#createCharacterBtn').hidden=title!=='Personajes'||!!humanSession;
+  document.querySelector('.starter-label').hidden=title!=='Personajes'||!!humanSession;
+  toolPanel.hidden=true;catalogHost.hidden=true;emptyLibrary.hidden=true;
+  if(title==='Personajes'){
+    if(humanSession)renderHumanEditor();
+    else {document.querySelector('#createCharacterBtn').hidden=false;document.querySelector('.starter-label').hidden=false;}
+  }else if(title==='Personalización'){
+    if(humanSession)renderHumanEditor();
+    showCatalog('personal');
+  }else if(title==='Vestuario'){
+    if(humanSession)renderHumanEditor();
+    showCatalog('wardrobe');
+  }else if(title==='Animación')showToolPanel('animation');
   else if(title==='Mundos')showToolPanel('scene');
   else if(title==='Escenas')showToolPanel('scene-studio');
   else if(title==='Prueba')showToolPanel('third-person');
   else if(title==='Lógica')showToolPanel('logic');
   else if(title==='HUD')showToolPanel('hud');
   else if(title==='Recursos')showResourcePanel();
-  else if(title==='Controles')renderControlStudio();
-  else hideCatalog();
+  else if(title==='Controles'){applyControlSettings();renderControlStudio();}
+  if(window.innerWidth<=650)document.querySelector('#assetPanel').classList.remove('mobile-open');
 });
+
 assetSearch.addEventListener('input',()=>{if(!catalogHost.hidden)renderAppearanceCatalog(catalogHost,assetSearch.value,catalogMode)});
 const savedCamera=projectStore.project.scene.camera;
 const savedStudio=projectStore.project.scene.studio;
