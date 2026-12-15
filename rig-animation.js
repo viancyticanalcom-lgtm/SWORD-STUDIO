@@ -1449,6 +1449,17 @@ export class RigAnimationController {
     return new this.THREE.AnimationClip(clip.name||'Retargeted motion',clip.duration,tracks);
   }
 
+  playManualSequence(loop = false) {
+    if(!this.root||this.manualKeyframes.length<2)return false;
+    this.stop();
+    this.resetPose();
+    this.manualElapsed=0;
+    this.manualLoop=!!loop;
+    this.manualPlaying=true;
+    this.onStatus('Reproduciendo secuencia manual del personaje.');
+    return true;
+  }
+
   play(item, loop = true) {
     this.stop();
     this.resetPose();
