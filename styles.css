@@ -438,3 +438,13 @@ body{letter-spacing:.01em}
 .animation-smart-controls .rig-axis{margin:0}
 .animation-smart-controls input[type=range]{width:100%;accent-color:#d3a16a}
 .animation-smart-controls output{color:#e6c393;font-variant-numeric:tabular-nums}
+
+
+/* Animation library browsing */
+.animation-library{display:grid;gap:8px;margin:14px 0;padding:12px;border:1px solid #3c5063;border-radius:10px;background:#172431}
+.animation-library>.human-section-note{margin:0;color:#e0b783;font-weight:800;letter-spacing:.08em}
+.animation-library>.editor-empty-note{margin:0;color:#aebdca}
+.animation-library-filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7px}
+.animation-library .animation-search{min-width:0;padding:0 9px}
+.animation-library .animation-favorite{width:100%;border-color:#8b704e;color:#edc995}
+@media(max-width:650px){.animation-library-filters{grid-template-columns:1fr}}
