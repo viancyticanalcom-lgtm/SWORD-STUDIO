@@ -70,12 +70,22 @@ groups.find(group=>group.title==='Ropa y accesorios')?.items.push(
  {name:'245 prendas y accesorios realistas CC0',source:'Mint · Realistic Clothing',license:'CC0 1.0',format:'GLB · 16k–20k triángulos por pieza',detail:'Colección de prendas y accesorios con estética realista: vaqueros, shorts, uniformes, abrigos, botas, gafas y bolsos. Son props independientes, no prendas skinned ni ajustadas al personaje; sirven para ampliar el catálogo después de crearles pesos, anclajes o adaptación de malla. Descargas GLB sin registro.',url:'https://mint.gg/free-3d-models/style/realistic/clothing',status:'Fuente localizada · ajuste y transferencia de pesos pendientes'}
 );
 
-export function renderResourceLibrary(host) {
+export function renderResourceLibrary(host, localItems = []) {
   host.replaceChildren();
   const intro=document.createElement('p');
   intro.className='human-section-note';
   intro.textContent='Fuentes nuevas fuera del catálogo actual. Los modelos marcados “Por verificar” no se incorporan hasta comprobar anatomía, esqueleto, UV, materiales y licencia.';
   host.append(intro);
+  const localHeading=document.createElement('h3');localHeading.className='resource-group-title';localHeading.textContent='Recursos de este proyecto';host.append(localHeading);
+  const localToolbar=document.createElement('div');localToolbar.className='resource-library-toolbar';
+  const localSearch=document.createElement('input');localSearch.type='search';localSearch.placeholder='Buscar recursos importados';localSearch.setAttribute('aria-label','Buscar recursos importados');
+  const localFilter=document.createElement('select');localFilter.setAttribute('aria-label','Filtrar recursos por tipo');
+  for(const [value,label] of [['all','Todos los tipos'],['character','Personajes'],['animation','Animaciones'],['environment','Mundos'],['texture','Texturas'],['other','Otros']]){const option=document.createElement('option');option.value=value;option.textContent=label;localFilter.append(option);}
+  localToolbar.append(localSearch,localFilter);host.append(localToolbar);
+  const localList=document.createElement('div');host.append(localList);
+  const renderLocal=()=>{localList.replaceChildren();const q=localSearch.value.trim().toLocaleLowerCase();const visible=localItems.filter(item=>(localFilter.value==='all'||item.category===localFilter.value)&&(!q||(item.name+' '+item.format+' '+item.category).toLocaleLowerCase().includes(q)));if(!visible.length){const empty=document.createElement('div');empty.className='resource-local-empty';empty.textContent=localItems.length?'No hay recursos que coincidan con ese filtro.':'Todavía no hay recursos importados en este proyecto. Los modelos, clips y escenarios que añadas aparecerán aquí.';localList.append(empty);return;}for(const item of visible){const card=document.createElement('article');card.className='resource-local-card';const title=document.createElement('strong');title.textContent=item.name;const meta=document.createElement('small');const size=Number(item.size)>0?(Number(item.size)/1048576).toFixed(2)+' MB':'Recurso del proyecto';meta.textContent=(item.categoryLabel||item.category||'Recurso')+' · '+(item.format||'archivo')+' · '+size;card.append(title,meta);localList.append(card);}};
+  localSearch.addEventListener('input',renderLocal);localFilter.addEventListener('change',renderLocal);renderLocal();
+  const externalHeading=document.createElement('h3');externalHeading.className='resource-group-title';externalHeading.textContent='Fuentes externas y recursos por integrar';host.append(externalHeading);
   for(const group of groups){
     const heading=document.createElement('h3');
     heading.className='resource-group-title';
