@@ -279,6 +279,9 @@ export class RigAnimationController {
     this.placementMode = false;
     if (this.helper) this.scene.remove(this.helper);
     this.root = root;
+    this.manualKeyframes = [];
+    this.manualPlaying = false;
+    this.manualElapsed = 0;
     this.clips = [...(Array.isArray(clips) ? clips : []), ...this.externalClips];
     this.bones = [];
     this.customBoneDefinitions = [];
@@ -807,6 +810,7 @@ export class RigAnimationController {
     }
     boneSelect.addEventListener('change',()=>Object.values(rotationInputs).forEach(fn=>fn()));
     Object.values(rotationInputs).forEach(fn=>fn());
+    this.manualPoseRefresh=()=>Object.values(rotationInputs).forEach(fn=>fn());
     const frameDuration=document.createElement('input');frameDuration.className='human-select';frameDuration.type='number';frameDuration.min='.08';frameDuration.max='10';frameDuration.step='.1';frameDuration.value='1';
     const frameList=document.createElement('div');frameList.className='manual-frame-list';
     const frameButtons=document.createElement('div');frameButtons.className='rig-actions';
@@ -814,6 +818,30 @@ export class RigAnimationController {
     const removePose=document.createElement('button');removePose.type='button';removePose.className='rig-button';removePose.textContent='Eliminar pose';
     const playManual=document.createElement('button');playManual.type='button';playManual.className='rig-button';playManual.textContent='▶ Reproducir secuencia';
     const stopManual=document.createElement('button');stopManual.type='button';stopManual.className='rig-button';stopManual.textContent='■ Detener';
+    const exportManual=document.createElement('button');exportManual.type='button';exportManual.className='rig-button';exportManual.textContent='⇩ Exportar secuencia';
+    const importManual=document.createElement('button');importManual.type='button';importManual.className='rig-button';importManual.textContent='⇧ Importar secuencia';
+    const manualFile=document.createElement('input');manualFile.type='file';manualFile.accept='.json,application/json';manualFile.hidden=true;
+    exportManual.addEventListener('click',()=>{
+      if(!this.manualKeyframes.length){this.onStatus('Crea al menos una pose antes de exportar.');return;}
+      const payload={format:'sword-studio-manual-animation-v1',boneNames:this.bones.map(b=>b.name),frames:this.manualKeyframes};
+      const url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}));
+      const link=document.createElement('a');link.href=url;link.download='sword-animation-sequence.json';link.click();
+      setTimeout(()=>URL.revokeObjectURL(url),1000);this.onStatus('Secuencia manual exportada como JSON.');
+    });
+    importManual.addEventListener('click',()=>manualFile.click());
+    manualFile.addEventListener('change',async()=>{
+      const file=manualFile.files?.[0];if(!file)return;
+      try{
+        const data=JSON.parse(await file.text());
+        if(data.format!=='sword-studio-manual-animation-v1'||!Array.isArray(data.frames)||!data.frames.length)throw new Error('El archivo no contiene una secuencia Sword Studio válida.');
+        const available=new Set(this.bones.map(b=>b.name));
+        const usable=data.frames.filter(frame=>frame?.bones&&Object.keys(frame.bones).some(name=>available.has(name)));
+        if(!usable.length)throw new Error('La secuencia no comparte huesos reconocibles con este personaje.');
+        this.manualKeyframes=usable.map((frame,index)=>({...frame,id:'imported-'+index,duration:Math.max(.08,Math.min(10,Number(frame.duration)||1))}));
+        refreshFrames();this.onStatus('Secuencia importada. Se han reconocido '+usable.length+' poses.');
+      }catch(error){this.onStatus(error.message||'No se pudo leer la secuencia.');}
+      manualFile.value='';
+    });
     const manualLoopLabel=document.createElement('label');manualLoopLabel.className='rig-check';
     const manualLoop=document.createElement('input');manualLoop.type='checkbox';manualLoop.checked=true;
     manualLoopLabel.append(manualLoop,document.createTextNode(' Repetir secuencia'));
@@ -840,7 +868,8 @@ export class RigAnimationController {
     });
     stopManual.addEventListener('click',()=>{this.manualPlaying=false;this.resetPose();});
     manualSection.append(manualTitle,manualIntro,boneSelect,poseControls,document.createTextNode('Duración de cada pose (segundos)'),frameDuration,frameButtons,frameList,manualLoopLabel);
-    frameButtons.append(addPose,removePose,playManual,stopManual);
+    frameButtons.append(addPose,removePose,playManual,stopManual,exportManual,importManual);
+    manualSection.append(manualFile);
     this.host.append(manualSection);
     refreshFrames();
     const smartControls=document.createElement('section');
@@ -933,6 +962,7 @@ export class RigAnimationController {
       if (saved.scale) bone.scale.fromArray(saved.scale);
     }
     this.root?.updateMatrixWorld(true);
+    this.manualPoseRefresh?.();
     this.onPoseChange(this.exportRigData());
   }
 
