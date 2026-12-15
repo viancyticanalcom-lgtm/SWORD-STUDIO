@@ -1893,7 +1893,7 @@ document.querySelectorAll('.module').forEach(b=>b.onclick=()=>{
   if(gamePlayOverlay){gamePlayOverlay.hidden=title!=='Prueba';const customActions=getHudConfig().buttons.some(item=>item.enabled&&['interact','talk'].includes(item.id));gamePlayOverlay.classList.toggle('has-custom-hud',title==='Prueba'&&customActions);}
   const characterMode=['Personajes','Personalización','Vestuario'].includes(title);
   document.querySelector('#characterDock').hidden=!characterMode;
-  humanEditorSection.hidden=!humanSession||!characterMode;
+  humanEditorSection.hidden=(!humanSession&&title!=='Vestuario')||!characterMode;
   document.querySelector('#createCharacterBtn').hidden=title!=='Personajes'||!!humanSession;
   document.querySelector('.starter-label').hidden=title!=='Personajes'||!!humanSession;
   document.querySelector('.panel-search').hidden=!['Personalización','Vestuario'].includes(title);
@@ -1905,7 +1905,7 @@ document.querySelectorAll('.module').forEach(b=>b.onclick=()=>{
     if(humanSession)renderHumanEditor();
     catalogHost.hidden=true;
   }else if(title==='Vestuario'){
-    if(humanSession)renderHumanEditor();
+    renderHumanEditor();
     catalogHost.hidden=true;
   }else if(title==='Animación')showToolPanel('animation');
   else if(title==='Mundos')showToolPanel('scene');
