@@ -395,9 +395,11 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     anatomyDeleteVerts=new Set();
     const selected=bodyType==='male'?'male':'female';
     const asset=await parseAnatomySource(selected);
+    // Underwear can sit in front of the anatomical surface and depth-test it.
+    // Only outer garments covering the pelvic area suppress the anatomical proxy.
     const lowerClothing=(config.clothes||[]).some(id=>{
       const proxy=pkg.manifest.proxies.find(item=>item.kind==='clothes'&&item.id===id);
-      return ['underwearBottom','pants','skirts','dresses','stockings','outfit'].includes(proxy?.category);
+      return ['pants','skirts','dresses','outfit'].includes(proxy?.category);
     });
     const visible=!lowerClothing;
     const old=avatar.proxies.get('anatomy');

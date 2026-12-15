@@ -17,7 +17,10 @@ import { BVHLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/j
 import { GLTFExporter } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/exporters/GLTFExporter.js';
 const projectStore=new ProjectStore();
 const OPEN_PROJECT_FLAG='sword-studio.open-project-once';
-if(sessionStorage.getItem(OPEN_PROJECT_FLAG)==='1'){sessionStorage.removeItem(OPEN_PROJECT_FLAG);projectStore.loadLocal();}
+// Always restore the last local project on startup. Keep the legacy one-shot
+// import flag compatible, but do not require it for normal project recovery.
+projectStore.loadLocal();
+if(sessionStorage.getItem(OPEN_PROJECT_FLAG)==='1')sessionStorage.removeItem(OPEN_PROJECT_FLAG);
 const characterEditor=new CharacterEditor(document.querySelector('#characterControls'), values=>projectStore.setCharacterState(values));
 const host=document.querySelector('#viewport'),scene=new THREE.Scene();scene.background=new THREE.Color(0x171b1e);
 const camera=new THREE.PerspectiveCamera(42,1,.01,1000);camera.position.set(4.2,2.7,5.2);
@@ -76,12 +79,14 @@ function openModelDatabase(){
     request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);
   });
 }
+function modelCacheKey(file){return 'asset:'+encodeURIComponent(file.name)+':'+Number(file.size||0);}
 async function cacheOriginalModel(files,main=files?.[0]){
-  if(!main?.name?.toLowerCase().match(/\.(glb|fbx)$/))return;
+  if(!main?.name?.toLowerCase().match(/\.(glb|fbx)$/))return null;
   const db=await openModelDatabase();
   const storedFiles=[...(files||[])].map(file=>({name:file.name,blob:file}));
-  await new Promise((resolve,reject)=>{const tx=db.transaction('models','readwrite');tx.objectStore('models').put({name:main.name,blob:main,files:storedFiles},'current');tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});
-  db.close();
+  const record={name:main.name,blob:main,files:storedFiles,size:main.size||0,lastModified:main.lastModified||0};
+  await new Promise((resolve,reject)=>{const tx=db.transaction('models','readwrite'),store=tx.objectStore('models');store.put(record,modelCacheKey(main));store.put(record,'current');tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});
+  db.close();return modelCacheKey(main);
 }
 async function parseFbxFile(blob,files=[]){
   const urls=[],byName=new Map();
@@ -104,9 +109,20 @@ async function parseFbxFile(blob,files=[]){
     return root;
   }finally{urls.forEach(URL.revokeObjectURL);}
 }
-async function readCachedModel(){
+async function readCachedModel(asset){
   const db=await openModelDatabase();
-  const record=await new Promise((resolve,reject)=>{const request=db.transaction('models','readonly').objectStore('models').get('current');request.onsuccess=()=>resolve(request.result||null);request.onerror=()=>reject(request.error);});
+  const store=db.transaction('models','readonly').objectStore('models');
+  const key=asset?.name?'asset:'+encodeURIComponent(asset.name)+':'+Number(asset.size||0):'current';
+  const record=await new Promise((resolve,reject)=>{
+    const request=store.get(key);
+    request.onsuccess=()=>{
+      if(request.result){resolve(request.result);return;}
+      const legacy=store.get('current');
+      legacy.onsuccess=()=>resolve(legacy.result?.name===asset?.name?legacy.result:null);
+      legacy.onerror=()=>reject(legacy.error);
+    };
+    request.onerror=()=>reject(request.error);
+  });
   db.close();return record;
 }
 async function cacheAnimationAsset(file,id){
@@ -200,7 +216,7 @@ async function restoreCachedModel(){
   const asset=projectStore.project.scene.asset;
   if(!asset||!['glb','fbx'].includes(asset.format))return false;
   try{
-    const record=await readCachedModel();
+    const record=await readCachedModel(asset);
     if(!record?.blob||record.name!==asset.name)return false;
     const bytes=await record.blob.arrayBuffer();
     let root,animations=[];
@@ -356,7 +372,7 @@ async function importFiles(selection){
     add(obj,importedName,main,animations);
     rememberLocalResource({name:main.name,format:ext.toUpperCase(),size:main.size,category:animations.length?'animation':'character',categoryLabel:animations.length?'Personaje con animaciones':'Personaje'});
     if(humanSession)renderHumanEditor();
-    try{await cacheOriginalModel(main)}catch(cacheError){console.warn('No se pudo guardar copia local del modelo.',cacheError)}
+    try{await cacheOriginalModel(files,main)}catch(cacheError){console.warn('No se pudo guardar copia local del modelo.',cacheError)}
     document.querySelector('#characterDock').hidden=false;humanEditorSection.hidden=false;
   }catch(error){console.error(error);say(error.message||'No se pudo abrir el modelo.');}
   finally{for(const url of urls)URL.revokeObjectURL(url);}
