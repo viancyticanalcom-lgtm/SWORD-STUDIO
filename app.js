@@ -745,6 +745,14 @@ function getWorldGlassMaterial(){
   if(!worldSurfaceMaterials.glass){worldSurfaceMaterials.glass=new THREE.MeshPhysicalMaterial({color:0x9fc8d5,metalness:.18,roughness:.12,transparent:true,opacity:.68,transmission:.12,thickness:.08,clearcoat:.8,side:THREE.DoubleSide});worldSurfaceMaterials.glass.userData.swordShared=true;}
   return worldSurfaceMaterials.glass;
 }
+function getWorldWaterMaterial(kind='lake'){
+  const key='water-'+kind;
+  if(!worldSurfaceMaterials[key]){
+    const material=new THREE.MeshStandardMaterial({color:kind==='puddle'?0x668f9a:0x287d91,metalness:.24,roughness:.19,transparent:true,opacity:kind==='puddle'?.68:.82,side:THREE.DoubleSide});
+    material.userData.swordShared=true;worldSurfaceMaterials[key]=material;
+  }
+  return worldSurfaceMaterials[key];
+}
 function makeWorldObject(type){
   const group=new THREE.Group();const solid=(color,roughness=.82)=>new THREE.MeshStandardMaterial({color,roughness});
   const addBox=(parent,w,h,d,color,x,y,z,material=null)=>{const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material||solid(color));mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;};
@@ -838,6 +846,26 @@ function makeWorldObject(type){
     const board=addBox(group,.72,.52,.08,0x326d65,0,2.02,0);
     const face=new THREE.Mesh(new THREE.PlaneGeometry(.62,.42),new THREE.MeshBasicMaterial({color:0xe9e4d5}));face.position.set(0,2.02,.046);group.add(face);
     group.userData.worldName='Señal urbana';group.userData.worldType=type;group.userData.worldCollision='none';
+  }else if(type==='lake'){
+    const shape=new THREE.Shape();shape.moveTo(-3.1,-1.1);shape.bezierCurveTo(-3.5,-2.1,-1.8,-2.8,-.2,-2.45);shape.bezierCurveTo(1.4,-2.9,3.1,-1.8,3.25,-.45);shape.bezierCurveTo(3.5,.9,2.1,2.2,.5,2.1);shape.bezierCurveTo(-1.1,2.55,-3.2,1.35,-3.1,-1.1);
+    const water=new THREE.Mesh(new THREE.ShapeGeometry(shape,18),getWorldWaterMaterial('lake'));water.rotation.x=-Math.PI/2;water.position.y=.035;water.receiveShadow=true;group.add(water);
+    group.userData.worldName='Lago interior';group.userData.worldType=type;group.userData.worldCollision='none';
+  }else if(type==='river'){
+    const shape=new THREE.Shape();shape.moveTo(-6,-.35);shape.bezierCurveTo(-4.2,-1.2,-2.7,1.1,-.8,.35);shape.bezierCurveTo(1.2,-.45,3.2,-1.1,6,-.15);shape.lineTo(6,.65);shape.bezierCurveTo(3.2,-.15,1.2,.45,-.8,1.15);shape.bezierCurveTo(-2.7,1.9,-4.2,-.4,-6,.45);shape.closePath();
+    const water=new THREE.Mesh(new THREE.ShapeGeometry(shape,24),getWorldWaterMaterial('river'));water.rotation.x=-Math.PI/2;water.position.y=.04;group.add(water);
+    group.userData.worldName='Río interior';group.userData.worldType=type;group.userData.worldCollision='none';
+  }else if(type==='puddle'){
+    const water=new THREE.Mesh(new THREE.CircleGeometry(1,24),getWorldWaterMaterial('puddle'));water.rotation.x=-Math.PI/2;water.scale.set(1.5,1,.55);water.position.y=.025;group.add(water);
+    group.userData.worldName='Charco';group.userData.worldType=type;group.userData.worldCollision='none';
+  }else if(type==='fountain'){
+    const stone=getWorldSurfaceMaterial('stone');
+    const base=new THREE.Mesh(new THREE.CylinderGeometry(1.25,1.35,.22,24),stone);base.position.y=.11;group.add(base);
+    const basin=new THREE.Mesh(new THREE.CylinderGeometry(1.12,1.12,.34,24,1,true),stone);basin.position.y=.36;group.add(basin);
+    const pool=new THREE.Mesh(new THREE.CircleGeometry(1.06,24),getWorldWaterMaterial('fountain'));pool.rotation.x=-Math.PI/2;pool.position.y=.48;group.add(pool);
+    const pedestal=new THREE.Mesh(new THREE.CylinderGeometry(.22,.3,.65,12),stone);pedestal.position.y=.75;group.add(pedestal);
+    const jet=new THREE.Mesh(new THREE.CylinderGeometry(.035,.075,.72,8),new THREE.MeshBasicMaterial({color:0x9bdde8,transparent:true,opacity:.8}));jet.position.y=1.42;group.add(jet);
+    const crown=new THREE.Mesh(new THREE.SphereGeometry(.12,10,8),new THREE.MeshBasicMaterial({color:0xb9edf2,transparent:true,opacity:.8}));crown.position.y=1.82;group.add(crown);
+    group.userData.worldName='Fuente ornamental';group.userData.worldType=type;group.userData.worldCollision='none';
   }
   group.userData.worldId='world-'+Date.now()+'-'+Math.random().toString(36).slice(2,7);
   group.position.set((worldObjectsRoot.children.length%4-1.5)*2,0,Math.floor(worldObjectsRoot.children.length/4)*2);
@@ -849,7 +877,7 @@ function restoreWorldObjects(){
   restoringWorldObjects=true;
   try{
     for(const record of saved){
-      if(!record||!['terrain','road','sidewalk','plaza','building','wall','platform','tree','light','crosswalk','curb','streetlamp','bench','bin','sign'].includes(record.type))continue;
+      if(!record||!['terrain','road','sidewalk','plaza','building','wall','platform','tree','light','crosswalk','curb','streetlamp','bench','bin','sign','lake','river','fountain','puddle'].includes(record.type))continue;
       const object=makeWorldObject(record.type);
       object.userData.worldId=record.id||object.userData.worldId;
       object.userData.worldName=record.name||object.userData.worldName;
@@ -991,7 +1019,7 @@ function renderScenePanel(){
   const buildTitle=document.createElement('p');buildTitle.className='human-section-note';buildTitle.textContent='CONSTRUCCIÓN · PROTOTIPADO DEL MUNDO';build.append(buildTitle);
   const buildNote=document.createElement('p');buildNote.className='editor-empty-note';buildNote.textContent='Coloca elementos, selecciónalos en el visor y ajusta su posición, giro y escala. Los cambios se guardan en el proyecto.';build.append(buildNote);
   const palette=document.createElement('div');palette.className='world-build-palette';
-  for(const [type,label] of [['terrain','Terreno'],['road','Calle'],['sidewalk','Acera'],['plaza','Plaza'],['building','Edificio'],['wall','Muro'],['platform','Plataforma'],['tree','Árbol'],['light','Luz'],['crosswalk','Paso peatonal'],['curb','Bordillo'],['streetlamp','Farola'],['bench','Banco'],['bin','Papelera'],['sign','Señal']]){
+  for(const [type,label] of [['terrain','Terreno'],['road','Calle'],['sidewalk','Acera'],['plaza','Plaza'],['building','Edificio'],['wall','Muro'],['platform','Plataforma'],['tree','Árbol'],['light','Luz'],['crosswalk','Paso peatonal'],['curb','Bordillo'],['streetlamp','Farola'],['bench','Banco'],['bin','Papelera'],['sign','Señal'],['lake','Lago'],['river','Río'],['fountain','Fuente'],['puddle','Charco']]){
     const button=document.createElement('button');button.type='button';button.className='rig-button';button.textContent='+ '+label;button.addEventListener('click',()=>makeWorldObject(type));palette.append(button);
   }
   build.append(palette);
