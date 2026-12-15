@@ -22,7 +22,7 @@ const BUILTIN_CLOTHING = [
   [/^(female|male)_(casualsuit|elegantsuit|sportsuit|worksuit)/i, 'outfit'],
   [/^toigo_.*(suit|dress)/i, 'outfit'],
   [/(casualsuit|elegantsuit|sportsuit|worksuit|dress|gown|abaya|jalabiya|kimono|tunic)/i, 'outfit'],
-  [/^shoes\\d+/i, 'shoes'],
+  [/^shoes\d+/i, 'shoes'],
   [/^(fedora|hat|cap)/i, 'hats'],
   [/^(hijab|amira)/i, 'headwear'],
   [/(beard|moustache)/i, 'facialHair'],

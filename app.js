@@ -555,7 +555,7 @@ function renderHumanEditor(){
   const activeTitle=document.querySelector('.module.active')?.dataset.title||'Personajes';
   const characterMode=['Personajes','Personalización','Vestuario'].includes(activeTitle);
   document.querySelector('#characterDock').hidden=!characterMode;
-  humanEditorSection.hidden=!humanSession||!characterMode;
+  humanEditorSection.hidden=(!humanSession&&activeTitle!=='Vestuario')||!characterMode;
   const isCharacterHome=activeTitle==='Personajes';
   document.querySelector('#createCharacterBtn').hidden=!isCharacterHome||!!humanSession;
   document.querySelector('.starter-label').hidden=!isCharacterHome||!!humanSession;

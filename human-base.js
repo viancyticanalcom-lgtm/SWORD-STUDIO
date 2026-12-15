@@ -747,6 +747,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     try { await applyAnatomy(Number(config.gender)>=.5?'male':'female'); } catch(error) { anatomyStatus='No se pudo actualizar la anatomía: '+(error?.message||error); console.warn('SWORD STUDIO anatomy proxy:',error); }
     restoreFullBodySurface();
     applyWardrobeRenderLayers();
+    applyWardrobeTransforms();
     applyNailColor();
     applyMakeup();
     await tattooManager.setLayers(config.tattoos);
