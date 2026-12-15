@@ -35,6 +35,20 @@ export class ThirdPersonController {
     this.camera.position.copy(this.cameraStart);this.camera.up.copy(this.cameraUpStart);this.orbitControls.target.copy(this.targetStart);this.orbitControls.enabled=true;this.orbitControls.update();
     this.rigTools.stop();this.rigTools.resetPose();this.root=null;this.onStatus('Prueba detenida. Cámara y personaje restaurados.');
   }
+  getGroundRootY(x,z){
+    const THREE=this.THREE,feetOffset=this.feetOffset||0,radius=this.height*.14;
+    let groundY=-feetOffset;
+    for(const object of this.getWorldObjects()||[]){
+      if(object.userData?.worldType!=='platform')continue;
+      object.updateMatrixWorld(true);
+      const bounds=new THREE.Box3().setFromObject(object);
+      if(bounds.isEmpty())continue;
+      if(x>=bounds.min.x+radius*.35&&x<=bounds.max.x-radius*.35&&z>=bounds.min.z+radius*.35&&z<=bounds.max.z-radius*.35){
+        groundY=Math.max(groundY,bounds.max.y-feetOffset);
+      }
+    }
+    return groundY;
+  }
   isBlockedAt(x,z,fromX,fromZ){
     const THREE=this.THREE,playerRadius=this.height*.14;
     for(const object of this.getWorldObjects()||[]){
@@ -95,7 +109,14 @@ export class ThirdPersonController {
     const jumpPressed=this.keys.has(' ')||this.touch.jump;
     if(jumpPressed&&!this.jumpWasPressed&&this.onGround&&this.landingTimer<=0){this.velocityY=Math.sqrt(2*this.gravity*this.jumpHeight);this.onGround=false;this.landingTimer=0;this.setMotion('airborne');}
     this.jumpWasPressed=jumpPressed;
-    if(!this.onGround){this.velocityY-=this.gravity*dt;this.root.position.y+=this.velocityY*dt;if(this.root.position.y<=-this.feetOffset){this.root.position.y=-this.feetOffset;this.velocityY=0;this.onGround=true;this.landingTimer=.22;}}
+    const groundY=this.getGroundRootY(this.root.position.x,this.root.position.z);
+    if(this.onGround&&groundY<this.root.position.y-.025){this.onGround=false;this.velocityY=0;this.setMotion('airborne');}
+    else if(this.onGround&&groundY>this.root.position.y&&groundY-this.root.position.y<=this.height*.22)this.root.position.y=groundY;
+    if(!this.onGround){
+      this.velocityY-=this.gravity*dt;this.root.position.y+=this.velocityY*dt;
+      const landingY=this.getGroundRootY(this.root.position.x,this.root.position.z);
+      if(this.velocityY<=0&&this.root.position.y<=landingY){this.root.position.y=landingY;this.velocityY=0;this.onGround=true;this.landingTimer=.22;}
+    }
     if(this.landingTimer>0){this.landingTimer=Math.max(0,this.landingTimer-dt);this.setMotion('landing');}
     else if(!this.onGround)this.setMotion('airborne');
     else this.setMotion(moving?(this.keys.has('shift')||this.touch.run?'run':'walk'):'idle');
