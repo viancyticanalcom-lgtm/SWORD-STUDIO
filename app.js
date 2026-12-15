@@ -1210,7 +1210,7 @@ function renderAnimationLogicStudio(){
   }
   if(!rules.length){const empty=document.createElement('p');empty.className='editor-empty-note';empty.textContent='Aún no hay reglas especiales. Usa una receta rápida o crea la primera.';list.append(empty);}
   section.append(list);
-  const note=document.createElement('p');note.className='editor-empty-note';note.textContent='Las reglas se guardan dentro del proyecto. Para activar “Al acercarse”, “Interactuar” o “Hablar”, usa el control táctil correspondiente o las teclas E y F. El objetivo debe coincidir con el nombre del objeto de la escena.';section.append(note);
+  const note=document.createElement('p');note.className='editor-empty-note';note.textContent='Las reglas se guardan dentro del proyecto. Para usar una puerta u objeto propio, selecciónalo en el visor y márcalo como interactuable. Después escribe su nombre o etiqueta en OBJETIVO. En partida, usa Interactuar o E; Hablar o F.';section.append(note);
   toolPanel.append(section);
 }
 function renderHudPreview(){
@@ -1409,7 +1409,7 @@ function renderThirdPersonStudio(){
   if(gamePlayOverlay)gamePlayOverlay.hidden=!playController.active;
   toolPanel.replaceChildren();
   const intro=document.createElement('p');intro.className='human-section-note';intro.textContent='PRUEBA DE JUEGO · TERCERA PERSONA';toolPanel.append(intro);
-  const note=document.createElement('p');note.className='editor-empty-note';note.textContent='Controla el personaje dentro del visor. En móvil usa los controles táctiles; en teclado, WASD o flechas y espacio para saltar. El salto usa gravedad y una altura limitada según la escala del personaje.';toolPanel.append(note);
+  const note=document.createElement('p');note.className='editor-empty-note';note.textContent='Controla al personaje con el joystick táctil o WASD/flechas. Salta con el botón o espacio, corre con Shift, interactúa con E o el botón táctil y habla con F. Las animaciones principales responden automáticamente al movimiento.';toolPanel.append(note);
   const start=document.createElement('button');start.type='button';start.className='rig-button';start.textContent=playController.active?'■ Terminar prueba':'▶ Iniciar prueba';
   start.addEventListener('click',()=>{try{if(playController.active){playController.stop();gamePlayOverlay.hidden=true;gameHudPreview.hidden=true;start.textContent='▶ Iniciar prueba';}else{animationRuleRuns.clear();playController.start(model);gamePlayOverlay.hidden=false;renderHudPreview();start.textContent='■ Terminar prueba';}}catch(error){say(error.message||'No se pudo iniciar la prueba.');}});
   toolPanel.append(start);
