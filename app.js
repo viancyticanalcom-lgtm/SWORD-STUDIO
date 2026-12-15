@@ -610,7 +610,16 @@ function showToolPanel(mode){
 }
 function readLocalResourceIndex(){try{const value=JSON.parse(localStorage.getItem('sword-studio.resource-index')||'[]');return Array.isArray(value)?value:[];}catch{return [];}}
 function rememberLocalResource(item){const list=readLocalResourceIndex();const key=(item.name||'').toLowerCase()+'|'+(item.category||'other');const next={...item,addedAt:Date.now()};const filtered=list.filter(entry=>(entry.name||'').toLowerCase()+'|'+(entry.category||'other')!==key);filtered.unshift(next);try{localStorage.setItem('sword-studio.resource-index',JSON.stringify(filtered.slice(0,300)));}catch{}}
-function showResourcePanel(){catalogHost.hidden=true;emptyLibrary.hidden=true;toolPanel.hidden=false;renderResourceLibrary(toolPanel,readLocalResourceIndex());}
+async function showResourcePanel(){
+  catalogHost.hidden=true;emptyLibrary.hidden=true;toolPanel.hidden=false;toolPanel.replaceChildren();
+  const localItems=readLocalResourceIndex();
+  const packs=[{url:'./assets/wardrobe/manifest.json',category:'wardrobe',label:'Ropa y accesorios'},{url:'./assets/hair/manifest.json',category:'hair',label:'Cabello'},{url:'./assets/facehair/manifest.json',category:'accessory',label:'Barbas y bigotes'}];
+  const builtins=[];
+  await Promise.all(packs.map(async pack=>{try{const response=await fetch(pack.url,{cache:'force-cache'});if(!response.ok)return;const manifest=await response.json();for(const item of manifest.proxies||[])builtins.push({name:item.name||item.label||item.id,format:'Recurso 3D integrado',category:pack.category,categoryLabel:pack.label,size:0,source:'Incluido en Sword Studio'});}catch(error){console.warn('No se pudo leer el manifiesto de recursos:',pack.url,error);}}));
+  const animationAssets=projectStore.project.character?.animationAssets||[];
+  for(const asset of animationAssets){if(!localItems.some(item=>item.name===asset.name&&item.category==='animation'))localItems.push({name:asset.name,format:String(asset.format||'').toUpperCase(),size:asset.size||0,category:'animation',categoryLabel:'Animación importada'});}
+  renderResourceLibrary(toolPanel,[...builtins,...localItems]);
+}
 function getControlSettings(){let saved={orbit:0.85,zoom:1,move:1,run:1.55,follow:7};try{const parsed=JSON.parse(localStorage.getItem('sword-studio.control-settings')||'{}');saved={...saved,...parsed};}catch{}return saved;}
 function applyControlSettings(){const s=getControlSettings();controls.rotateSpeed=s.orbit;controls.zoomSpeed=s.zoom;playController.speedMultiplier=s.move;playController.runMultiplier=s.run;playController.cameraFollow=s.follow;}
 function renderControlStudio(){
