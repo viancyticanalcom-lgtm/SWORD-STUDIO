@@ -252,3 +252,20 @@ The manual animation editor includes a two-segment inverse-kinematics placement 
 ### Animation Logic Studio
 
 Special and imported animations can be connected to gameplay events through a visual rule builder in the Animation module. Built-in locomotion remains automatic: idle, walk, run, jump/airborne and landing are driven by the third-person controller and its joystick/keyboard inputs, not by user-authored rules. Special rules can trigger on interact, talk, entering/leaving proximity, jump start, landing, idle, walk or run. Each rule can play a built-in procedural motion or an imported clip, or open/close a named scene object as a door. Rules support target-name matching, one-shot execution and cooldowns, are stored in the project scene data, and can be edited without scripting. Mobile play controls include Interact and Talk; keyboard equivalents are E and F. Special animation playback temporarily locks locomotion so the action is not immediately overwritten by joystick movement. World Studio objects can be marked interactable and given a target label; built-in modern buildings expose a separate hinged door pivot, while other marked objects use their own root rotation as a simple fallback. The door pivot state is saved with the scene. This is not yet a general-purpose hinge/physics interaction system. Rule execution and transitions still require consolidated runtime verification.
+
+
+## Personaje persistente dentro del mundo
+
+El visor principal comparte una sola escena para el actor activo, el entorno y los objetos construidos. El módulo Mundos incorpora un panel de acceso rápido al mismo personaje: permite volver a editarlo, centrar la cámara sobre él y abrir Animation Studio. La prueba en tercera persona utiliza esa misma instancia, de modo que los cambios de apariencia y los clips no se duplican en un avatar separado. Esta integración visual está montada en el flujo del editor, pero todavía requiere comprobarse en navegador y móvil.
+
+## Biblioteca de recursos del proyecto
+
+La pestaña Biblioteca separa los recursos externos de referencia de los elementos que ya se han importado al proyecto. Incluye búsqueda y filtros por personajes, animaciones, escenarios, texturas y otros recursos. El índice local conserva metadatos ligeros en el dispositivo; los archivos originales continúan en el almacenamiento del proyecto y no se duplican en el catálogo. La gestión completa de paquetes, miniaturas y reutilización entre proyectos queda pendiente.
+
+## Ajustes de controles
+
+Se añade una sección de sensibilidad para giro de cámara, zoom, velocidad al caminar, multiplicador de carrera y respuesta de seguimiento de la cámara en tercera persona. Los valores se guardan localmente y se aplican al visor y al controlador. La reasignación de teclas, zona muerta del joystick y curvas avanzadas de aceleración quedan para una fase posterior.
+
+## Revisión de anatomía de modelos base
+
+La base actual se carga desde HumanForge, que deriva de recursos MakeHuman. La documentación de MakeHuman confirma que la geometría genital no está necesariamente incluida en la malla base: históricamente se incorporaba mediante proxies/topologías adicionales, y los proxies genitales se retiraron del paquete oficial y pasaron a la sección de recursos aportados por usuarios. Por tanto, no se debe presentar el modelo actual como anatómicamente completo. La sustitución definitiva queda condicionada a descargar e inspeccionar bases masculina y femenina, comprobar la continuidad de la malla, UV, pesos, rig, licencia y ajuste de vestuario. No se cambiará por una malla candidata sin inspección, para evitar romper el creador que ya funciona.
