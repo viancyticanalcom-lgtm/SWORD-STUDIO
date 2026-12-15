@@ -669,7 +669,7 @@ renderer.domElement.addEventListener('pointerup',event=>{
   else selectWorldObject(null);
 },{passive:true});
 function saveWorldObjects(){
-  projectStore.project.scene.worldObjects=worldObjectsRoot.children.map(object=>({id:object.userData.worldId,name:object.userData.worldName,type:object.userData.worldType,materialStyle:object.userData.materialStyle||null,animationInteractable:!!object.userData.animationInteractable,animationTarget:object.userData.animationTarget||null,doorOpen:!!object.userData.doorOpen,position:object.position.toArray(),rotation:[object.rotation.x,object.rotation.y,object.rotation.z],scale:object.scale.toArray()}));
+  projectStore.project.scene.worldObjects=worldObjectsRoot.children.map(object=>({id:object.userData.worldId,name:object.userData.worldName,type:object.userData.worldType,materialStyle:object.userData.materialStyle||null,animationInteractable:!!object.userData.animationInteractable,animationTarget:object.userData.animationTarget||null,doorOpen:!!object.userData.doorOpen,doorRotation:object.getObjectByName('DoorPivot')?.rotation.y??null,position:object.position.toArray(),rotation:[object.rotation.x,object.rotation.y,object.rotation.z],scale:object.scale.toArray()}));
   projectStore.saveLocal();
 }
 function selectWorldObject(object){
@@ -874,9 +874,10 @@ function makeWorldObject(type){
     detail(2.48,.12,2.18,0xd0c9bb,0,.12,0,getWorldSurfaceMaterial('concrete'));
     // Ground-floor shopfront and entrance.
     detail(1.48,1.42,.045,0x6da5b5,-.32,.88,1.075,getWorldGlassMaterial());
-    detail(.68,1.55,.07,0x25343b,.82,.9,1.08,getWorldSurfaceMaterial('metal'));
+    const doorPivot=new THREE.Group();doorPivot.name='DoorPivot';doorPivot.position.set(.48,.9,1.08);group.add(doorPivot);
+    const doorPanel=new THREE.Mesh(new THREE.BoxGeometry(.68,1.55,.07),getWorldSurfaceMaterial('metal'));doorPanel.position.set(.34,0,0);doorPanel.castShadow=true;doorPanel.receiveShadow=true;doorPivot.add(doorPanel);
+    const doorHandle=new THREE.Mesh(new THREE.BoxGeometry(.045,.12,.08),getWorldSurfaceMaterial('metal'));doorHandle.position.set(.58,-.02,.06);doorPivot.add(doorHandle);
     detail(.055,1.52,.09,0xc4bba8,.45,.9,1.13,getWorldSurfaceMaterial('metal'));
-    detail(.045,.12,.08,0xd5bd83,1.03,.88,1.14);
     // Upper windows with slim frames.
     for(let floor=0;floor<2;floor++)for(let side=-1;side<=1;side+=2){
       const x=side*.58,y=1.88+floor*.0;
@@ -901,7 +902,7 @@ function makeWorldObject(type){
     }
     detail(2.5,.18,.12,0x39464d,0,2.91,1.02,getWorldSurfaceMaterial('metal'));
     detail(1.7,.09,.62,0x52646c,0,1.72,1.38,getWorldSurfaceMaterial('metal'));
-    group.userData.worldName='Edificio moderno';group.userData.worldType=type;group.userData.worldCollision='box';
+    group.userData.worldName='Edificio moderno';group.userData.worldType=type;group.userData.worldCollision='box';group.userData.animationInteractable=true;group.userData.animationTarget='Puerta principal';
   }else if(type==='wall'){
     addBox(group,3,2.4,.18,0xb0aaa0,0,1.2,0,getWorldSurfaceMaterial('concrete'));group.userData.worldName='Muro';group.userData.worldType=type;group.userData.worldCollision='box';
   }else if(type==='platform'){
@@ -1038,6 +1039,7 @@ function restoreWorldObjects(){
       object.userData.animationInteractable=!!record.animationInteractable;
       object.userData.animationTarget=record.animationTarget||null;
       object.userData.doorOpen=!!record.doorOpen;
+      const savedDoor=object.getObjectByName('DoorPivot');if(savedDoor&&Number.isFinite(record.doorRotation))savedDoor.rotation.y=record.doorRotation;
       if(record.materialStyle)applyWorldMaterialStyle(object,record.materialStyle);
       if(Array.isArray(record.position)&&record.position.length===3)object.position.fromArray(record.position);
       if(Array.isArray(record.rotation)&&record.rotation.length===3)object.rotation.set(...record.rotation);
@@ -1123,9 +1125,10 @@ function runAnimationRules(eventName,context={}){
         if(ran&&playController.active)playController.lockFor(Math.max(.35,duration));
       }
     }else if(rule.action==='open_door'&&target){
-      const from=target.rotation.y,to=from+(target.userData?.doorOpen?-Math.PI/2:Math.PI/2);
+      const movingPart=target.getObjectByName?.('DoorPivot')||target;
+      const from=movingPart.rotation.y,to=from+(target.userData?.doorOpen?-Math.PI/2:Math.PI/2);
       target.userData.doorOpen=!target.userData.doorOpen;
-      activeObjectTweens.push({object:target,from,to,elapsed:0,duration:.65});
+      activeObjectTweens.push({object:movingPart,root:target,from,to,elapsed:0,duration:.65});
       ran=true;
     }
     if(ran){
@@ -1151,7 +1154,7 @@ function renderAnimationLogicStudio(){
   markTarget.addEventListener('click',()=>{
     if(!selectedWorldObject){say('Selecciona primero una puerta, personaje u objeto en el visor de Mundos.');return;}
     selectedWorldObject.userData.animationInteractable=true;
-    selectedWorldObject.userData.animationTarget=selectedWorldObject.userData.worldName||selectedWorldObject.name||'Objetivo interactuable';
+    selectedWorldObject.userData.animationTarget=selectedWorldObject.userData.animationTarget||selectedWorldObject.userData.worldName||selectedWorldObject.name||'Objetivo interactuable';
     saveWorldObjects();
     say('Objeto marcado como interactuable: '+selectedWorldObject.userData.animationTarget+'.');
   });
