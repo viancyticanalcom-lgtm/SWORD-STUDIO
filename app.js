@@ -664,7 +664,7 @@ renderer.domElement.addEventListener('pointerup',event=>{
   else selectWorldObject(null);
 },{passive:true});
 function saveWorldObjects(){
-  projectStore.project.scene.worldObjects=worldObjectsRoot.children.map(object=>({id:object.userData.worldId,name:object.userData.worldName,type:object.userData.worldType,position:object.position.toArray(),rotation:[object.rotation.x,object.rotation.y,object.rotation.z],scale:object.scale.toArray()}));
+  projectStore.project.scene.worldObjects=worldObjectsRoot.children.map(object=>({id:object.userData.worldId,name:object.userData.worldName,type:object.userData.worldType,materialStyle:object.userData.materialStyle||null,position:object.position.toArray(),rotation:[object.rotation.x,object.rotation.y,object.rotation.z],scale:object.scale.toArray()}));
   projectStore.saveLocal();
 }
 function selectWorldObject(object){
@@ -675,6 +675,17 @@ function selectWorldObject(object){
   worldSelectionHelper=new THREE.BoxHelper(object,0x7eb69a);worldSelectionHelper.material.depthTest=false;worldSelectionHelper.material.transparent=true;worldSelectionHelper.material.opacity=.95;worldSelectionHelper.renderOrder=10;scene.add(worldSelectionHelper);
   const section=document.createElement('section');section.className='world-transform-panel world-object-inspector';
   const title=document.createElement('p');title.className='human-section-note';title.textContent='OBJETO SELECCIONADO · '+(object.userData.worldName||'Elemento');section.append(title);
+  if(['terrain','road','sidewalk','plaza','building','wall','platform'].includes(object.userData.worldType)){
+    const materialRow=document.createElement('label');materialRow.className='world-transform-row';
+    const materialLabel=document.createElement('span');materialLabel.textContent='Material de superficie';
+    const materialSelect=document.createElement('select');materialSelect.className='human-select';
+    const choices=[['asphalt','Asfalto'],['concrete','Hormigón'],['stone','Piedra'],['brick','Ladrillo'],['stucco','Estuco'],['metal','Metal'],['wood','Madera'],['grass','Vegetación']];
+    for(const [value,label] of choices){const option=document.createElement('option');option.value=value;option.textContent=label;materialSelect.append(option);}
+    const current=object.userData.materialStyle||({terrain:'grass',road:'asphalt',sidewalk:'concrete',plaza:'stone',building:'brick',wall:'concrete',platform:'stone'}[object.userData.worldType]||'concrete');
+    materialSelect.value=current;
+    materialSelect.addEventListener('change',()=>{applyWorldMaterialStyle(object,materialSelect.value);saveWorldObjects();});
+    materialRow.append(materialLabel,materialSelect);section.append(materialRow);
+  }
   const fields=[{label:'Posición X',key:'position',axis:0,min:-30,max:30,step:.1},{label:'Posición Y',key:'position',axis:1,min:-10,max:30,step:.1},{label:'Posición Z',key:'position',axis:2,min:-30,max:30,step:.1},{label:'Rotación Y',key:'rotation',axis:1,min:-180,max:180,step:1,degrees:true},{label:'Escala',key:'scale',axis:-1,min:.1,max:5,step:.05}];
   for(const field of fields){
     const row=document.createElement('label');row.className='world-transform-row';const label=document.createElement('span');label.textContent=field.label;
@@ -687,13 +698,24 @@ function selectWorldObject(object){
   const remove=document.createElement('button');remove.type='button';remove.className='rig-button';remove.textContent='Eliminar objeto';remove.addEventListener('click',()=>{selectWorldObject(null);worldObjectsRoot.remove(object);disposeModel(object);saveWorldObjects();say('Objeto eliminado.');});
   section.append(remove);toolPanel.append(section);
 }
+function applyWorldMaterialStyle(object,style){
+  if(!object)return;
+  const material=getWorldSurfaceMaterial(style);
+  object.userData.materialStyle=style;
+  object.traverse(child=>{
+    if(!child.isMesh)return;
+    const current=Array.isArray(child.material)?child.material:[child.material];
+    if(current.some(item=>item===getWorldGlassMaterial()))return;
+    child.material=material;
+  });
+}
 const worldSurfaceMaterials={};
 function getWorldSurfaceMaterial(kind){
   if(worldSurfaceMaterials[kind])return worldSurfaceMaterials[kind];
   const canvas=document.createElement('canvas');canvas.width=256;canvas.height=256;
   const ctx=canvas.getContext('2d');
   const palettes={
-    asphalt:['#45494b','#565a5b','#35393b'],concrete:['#aaa79e','#c0bcb2','#918e87'],
+    asphalt:['#45494b','#565a5b','#35393b'],concrete:['#aaa79e','#c0bcb2','#918e87'],stucco:['#c0b49c','#d4c8ae','#9e927c'],metal:['#58646b','#9aa5aa','#303b42'],wood:['#725139','#a47a50','#4d3828'],
     grass:['#526c45','#718552','#3e5b3c'],brick:['#9b7460','#b38b72','#795b4c'],
     stone:['#858984','#aaa99f','#686e6c'],bark:['#60452f','#866044','#493728'],
     foliage:['#426a43','#63834d','#2f5739']
@@ -704,7 +726,7 @@ function getWorldSurfaceMaterial(kind){
   const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
   if(kind==='brick'){
     for(let y=0;y<256;y+=32){const offset=(Math.floor(y/32)%2)*32;for(let x=-32;x<288;x+=64){ctx.fillStyle=colors[1];ctx.fillRect(x+offset+1,y+1,62,30);ctx.fillStyle=colors[2];ctx.fillRect(x+offset,y+31,64,1);}}
-  }else if(kind==='grass'||kind==='foliage'){
+  }else if(kind==='wood'||kind==='metal'){\n    for(let y=0;y<256;y+=kind==='wood'?5:18){ctx.strokeStyle=rand()>.5?colors[1]:colors[2];ctx.globalAlpha=kind==='wood'?.42:.24;ctx.lineWidth=kind==='wood'?1+rand()*2:1;ctx.beginPath();ctx.moveTo(0,y+rand()*4);ctx.lineTo(256,y+rand()*4);ctx.stroke();}ctx.globalAlpha=1;\n  }else if(kind==='grass'||kind==='foliage'){
     for(let i=0;i<1700;i++){ctx.strokeStyle=rand()>.5?colors[1]:colors[2];ctx.globalAlpha=.22+rand()*.35;ctx.lineWidth=1+rand()*2;const x=rand()*256,y=rand()*256;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-3+rand()*6,y-3-rand()*8);ctx.stroke();}
     ctx.globalAlpha=1;
   }else if(kind==='bark'){
@@ -714,7 +736,7 @@ function getWorldSurfaceMaterial(kind){
     if(kind==='concrete'||kind==='stone'){ctx.strokeStyle=colors[2];ctx.globalAlpha=.18;for(let y=32;y<256;y+=64){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(256,y);ctx.stroke();}ctx.globalAlpha=1;}
   }
   const texture=new THREE.CanvasTexture(canvas);texture.wrapS=texture.wrapT=THREE.RepeatWrapping;texture.repeat.set(kind==='asphalt'?3:kind==='grass'?5:2,kind==='grass'?5:2);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
-  const options={map:texture,roughness:kind==='asphalt'?.94:kind==='glass'?.18:.86};
+  const options={map:texture,roughness:kind==='asphalt'?.94:kind==='metal'?.32:.86,metalness:kind==='metal'?.72:0};
   const material=new THREE.MeshStandardMaterial(options);worldSurfaceMaterials[kind]=material;return material;
 }
 function getWorldGlassMaterial(){
@@ -768,7 +790,7 @@ function restoreWorldObjects(){
       if(!record||!['terrain','road','sidewalk','plaza','building','wall','platform','tree','light'].includes(record.type))continue;
       const object=makeWorldObject(record.type);
       object.userData.worldId=record.id||object.userData.worldId;
-      object.userData.worldName=record.name||object.userData.worldName;
+      object.userData.worldName=record.name||object.userData.worldName;\n      if(record.materialStyle)applyWorldMaterialStyle(object,record.materialStyle);
       if(Array.isArray(record.position)&&record.position.length===3)object.position.fromArray(record.position);
       if(Array.isArray(record.rotation)&&record.rotation.length===3)object.rotation.set(...record.rotation);
       if(Array.isArray(record.scale)&&record.scale.length===3)object.scale.fromArray(record.scale);
