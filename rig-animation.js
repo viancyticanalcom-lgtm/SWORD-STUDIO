@@ -1327,7 +1327,17 @@ export class RigAnimationController {
   }
 
   updateSecondaryMotion(delta) {
-    if (!this.secondarySettings?.enabled || !this.secondaryBones?.length || !this.root) return;
+    if (!this.secondaryBones?.length || !this.root) return;
+    if (!this.secondarySettings?.enabled) {
+      for (const state of this.secondaryBones) {
+        state.offset.set(0,0,0);
+        state.velocity.set(0,0,0);
+      }
+      this.secondaryRootPosition?.copy(this.root.position);
+      this.secondaryRootVelocity.set(0,0,0);
+      this.secondaryRootAcceleration.set(0,0,0);
+      return;
+    }
     const dt = Math.min(.033, Math.max(.001, Number(delta) || .016));
     const position = this.root.position;
     const velocity = this.secondaryRootPosition
@@ -1351,7 +1361,11 @@ export class RigAnimationController {
     const gait = moving ? Math.sin(t * cadence * 2) : 0;
     const accel = this.secondaryRootAcceleration;
     for (const state of this.secondaryBones) {
-      if (!settings[state.type]) continue;
+      if (!settings[state.type]) {
+        state.offset.set(0,0,0);
+        state.velocity.set(0,0,0);
+        continue;
+      }
       const {type,bone,phase,offset,velocity:angularVelocity}=state;
       let tx=0,ty=0,tz=0;
       const swayX = Math.max(-1,Math.min(1,accel.x/12));
