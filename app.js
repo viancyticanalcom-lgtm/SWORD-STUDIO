@@ -12,6 +12,7 @@ import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/exampl
 import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
 import { FBXLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/FBXLoader.js';
 import { OBJLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/OBJLoader.js';
+import { MTLLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/MTLLoader.js';
 import { BVHLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/BVHLoader.js';
 import { GLTFExporter } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/exporters/GLTFExporter.js';
 const projectStore=new ProjectStore();
@@ -454,7 +455,22 @@ async function importWardrobeFiles(selection,assetCategory='accessory'){
   let root;
   if(extension==='glb')root=(await new GLTFLoader().parseAsync(await main.arrayBuffer(),'')).scene;
   else if(extension==='fbx')root=await parseFbxFile(main,files);
-  else root=new OBJLoader().parse(await main.text());
+  else {
+    const materialFile=files.find(file=>/\\.mtl$/i.test(file.name));
+    if(!materialFile)root=new OBJLoader().parse(await main.text());
+    else{
+      const urls=[],byName=new Map();
+      for(const file of files){if(file===main||file===materialFile)continue;const url=URL.createObjectURL(file);urls.push(url);byName.set(decodeURIComponent(file.name.split(/[\\\\/]/).pop()).toLowerCase(),url);}
+      const manager=new THREE.LoadingManager();
+      manager.setURLModifier(url=>byName.get(decodeURIComponent(String(url).split(/[\\\\/]/).pop()).toLowerCase())||url);
+      try{
+        const creator=new MTLLoader(manager).parse(await materialFile.text(),'');
+        creator.preload();
+        root=new OBJLoader(manager).setMaterials(creator).parse(await main.text());
+        if(manager.itemsTotal>0)await new Promise(resolve=>{manager.onLoad=resolve;manager.onError=()=>{};});
+      }finally{urls.forEach(URL.revokeObjectURL);}
+    }
+  }
   try{
     const report=inspectWardrobeRoot(root);
     const id='wardrobe-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7);
@@ -478,10 +494,10 @@ function renderWardrobeImportTools(host){
   const description=document.createElement('p');description.className='editor-note';description.textContent='Importa modelos con sus texturas. Se revisan escala, mallas, materiales y rig antes de permitir su adaptación al personaje.';section.append(description);
   const categorySelect=document.createElement('select');categorySelect.className='human-select wardrobe-import-category';
   for(const [value,label] of [['top','Prenda superior'],['bottom','Pantalón o falda'],['dress','Vestido o conjunto'],['shoes','Calzado'],['accessory','Accesorio'],['other','Otro recurso']]){const option=document.createElement('option');option.value=value;option.textContent=label;categorySelect.append(option);}
-  const input=document.createElement('input');input.type='file';input.accept='.glb,.fbx,.obj,.png,.jpg,.jpeg,.webp,.tga';input.multiple=true;input.hidden=true;
+  const input=document.createElement('input');input.type='file';input.accept='.glb,.fbx,.obj,.mtl,.png,.jpg,.jpeg,.webp,.tga';input.multiple=true;input.hidden=true;
   const button=document.createElement('button');button.type='button';button.className='rig-button wardrobe-import-button';button.textContent='＋ Importar prenda o accesorio';
   button.addEventListener('click',()=>input.click());
-  const status=document.createElement('p');status.className='editor-note wardrobe-import-status';status.setAttribute('aria-live','polite');status.textContent='Formatos: GLB, FBX y OBJ. Los archivos auxiliares se guardan junto al modelo; la asignación de materiales y texturas se configura después.';
+  const status=document.createElement('p');status.className='editor-note wardrobe-import-status';status.setAttribute('aria-live','polite');status.textContent='GLB y FBX conservan sus materiales; OBJ puede incluir MTL y texturas asociadas. Los archivos auxiliares se guardan con el recurso.';
   input.addEventListener('change',async()=>{
     if(!input.files?.length)return;
     button.disabled=true;button.textContent='Analizando recurso…';status.textContent='Leyendo geometría y materiales…';
