@@ -456,13 +456,13 @@ async function importWardrobeFiles(selection,assetCategory='accessory'){
   if(extension==='glb')root=(await new GLTFLoader().parseAsync(await main.arrayBuffer(),'')).scene;
   else if(extension==='fbx')root=await parseFbxFile(main,files);
   else {
-    const materialFile=files.find(file=>/\\.mtl$/i.test(file.name));
+    const materialFile=files.find(file=>/\.mtl$/i.test(file.name));
     if(!materialFile)root=new OBJLoader().parse(await main.text());
     else{
       const urls=[],byName=new Map();
-      for(const file of files){if(file===main||file===materialFile)continue;const url=URL.createObjectURL(file);urls.push(url);byName.set(decodeURIComponent(file.name.split(/[\\\\/]/).pop()).toLowerCase(),url);}
+      for(const file of files){if(file===main||file===materialFile)continue;const url=URL.createObjectURL(file);urls.push(url);byName.set(decodeURIComponent(file.name.split(/[\\/]/).pop()).toLowerCase(),url);}
       const manager=new THREE.LoadingManager();
-      manager.setURLModifier(url=>byName.get(decodeURIComponent(String(url).split(/[\\\\/]/).pop()).toLowerCase())||url);
+      manager.setURLModifier(url=>byName.get(decodeURIComponent(String(url).split(/[\\/]/).pop()).toLowerCase())||url);
       try{
         const creator=new MTLLoader(manager).parse(await materialFile.text(),'');
         creator.preload();
