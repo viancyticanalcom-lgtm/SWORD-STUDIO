@@ -669,7 +669,7 @@ renderer.domElement.addEventListener('pointerup',event=>{
   else selectWorldObject(null);
 },{passive:true});
 function saveWorldObjects(){
-  projectStore.project.scene.worldObjects=worldObjectsRoot.children.map(object=>({id:object.userData.worldId,name:object.userData.worldName,type:object.userData.worldType,materialStyle:object.userData.materialStyle||null,position:object.position.toArray(),rotation:[object.rotation.x,object.rotation.y,object.rotation.z],scale:object.scale.toArray()}));
+  projectStore.project.scene.worldObjects=worldObjectsRoot.children.map(object=>({id:object.userData.worldId,name:object.userData.worldName,type:object.userData.worldType,materialStyle:object.userData.materialStyle||null,animationInteractable:!!object.userData.animationInteractable,animationTarget:object.userData.animationTarget||null,doorOpen:!!object.userData.doorOpen,position:object.position.toArray(),rotation:[object.rotation.x,object.rotation.y,object.rotation.z],scale:object.scale.toArray()}));
   projectStore.saveLocal();
 }
 function selectWorldObject(object){
@@ -1035,6 +1035,9 @@ function restoreWorldObjects(){
       const object=makeWorldObject(record.type);
       object.userData.worldId=record.id||object.userData.worldId;
       object.userData.worldName=record.name||object.userData.worldName;
+      object.userData.animationInteractable=!!record.animationInteractable;
+      object.userData.animationTarget=record.animationTarget||null;
+      object.userData.doorOpen=!!record.doorOpen;
       if(record.materialStyle)applyWorldMaterialStyle(object,record.materialStyle);
       if(Array.isArray(record.position)&&record.position.length===3)object.position.fromArray(record.position);
       if(Array.isArray(record.rotation)&&record.rotation.length===3)object.rotation.set(...record.rotation);
