@@ -196,3 +196,8 @@ World Studio permite colocar lagos interiores de contorno orgánico, ríos sinuo
 
 
 El agua dispone ahora de ondulación animada ligera mediante desplazamiento de vértices en el shader compartido. Lagos y ríos usan ondas suaves; los charcos reducen la amplitud para conservar una superficie más quieta. El tiempo del efecto se actualiza desde el bucle de render y reutiliza materiales por tipo para evitar duplicaciones. No equivale a simulación de fluidos: no hay reflejos de escena en tiempo real, espuma dinámica, corrientes físicas ni salpicaduras.
+
+
+### Paisaje costero y vegetación
+
+World Studio incorpora piezas ligeras para componer costas y zonas naturales: playas y orillas de arena, grupos de rocas, palmeras, pinos y arbustos. Las piezas se colocan y transforman por separado para ajustar manualmente la transición entre agua, arena y terreno. La vegetación usa geometría de bajo coste; palmeras y pinos tienen colisión aproximada en el tronco, mientras que los arbustos son decorativos. Las superficies de playa y orilla se consideran caminables. No es todavía un generador automático de costas ni un sistema de terreno erosionado o vegetación procedural distribuida.
