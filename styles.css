@@ -408,3 +408,8 @@ body{letter-spacing:.01em}
 
 .hud-toggle-row .hud-icon-input{width:38px;min-width:38px;height:30px;text-align:center;background:#141a1d;border:1px solid #3a464d;border-radius:4px;color:#edf4f5;font:16px var(--font)}
 .hud-toggle-row .hud-name-input{flex:1;min-width:0;margin:0;height:30px}
+
+/* Scene Studio controls */
+.world-transform-panel input[type="color"]{width:100%;min-height:34px;border:1px solid #35434b;border-radius:8px;background:#182229;padding:3px;}
+.world-transform-panel input[type="checkbox"]{accent-color:#82b69c;width:18px;height:18px;}
+.world-transform-panel input:disabled{opacity:.4;}
