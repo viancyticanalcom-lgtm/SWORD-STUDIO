@@ -604,7 +604,7 @@ function renderEnvironmentTransformControls(){
     input.addEventListener('input',()=>{
       const next=Number(input.value);output.textContent=field.display(next);
       if(field.key==='position')environmentRoot.position.setComponent(field.axis,next);
-      else if(field.key==='rotation')environmentRoot.rotation.setComponent(field.axis,next*Math.PI/180);
+      else if(field.key==='rotation')environmentRoot.rotation.y=next*Math.PI/180;
       else environmentRoot.scale.setScalar(next);
       save();
     });
