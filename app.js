@@ -690,7 +690,21 @@ function selectWorldObject(object){
 function makeWorldObject(type){
   const group=new THREE.Group();const solid=(color,roughness=.82)=>new THREE.MeshStandardMaterial({color,roughness});
   const addBox=(parent,w,h,d,color,x,y,z)=>{const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),solid(color));mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;};
-  if(type==='building'){
+  if(type==='terrain'){
+    addBox(group,20,.18,20,0x667b65,0,.09,0);
+    group.userData.worldName='Terreno base';group.userData.worldType=type;group.userData.worldCollision='walkable';
+  }else if(type==='road'){
+    addBox(group,14,.12,3.2,0x343b40,0,.06,0);
+    for(let x=-5.25;x<=5.25;x+=1.5)addBox(group,.8,.025,.12,0xd9d2ad,x,.132,0);
+    group.userData.worldName='Calle urbana';group.userData.worldType=type;group.userData.worldCollision='walkable';
+  }else if(type==='sidewalk'){
+    addBox(group,14,.22,1.45,0xb7b4aa,0,.11,0);
+    group.userData.worldName='Acera';group.userData.worldType=type;group.userData.worldCollision='walkable';
+  }else if(type==='plaza'){
+    addBox(group,8,.18,8,0x9b9b91,0,.09,0);
+    for(let x=-3;x<=3;x+=1.5)for(let z=-3;z<=3;z+=1.5)addBox(group,1.42,.012,1.42,0xb8b5aa,x,.186,z);
+    group.userData.worldName='Plaza peatonal';group.userData.worldType=type;group.userData.worldCollision='walkable';
+  }else if(type==='building'){
     addBox(group,2.4,2.8,2.1,0x8b969b,0,1.4,0);addBox(group,2.55,.18,2.25,0x39464d,0,2.88,0);
     for(let floor=0;floor<2;floor++)for(let side=-1;side<=1;side+=2){addBox(group,.48,.62,.035,0x6da5b5,side*.58,1.05+floor*1.15,1.07);addBox(group,.48,.62,.035,0x6da5b5,side*.58,1.05+floor*1.15,-1.07);}
     group.userData.worldName='Edificio moderno';group.userData.worldType=type;group.userData.worldCollision='box';
@@ -717,7 +731,7 @@ function restoreWorldObjects(){
   restoringWorldObjects=true;
   try{
     for(const record of saved){
-      if(!record||!['building','wall','platform','tree','light'].includes(record.type))continue;
+      if(!record||!['terrain','road','sidewalk','plaza','building','wall','platform','tree','light'].includes(record.type))continue;
       const object=makeWorldObject(record.type);
       object.userData.worldId=record.id||object.userData.worldId;
       object.userData.worldName=record.name||object.userData.worldName;
@@ -858,7 +872,7 @@ function renderScenePanel(){
   const buildTitle=document.createElement('p');buildTitle.className='human-section-note';buildTitle.textContent='CONSTRUCCIÓN · PROTOTIPADO DEL MUNDO';build.append(buildTitle);
   const buildNote=document.createElement('p');buildNote.className='editor-empty-note';buildNote.textContent='Coloca elementos, selecciónalos en el visor y ajusta su posición, giro y escala. Los cambios se guardan en el proyecto.';build.append(buildNote);
   const palette=document.createElement('div');palette.className='world-build-palette';
-  for(const [type,label] of [['building','Edificio'],['wall','Muro'],['platform','Plataforma'],['tree','Árbol'],['light','Luz']]){
+  for(const [type,label] of [['terrain','Terreno'],['road','Calle'],['sidewalk','Acera'],['plaza','Plaza'],['building','Edificio'],['wall','Muro'],['platform','Plataforma'],['tree','Árbol'],['light','Luz']]){
     const button=document.createElement('button');button.type='button';button.className='rig-button';button.textContent='+ '+label;button.addEventListener('click',()=>makeWorldObject(type));palette.append(button);
   }
   build.append(palette);
