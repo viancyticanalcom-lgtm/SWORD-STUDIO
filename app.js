@@ -1124,6 +1124,7 @@ function findAnimationTarget(rule,target){
   })||null;
 }
 function runAnimationRules(eventName,context={}){
+  runGameLogicRules(eventName,context);
   const now=performance.now();
   for(const rule of getAnimationRules()){
     if(rule.enabled===false||rule.trigger!==eventName)continue;
@@ -1253,15 +1254,26 @@ function renderAnimationLogicStudio(){
 }
 function renderHudPreview(){
   if(!gameHudPreview)return;
-  const hud=getHudConfig();
+  const hud=getHudConfig(),testing=document.querySelector('.module.active')?.dataset.title==='Prueba';
   gameHudPreview.replaceChildren();
   gameHudPreview.className='game-hud-preview theme-'+hud.theme+' position-'+hud.position;
   gameHudPreview.style.setProperty('--hud-scale',String(hud.scale||1));
   for(const item of hud.buttons.filter(button=>button.enabled)){
-    const button=document.createElement('div');button.className='game-hud-button';
+    const button=document.createElement('button');button.type='button';button.className='game-hud-button';button.setAttribute('aria-label',item.label);
     const icon=document.createElement('span');icon.textContent=item.icon||'●';
     const label=document.createElement('small');label.textContent=item.label;
-    button.append(icon,label);gameHudPreview.append(button);
+    button.append(icon,label);
+    const action=item.id;
+    if(testing&&['interact','talk'].includes(action)){
+      const release=()=>playController.setInput(action,false);
+      button.addEventListener('pointerdown',event=>{event.preventDefault();button.setPointerCapture?.(event.pointerId);playController.setInput(action,true);});
+      button.addEventListener('pointerup',release);button.addEventListener('pointercancel',release);button.addEventListener('lostpointercapture',release);
+    }else if(testing&&action==='inventory'){
+      button.addEventListener('click',()=>{const items=projectStore.project.scene.inventory||[];say(items.length?'Inventario: '+items.map(entry=>entry.name).join(', '):'El inventario está vacío.');});
+    }else if(testing&&action==='mission'){
+      button.addEventListener('click',()=>{const missions=projectStore.project.scene.missions||[];say(missions.length?'Misiones: '+missions.map(entry=>entry.name+' ('+entry.status+')').join(', '):'No tienes misiones activas.');});
+    }
+    gameHudPreview.append(button);
   }
   gameHudPreview.hidden=gameHudPreview.children.length===0;
 }
@@ -1299,7 +1311,7 @@ function renderHudStudio(){
     row.append(check,icon,name);buttons.append(row);
   }
   toolPanel.append(buttons);
-  const note=document.createElement('p');note.className='editor-empty-note';note.textContent='La vista previa muestra el diseño y la distribución. Los botones se conectarán a las acciones del juego al activar el modo de prueba.';toolPanel.append(note);
+  const note=document.createElement('p');note.className='editor-empty-note';note.textContent='En Prueba, Interactuar y Hablar activan acciones del personaje; Inventario y Misiones muestran el estado de la partida.';toolPanel.append(note);
   renderHudPreview();
   function saveHud(){projectStore.project.scene.hud=hud;projectStore.saveLocal();renderHudPreview();}
 }
@@ -1311,10 +1323,55 @@ const logicTemplates=[
 ];
 function getLogicRecipes(){const sceneData=projectStore.project.scene;if(!Array.isArray(sceneData.logicRecipes))sceneData.logicRecipes=[];return sceneData.logicRecipes;}
 function saveLogicRecipes(){projectStore.project.scene.logicRecipes=getLogicRecipes();projectStore.saveLocal();}
+function runGameLogicRules(eventName,context={}){
+  const sceneData=projectStore.project.scene;
+  const inventory=Array.isArray(sceneData.inventory)?sceneData.inventory:(sceneData.inventory=[]);
+  const missions=Array.isArray(sceneData.missions)?sceneData.missions:(sceneData.missions=[]);
+  const now=performance.now();
+  for(const recipe of getLogicRecipes()){
+    if(recipe.enabled===false||recipe.trigger!==eventName)continue;
+    const key='logic-'+recipe.id+'-time',last=animationRuleRuns.get(key)||0;
+    if(now-last<Math.max(.5,Number(recipe.cooldown)||.8)*1000)continue;
+    let target=findAnimationTarget({target:recipe.target||''},context.target);
+    if(!target&&/personaje|character|npc|persona/i.test(recipe.target||''))target=model;
+    const condition=recipe.condition||'always';
+    if(condition==='has_character'&&!model)continue;
+    if(condition==='has_key'&&!inventory.some(item=>/key|llave/i.test(item.name||'')))continue;
+    if(condition==='has_item'&&!inventory.length)continue;
+    if(condition==='mission_available'&&missions.some(item=>item.status==='active'&&(!recipe.target||item.name===recipe.target)))continue;
+    if(recipe.target&&['open_door','pickup_item'].includes(recipe.action)&&!target)continue;
+    let ran=false;
+    if(recipe.action==='show_dialogue'){
+      say(recipe.speech||('Hola. '+(recipe.target||'')));ran=true;
+    }else if(recipe.action==='open_door'&&target){
+      const pivot=target.getObjectByName?.('DoorPivot')||target;
+      const from=pivot.rotation.y,to=from+(target.userData?.doorOpen?-Math.PI/2:Math.PI/2);
+      target.userData.doorOpen=!target.userData.doorOpen;
+      activeObjectTweens.push({object:pivot,root:target,from,to,elapsed:0,duration:.65});
+      ran=true;
+    }else if(recipe.action==='pickup_item'&&target&&target!==model){
+      const name=target.userData?.worldName||target.name||recipe.target||'Objeto';
+      inventory.push({id:'item-'+Date.now(),name,kind:'item'});
+      target.parent?.remove(target);disposeModel(target);saveWorldObjects();
+      say('Recogido: '+name+'. Inventario: '+inventory.length);ran=true;
+    }else if(recipe.action==='start_mission'){
+      const name=recipe.target||recipe.name||'Nueva misión';
+      if(!missions.some(item=>item.name===name&&item.status==='active')){
+        missions.push({id:'mission-'+Date.now(),name,status:'active',createdAt:Date.now()});
+        say(recipe.speech||'Misión iniciada: '+name);ran=true;
+      }
+    }else if(recipe.action==='play_animation'){
+      const motion=recipe.animation||'wave';
+      const item=String(motion).startsWith('clip:')?(()=>{const clip=rigTools.clips[Number(String(motion).slice(5))];return clip?{id:motion,label:clip.name||'Animación',clip}:null;})():{id:'motion:'+motion,label:motion};
+      if(item){ran=rigTools.play(item,false);if(ran&&playController.active)playController.lockFor(item.clip?.duration||Number(recipe.duration)||2.2);}
+    }
+    if(ran){animationRuleRuns.set(key,now);projectStore.saveLocal();}
+  }
+}
 function logicText(recipe){
   const triggers={player_near:'el jugador se acerca',interact:'el jugador pulsa Interactuar',talk:'el jugador pulsa Hablar',item_used:'el jugador usa un objeto'};
   const conditions={always:'sin condición adicional',has_key:'si tiene la llave',has_character:'si el personaje está disponible',mission_available:'si hay una misión disponible',has_item:'si tiene el objeto requerido'};
-  const actions={show_dialogue:'mostrar el diálogo',open_door:'abrir la puerta',pickup_item:'recoger el objeto',start_mission:'iniciar la misión',play_animation:'reproducir una animación',change_scene:'cambiar de escena'};
+  const actions={show_dialogue:'mostrar el diálogo',open_door:'abrir la puerta',pickup_item:'recoger el objeto',start_mission:'iniciar la misión',play_animation:'reproducir una animación',};
   return 'CUANDO '+(triggers[recipe.trigger]||recipe.trigger)+' · COMPROBAR '+(conditions[recipe.condition]||recipe.condition)+' · HACER '+(actions[recipe.action]||recipe.action)+' → '+(recipe.target||'elemento');
 }
 function renderLogicStudio(){
@@ -1346,9 +1403,9 @@ function renderLogicStudio(){
     const card=document.createElement('article');card.className='logic-recipe-card';
     const name=document.createElement('strong');name.textContent=recipe.name;card.append(name);
     const selects=[
-      {label:'CUANDO',key:'trigger',options:[['player_near','Jugador se acerca'],['interact','Pulsa Interactuar'],['talk','Pulsa Hablar'],['item_used','Usa un objeto']]},
+      {label:'CUANDO',key:'trigger',options:[['player_near','Jugador se acerca'],['interact','Pulsa Interactuar'],['talk','Pulsa Hablar']]},
       {label:'SI',key:'condition',options:[['always','Siempre'],['has_key','Tiene la llave'],['has_character','Personaje disponible'],['mission_available','Misión disponible'],['has_item','Tiene el objeto']]},
-      {label:'ENTONCES',key:'action',options:[['show_dialogue','Mostrar diálogo'],['open_door','Abrir puerta'],['pickup_item','Recoger objeto'],['start_mission','Iniciar misión'],['play_animation','Reproducir animación'],['change_scene','Cambiar de escena']]}
+      {label:'ENTONCES',key:'action',options:[['show_dialogue','Mostrar diálogo'],['open_door','Abrir puerta'],['pickup_item','Recoger objeto'],['start_mission','Iniciar misión'],['play_animation','Reproducir animación']]}
     ];
     for(const field of selects){const label=document.createElement('label');label.className='logic-select-row';const span=document.createElement('span');span.textContent=field.label;const select=document.createElement('select');select.className='human-select';for(const [value,title] of field.options){const option=document.createElement('option');option.value=value;option.textContent=title;select.append(option);}select.value=recipe[field.key];select.addEventListener('change',()=>{recipe[field.key]=select.value;saveLogicRecipes();summary.textContent=logicText(recipe);});label.append(span,select);card.append(label);}
     const target=document.createElement('input');target.className='human-select';target.value=recipe.target||'';target.placeholder='¿Sobre quién o qué actúa?';target.addEventListener('change',()=>{recipe.target=target.value;saveLogicRecipes();summary.textContent=logicText(recipe);});card.append(target);
@@ -1581,13 +1638,13 @@ document.querySelectorAll('.module').forEach(b=>b.onclick=()=>{
   const title=b.dataset.title;
   document.querySelector('#panelTitle').textContent=title;
   if(playController.active){playController.stop();if(gamePlayOverlay)gamePlayOverlay.hidden=true;}
-  if(gameHudPreview)gameHudPreview.hidden=title!=='HUD';
-  if(gamePlayOverlay)gamePlayOverlay.hidden=title!=='Prueba';
+  if(gameHudPreview)gameHudPreview.hidden=!['HUD','Prueba'].includes(title);
+  if(gamePlayOverlay){gamePlayOverlay.hidden=title!=='Prueba';const customActions=getHudConfig().buttons.some(item=>item.enabled&&['interact','talk'].includes(item.id));gamePlayOverlay.classList.toggle('has-custom-hud',title==='Prueba'&&customActions);}
   const characterMode=['Personajes','Personalización','Vestuario'].includes(title);
   document.querySelector('#characterDock').hidden=!characterMode;
   humanEditorSection.hidden=!humanSession||!characterMode;
-  document.querySelector('#createCharacterBtn').hidden=!!humanSession;
-  document.querySelector('.starter-label').hidden=!!humanSession;
+  document.querySelector('#createCharacterBtn').hidden=!characterMode||!!humanSession;
+  document.querySelector('.starter-label').hidden=!characterMode||!!humanSession;
   document.querySelector('.panel-search').hidden=!['Personalización','Vestuario'].includes(title);
   toolPanel.hidden=true;catalogHost.hidden=true;emptyLibrary.hidden=true;
   if(title==='Personajes'){
@@ -1602,7 +1659,7 @@ document.querySelectorAll('.module').forEach(b=>b.onclick=()=>{
   }else if(title==='Animación')showToolPanel('animation');
   else if(title==='Mundos')showToolPanel('scene');
   else if(title==='Escenas')showToolPanel('scene-studio');
-  else if(title==='Prueba')showToolPanel('third-person');
+  else if(title==='Prueba'){renderHudPreview();showToolPanel('third-person');}
   else if(title==='Lógica')showToolPanel('logic');
   else if(title==='HUD')showToolPanel('hud');
   else if(title==='Recursos')showResourcePanel();
