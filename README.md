@@ -132,3 +132,16 @@ La previsualización procedural de animación se ha refinado para evitar la marc
 Se añade una pestaña **Prueba** para controlar el personaje cargado desde una cámara de seguimiento en tercera persona. Incluye entrada de teclado (WASD/flechas), controles táctiles direccionales, salto con espacio/botón táctil, carrera al mantener Shift y animación procedural sincronizada entre idle, walk, run, airborne y landing. El controlador usa aceleración gravitatoria, impulso vertical calculado para una altura de salto acotada según la escala del personaje y detección de aterrizaje contra el plano de suelo del visor. El salto es por pulsación: mantener el botón no genera rebotes automáticos. La cámara sigue al personaje con suavizado y se restaura al salir de la prueba.
 
 **Límites de esta primera capa:** todavía no hay colisiones con edificios/props, escalones, pendientes, plataformas móviles, navegación, combate ni interacción real con el HUD. El suelo es el plano horizontal del visor. La orientación inicial del modelo puede variar según el rig y deberá validarse con distintos GLB/FBX. No se ha ejecutado build, test automatizado ni prueba visual en Android/PC; el controlador está integrado en la rama de desarrollo y pendiente de verificación final.
+
+
+### World collision and walkable platforms
+
+The first collision pass now connects the third-person controller to the objects created in World Studio:
+
+- Buildings and walls use world-space bounding boxes expanded by the character's horizontal clearance. Movement resolves on the X and Z axes independently, allowing the character to slide along a wall instead of sticking to corners.
+- Tree collision uses a narrower trunk radius instead of treating the entire foliage canopy as a solid block.
+- Collision checks account for the character's vertical span, so an obstacle does not block movement when the character is already above it.
+- Platform objects provide walkable top surfaces. The controller can land on them, remain supported while inside their footprint, and begin falling after walking off an edge. Small height differences can be stepped onto; larger vertical changes remain blocked by the current movement model.
+- Decorative lights do not block movement.
+
+This is an initial lightweight collision layer, not a full physics engine. Rotated objects are approximated with axis-aligned world bounds; there is no slope solver, stair mesh navigation, moving platform support, character-to-character collision or robust capsule sweep yet. Visual and runtime testing with multiple character scales and world layouts remains pending.
