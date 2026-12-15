@@ -596,9 +596,9 @@ function applySavedEnvironmentTransform(root,record){
   if(Array.isArray(transform.scale)&&transform.scale.length===3)root.scale.fromArray(transform.scale);
 }
 function renderEnvironmentTransformControls(){
-  toolPanel.querySelector('.world-transform-panel')?.remove();
+  toolPanel.querySelector('.environment-transform-panel')?.remove();
   if(!environmentRoot)return;
-  const section=document.createElement('section');section.className='world-transform-panel';
+  const section=document.createElement('section');section.className='world-transform-panel environment-transform-panel';
   const heading=document.createElement('p');heading.className='human-section-note';heading.textContent='AJUSTE DEL MUNDO · TRANSFORMACIÓN';section.append(heading);
   const fields=[
     {label:'Posición X',key:'position',axis:0,min:-20,max:20,step:.1,display:v=>v.toFixed(1)},
