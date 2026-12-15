@@ -840,8 +840,8 @@ export class RigAnimationController {
     this.host.append(packNote, packLink);
     play.addEventListener('click', () => {
       const item = all.find(entry => entry.id === select.value) || all[0];
-      this.play(item, loop.checked);
-      this.onStatus('Reproduciendo: ' + item.label);
+      const started=this.play(item, loop.checked);
+      if(started && !item.clip)this.onStatus('Reproduciendo: ' + item.label);
     });
     pause.addEventListener('click', () => { if (this.action) this.action.paused = true; if (this.motion !== 'none') this.motionPaused = true; });
     stop.addEventListener('click', () => { this.stop(); this.resetPose(); this.onStatus('Animación detenida.'); });
@@ -895,7 +895,7 @@ export class RigAnimationController {
     if (item.clip) {
       if (!this.mixer) this.mixer = new this.THREE.AnimationMixer(this.root);
       const compatibleClip=this.retargetClip(item.clip);
-      if(!compatibleClip){this.onStatus('Este clip no coincide suficientemente con los huesos del personaje. Importa una animación humanoide compatible.');return;}
+      if(!compatibleClip){this.onStatus('No se pudo adaptar este clip: faltan huesos compatibles o la estructura del rig es demasiado diferente. Prueba otra animación humanoide.');return false;}
       this.action = this.mixer.clipAction(compatibleClip);
       this.action.reset();
       this.action.setLoop(loop ? this.THREE.LoopRepeat : this.THREE.LoopOnce, loop ? Infinity : 1);
@@ -907,6 +907,7 @@ export class RigAnimationController {
       this.motion = item.id.replace('motion:', '');
       this.motionRootBasePosition = this.root?.position?.clone() || null;
     }
+    return true;
   }
 
   stop() {
