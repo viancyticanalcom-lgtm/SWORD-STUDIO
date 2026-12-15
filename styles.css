@@ -366,3 +366,9 @@ body{letter-spacing:.01em}
 .world-transform-row output{text-align:right;color:#e3e8eb;font-variant-numeric:tabular-nums}
 .world-transform-panel .rig-button{width:100%;margin-top:4px}
 @media (orientation:landscape) and (max-height:560px){.world-transform-panel{gap:6px;padding:8px;margin:10px 0 16px}.world-transform-row{font-size:9px;gap:5px}}
+
+
+/* Render quality profiles: balanced defaults for low/mid-range Android devices. */
+.quality-control{display:inline-flex;align-items:center;gap:6px;color:#87949b;font-size:8px;letter-spacing:.65px;white-space:nowrap}
+.quality-control select{height:29px;max-width:105px;padding:0 7px;background:#171c1f;border:1px solid #3b464d;border-radius:3px;color:#dce3e7;font:10px var(--font)}
+@media(max-width:650px){.quality-control{gap:4px;font-size:7px}.quality-control select{height:28px;max-width:86px;font-size:9px}.viewport-toolbar{overflow-x:auto}.view-tabs{flex:1;min-width:0}}
