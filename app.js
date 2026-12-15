@@ -426,6 +426,7 @@ async function deleteWardrobeImport(id){
   const db=await openModelDatabase();
   await new Promise((resolve,reject)=>{const tx=db.transaction('wardrobe-assets','readwrite');tx.objectStore('wardrobe-assets').delete(id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});
   db.close();writeWardrobeImportIndex(readWardrobeImportIndex().filter(item=>item.id!==id));
+  try{const resources=readLocalResourceIndex().filter(item=>item.id!==id);localStorage.setItem('sword-studio.resource-index',JSON.stringify(resources));}catch{}
 }
 function inspectWardrobeRoot(root){
   root.updateMatrixWorld(true);
