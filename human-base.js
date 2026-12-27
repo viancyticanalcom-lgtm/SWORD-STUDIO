@@ -1,4 +1,4 @@
-import { SRGBColorSpace, Color, Float32BufferAttribute, Object3D, Vector3, Matrix4, Matrix3 } from 'three';
+import { SRGBColorSpace, Color, Float32BufferAttribute, Object3D, Vector3, Matrix4, Matrix3, Quaternion } from 'three';
 
 const HUMANFORGE_SOURCE='https://esm.sh/gh/abdulrehman043/humanforge@b629cbc9106f0565c909c4fa15cd91e5c98b38cf/src/human/';
 let humanRuntimePromise=null;
@@ -307,6 +307,36 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     secondaryAnchors.gluteRight = makeAnchor('gluteRight', pelvis, [0.075, -0.055, -0.045]);
     secondaryAnchors.available = Object.values(secondaryAnchors).filter(Boolean).length === 4;
   }
+  const rigMotionHistory = new Map();
+  const sampleBoneDynamics = (bone, delta) => {
+    if (!bone || !Number.isFinite(delta) || delta <= 0) return null;
+    const dt = Math.max(1 / 240, Math.min(delta, 0.05));
+    avatar.group.updateMatrixWorld(true);
+    const position = bone.getWorldPosition(new Vector3());
+    avatar.group.worldToLocal(position);
+    const rootRotation = avatar.group.getWorldQuaternion(new Quaternion()).invert();
+    const rotation = rootRotation.multiply(bone.getWorldQuaternion(new Quaternion())).normalize();
+    const previous = rigMotionHistory.get(bone.uuid);
+    if (!previous) {
+      rigMotionHistory.set(bone.uuid, { position: position.clone(), rotation: rotation.clone(), velocity: new Vector3(), angularVelocity: new Vector3() });
+      return null;
+    }
+    const velocity = position.clone().sub(previous.position).multiplyScalar(1 / dt);
+    const acceleration = velocity.clone().sub(previous.velocity).multiplyScalar(1 / dt);
+    const deltaRotation = previous.rotation.clone().invert().multiply(rotation).normalize();
+    if (deltaRotation.w < 0) {
+      deltaRotation.x *= -1; deltaRotation.y *= -1; deltaRotation.z *= -1; deltaRotation.w *= -1;
+    }
+    const angle = 2 * Math.acos(Math.max(-1, Math.min(1, deltaRotation.w)));
+    const sinHalf = Math.sqrt(Math.max(0, 1 - deltaRotation.w * deltaRotation.w));
+    const angularVelocity = sinHalf > 1e-5
+      ? new Vector3(deltaRotation.x, deltaRotation.y, deltaRotation.z).multiplyScalar(angle / (sinHalf * dt))
+      : new Vector3();
+    const angularAcceleration = angularVelocity.clone().sub(previous.angularVelocity).multiplyScalar(1 / dt);
+    rigMotionHistory.set(bone.uuid, { position: position.clone(), rotation: rotation.clone(), velocity, angularVelocity });
+    return { acceleration, angularVelocity, angularAcceleration };
+  };
+  const crossVector = (a, b) => new Vector3().crossVectors(a, b);
   const secondarySurface = secondaryAnchors.available && avatar.body?.geometry
     ? createAnatomicalSurfaceBinding({ Vector3, Matrix4, Matrix3 }, avatar.group, avatar.body, secondaryAnchors)
     : { available: false, reason: 'La malla corporal no expone una geometría deformable.' };
@@ -663,6 +693,30 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     updateSecondaryMotion: (delta, motionState = {}) => {
       if (!secondaryMotion || config.gender !== 0) return null;
       const action = classifySecondaryMotionAction(motionState.action || 'idle');
+      const chestBone = secondaryAnchors.breastLeft?.parent;
+      const pelvisBone = secondaryAnchors.gluteLeft?.parent;
+      const chestDynamics = sampleBoneDynamics(chestBone, delta);
+      const pelvisDynamics = sampleBoneDynamics(pelvisBone, delta);
+      const zoneAccelerations = {};
+      for (const name of secondaryMotion.getZoneNames()) {
+        const breast = name.startsWith('breast');
+        const dynamics = breast ? chestDynamics : pelvisDynamics;
+        const base = name.startsWith('breast')
+          ? (name.endsWith('Left') ? [-0.075, 0.015, 0.055] : [0.075, 0.015, 0.055])
+          : (name.endsWith('Left') ? [-0.075, -0.055, -0.045] : [0.075, -0.055, -0.045]);
+        const radius = new Vector3(...base);
+        const rotational = dynamics
+          ? crossVector(dynamics.angularAcceleration, radius).add(
+              crossVector(dynamics.angularVelocity, crossVector(dynamics.angularVelocity, radius))
+            )
+          : new Vector3();
+        const translation = dynamics?.acceleration || new Vector3();
+        zoneAccelerations[name] = {
+          x: translation.x + rotational.x,
+          y: translation.y + rotational.y,
+          z: translation.z + rotational.z
+        };
+      }
       const offsets = secondaryMotion.step({
         action,
         phase: Number(motionState.phase) || 0,
@@ -670,6 +724,8 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
         impact: Number(motionState.impact) || 0,
         dt: delta,
         acceleration: motionState.acceleration || { x: 0, y: 0, z: 0 },
+        zoneAccelerations,
+        motionSourceAvailable: !!(chestDynamics || pelvisDynamics),
         poseMotion: motionState.poseMotion || { x: 0, y: 0, z: 0 }
       });
       for (const name of secondaryMotion.getZoneNames()) {
