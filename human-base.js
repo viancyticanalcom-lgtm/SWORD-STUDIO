@@ -282,7 +282,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
   const overlayIds = new Set([...faceHairIds, ...wardrobeIds]);
   const editorPackage = { ...pkg, manifest: { ...pkg.manifest, proxies: pkg.manifest.proxies.filter(proxy => !overlayIds.has(proxy.id)) } };
   const avatar = new HumanAvatar(pkg);
-  const secondaryMotion = gender === 'female' ? new AnatomicalSecondaryMotion() : null;
+  const secondaryMotion = new AnatomicalSecondaryMotion();
   const secondaryAnchors = { available: false, breastLeft: null, breastRight: null, gluteLeft: null, gluteRight: null };
   if (secondaryMotion) {
     const bones = new Map();
@@ -635,7 +635,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     manifest: pkg.manifest,
     getAnatomyModules: () => anatomyModuleStatus.modules.filter(module => module.gender === 'unisex' || module.gender === (config.gender === 1 ? 'male' : 'female')),
     getAnatomyModuleStatus: () => ({ available: anatomyModuleStatus.available, count: anatomyModuleStatus.modules.length, errors: [...anatomyModuleStatus.errors] }),
-    getSecondaryMotionStatus: () => ({ enabled: !!secondaryMotion, anchorsAvailable: secondaryAnchors.available, anchors: Object.values(secondaryAnchors).filter(Boolean).length, skinDeformationBound: false, note: 'Los puntos auxiliares siguen huesos del torso y pelvis; faltan pesos de piel reales para deformar la malla.' }),
+    getSecondaryMotionStatus: () => ({ enabled: config.gender === 0, anchorsAvailable: secondaryAnchors.available, anchors: Object.values(secondaryAnchors).filter(Boolean).length, skinDeformationBound: false, note: 'Los puntos auxiliares siguen huesos del torso y pelvis; faltan pesos de piel reales para deformar la malla.' }),
     updateSecondaryMotion: (delta, motionState = {}) => {
       if (!secondaryMotion || config.gender !== 0) return null;
       const action = classifySecondaryMotionAction(motionState.action || 'idle');
