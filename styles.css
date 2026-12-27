@@ -453,3 +453,15 @@ button,.human-select,.material-color{touch-action:manipulation}
     to{transform:translateY(0);opacity:1}
   }
 }
+
+
+/* Modular clothing and semihuman asset library */
+.modular-library-card{display:grid;grid-template-columns:76px minmax(0,1fr);gap:8px 11px;align-items:center;padding:11px;margin:9px 0;border:1px solid #35495d;border-radius:10px;background:#172535}
+.modular-preview{grid-row:span 4;width:76px;height:88px;display:grid;place-items:center;overflow:hidden;border:1px solid #40566b;border-radius:8px;background:radial-gradient(circle at 50% 35%,#3a5267,#101923);color:#e5bd8c;font-weight:800;letter-spacing:2px}
+.modular-preview img{width:100%;height:100%;object-fit:cover}
+.modular-library-card strong,.modular-library-row strong{font-size:12px;color:#eef2f5}
+.modular-library-card small{font-size:10px;color:#9eafbd}
+.modular-library-card .rig-button{grid-column:2;min-height:38px}
+.modular-library-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #2b3b4c}
+.modular-library-row .rig-button{min-height:36px}
+@media(max-width:650px){.modular-library-card{grid-template-columns:68px minmax(0,1fr)}.modular-preview{width:68px;height:82px}.modular-library-card .rig-button{min-height:44px}}
