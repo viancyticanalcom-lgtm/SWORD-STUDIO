@@ -192,6 +192,29 @@ try {
   if (!(await page.locator('#inspector').evaluate(el => el.classList.contains('mobile-open')))) {
     throw new Error('Mobile inspector drawer did not open.');
   }
+  const editorScrollMetrics = await page.locator('#inspector').evaluate(el => ({
+    clientHeight: el.clientHeight,
+    scrollHeight: el.scrollHeight,
+    overflowY: getComputedStyle(el).overflowY,
+    paddingBottom: parseFloat(getComputedStyle(el).paddingBottom) || 0,
+  }));
+  if (!['auto','scroll'].includes(editorScrollMetrics.overflowY)) {
+    throw new Error('Mobile customization panel is not independently scrollable: ' + JSON.stringify(editorScrollMetrics));
+  }
+  if (editorScrollMetrics.paddingBottom < 24) {
+    throw new Error('Mobile customization panel has insufficient bottom finger/safe-area clearance: ' + JSON.stringify(editorScrollMetrics));
+  }
+  await page.locator('#inspector').evaluate(el => { el.scrollTop = el.scrollHeight; });
+  const lastEditorItem = await page.locator('#humanEditorControls').evaluate(el => {
+    const child = el.lastElementChild;
+    if (!child) return null;
+    const rect = child.getBoundingClientRect();
+    const panel = document.querySelector('#inspector').getBoundingClientRect();
+    return { itemBottom: rect.bottom, panelBottom: panel.bottom, panelTop: panel.top };
+  });
+  if (!lastEditorItem || lastEditorItem.itemBottom > lastEditorItem.panelBottom - 8) {
+    throw new Error('Last customization option cannot be reached above the mobile panel bottom: ' + JSON.stringify(lastEditorItem));
+  }
   const viewportRect = await page.locator('#viewport').boundingBox();
   if (!viewportRect || viewportRect.width < 250 || viewportRect.height < 180) throw new Error('The 3D model viewport is not remaining visible beside the mobile editor.');
   if (await page.locator('#importedModelSection').isHidden()) throw new Error('Imported-model editing tools disappeared on mobile.');
