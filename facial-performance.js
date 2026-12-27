@@ -22,8 +22,8 @@ export class FacialPerformanceController{
       if(!dict||!values)return;
       for(const [name,index] of Object.entries(dict))this.targets.push({object,index,name:name.toLowerCase(),base:values[index]||0});
     });
-    this.blinkTargets=this.targets.filter(t=>/(blink|eye.?close|eyelid.?close|eyes.?closed)/i.test(t.name));
-    this.mouthTargets=this.targets.filter(t=>/(jaw.?open|mouth.?open|viseme|mouth.?funnel|mouth.?pucker)/i.test(t.name));
+    this.blinkTargets=this.targets.filter(t=>/(blink|eye.*closure|eye.?close|eyelid.?close|eyes.?closed)/i.test(t.name));
+    this.mouthTargets=this.targets.filter(t=>/(jaw.?open|mouth.?open|viseme|mouth.?funnel|mouth.?pucker|mouth.?pursing|mouth.?protusion|mouth.?part.?later|mouth.?compression|mouth.?retraction)/i.test(t.name));
     this.expressionTargets=this.targets.filter(t=>Object.values(EXPRESSION_PATTERNS).some(re=>re.test(t.name)));
   }
   setContext({emotion,tone,talking}={}){
@@ -42,7 +42,7 @@ export class FacialPerformanceController{
     for(const target of this.expressionTargets){
       let value=0;
       for(const [key,re] of Object.entries(EXPRESSION_PATTERNS))if(key===active&&re.test(target.name))value=.48;
-      if(active==='joy'&&/smile|happy|joy|grin/i.test(target.name))value=.62;
+      if(active==='joy'&&/smile|happy|joy|grin|mouth-corner-puller/i.test(target.name))value=.62;
       target.object.morphTargetInfluences[target.index]=Math.max(target.base,value);
     }
     const speaking=!!talking;
@@ -54,7 +54,9 @@ export class FacialPerformanceController{
       else if(/viseme.*(oh|o)/i.test(target.name))value=speaking?clamp(.08+Math.max(0,vowel)*.42):0;
       else if(/viseme.*(ee|ih|i)/i.test(target.name))value=speaking?clamp(.05+Math.max(0,-vowel)*.34):0;
       else if(/pucker|funnel/i.test(target.name))value=speaking?clamp(Math.max(0,vowel)*.28):0;
-      else if(/jaw|mouth.?open/i.test(target.name))value=speaking?clamp(.08+wave*.3):0;
+      else if(/jaw|mouth.?open/i.test(target.name))value=speaking?clamp(.08+wave*.3):(['surprise','fear'].includes(active)? .28 : 0);
+      else if(/pursing|protusion|pucker|funnel/i.test(target.name))value=speaking?clamp(Math.max(0,-vowel)*.28):0;
+      else if(/part.?later|compression|retraction/i.test(target.name))value=speaking?clamp(Math.max(0,vowel)*.18):0;
       target.object.morphTargetInfluences[target.index]=Math.max(target.base,value);
     }
   }
