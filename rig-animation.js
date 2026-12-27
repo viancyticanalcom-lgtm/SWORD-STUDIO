@@ -858,7 +858,7 @@ export class RigAnimationController {
   update(delta) {
     if (this.mixer) this.mixer.update(delta);
     if (this.motion === 'none' || this.motionPaused || !this.bones.length) {
-      this.facialController?.update(delta, { talking: false });
+      this.facialController?.update(delta, { talking: !!this.facialController?.talking });
       return;
     }
     this.elapsed += Math.min(Math.max(delta, 0), 0.05) * this.speed;
@@ -988,7 +988,7 @@ export class RigAnimationController {
     }
 
     const speaking = motion === 'talk' || motion === 'laugh';
-    const emotion = motion === 'laugh' ? 'joy' : motion === 'talk' ? 'neutral' : motion === 'wave' ? 'joy' : motion === 'sit' ? 'neutral' : 'neutral';
+    const emotion = motion === 'laugh' || motion === 'wave' ? 'joy' : motion === 'jump' || motion === 'look' ? 'surprise' : undefined;
     this.facialController?.update(delta, { talking: speaking, emotion });
   }}
 
