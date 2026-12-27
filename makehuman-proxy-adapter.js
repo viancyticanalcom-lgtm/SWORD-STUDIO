@@ -9,16 +9,16 @@ export function parseMakeHumanProxy(source) {
   const metadata = { name: '', baseMesh: '', objFile: '', license: '', tags: [] };
   const vertices = [];
   let section = '';
-  for (const rawLine of source.split(/\\r?\\n/)) {
+  for (const rawLine of source.split(/\r?\n/)) {
     const line = rawLine.trim();
     if (!line) continue;
     if (line.startsWith('#')) {
       const comment = line.slice(1).trim();
-      const match = comment.match(/^(author|license|homepage)\\s+(.+)$/i);
+      const match = comment.match(/^(author|license|homepage)\s+(.+)$/i);
       if (match && match[1].toLowerCase() === 'license') metadata.license = match[2].trim();
       continue;
     }
-    const words = line.split(/\\s+/);
+    const words = line.split(/\s+/);
     const key = words[0].toLowerCase();
     if (key === 'verts') { section = 'verts'; continue; }
     if (key === 'weights' || key === 'delete_verts') { section = key; continue; }
@@ -27,7 +27,7 @@ export function parseMakeHumanProxy(source) {
     if (key === 'obj_file') { metadata.objFile = words[1] || ''; section = ''; continue; }
     if (key === 'tag') { metadata.tags.push(words.slice(1).join(' ').toLowerCase()); section = ''; continue; }
     if (section === 'verts') {
-      if (!words.every(word => /^[-+]?(?:\\d+\\.?\\d*|\\.\\d+)(?:e[-+]?\\d+)?$/i.test(word))) {
+      if (!words.every(word => /^[-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?$/i.test(word))) {
         section = '';
         continue;
       }
