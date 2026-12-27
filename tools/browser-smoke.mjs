@@ -115,26 +115,14 @@ try {
   await hairSwatches.last().click();
   await page.screenshot({ path: 'artifacts/sword-studio-hair-tint.png', fullPage: true });
 
-  if (await page.locator('.module[data-title="Rigging"]').count()) throw new Error('Manual rigging entry should be removed from the user interface.');
-  await page.locator('.module[data-title="Animación"]').click();
-  if (!(await page.locator('#toolPanel').isVisible())) throw new Error('Animation panel did not open.');
-  const animationSummary = await page.locator('#toolPanel .rig-summary').textContent();
-  const animationChoices = await page.locator('#toolPanel select option').allTextContents();
-  if (!animationSummary) throw new Error('Animation panel did not report imported clips or procedural rig options.');
-  if (!['Reposo y respiración','Caminar · pasos alternos','Baile suave coordinado'].every(name => animationChoices.includes(name))) {
-    throw new Error('Expected procedural cycles were not offered for the 52-bone HumanForge rig: ' + animationChoices.join(', '));
+  // World Studio, manual rigging and manual animation are paused by the approved
+  // Character Studio scope. The smoke test verifies they stay out of the UI.
+  for (const retiredTitle of ['Rigging', 'Animación', 'Escena']) {
+    if (await page.locator('.module[data-title="' + retiredTitle + '"]').count()) {
+      throw new Error('Paused module is still exposed in the user interface: ' + retiredTitle);
+    }
   }
-  await page.locator('.module[data-title="Escena"]').click();
-  const sceneNames = await page.locator('#toolPanel .scene-card strong').allTextContents();
-  if (!(await page.locator('#toolPanel button').filter({hasText:'Importar escenario GLB desde el dispositivo'}).count())) throw new Error('Local GLB scene import control is missing.');
-  if (!['Dormitorio','Baño','Sala de estar','Cocina','Dormitorio juvenil','Club nocturno y cabina DJ'].every(name => sceneNames.includes(name))) {
-    throw new Error('Scene panel is missing one or more environment choices: ' + sceneNames.join(', '));
-  }
-  await page.locator('#toolPanel .scene-card').nth(5).locator('button').click();
-  await page.waitForFunction(() => (document.querySelector('#toast')?.textContent || '').includes('Escenario cargado'), null, { timeout: 60000 });
-  const loadedScene = await page.locator('#toast').textContent();
-  if (!loadedScene.includes('Club nocturno')) throw new Error('Nightclub environment did not load: ' + loadedScene);
-  await page.locator('#toolPanel button').filter({ hasText: 'Quitar escenario' }).click();
+
 
   const wardrobeSelect = page.locator('#humanSectionSelect');
   // The earlier makeup and animation checks intentionally use the male body.
@@ -225,10 +213,7 @@ try {
     clearSlot: 'passed',
     mobileWidth,
     mobileInspector: 'passed',
-    animationSummary,
-    animationChoices,
-    sceneNames,
-    loadedScene: 'nightclub passed',
+    pausedModulesHidden: ['Rigging', 'Animación', 'Escena'],
     failedRequests,
   }, null, 2));
 } finally {
