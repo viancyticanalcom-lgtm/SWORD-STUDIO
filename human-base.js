@@ -22,11 +22,13 @@ async function loadHumanForgeModules(){
 import { TattooLayerManager } from './tattoo-engine.js';
 import { normalizeWardrobeSelection } from './wardrobe-rules.js';
 import { SmartFitEngine } from './smart-fit.js';
+import { validateAnatomyModuleManifest } from './anatomy-modules.js';
 
 export const HUMAN_ASSET_BASE = 'https://cdn.jsdelivr.net/gh/abdulrehman043/humanforge@b629cbc9106f0565c909c4fa15cd91e5c98b38cf/assets/human';
 export const HAIR_ASSET_BASE = 'https://cdn.jsdelivr.net/gh/viancyticanalcom-lgtm/SWORD-STUDIO@main/assets/hair';
 export const FACEHAIR_ASSET_BASE = 'https://cdn.jsdelivr.net/gh/viancyticanalcom-lgtm/SWORD-STUDIO@main/assets/facehair';
 export const WARDROBE_ASSET_BASE = 'https://cdn.jsdelivr.net/gh/viancyticanalcom-lgtm/SWORD-STUDIO@main/assets/wardrobe';
+export const ANATOMY_MODULE_MANIFEST = './assets/anatomy/manifest.json';
 
 const fitForId = id => /^female_|_female(?:_|$)/i.test(id) ? 'female' : /^male_|_male(?:_|$)/i.test(id) ? 'male' : 'unisex';
 
@@ -175,6 +177,19 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     },
   });
   const baseAudit = validateHumanPackage(pkg);
+  // The shared body remains one morph-driven humanoid. Genital anatomy is
+  // deliberately a separate, gender-filtered module set, never baked into
+  // duplicate male/female body meshes. Missing packs stay disabled, not faked.
+  let anatomyModuleStatus = { available: false, modules: [], errors: ['Todavía no hay módulos anatómicos instalados.'] };
+  try {
+    const response = await fetch(ANATOMY_MODULE_MANIFEST, { cache: 'force-cache' });
+    if (response.ok) {
+      const validation = validateAnatomyModuleManifest(await response.json());
+      anatomyModuleStatus = { available: validation.valid && validation.modules.length > 0, modules: validation.valid ? validation.modules : [], errors: validation.errors };
+    }
+  } catch (error) {
+    anatomyModuleStatus = { available: false, modules: [], errors: [error?.message || 'No se pudo leer el manifiesto anatómico.'] };
+  }
   const faceHairIds = new Set();
   const wardrobeIds = new Set();
   const hairIds = new Set();
@@ -594,6 +609,8 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     avatar,
     pkg,
     manifest: pkg.manifest,
+    getAnatomyModules: () => anatomyModuleStatus.modules.filter(module => module.gender === 'unisex' || module.gender === (config.gender === 1 ? 'male' : 'female')),
+    getAnatomyModuleStatus: () => ({ available: anatomyModuleStatus.available, count: anatomyModuleStatus.modules.length, errors: [...anatomyModuleStatus.errors] }),
     getFacialHair: () => pkg.manifest.proxies.filter(proxy => faceHairIds.has(proxy.id)).map(proxy => ({ ...proxy, label: FACEHAIR_LABELS[proxy.id] || proxy.id, preview: proxy.preview ? `${FACEHAIR_ASSET_BASE}/${(proxy.preview.startsWith('facehair/') ? proxy.preview.slice(9) : proxy.preview)}` : null })),
     getWardrobe: () => pkg.manifest.proxies.filter(proxy => wardrobeIds.has(proxy.id)).map(proxy => ({ ...proxy, categoryLabel: WARDROBE_CATEGORY_LABELS[proxy.category] || 'Accesorios', label: WARDROBE_LABELS[proxy.id] || proxy.label || proxy.id, fit: proxy.assetFit || fitForId(proxy.id), preview: proxy.preview ? `${WARDROBE_ASSET_BASE}/${(proxy.preview.startsWith('wardrobe/') ? proxy.preview.slice(9) : proxy.preview)}` : null })),
     getEditor: () => editor,
