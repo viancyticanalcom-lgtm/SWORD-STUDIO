@@ -371,7 +371,7 @@ function renderHumanEditor(){
   if(humanSection==='semihuman'){
     const intro=document.createElement('p');intro.className='human-section-note';intro.textContent='Módulos raciales sobre una base humanoide humana. Las piezas se anclan al esqueleto y quedan guardadas para reutilizarlas.';humanEditorHost.append(intro);
     const type=document.createElement('select');type.className='human-select';
-    const options=[['horns','Cuernos'],['ears','Orejas animales'],['tail','Cola'],['wings','Alas'],['claws','Garras'],['fangs','Colmillos'],['scales','Escamas corporales'],['fur','Pelaje facial'],['muzzle','Hocico / fauces']];
+    const options=[['horns','Cuernos'],['ears','Orejas animales'],['tail','Cola'],['wings','Alas'],['claws','Garras'],['fangs','Colmillos'],['scales','Escamas corporales'],['fur','Pelaje facial'],['muzzle','Hocico / fauces'],['mane','Melena / pelo animal']];
     for(const [value,label] of options){const option=document.createElement('option');option.value=value;option.textContent=label;type.append(option);}humanEditorHost.append(type);
     const color=document.createElement('input');color.type='color';color.value='#b7a68d';color.className='material-color';humanEditorHost.append(color);
     const material=document.createElement('select');material.className='human-select';
@@ -607,7 +607,7 @@ function renderModularWardrobeBuilder(){
   const intro=document.createElement('p');intro.className='human-section-note';intro.textContent='Taller de ropa modular. Las prendas se generan con pesos de piel copiados de la base humana y admiten deformaciones esqueléticas y morph targets disponibles.';toolPanel.append(intro);
   const name=document.createElement('input');name.className='human-select';name.placeholder='Nombre de la prenda';name.value='Prenda nueva';toolPanel.append(name);
   const type=document.createElement('select');type.className='human-select';
-  for(const [value,label] of [['top','Torso / camiseta'],['pants','Pantalón'],['skirt','Falda'],['dress','Vestido'],['armor','Pechera / armadura'],['cape','Capa'],['boots','Bota'],['gloves','Guantes']]){const option=document.createElement('option');option.value=value;option.textContent=label;type.append(option);}toolPanel.append(type);
+  for(const [value,label] of [['top','Torso / camiseta'],['pants','Pantalón'],['skirt','Falda'],['dress','Vestido'],['armor','Pechera / armadura'],['cape','Capa'],['boots','Bota'],['gloves','Guantes'],['collar','Cuello / collar'],['sleeves','Mangas'],['belt','Cinturón'],['shoulderPads','Hombreras'],['bracers','Brazales']]){const option=document.createElement('option');option.value=value;option.textContent=label;type.append(option);}toolPanel.append(type);
   const material=document.createElement('select');material.className='human-select';
   for(const [value,label] of [['cloth','Tela PBR'],['leather','Cuero'],['armor','Metal PBR']]){const option=document.createElement('option');option.value=value;option.textContent=label;material.append(option);}toolPanel.append(material);
   const color=document.createElement('input');color.type='color';color.value='#596b78';color.className='material-color';toolPanel.append(color);
