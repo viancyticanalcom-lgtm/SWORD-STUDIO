@@ -284,6 +284,8 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
   const overlayIds = new Set([...faceHairIds, ...wardrobeIds]);
   const editorPackage = { ...pkg, manifest: { ...pkg.manifest, proxies: pkg.manifest.proxies.filter(proxy => !overlayIds.has(proxy.id)) } };
   const avatar = new HumanAvatar(pkg);
+  avatar.textureSize = '1k';
+  avatar.anisotropy = 2;
   const syncCustomGarmentMorphs = () => {
     const body = avatar.body;
     if (!body?.morphTargetDictionary || !body?.morphTargetInfluences) return 0;
