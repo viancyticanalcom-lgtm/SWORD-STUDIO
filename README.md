@@ -1,6 +1,25 @@
 # SWORD STUDIO
 
-SWORD STUDIO is a browser-based modular 3D character creation and animation workspace.
+SWORD STUDIO is a browser-first 3D character creation workspace, being narrowed toward an offline-first Android application.
+
+
+## Current product direction — Character Studio
+
+The active workspace is intentionally focused on character creation:
+
+- Character Creator with human male/female base bodies and appearance customization.
+- Personalization, including skin, hair, facial features, tattoos and the existing makeup/anatomy workstream.
+- Clothing Studio using modular wardrobe pieces and body-aware fitting.
+- A lightweight, local-first SWORD AI workstream for guided automation, automatic rigging and animation adaptation.
+- A local resource library containing the essential starter assets, with optional online expansion.
+
+The World/Scene creator and user-facing manual rigging and manual animation editors are out of the active interface for now. Their legacy implementation files are retained in this cleanup branch rather than deleted, so useful import, skeleton and playback code can be reviewed and reused. Automatic rigging and animation remain planned capabilities; they must not be confused with the deferred manual editors.
+
+### Offline requirement and current limitation
+
+The target Android app must include its essential male/female base models, starter clothing, appearance parts, materials, rig templates and basic animation resources inside the installation. Character creation, editing and local project saving must work without a network connection. Online access is optional and only expands the library or adds optional capabilities.
+
+**This requirement is not fully implemented in the current web prototype yet.** The current Three.js modules and HumanForge runtime are loaded from CDNs, and the current human base loader explicitly needs a network connection. This branch first cleans the visible product scope; bundling the engine, base models and starter resources locally is a separate required engineering stage before offline readiness can be claimed.
 
 ## Current implementation
 
