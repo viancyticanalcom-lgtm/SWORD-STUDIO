@@ -8,7 +8,7 @@ try{
  const response=await page.goto('http://127.0.0.1:4173/engine-lab/',{waitUntil:'networkidle',timeout:60000});
  if(!response?.ok())throw new Error('Engine Lab HTTP '+response?.status());
  await page.locator('#loadModel').click();
- await page.waitForFunction(()=>document.querySelector('#modelStatus')?.textContent==='CARGADO'||document.querySelector('#runState')?.textContent==='ERROR',null,{timeout:90000});
+ try { await page.waitForFunction(()=>document.querySelector('#modelStatus')?.textContent==='CARGADO'||document.querySelector('#runState')?.textContent==='ERROR',null,{timeout:45000}); } catch(e) { throw new Error('Timeout esperando carga. Estado: '+await page.locator('#runState').textContent()+'. Mensaje: '+await page.locator('#canvasMessage').textContent()+'. Browser errors: '+JSON.stringify(errors)); }
  const status=await page.locator('#modelStatus').textContent();
  if(status!=='CARGADO')throw new Error('Babylon GLB import failed: '+await page.locator('#canvasMessage').textContent());
  const rig=await page.locator('#rigMetrics').innerText();
