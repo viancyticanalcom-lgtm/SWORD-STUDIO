@@ -104,7 +104,7 @@ function makeBabylonScene(){
   const skeleton=new Skeleton('benchmark-skeleton','sword-engine-lab',scene);
   let parent=null;
   for(let i=0;i<20;i++){const bone=new Bone('bone_'+i,skeleton,parent,Matrix.Translation(0,i===0?-.8:.084,0));parent=bone;}
-  mesh.skeleton=skeleton;
+  mesh.skeleton=skeleton;mesh.numBoneInfluencers=4;
   const manager=new MorphTargetManager(scene);
   const target=new MorphTarget('body-shape',.55);
   target.setPositions(changed);manager.addTarget(target);mesh.morphTargetManager=manager;
