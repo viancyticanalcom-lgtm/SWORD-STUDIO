@@ -17,9 +17,12 @@ async function auditExportedRig(path) {
   const jointSet = new Set(joints);
   if (jointSet.size !== joints.length) throw new Error('Skeleton contains duplicate joint references.');
   const parentJoints = new Set();
-  (glb.nodes || []).forEach(node => (node.children || []).forEach(child => {
-    if (jointSet.has(child)) parentJoints.add(child);
-  }));
+  (glb.nodes || []).forEach((node, parentIndex) => {
+    if (!jointSet.has(parentIndex)) return;
+    (node.children || []).forEach(child => {
+      if (jointSet.has(child)) parentJoints.add(child);
+    });
+  });
   const roots = joints.filter(index => !parentJoints.has(index));
   if (roots.length !== 1) throw new Error('Skeleton hierarchy must have exactly one root, found ' + roots.length + '.');
   const names = joints.map(index => glb.nodes?.[index]?.name || '');
