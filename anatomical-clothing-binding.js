@@ -20,7 +20,7 @@ const BASES = {
 
 export function computeClothingZoneWeight(normalizedDistanceSquared) {
   const d2 = Number(normalizedDistanceSquared);
-  return Number.isFinite(d2) && d2 < 4 ? Math.exp(-d2 * 1.15) : 0;
+  return Number.isFinite(d2) && d2 >= 0 && d2 < 4 ? Math.exp(-d2 * 1.15) : 0;
 }
 
 export function createAnatomicalClothingBinding(THREE, root, anchors, getMeshes = () => []) {
