@@ -248,6 +248,19 @@ try {
   if (!(await page.locator('#humanEditorControls input[type="file"][accept="image/png,image/webp"]').count())) throw new Error('Transparent PNG/WebP tattoo import is missing.');
   if (!(await page.locator('#humanEditorControls').textContent()).includes('Catálogo provisional retirado')) throw new Error('Low-quality placeholder tattoo catalog is still visible.');
 
+  // Exercise the new modular garment workshop against the loaded, skinned HumanForge body.
+  await page.locator('.module[data-title="Vestuario"]').click();
+  if (!(await page.locator('#toolPanel').textContent()).includes('Taller de ropa modular')) throw new Error('Modular clothing workshop did not open.');
+  await page.locator('#toolPanel button').filter({hasText:'Construir, previsualizar y guardar'}).click();
+  await page.waitForFunction(() => (document.querySelector('#toast')?.textContent || '').includes('Prenda construida'), null, { timeout: 30000 });
+  if (!(await page.locator('#toolPanel .modular-library-card').count())) throw new Error('Created garment was not added to the local library.');
+
+  // Exercise a race feature on the human skeleton and verify it enters the saved library.
+  await sectionSelect.selectOption('semihuman');
+  await page.locator('#humanEditorControls button').filter({hasText:'Crear y añadir al personaje'}).click();
+  await page.waitForFunction(() => (document.querySelector('#toast')?.textContent || '').includes('Rasgo semihumano añadido'), null, { timeout: 20000 });
+  if (!(await page.locator('#humanEditorControls .modular-library-row').count())) throw new Error('Semihuman feature was not saved in the character library.');
+
   await page.setViewportSize({ width: 390, height: 844 });
   const mobileWidth = await page.evaluate(() => document.documentElement.scrollWidth);
   if (mobileWidth > 390) throw new Error('Mobile layout overflows horizontally: ' + mobileWidth + 'px at 390px viewport.');
