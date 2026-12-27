@@ -682,9 +682,7 @@ document.querySelectorAll('.module').forEach(b=>b.onclick=()=>{
   toolPanel.hidden=true;catalogHost.hidden=true;emptyLibrary.hidden=false;
   if(title==='Personalización')showCatalog('personal');
   else if(title==='Vestuario')showCatalog('wardrobe');
-  else if(title==='Animación')showToolPanel('animation');
-  else if(title==='Escena')showToolPanel('scene');
-   else if(title==='Recursos')showResourcePanel();
+  else if(title==='Recursos')showResourcePanel();
   else hideCatalog();
 });
 assetSearch.addEventListener('input',()=>{if(!catalogHost.hidden)renderAppearanceCatalog(catalogHost,assetSearch.value,catalogMode)});
