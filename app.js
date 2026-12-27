@@ -328,7 +328,7 @@ function applyModularAssets(session){
   }
 }
 async function saveModularPreview(id){
-  try{const blob=await new Promise(resolve=>renderer.domElement.toBlob(resolve,'image/webp',.72));if(!blob)return;const db=await openModelDatabase();await new Promise((resolve,reject)=>{const tx=db.transaction('models','readwrite');tx.objectStore('models').put({name:id+'.webp',blob},'modular-preview:'+id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});db.close();}catch(error){console.warn('No se pudo guardar la miniatura del recurso.',error);}
+  try{await new Promise(resolve=>requestAnimationFrame(()=>resolve()));const blob=await new Promise(resolve=>renderer.domElement.toBlob(resolve,'image/webp',.72));if(!blob)return;const db=await openModelDatabase();await new Promise((resolve,reject)=>{const tx=db.transaction('models','readwrite');tx.objectStore('models').put({name:id+'.webp',blob},'modular-preview:'+id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});db.close();}catch(error){console.warn('No se pudo guardar la miniatura del recurso.',error);}
 }
 async function readModularPreview(id){try{const db=await openModelDatabase();const record=await new Promise((resolve,reject)=>{const req=db.transaction('models','readonly').objectStore('models').get('modular-preview:'+id);req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error);});db.close();return record?.blob||null;}catch{return null;}}
 
