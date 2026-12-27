@@ -267,9 +267,6 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
   const editorPackage = { ...pkg, manifest: { ...pkg.manifest, proxies: pkg.manifest.proxies.filter(proxy => !overlayIds.has(proxy.id)) } };
   const avatar = new HumanAvatar(pkg);
   const mobileViewport = typeof window !== 'undefined' && window.matchMedia?.('(max-width: 760px)').matches;
-  avatar.textureSize = mobileViewport ? '1k' : '2k';
-  avatar.anisotropy = mobileViewport ? 2 : 4;
-  avatar.normalMaps = true;
   console.info('SWORD STUDIO: base humanoide validada.', baseAudit);
   const tattooManager = new TattooLayerManager(avatar);
   const smartFitEngine = new SmartFitEngine(avatar);
@@ -312,9 +309,10 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
       }
     });
   };
-  avatar.textureSize = '512';
-  avatar.anisotropy = 1;
-  avatar.normalMaps = false;
+  const lowMemoryDevice = mobileViewport || (typeof navigator !== 'undefined' && Number(navigator.deviceMemory) > 0 && Number(navigator.deviceMemory) <= 4);
+  avatar.textureSize = lowMemoryDevice ? '1k' : '2k';
+  avatar.anisotropy = lowMemoryDevice ? 2 : 4;
+  avatar.normalMaps = true;
   const labels = {
     body: 'Cuerpo', face: 'Rostro', skin: 'Piel', eyes: 'Ojos', brows: 'Cejas',
     nose: 'Nariz', mouth: 'Boca', ears: 'Orejas', hair: 'Cabello',
