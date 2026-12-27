@@ -175,7 +175,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     textureFormat: 'webp',
     fetch: async (url) => {
       const response = await fetch(url, { cache: 'force-cache' });
-      if (!response.ok) throw new Error(`No se pudo descargar un recurso de personaje (${response.status}).`);
+      if (!response.ok) throw new Error(`No se pudo cargar un recurso de personaje (${response.status}): ${url}`);
       return response.arrayBuffer();
     },
   });
@@ -281,6 +281,11 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     const isHairTexture = key.startsWith('hair/') || key.startsWith('textures/hair-');
     return isHairTexture ? request.then(neutralizeHairTexture) : request;
   };
+  // The bundled HumanForge package intentionally contains only the body, morph data,
+  // skin maps and eye maps. Its original proxy meshes are not bundled; keep only the
+  // separately managed overlay catalogs, whose fetch routes are handled above.
+  const bundledOverlayIds = new Set([...faceHairIds, ...hairIds, ...wardrobeIds]);
+  pkg.manifest.proxies = pkg.manifest.proxies.filter(proxy => bundledOverlayIds.has(proxy.id));
   const overlayIds = new Set([...faceHairIds, ...wardrobeIds]);
   const editorPackage = { ...pkg, manifest: { ...pkg.manifest, proxies: pkg.manifest.proxies.filter(proxy => !overlayIds.has(proxy.id)) } };
   const avatar = new HumanAvatar(pkg);
