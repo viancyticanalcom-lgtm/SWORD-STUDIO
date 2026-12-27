@@ -711,11 +711,11 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
             )
           : new Vector3();
         const translation = dynamics?.acceleration || new Vector3();
-        zoneAccelerations[name] = {
+        zoneAccelerations[name] = dynamics ? {
           x: translation.x + rotational.x,
           y: translation.y + rotational.y,
           z: translation.z + rotational.z
-        };
+        } : null;
       }
       const offsets = secondaryMotion.step({
         action,
