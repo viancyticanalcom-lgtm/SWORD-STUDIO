@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { FacialPerformanceController } from '../facial-performance.js';
-const mesh={morphTargetDictionary:{eyeBlinkLeft:0,eyeBlinkRight:1,mouthSmile:2,browDown:3,jawOpen:4,viseme_aa:5},morphTargetInfluences:[0,0,0,0,0,0]};
+const mesh={morphTargetDictionary:{'expr/eye-left-closure':0,'expr/eye-right-closure':1,'expr/mouth-corner-puller':2,'expr/eyebrows-left-down':3,'expr/mouth-open':4,'expr/mouth-pursing':5},morphTargetInfluences:[0,0,0,0,0,0]};
 const root={traverse(fn){fn(mesh);}};
 const face=new FacialPerformanceController(root);
 const status=face.getStatus();
