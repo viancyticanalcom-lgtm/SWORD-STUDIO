@@ -1,16 +1,16 @@
 /**
- * Lightweight procedural facial performance for Three.js morph targets.
- * Drives blinking, emotional poses and speech mouth shapes without cloud AI.
+ * Lightweight procedural facial performance for HumanForge and generic morph rigs.
+ * No cloud model is required: blink timing, expressions and speech shapes are local.
  */
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const smooth=v=>{v=clamp(v);return v*v*(3-2*v)};
 const EXPRESSION_PATTERNS={
-  joy:/smile|happy|joy|cheekraise|mouthsmile|grin/i,
-  sad:/sad|frown|browinnerup|mouthfrown|sorrow/i,
-  anger:/angry|anger|browdown|scowl|snarl/i,
-  surprise:/surpris|astonish|browouterup|wideeye/i,
-  fear:/fear|scared|browraise|mouthstretch/i,
-  disgust:/disgust|nosewrinkle|upperlipraise/i
+  joy:/smile|happy|joy|cheekraise|mouthsmile|grin|mouth-corner-puller|mouth-elevation/i,
+  sad:/sad|frown|browinnerup|mouthfrown|sorrow|mouth-depression|eyebrows-.*inner-up/i,
+  anger:/angry|anger|browdown|scowl|snarl|eyebrows-.*down|mouth-compression/i,
+  surprise:/surpris|astonish|browouterup|wideeye|eye-.*opened-up|eyebrows-.*up/i,
+  fear:/fear|scared|browraise|mouthstretch|eyebrows-.*inner-up|eye-.*opened-up/i,
+  disgust:/disgust|nosewrinkle|upperlipraise|nose-compression|nose-depression/i
 };
 const TONE_TO_EXPRESSION={warm:'joy',gentle:'joy',excited:'joy',serious:'neutral',angry:'anger',sad:'sad',surprised:'surprise',fearful:'fear',disgusted:'disgust',neutral:'neutral'};
 export class FacialPerformanceController{
@@ -37,7 +37,7 @@ export class FacialPerformanceController{
     if(this.blinkTime<0&&this.elapsed>=this.nextBlink){this.blinkTime=0;this.nextBlink=this.elapsed+3.0+((Math.sin(this.elapsed*12.7)+1)*.5)*2.8;}
     let blink=0;
     if(this.blinkTime>=0){this.blinkTime+=dt;const p=this.blinkTime/this.blinkDuration;blink=p<.5?smooth(p*2):1-smooth((p-.5)*2);if(p>=1)this.blinkTime=-1;}
-    for(const target of this.blinkTargets){const side=/left|_l\b/i.test(target.name)?1:/right|_r\b/i.test(target.name)?1:1;target.object.morphTargetInfluences[target.index]=Math.max(target.base,blink*side);}
+    for(const target of this.blinkTargets)target.object.morphTargetInfluences[target.index]=Math.max(target.base,blink);
     const active=tone&&tone!=='neutral'?(TONE_TO_EXPRESSION[tone]||emotion||'neutral'):(emotion||this.emotion||'neutral');
     for(const target of this.expressionTargets){
       let value=0;
@@ -45,16 +45,13 @@ export class FacialPerformanceController{
       if(active==='joy'&&/smile|happy|joy|grin|mouth-corner-puller/i.test(target.name))value=.62;
       target.object.morphTargetInfluences[target.index]=Math.max(target.base,value);
     }
-    const speaking=!!talking;
-    const wave=.5+.5*Math.sin(this.speechPhase);
-    const vowel= Math.sin(this.speechPhase*1.73);
+    const speaking=!!talking,wave=.5+.5*Math.sin(this.speechPhase),vowel=Math.sin(this.speechPhase*1.73);
     for(const target of this.mouthTargets){
       let value=target.base;
       if(/viseme.*(aa|ah|a)/i.test(target.name))value=speaking?clamp(.12+wave*.52):0;
       else if(/viseme.*(oh|o)/i.test(target.name))value=speaking?clamp(.08+Math.max(0,vowel)*.42):0;
       else if(/viseme.*(ee|ih|i)/i.test(target.name))value=speaking?clamp(.05+Math.max(0,-vowel)*.34):0;
-      else if(/pucker|funnel/i.test(target.name))value=speaking?clamp(Math.max(0,vowel)*.28):0;
-      else if(/jaw|mouth.?open/i.test(target.name))value=speaking?clamp(.08+wave*.3):(['surprise','fear'].includes(active)? .28 : 0);
+      else if(/jaw|mouth.?open/i.test(target.name))value=speaking?clamp(.08+wave*.3):(['surprise','fear'].includes(active)?.28:0);
       else if(/pursing|protusion|pucker|funnel/i.test(target.name))value=speaking?clamp(Math.max(0,-vowel)*.28):0;
       else if(/part.?later|compression|retraction/i.test(target.name))value=speaking?clamp(Math.max(0,vowel)*.18):0;
       target.object.morphTargetInfluences[target.index]=Math.max(target.base,value);
