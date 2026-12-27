@@ -1,10 +1,16 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
-import { Engine, Scene, ArcRotateCamera, HemisphericLight, Vector3, MeshBuilder, StandardMaterial, Color3, Skeleton, Bone, Matrix, VertexBuffer, MorphTargetManager, MorphTarget, Axis, Space } from 'https://esm.sh/@babylonjs/core@9.0.0';
+import { Engine, Scene, ArcRotateCamera, HemisphericLight, Vector3, MeshBuilder, StandardMaterial, Color3, Skeleton, Bone, Matrix, VertexBuffer, MorphTargetManager, MorphTarget, Axis, Space, Quaternion } from 'https://esm.sh/@babylonjs/core@9.0.0';
 import 'https://esm.sh/@babylonjs/loaders@9.0.0/glTF';
 
 const $ = id => document.getElementById(id);
-const canvas = $('engineCanvas');
+let canvas = $('engineCanvas');
+function freshCanvas(){
+  const next=document.createElement('canvas');
+  next.id='engineCanvas';next.setAttribute('aria-label','Vista previa de la prueba 3D');
+  next.style.width='100%';next.style.height='100%';next.style.display='block';
+  canvas.replaceWith(next);canvas=next;return next;
+}
 const state = (id, label, type='') => { const el=$(id); el.textContent=label; el.className='state '+type; };
 const metric = (value,label) => '<div class="metric"><strong>'+value+'</strong><span>'+label+'</span></div>';
 const durationMs = 5000;
@@ -44,6 +50,7 @@ function buildGeometry(){
 }
 
 function makeThreeScene(){
+  freshCanvas();
   const renderer=new THREE.WebGLRenderer({canvas,antialias:false,alpha:true,powerPreference:'low-power'});
   renderer.setPixelRatio(1);
   renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);
@@ -84,12 +91,13 @@ async function runThree(){
 }
 
 function makeBabylonScene(){
+  freshCanvas();
   const engine=new Engine(canvas,true,{preserveDrawingBuffer:false,stencil:true,powerPreference:'low-power'},false);
   engine.setHardwareScalingLevel(1);
   const scene=new Scene(engine);
   const camera=new ArcRotateCamera('camera',-Math.PI/2,Math.PI/2.5,3.6,Vector3.Zero(),scene);camera.attachControl(canvas,true);
   new HemisphericLight('hemi',new Vector3(0,1,0),scene);
-  const mesh=MeshBuilder.CreateSphere('avatar',{diameter:1.6,segments:32},scene);
+  const mesh=MeshBuilder.CreateSphere('avatar',{diameter:1.6,segments:48},scene);
   const mat=new StandardMaterial('skin',scene);mat.diffuseColor=new Color3(.6,.8,.62);mesh.material=mat;
   const positions=mesh.getVerticesData(VertexBuffer.PositionKind);
   const count=positions.length/3,indices=new Uint8Array(count*4),weights=new Float32Array(count*4);
@@ -121,7 +129,7 @@ async function runBabylon(){
     function engineLoop(){
       const now=performance.now(),delta=now-last;last=now;
       if(delta>0){sum+=delta;min=Math.min(min,delta);max=Math.max(max,delta);}
-      frames++;ctx.skeleton.bones[1].rotate(Axis.Z,Math.sin(now*.001)*.0008,Space.LOCAL);
+      frames++;ctx.skeleton.bones[1].setRotationQuaternion(Quaternion.RotationAxis(Axis.Z,Math.sin(now*.001)*.09),Space.LOCAL);
       ctx.skeleton.prepare();ctx.scene.render();
       if(now-started<durationMs){requestAnimationFrame(engineLoop);return;}
       const elapsed=performance.now()-started;
