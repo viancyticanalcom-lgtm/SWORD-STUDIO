@@ -1,9 +1,68 @@
 import { chromium } from 'playwright';
+import { readFile } from 'node:fs/promises';
 
 const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage({ viewport: { width: 1440, height: 960 } });
 const pageErrors = [];
 const failedRequests = [];
+
+async function auditExportedRig(path) {
+  const binary = await readFile(path);
+  if (binary.toString('ascii', 0, 4) !== 'glTF') throw new Error('Exported character is not a GLB file.');
+  const jsonLength = binary.readUInt32LE(12);
+  const glb = JSON.parse(binary.toString('utf8', 20, 20 + jsonLength));
+  const skin = (glb.skins || []).find(item => Array.isArray(item.joints) && item.joints.length);
+  if (!skin) throw new Error('Exported character has no skin skeleton.');
+  const joints = skin.joints;
+  const jointSet = new Set(joints);
+  if (jointSet.size !== joints.length) throw new Error('Skeleton contains duplicate joint references.');
+  const parentJoints = new Set();
+  (glb.nodes || []).forEach(node => (node.children || []).forEach(child => {
+    if (jointSet.has(child)) parentJoints.add(child);
+  }));
+  const roots = joints.filter(index => !parentJoints.has(index));
+  if (roots.length !== 1) throw new Error('Skeleton hierarchy must have exactly one root, found ' + roots.length + '.');
+  const names = joints.map(index => glb.nodes?.[index]?.name || '');
+  if (names.some(name => !name)) throw new Error('Skeleton contains unnamed joints.');
+  if (new Set(names).size !== names.length) throw new Error('Skeleton contains duplicate bone names.');
+  const primitives = (glb.meshes || []).flatMap(mesh => mesh.primitives || []);
+  const skinned = primitives.filter(primitive => primitive.attributes?.JOINTS_0 !== undefined && primitive.attributes?.WEIGHTS_0 !== undefined);
+  if (!skinned.length) throw new Error('No mesh primitive contains both joint indices and skin weights.');
+  const readAccessor = index => {
+    const accessor = glb.accessors[index];
+    const view = glb.bufferViews[accessor.bufferView];
+    const start = 20 + jsonLength + (view.byteOffset || 0) + (accessor.byteOffset || 0);
+    const stride = view.byteStride || (accessor.type === 'VEC4' ? 16 : 4);
+    const componentBytes = accessor.componentType === 5126 || accessor.componentType === 5125 ? 4 : accessor.componentType === 5123 ? 2 : 1;
+    const read = offset => {
+      if (accessor.componentType === 5126) return binary.readFloatLE(offset);
+      if (accessor.componentType === 5125) return binary.readUInt32LE(offset);
+      if (accessor.componentType === 5123) return accessor.normalized ? binary.readUInt16LE(offset) / 65535 : binary.readUInt16LE(offset);
+      const value = binary.readUInt8(offset);
+      return accessor.normalized ? value / 255 : value;
+    };
+    return { accessor, start, stride, componentBytes, read };
+  };
+  let checkedVertices = 0;
+  for (const primitive of skinned) {
+    const jointsData = readAccessor(primitive.attributes.JOINTS_0);
+    const weightsData = readAccessor(primitive.attributes.WEIGHTS_0);
+    if (jointsData.accessor.count !== weightsData.accessor.count) throw new Error('Joint and weight vertex counts do not match.');
+    for (let vertex = 0; vertex < jointsData.accessor.count; vertex++) {
+      let sum = 0;
+      for (let influence = 0; influence < 4; influence++) {
+        const joint = jointsData.read(jointsData.start + vertex * jointsData.stride + influence * jointsData.componentBytes);
+        const weight = weightsData.read(weightsData.start + vertex * weightsData.stride + influence * weightsData.componentBytes);
+        if (weight < -0.001 || weight > 1.001) throw new Error('Skin weight outside valid range at vertex ' + vertex + '.');
+        if (weight > 0 && joint >= joints.length) throw new Error('Skin weight references a missing bone at vertex ' + vertex + '.');
+        sum += weight;
+      }
+      if (sum < 0.98 || sum > 1.02) throw new Error('Skin weights are not normalized at vertex ' + vertex + ': ' + sum.toFixed(4));
+      checkedVertices++;
+    }
+  }
+  return { bones: joints.length, rootBone: names[0], hierarchyRoots: roots.length, skinnedPrimitives: skinned.length, checkedVertices, normalizedWeights: true };
+}
 page.on('pageerror', error => pageErrors.push(error.message));
 page.on('console', message => { if (message.type() === 'error') pageErrors.push(message.text()); });
 page.on('requestfailed', request => {
@@ -151,6 +210,8 @@ try {
   const download = await exported;
   const exportedPath = await download.path();
   if (!exportedPath) throw new Error('Could not retrieve exported Sword Studio GLB for round-trip test.');
+  const rigAudit = await auditExportedRig(exportedPath);
+  if (rigAudit.bones < 50) throw new Error('Base character skeleton has fewer than 50 bones: ' + rigAudit.bones);
   await page.locator('#fileInput').setInputFiles(exportedPath);
   await page.waitForFunction(() => {
     const gender=document.querySelector('#humanGenderSelect');
@@ -224,6 +285,7 @@ try {
   console.log(JSON.stringify({
     status: 'passed',
     humanforge: 'loaded',
+    rigAudit,
     meshCount,
     hairChoices: hairChoiceCount,
     extraHairApplied: extraHairAvailable,
