@@ -10,7 +10,7 @@ const sample = [
   'verts 2',
   '100 101 102 0.2 0.3 0.5 0.0 0.01 0.0',
   '103'
-].join('\\n');
+].join('\n');
 const parsed = parseMakeHumanProxy(sample);
 assert.equal(parsed.license, 'AGPL');
 assert.equal(parsed.baseMesh, 'hm08');
@@ -24,5 +24,5 @@ assert.equal(retargeted.retargeted, true);
 assert.deepEqual(retargeted.vertices[0].refs, [0,1,2]);
 assert.deepEqual(retargeted.vertices[0].weights, [0.2,0.3,0.5]);
 assert.deepEqual(retargeted.vertices[1].refs, [3]);
-assert.throws(() => parseMakeHumanProxy('name empty\\nverts 0'), /no contiene/);
+assert.throws(() => parseMakeHumanProxy('name empty\nverts 0'), /no contiene/);
 console.log('MakeHuman proxy adapter: OK');
