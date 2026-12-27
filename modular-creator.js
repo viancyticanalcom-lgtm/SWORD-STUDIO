@@ -106,6 +106,23 @@ export function createGarment(avatar,config={}){
     profile=[[.84,.14*x,.07*z],[.72,.18*x,.08*z],[.5,.25*x,.09*z],[.22,.32*x,.1*z],[.08,.36*x,.1*z]].map(([y,rx,rz])=>[base+y*height,rx,rz]);
   }else if(type==='boots'){
     profile=[[.03,.065*x,.07*z],[.10,.065*x,.075*z],[.18,.06*x,.06*z],[.28,.052*x,.05*z]].map(([y,rx,rz])=>[base+y*height,rx,rz]);
+  }else if(type==='collar'){
+    profile=[[.79,.16*x,.095*z],[.84,.15*x,.09*z],[.88,.13*x,.08*z]].map(([y,rx,rz])=>[base+y*height,rx,rz]);
+  }else if(type==='belt'){
+    profile=[[.53,.15*x,.115*z],[.57,.15*x,.115*z]].map(([y,rx,rz])=>[base+y*height,rx,rz]);
+  }else if(type==='bracers'){
+    profile=[[.36,.045*x,.045*z],[.43,.05*x,.05*z]].map(([y,rx,rz])=>[base+y*height,rx,rz]);
+  }else if(type==='sleeves'||type==='shoulderPads'){
+    const positions=[],uvs=[],indices=[];
+    for(const side of [-1,1]){
+      const part=type==='sleeves'
+        ? loft([[.69,.045*x,.045*z,side*.17*x],[.76,.05*x,.05*z,side*.19*x],[.84,.055*x,.055*z,side*.18*x]].map(([y,rx,rz,cx])=>[base+y*height,rx,rz,cx]),18)
+        : (()=>{const geo=new THREE.SphereGeometry(.085*x,14,10);const a=geo.attributes.position;const p=[],u=[],ix=[];for(let i=0;i<a.count;i++){p.push(a.getX(i)+side*.155*x,base+.84*height+a.getY(i)*.18,a.getZ(i));u.push(geo.attributes.uv.getX(i),geo.attributes.uv.getY(i));}ix.push(...geo.index.array);return{positions:p,uvs:u,indices:ix};})();
+      const offset=positions.length/3;positions.push(...part.positions);uvs.push(...part.uvs);indices.push(...part.indices.map(v=>v+offset));
+    }
+    const mesh=bindToBody(avatar,positions,indices,uvs,{...config,material:config.material||(type==='shoulderPads'?'armor':'cloth')},'Pieza modular · '+type+' · '+id);
+    mesh.userData.swordStudioAssetId=id;
+    return {id,type,name:config.name||type,mesh,config:{...config,id,type}};
   }else if(type==='gloves'){
     profile=[[.69,.04*x,.04*z],[.76,.045*x,.04*z],[.83,.05*x,.045*z]].map(([y,rx,rz])=>[base+y*height,rx,rz]);
   }else throw new Error('Tipo de prenda no reconocido.');
@@ -121,7 +138,7 @@ function findBone(map,pattern){return [...map].find(([name])=>pattern.test(name)
 function addBoneMesh(avatar,bone,geometry,material,name,position=[0,0,0],rotation=[0,0,0]){
   if(!bone)throw new Error('No se encontró el hueso necesario para este rasgo.');
   const mesh=new THREE.Mesh(geometry,materialFor({material:material||'horn',color:material==='fur'?'#8b745e':undefined}));
-  mesh.name=name;mesh.userData.swordStudioRaceFeature=true;mesh.userData.swordStudioAssetId=assetId;
+  mesh.name=name;mesh.userData.swordStudioRaceFeature=true;
   mesh.position.set(...position);mesh.rotation.set(...rotation);bone.add(mesh);return mesh;
 }
 export function createRaceFeature(avatar,config={}){
@@ -154,9 +171,12 @@ export function createRaceFeature(avatar,config={}){
     for(const [x,y,z] of positions){const mesh=addBoneMesh(avatar,chest,new THREE.SphereGeometry(.022,8,6),'scale','Escama corporal',[x,y,z]);mesh.scale.set(1,.55,.22);mesh.material=material.clone();made.push(mesh);}
   }else if(type==='fur'){
     for(const side of [-1,1]){const mesh=addBoneMesh(avatar,head,new THREE.SphereGeometry(.075,10,8),'fur','Pelaje facial '+side,[side*.09,-.015,.07]);mesh.scale.set(1,.7,.55);mesh.material=material.clone();made.push(mesh);}
+  }else if(type==='mane'){
+    for(let i=0;i<7;i++){const x=(i-3)*.045;const mesh=addBoneMesh(avatar,head,new THREE.SphereGeometry(.065,10,8),'fur','Melena animal '+i,[x,-.015,-.045]);mesh.scale.set(.8,1.55,.8);mesh.material=material.clone();made.push(mesh);}
   }else if(type==='muzzle'){
     const mesh=addBoneMesh(avatar,head,new THREE.SphereGeometry(.085,16,12),'fur','Hocico semihumano',[0,-.055,.12]);mesh.scale.set(1.1,.65,.8);mesh.material=material.clone();made.push(mesh);
   }else throw new Error('Rasgo semihumano no reconocido.');
+  for(const mesh of made)mesh.userData.swordStudioAssetId=assetId;
   return {id:assetId,type,name:config.name||type,meshes:made,config:{...config,id:assetId,type}};
 }
 export function removeCustomObjects(root,predicate){
