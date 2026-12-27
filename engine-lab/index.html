@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101923">
+<title>SWORD STUDIO · Engine Lab</title>
+<link rel="stylesheet" href="./engine-lab.css">
+</head>
+<body>
+<main class="shell">
+  <header><a class="brand" href="../">SWORD <b>STUDIO</b></a><span class="tag">ENGINE LAB / 01</span></header>
+  <section class="intro">
+    <p class="eyebrow">PRUEBA CONTROLADA DE MOTOR 3D</p>
+    <h1>Babylon.js 9 <span>vs.</span> Three.js</h1>
+    <p>Dos motores, la misma escena de prueba y el mismo dispositivo. Esta prueba no cambia el motor de SWORD STUDIO.</p>
+  </section>
+  <section class="stage">
+    <div class="stage-head"><div><span class="eyebrow">ESCENA SINTÉTICA</span><strong>Avatar de prueba · 20 huesos · 1 morph target</strong></div><span id="runState" class="state">LISTO</span></div>
+    <div class="canvas-wrap"><canvas id="engineCanvas" aria-label="Vista previa de la prueba 3D"></canvas><div id="canvasMessage">Pulsa «Ejecutar comparación» para iniciar.</div></div>
+    <div class="actions">
+      <button id="runBoth" class="primary">Ejecutar comparación</button>
+      <button id="runThree">Probar Three.js</button>
+      <button id="runBabylon">Probar Babylon</button>
+    </div>
+  </section>
+  <section class="results">
+    <article class="result-card"><div class="card-head"><h2>Three.js</h2><span id="threeStatus" class="state">SIN PROBAR</span></div><div id="threeMetrics" class="metrics"><p>Esperando prueba…</p></div></article>
+    <article class="result-card"><div class="card-head"><h2>Babylon.js 9</h2><span id="babylonStatus" class="state">SIN PROBAR</span></div><div id="babylonMetrics" class="metrics"><p>Esperando prueba…</p></div></article>
+  </section>
+  <section class="device"><div class="eyebrow">DATOS DEL DISPOSITIVO Y DEL NAVEGADOR</div><div id="deviceInfo">Se recopilarán al ejecutar la prueba.</div></section>
+  <footer>ENGINE LAB es una prueba aislada. No descarga modelos externos ni modifica tus proyectos. La memoria GPU real no está expuesta de forma fiable por todos los navegadores.</footer>
+</main>
+<script type="module" src="./engine-lab.js"></script>
+</body>
+</html>
