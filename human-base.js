@@ -133,6 +133,37 @@ const FACEHAIR_LABELS = {
   grinsegold_moustache: 'Bigote clásico',
 };
 
+function validateHumanPackage(pkg) {
+  const manifest = pkg?.manifest;
+  const bones = manifest?.bones;
+  const morphs = manifest?.shapes?.morphs;
+  const body = manifest?.body;
+  if (!Array.isArray(bones) || bones.length < 50) {
+    throw new Error('La base humanoide necesita un esqueleto completo de al menos 50 huesos.');
+  }
+  if (!Array.isArray(morphs) || morphs.length < 150) {
+    throw new Error('La base humanoide no contiene suficientes deformaciones anatómicas.');
+  }
+  if (!Number.isFinite(body?.vertexCount) || body.vertexCount < 10000) {
+    throw new Error('La malla base no alcanza el nivel mínimo de detalle esperado.');
+  }
+  const names = new Set();
+  let roots = 0;
+  bones.forEach((bone, index) => {
+    if (!bone?.name || names.has(bone.name)) throw new Error('El esqueleto contiene nombres de hueso vacíos o duplicados.');
+    names.add(bone.name);
+    if (bone.parent === -1) roots++;
+    else if (!Number.isInteger(bone.parent) || bone.parent < 0 || bone.parent >= index) {
+      throw new Error('La jerarquía del esqueleto contiene un padre inválido en ' + bone.name + '.');
+    }
+  });
+  if (roots !== 1) throw new Error('El esqueleto debe tener una única raíz.');
+  const required = ['mixamorig:Hips', 'mixamorig:Spine', 'mixamorig:Head', 'mixamorig:LeftArm', 'mixamorig:RightArm', 'mixamorig:LeftUpLeg', 'mixamorig:RightUpLeg'];
+  const missing = required.filter(name => !names.has(name));
+  if (missing.length) throw new Error('Faltan huesos esenciales: ' + missing.join(', '));
+  return { bones: bones.length, morphs: morphs.length, vertices: body.vertexCount, roots };
+}
+
 export async function loadHumanBase({ gender = 'female', config: savedConfig = null } = {}) {
   const { HumanAvatar, loadHumanPackage, createHumanEditor } = await loadHumanForgeModules();
   const pkg = await loadHumanPackage(HUMAN_ASSET_BASE, {
@@ -143,7 +174,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
       return response.arrayBuffer();
     },
   });
-  const faceHairIds = new Set();
+  const baseAudit = validateHumanPackage(pkg);\n  const faceHairIds = new Set();
   const wardrobeIds = new Set();
   const hairIds = new Set();
   const overlayRoutes = [
@@ -233,7 +264,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
   };
   const overlayIds = new Set([...faceHairIds, ...wardrobeIds]);
   const editorPackage = { ...pkg, manifest: { ...pkg.manifest, proxies: pkg.manifest.proxies.filter(proxy => !overlayIds.has(proxy.id)) } };
-  const avatar = new HumanAvatar(pkg);
+  const avatar = new HumanAvatar(pkg);\n  const mobileViewport = typeof window !== 'undefined' && window.matchMedia?.('(max-width: 760px)').matches;\n  avatar.textureSize = mobileViewport ? '1k' : '2k';\n  avatar.anisotropy = mobileViewport ? 2 : 4;\n  avatar.normalMaps = true;\n  console.info('SWORD STUDIO: base humanoide validada.', baseAudit);
   const tattooManager = new TattooLayerManager(avatar);
   const smartFitEngine = new SmartFitEngine(avatar);
   // HumanForge deletes skin triangles under worn proxies. Keep the complete body
