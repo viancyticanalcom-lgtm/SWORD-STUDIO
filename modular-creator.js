@@ -87,6 +87,7 @@ function bindToBody(avatar,positions,indices,uvs,config,name){
   mesh.name=name;mesh.userData.swordStudioCustomAsset=true;mesh.userData.swordStudioAssetId=config.id||null;
   mesh.position.copy(body.position);mesh.quaternion.copy(body.quaternion);mesh.scale.copy(body.scale);
   mesh.bind(body.skeleton,body.bindMatrix);
+  if(body.morphTargetDictionary){mesh.morphTargetDictionary={...body.morphTargetDictionary};mesh.morphTargetInfluences=[...(body.morphTargetInfluences||[])];}
   avatar.group.add(mesh);
   return mesh;
 }
