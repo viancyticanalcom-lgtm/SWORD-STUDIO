@@ -16,6 +16,7 @@ assert.ok(mesh.morphTargetInfluences[3]>.3,'enojo debe activar el ceño');
 face.setContext({talking:true,tone:'excited'});
 for(let i=0;i<20;i++)face.update(.016);
 assert.ok(mesh.morphTargetInfluences[4]>0||mesh.morphTargetInfluences[5]>0,'hablar debe mover boca/visemas');
-for(let i=0;i<260;i++)face.update(.016);
-assert.ok(mesh.morphTargetInfluences[0]>0||mesh.morphTargetInfluences[1]>0,'debe producirse un parpadeo automático');
+let blinkSeen=false;
+for(let i=0;i<260;i++){face.update(.016);if(mesh.morphTargetInfluences[0]>0||mesh.morphTargetInfluences[1]>0)blinkSeen=true;}
+assert.ok(blinkSeen,'debe producirse un parpadeo automático');
 console.log('Facial blink, emotion and speech controller: PASS');
