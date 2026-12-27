@@ -25,4 +25,4 @@ for(const relative of essentialAssets){
   await mkdir(dirname(target),{recursive:true});
   await cp(join(root,relative),target,{recursive:true});
 }
-console.log('Lean Android bundle prepared: app modules, brand files and required manifests only. Deferred environment packs and CDN-served model assets are excluded.');
+console.log('Android bundle prepared: app modules, HumanForge body, morph data, eyes and 1K skin textures are packaged locally; environment packs remain deferred.');
