@@ -38,7 +38,7 @@ export class FacialPerformanceController{
     let blink=0;
     if(this.blinkTime>=0){this.blinkTime+=dt;const p=this.blinkTime/this.blinkDuration;blink=p<.5?smooth(p*2):1-smooth((p-.5)*2);if(p>=1)this.blinkTime=-1;}
     for(const target of this.blinkTargets){const side=/left|_l\b/i.test(target.name)?1:/right|_r\b/i.test(target.name)?1:1;target.object.morphTargetInfluences[target.index]=Math.max(target.base,blink*side);}
-    const active=TONE_TO_EXPRESSION[tone]||emotion||'neutral';
+    const active=tone&&tone!=='neutral'?(TONE_TO_EXPRESSION[tone]||emotion||'neutral'):(emotion||this.emotion||'neutral');
     for(const target of this.expressionTargets){
       let value=0;
       for(const [key,re] of Object.entries(EXPRESSION_PATTERNS))if(key===active&&re.test(target.name))value=.48;
