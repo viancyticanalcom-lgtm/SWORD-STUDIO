@@ -72,17 +72,19 @@ export class AnatomicalSecondaryMotion {
     return true;
   }
 
-  buildActionInput({ action = 'idle', phase = 0, breathing = true, impact = 0, acceleration = vector() } = {}) {
+  buildActionInput({ action = 'idle', phase = 0, breathing = true, impact = 0, acceleration = vector(), motionSourceAvailable = false } = {}) {
     const profile = SECONDARY_MOTION_ACTIONS[classifySecondaryMotionAction(action)] || SECONDARY_MOTION_ACTIONS.idle;
     const t = Number(phase) || 0;
     const wave = Math.sin(t * profile.cadence);
     const doubleWave = Math.sin(t * profile.cadence * 2);
     const breath = breathing ? Math.sin(t * 0.72) * 0.0032 : 0;
-    const drive = {
-      x: -Math.cos(t * profile.cadence) * profile.lateral,
-      y: -doubleWave * profile.vertical + breath,
-      z: wave * profile.depth,
-    };
+    const drive = motionSourceAvailable
+      ? { x: 0, y: breath, z: 0 }
+      : {
+          x: -Math.cos(t * profile.cadence) * profile.lateral,
+          y: -doubleWave * profile.vertical + breath,
+          z: wave * profile.depth,
+        };
     const external = copyVector(acceleration);
     const impactPulse = clamp(Number(impact) || 0, 0, 1.5);
     drive.y -= impactPulse * 0.12;
@@ -99,9 +101,9 @@ export class AnatomicalSecondaryMotion {
     };
   }
 
-  step({ acceleration = vector(), poseMotion = vector(), dt = 1 / 60, action = 'idle', phase = 0, breathing = true, impact = 0 } = {}) {
+  step({ acceleration = vector(), zoneAccelerations = null, motionSourceAvailable = false, poseMotion = vector(), dt = 1 / 60, action = 'idle', phase = 0, breathing = true, impact = 0 } = {}) {
     const safeDt = clamp(Number(dt) || 1 / 60, 1 / 240, 1 / 20);
-    const actionInput = this.buildActionInput({ action, phase, breathing, impact, acceleration });
+    const actionInput = this.buildActionInput({ action, phase, breathing, impact, acceleration, motionSourceAvailable });
     const accel = actionInput.acceleration;
     const pose = copyVector(poseMotion);
     pose.x += actionInput.poseMotion.x;
@@ -121,10 +123,11 @@ export class AnatomicalSecondaryMotion {
       const zoneScale = isBreast ? actionInput.zoneScale.breast : actionInput.zoneScale.glute;
       const phaseOffset = isBreast ? (side < 0 ? 0.16 : 0) : (side < 0 ? 0.08 : 0);
       const sideWave = Math.sin((Number(phase) || 0) * (isBreast ? 1.7 : 1.1) + phaseOffset);
+      const zoneAccel = copyVector(zoneAccelerations?.[name] || accel);
       const target = {
-        x: clamp((-accel.x * 0.012 + pose.x + sideWave * (isBreast ? 0.0008 : 0.00045)) * response * this.intensity * zoneScale, -0.12, 0.12),
-        y: clamp((-accel.y * 0.010 + pose.y) * response * this.intensity * zoneScale, -0.12, 0.12),
-        z: clamp((-accel.z * 0.010 + pose.z + sideWave * (isBreast ? 0.00065 : 0.00035)) * response * this.intensity * zoneScale, -0.12, 0.12),
+        x: clamp((-zoneAccel.x * 0.012 + pose.x + sideWave * (isBreast ? 0.0008 : 0.00045)) * response * this.intensity * zoneScale, -0.12, 0.12),
+        y: clamp((-zoneAccel.y * 0.010 + pose.y) * response * this.intensity * zoneScale, -0.12, 0.12),
+        z: clamp((-zoneAccel.z * 0.010 + pose.z + sideWave * (isBreast ? 0.00065 : 0.00035)) * response * this.intensity * zoneScale, -0.12, 0.12),
       };
       const substeps = Math.max(1, Math.ceil(safeDt / (1 / 120)));
       const h = safeDt / substeps;
