@@ -174,7 +174,8 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
       return response.arrayBuffer();
     },
   });
-  const baseAudit = validateHumanPackage(pkg);\n  const faceHairIds = new Set();
+  const baseAudit = validateHumanPackage(pkg);
+  const faceHairIds = new Set();
   const wardrobeIds = new Set();
   const hairIds = new Set();
   const overlayRoutes = [
@@ -264,7 +265,12 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
   };
   const overlayIds = new Set([...faceHairIds, ...wardrobeIds]);
   const editorPackage = { ...pkg, manifest: { ...pkg.manifest, proxies: pkg.manifest.proxies.filter(proxy => !overlayIds.has(proxy.id)) } };
-  const avatar = new HumanAvatar(pkg);\n  const mobileViewport = typeof window !== 'undefined' && window.matchMedia?.('(max-width: 760px)').matches;\n  avatar.textureSize = mobileViewport ? '1k' : '2k';\n  avatar.anisotropy = mobileViewport ? 2 : 4;\n  avatar.normalMaps = true;\n  console.info('SWORD STUDIO: base humanoide validada.', baseAudit);
+  const avatar = new HumanAvatar(pkg);
+  const mobileViewport = typeof window !== 'undefined' && window.matchMedia?.('(max-width: 760px)').matches;
+  avatar.textureSize = mobileViewport ? '1k' : '2k';
+  avatar.anisotropy = mobileViewport ? 2 : 4;
+  avatar.normalMaps = true;
+  console.info('SWORD STUDIO: base humanoide validada.', baseAudit);
   const tattooManager = new TattooLayerManager(avatar);
   const smartFitEngine = new SmartFitEngine(avatar);
   // HumanForge deletes skin triangles under worn proxies. Keep the complete body
