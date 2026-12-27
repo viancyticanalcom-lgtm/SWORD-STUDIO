@@ -1,3 +1,5 @@
+import { FacialPerformanceController } from './facial-performance.js';
+
 function canonicalRigBoneName(value) {
   const raw=String(value||'').split(/[|/]/).pop().replace(/^.*:/,'').toLowerCase();
   const side=/left/.test(raw)||/[._-]l(?:$|[._-])/.test(raw)?'l':(/right/.test(raw)||/[._-]r(?:$|[._-])/.test(raw)?'r':'');
