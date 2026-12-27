@@ -25,6 +25,7 @@ import { SmartFitEngine } from './smart-fit.js';
 import { validateAnatomyModuleManifest } from './anatomy-modules.js';
 import { AnatomicalSecondaryMotion, classifySecondaryMotionAction } from './anatomical-secondary-motion.js';
 import { createAnatomicalSurfaceBinding } from './anatomical-surface-binding.js';
+import { createAnatomicalClothingBinding } from './anatomical-clothing-binding.js';
 
 export const HUMAN_ASSET_BASE = 'https://cdn.jsdelivr.net/gh/abdulrehman043/humanforge@b629cbc9106f0565c909c4fa15cd91e5c98b38cf/assets/human';
 export const HAIR_ASSET_BASE = 'https://cdn.jsdelivr.net/gh/viancyticanalcom-lgtm/SWORD-STUDIO@main/assets/hair';
@@ -431,6 +432,23 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     initialConfig.clothes = [];
   }
   let config = normalize(initialConfig, editor);
+  const clothingSurface = createAnatomicalClothingBinding(
+    { Vector3, Matrix4, Matrix3 },
+    avatar.group,
+    secondaryAnchors,
+    () => {
+      const equipped = new Set(config.clothes || []);
+      if (!equipped.size) return [];
+      const meshes = [];
+      avatar.group.traverse(object => {
+        if (!object.isMesh || object === avatar.body || !object.geometry?.attributes?.position) return;
+        const tags = [object.name, object.userData?.proxyId, object.userData?.assetId, object.userData?.id]
+          .filter(Boolean).map(String);
+        if ([...equipped].some(id => tags.some(tag => tag === id || tag.toLowerCase().includes(id.toLowerCase())))) meshes.push(object);
+      });
+      return meshes;
+    }
+  );
   let makeupTargetCount=0;
   const applyMakeup = () => {
     const makeup=config.makeup||{};
@@ -599,6 +617,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
   };
   await avatar.setConfig(config);
   restoreFullBodySurface();
+  clothingSurface.refresh();
   applyWardrobeRenderLayers();
   applyNailColor();
   applyMakeup();
@@ -616,6 +635,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     config = normalize({ ...config, gender: nextGender === 'male' ? 1 : 0, clothes: compatibleClothes }, editor);
     await avatar.setConfig(config);
     restoreFullBodySurface();
+    clothingSurface.refresh();
     applyWardrobeRenderLayers();
     applyNailColor();
     applyMakeup();
@@ -639,7 +659,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     manifest: pkg.manifest,
     getAnatomyModules: () => anatomyModuleStatus.modules.filter(module => module.gender === 'unisex' || module.gender === (config.gender === 1 ? 'male' : 'female')),
     getAnatomyModuleStatus: () => ({ available: anatomyModuleStatus.available, count: anatomyModuleStatus.modules.length, errors: [...anatomyModuleStatus.errors] }),
-    getSecondaryMotionStatus: () => ({ enabled: config.gender === 0, anchorsAvailable: secondaryAnchors.available, anchors: Object.values(secondaryAnchors).filter(Boolean).length, skinDeformationBound: !!secondarySurface.available, vertices: secondarySurface.vertexCount || 0, note: secondarySurface.available ? 'La superficie corporal recibe deformación localizada de las cuatro zonas.' : (secondarySurface.reason || 'La malla corporal no está conectada a la simulación.') }),
+    getSecondaryMotionStatus: () => ({ enabled: config.gender === 0, anchorsAvailable: secondaryAnchors.available, anchors: Object.values(secondaryAnchors).filter(Boolean).length, skinDeformationBound: !!secondarySurface.available, vertices: secondarySurface.vertexCount || 0, clothing: clothingSurface.getStatus(), note: secondarySurface.available ? 'La piel y las prendas equipadas reciben desplazamientos localizados de las cuatro zonas anatómicas.' : (secondarySurface.reason || 'La malla corporal no está conectada a la simulación.') }),
     updateSecondaryMotion: (delta, motionState = {}) => {
       if (!secondaryMotion || config.gender !== 0) return null;
       const action = classifySecondaryMotionAction(motionState.action || 'idle');
@@ -661,7 +681,8 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
         const offset = offsets[name];
         anchor.position.set(base[0] + offset.x, base[1] + offset.y, base[2] + offset.z);
       }
-      secondarySurface.update?.();
+      secondarySurface.update?.(delta);
+      clothingSurface.update?.(delta);
       return offsets;
     },
     getFacialHair: () => pkg.manifest.proxies.filter(proxy => faceHairIds.has(proxy.id)).map(proxy => ({ ...proxy, label: FACEHAIR_LABELS[proxy.id] || proxy.id, preview: proxy.preview ? `${FACEHAIR_ASSET_BASE}/${(proxy.preview.startsWith('facehair/') ? proxy.preview.slice(9) : proxy.preview)}` : null })),
