@@ -284,6 +284,20 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
   const overlayIds = new Set([...faceHairIds, ...wardrobeIds]);
   const editorPackage = { ...pkg, manifest: { ...pkg.manifest, proxies: pkg.manifest.proxies.filter(proxy => !overlayIds.has(proxy.id)) } };
   const avatar = new HumanAvatar(pkg);
+  const syncCustomGarmentMorphs = () => {
+    const body = avatar.body;
+    if (!body?.morphTargetDictionary || !body?.morphTargetInfluences) return 0;
+    let synced = 0;
+    avatar.group.traverse(object => {
+      if (!object.isSkinnedMesh || object === body || !object.userData?.swordStudioCustomAsset || !object.morphTargetDictionary || !object.morphTargetInfluences) return;
+      for (const [name, sourceIndex] of Object.entries(body.morphTargetDictionary)) {
+        const targetIndex = object.morphTargetDictionary[name];
+        if (targetIndex !== undefined) object.morphTargetInfluences[targetIndex] = body.morphTargetInfluences[sourceIndex] || 0;
+      }
+      synced++;
+    });
+    return synced;
+  };
   const secondaryMotion = new AnatomicalSecondaryMotion();
   const secondaryAnchors = { available: false, breastLeft: null, breastRight: null, gluteLeft: null, gluteRight: null };
   if (secondaryMotion) {
@@ -646,6 +660,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     });
   };
   await avatar.setConfig(config);
+  syncCustomGarmentMorphs();
   restoreFullBodySurface();
   clothingSurface.refresh();
   applyWardrobeRenderLayers();
@@ -664,6 +679,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     }
     config = normalize({ ...config, gender: nextGender === 'male' ? 1 : 0, clothes: compatibleClothes }, editor);
     await avatar.setConfig(config);
+    syncCustomGarmentMorphs();
     restoreFullBodySurface();
     clothingSurface.refresh();
     applyWardrobeRenderLayers();
