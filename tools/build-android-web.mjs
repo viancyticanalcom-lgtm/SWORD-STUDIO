@@ -13,6 +13,7 @@ for(const entry of await (await import('node:fs/promises')).readdir(root,{withFi
 }
 const essentialAssets=[
   'assets/anatomy/manifest.json',
+  'assets/human',
   'assets/brand/sword-sexi-studio-logo.webp',
   'assets/brand/sword-studio-mark.svg',
   'assets/facehair/manifest.json',
@@ -22,6 +23,6 @@ const essentialAssets=[
 for(const relative of essentialAssets){
   const target=join(output,relative);
   await mkdir(dirname(target),{recursive:true});
-  await cp(join(root,relative),target);
+  await cp(join(root,relative),target,{recursive:true});
 }
 console.log('Lean Android bundle prepared: app modules, brand files and required manifests only. Deferred environment packs and CDN-served model assets are excluded.');
