@@ -32,8 +32,8 @@ async function auditExportedRig(path) {
     const accessor = glb.accessors[index];
     const view = glb.bufferViews[accessor.bufferView];
     const start = 28 + jsonLength + (view.byteOffset || 0) + (accessor.byteOffset || 0);
-    const stride = view.byteStride || (accessor.type === 'VEC4' ? 16 : 4);
     const componentBytes = accessor.componentType === 5126 || accessor.componentType === 5125 ? 4 : accessor.componentType === 5123 ? 2 : 1;
+    const stride = view.byteStride || componentBytes * (accessor.type === 'VEC4' ? 4 : accessor.type === 'VEC3' ? 3 : accessor.type === 'VEC2' ? 2 : 1);
     const read = offset => {
       if (accessor.componentType === 5126) return binary.readFloatLE(offset);
       if (accessor.componentType === 5125) return binary.readUInt32LE(offset);
