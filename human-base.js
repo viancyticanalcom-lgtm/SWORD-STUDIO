@@ -676,6 +676,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     config = normalize(nextConfig, editor);
     await avatar.setConfig(config);
     restoreFullBodySurface();
+    clothingSurface.refresh();
     applyWardrobeRenderLayers();
     applyNailColor();
     applyMakeup();
