@@ -30,6 +30,7 @@ async function auditExportedRig(path) {
   if (new Set(names).size !== names.length) throw new Error('Skeleton contains duplicate bone names.');
   const primitives = (glb.meshes || []).flatMap(mesh => mesh.primitives || []);
   const skinned = primitives.filter(primitive => primitive.attributes?.JOINTS_0 !== undefined && primitive.attributes?.WEIGHTS_0 !== undefined);
+  const morphTargets = Math.max(0, ...primitives.map(primitive => primitive.targets?.length || 0));
   if (!skinned.length) throw new Error('No mesh primitive contains both joint indices and skin weights.');
   const readAccessor = index => {
     const accessor = glb.accessors[index];
@@ -64,7 +65,7 @@ async function auditExportedRig(path) {
       checkedVertices++;
     }
   }
-  return { bones: joints.length, rootBone: names[joints.indexOf(roots[0])], hierarchyRoots: roots.length, skinnedPrimitives: skinned.length, checkedVertices, normalizedWeights: true };
+  return { bones: joints.length, rootBone: names[joints.indexOf(roots[0])], hierarchyRoots: roots.length, skinnedPrimitives: skinned.length, morphTargets, checkedVertices, normalizedWeights: true };
 }
 page.on('pageerror', error => pageErrors.push(error.message));
 page.on('console', message => { if (message.type() === 'error') pageErrors.push(message.text()); });
