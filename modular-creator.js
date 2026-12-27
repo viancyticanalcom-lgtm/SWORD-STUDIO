@@ -1,0 +1,167 @@
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const uid=()=> 'forge-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7);
+const PALETTES={
+  cloth:{color:'#596b78',roughness:.82,metalness:0},
+  leather:{color:'#68442f',roughness:.58,metalness:.04},
+  armor:{color:'#788b9b',roughness:.34,metalness:.72},
+  scale:{color:'#3e7e79',roughness:.46,metalness:.12},
+  horn:{color:'#b7a68d',roughness:.62,metalness:0},
+  fur:{color:'#8b745e',roughness:.94,metalness:0}
+};
+
+function materialFor(config){
+  const preset=PALETTES[config.material]||PALETTES.cloth;
+  return new THREE.MeshStandardMaterial({
+    color:config.color||preset.color,roughness:config.roughness??preset.roughness,
+    metalness:config.metalness??preset.metalness,side:THREE.DoubleSide,
+    vertexColors:false
+  });
+}
+function bodyInfo(avatar){
+  const body=avatar?.body;
+  if(!body?.isSkinnedMesh||!body.skeleton||!body.geometry?.attributes?.position)throw new Error('La base necesita una malla corporal con esqueleto y pesos de piel.');
+  const g=body.geometry;
+  if(!g.boundingBox)g.computeBoundingBox();
+  return {body,g,box:g.boundingBox.clone(),height:g.boundingBox.max.y-g.boundingBox.min.y,width:g.boundingBox.max.x-g.boundingBox.min.x,depth:g.boundingBox.max.z-g.boundingBox.min.z};
+}
+function bindToBody(avatar,positions,indices,uvs,config,name){
+  const {body,g}=bodyInfo(avatar),source=g.attributes.position,sourceJ=g.attributes.skinIndex,sourceW=g.attributes.skinWeight;
+  if(!sourceJ||!sourceW)throw new Error('La malla base no contiene pesos de piel utilizables.');
+  const out=new THREE.BufferGeometry();
+  out.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+  out.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));
+  out.setIndex(indices);
+  const skinIndex=[],skinWeight=[],nearestIndices=[];
+  const p=new THREE.Vector3(),q=new THREE.Vector3();
+  for(let i=0;i<positions.length/3;i++){
+    p.fromArray(positions,i*3);let best=Infinity,nearest=0;
+    for(let j=0;j<source.count;j++){
+      q.fromBufferAttribute(source,j);const d=p.distanceToSquared(q);
+      if(d<best){best=d;nearest=j;}
+    }
+    nearestIndices.push(nearest);
+    for(let k=0;k<4;k++){skinIndex.push(sourceJ.getComponent(nearest,k));skinWeight.push(sourceW.getComponent(nearest,k));}
+  }
+  out.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(skinIndex,4));
+  out.setAttribute('skinWeight',new THREE.Float32BufferAttribute(skinWeight,4));
+  if(g.morphAttributes?.position?.length){
+    out.morphAttributes.position=g.morphAttributes.position.map(attr=>{
+      const values=[];
+      for(const index of nearestIndices)values.push(attr.getX(index),attr.getY(index),attr.getZ(index));
+      return new THREE.Float32BufferAttribute(values,3);
+    });
+    out.morphTargetsRelative=g.morphTargetsRelative;
+  }
+  out.computeVertexNormals();out.computeBoundingBox();out.computeBoundingSphere();
+  const mesh=new THREE.SkinnedMesh(out,materialFor(config));
+  mesh.name=name;mesh.userData.swordStudioCustomAsset=true;
+  mesh.position.copy(body.position);mesh.quaternion.copy(body.quaternion);mesh.scale.copy(body.scale);
+  mesh.bind(body.skeleton,body.bindMatrix);
+  avatar.group.add(mesh);
+  return mesh;
+}
+function loft(profile,segments=28){
+  const positions=[],uvs=[],indices=[];
+  for(let r=0;r<profile.length;r++){
+    const [y,rx,rz,cx=0,cz=0]=profile[r];
+    for(let s=0;s<=segments;s++){
+      const a=s/segments*Math.PI*2;
+      positions.push(cx+Math.cos(a)*rx,y,cz+Math.sin(a)*rz);
+      uvs.push(s/segments,r/Math.max(1,profile.length-1));
+    }
+  }
+  for(let r=0;r<profile.length-1;r++)for(let s=0;s<segments;s++){
+    const a=r*(segments+1)+s,b=a+segments+1;
+    indices.push(a,b,a+1,b,b+1,a+1);
+  }
+  return {positions,uvs,indices};
+}
+export function createGarment(avatar,config={}){
+  const info=bodyInfo(avatar),{box,height,width,depth}=info;
+  const type=config.type||'top',id=config.id||uid(),base=box.min.y;
+  const x=width,z=depth;
+  let profile=[];
+  if(type==='top'||type==='armor'||type==='dress'){
+    profile=type==='dress'
+      ? [[.47,.11*x,.10*z],[.52,.12*x,.105*z],[.65,.145*x,.12*z],[.78,.17*x,.13*z],[.86,.145*x,.105*z]]
+      : [[.57,.105*x,.095*z],[.61,.12*x,.105*z],[.72,.145*x,.115*z],[.82,.17*x,.105*z],[.86,.14*x,.085*z]];
+    profile=profile.map(([y,rx,rz])=>[base+y*height,rx,rz]);
+    if(type==='armor')profile=profile.map(([y,rx,rz])=>[y,rx*1.08,rz*1.12]);
+  }else if(type==='pants'){
+    const p=loft([[.04,.045*x,.045*z],[.18,.05*x,.05*z],[.34,.055*x,.055*z],[.52,.075*x,.07*z],[.59,.14*x,.11*z]].map(([y,rx,rz])=>[base+y*height,rx,rz]),20);
+    const left=loft([[.04,.045*x,.045*z,-.075*x],[.18,.05*x,.05*z,-.075*x],[.34,.052*x,.05*z,-.075*x],[.52,.055*x,.055*z,-.075*x]].map(([y,rx,rz,cx])=>[base+y*height,rx,rz,cx]),18);
+    const right=loft([[.04,.045*x,.045*z,.075*x],[.18,.05*x,.05*z,.075*x],[.34,.052*x,.05*z,.075*x],[.52,.055*x,.055*z,.075*x]].map(([y,rx,rz,cx])=>[base+y*height,rx,rz,cx]),18);
+    const all=[left,right];const positions=[],uvs=[],indices=[];
+    for(const part of all){const offset=positions.length/3;positions.push(...part.positions);uvs.push(...part.uvs);indices.push(...part.indices.map(v=>v+offset));}
+    const waist=loft([[.50,.145*x,.115*z],[.60,.145*x,.115*z]].map(([y,rx,rz])=>[base+y*height,rx,rz]),24);
+    const offset=positions.length/3;positions.push(...waist.positions);uvs.push(...waist.uvs);indices.push(...waist.indices.map(v=>v+offset));
+    profile=null;
+    const mesh=bindToBody(avatar,positions,indices,uvs,{...config,material:config.material||'cloth'},'Ropa modular · '+type+' · '+id);
+    return {id,type,name:config.name||'Pantalón modular',mesh,config:{...config,id,type}};
+  }else if(type==='skirt'){
+    profile=[[.51,.14*x,.11*z],[.48,.15*x,.12*z],[.38,.19*x,.15*z],[.24,.23*x,.18*z]].map(([y,rx,rz])=>[base+y*height,rx,rz]);
+  }else if(type==='cape'){
+    profile=[[.84,.14*x,.07*z],[.72,.18*x,.08*z],[.5,.25*x,.09*z],[.22,.32*x,.1*z],[.08,.36*x,.1*z]].map(([y,rx,rz])=>[base+y*height,rx,rz]);
+  }else if(type==='boots'){
+    profile=[[.03,.065*x,.07*z],[.10,.065*x,.075*z],[.18,.06*x,.06*z],[.28,.052*x,.05*z]].map(([y,rx,rz])=>[base+y*height,rx,rz]);
+  }else if(type==='gloves'){
+    profile=[[.69,.04*x,.04*z],[.76,.045*x,.04*z],[.83,.05*x,.045*z]].map(([y,rx,rz])=>[base+y*height,rx,rz]);
+  }else throw new Error('Tipo de prenda no reconocido.');
+  const geo=loft(profile,32);
+  const mesh=bindToBody(avatar,geo.positions,geo.indices,geo.uvs,{...config,material:config.material||'cloth'},'Ropa modular · '+type+' · '+id);
+  return {id,type,name:config.name||'Prenda modular',mesh,config:{...config,id,type}};
+}
+
+function boneMap(avatar){
+  const map=new Map();avatar.group.traverse(node=>{if(node.isBone)map.set(node.name.toLowerCase(),node);});return map;
+}
+function findBone(map,pattern){return [...map].find(([name])=>pattern.test(name))?.[1]||null;}
+function addBoneMesh(avatar,bone,geometry,material,name,position=[0,0,0],rotation=[0,0,0]){
+  if(!bone)throw new Error('No se encontró el hueso necesario para este rasgo.');
+  const mesh=new THREE.Mesh(geometry,materialFor({material:material||'horn',color:material==='fur'?'#8b745e':undefined}));
+  mesh.name=name;mesh.userData.swordStudioRaceFeature=true;
+  mesh.position.set(...position);mesh.rotation.set(...rotation);bone.add(mesh);return mesh;
+}
+export function createRaceFeature(avatar,config={}){
+  const type=config.type||'horns',map=boneMap(avatar),head=findBone(map,/head/),hips=findBone(map,/hips|pelvis/),chest=findBone(map,/spine2|spine3|chest|upperchest|spine1/),handL=findBone(map,/lefthand/),handR=findBone(map,/righthand/);
+  const color=config.color||'#b7a68d',material=materialFor({material:config.material||'horn',color,roughness:config.roughness??.62,metalness:config.metalness??0});
+  const made=[];
+  const cone=(r,h)=>new THREE.ConeGeometry(r,h,12,4);
+  if(type==='horns'){
+    for(const side of [-1,1]){const mesh=addBoneMesh(avatar,head,new THREE.ConeGeometry(.045,.22,16,5), 'horn', 'Cuerno '+side,[side*.075,.11,.025],[0,0,side*.32]);mesh.material=material.clone();mesh.material.color.set(color);made.push(mesh);}
+  }else if(type==='ears'){
+    for(const side of [-1,1]){const mesh=addBoneMesh(avatar,head,new THREE.ConeGeometry(.055,.22,16,3),'fur','Oreja semihumana '+side,[side*.14,.07,0],[0,0,side*-0.5]);mesh.scale.set(.75,1.35,.55);mesh.material=material.clone();made.push(mesh);}
+  }else if(type==='tail'){
+    const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(0,-.08,-.02),new THREE.Vector3(0,-.12,-.18),new THREE.Vector3(0,-.02,-.34),new THREE.Vector3(.03,.08,-.48)]);
+    const mesh=addBoneMesh(avatar,hips,new THREE.TubeGeometry(curve,24,.035,10,false),'fur','Cola semihumana');
+    mesh.material=material.clone();made.push(mesh);
+  }else if(type==='wings'){
+    for(const side of [-1,1]){
+      const shape=new THREE.Shape();shape.moveTo(0,0);shape.quadraticCurveTo(side*.2,.16,side*.38,.28);shape.quadraticCurveTo(side*.32,.04,side*.22,-.18);shape.quadraticCurveTo(side*.1,-.1,0,0);
+      const geo=new THREE.ShapeGeometry(shape,12);const mesh=addBoneMesh(avatar,chest,geo,'fur','Ala semihumana '+side,[side*.1,.02,-.08],[0,side*.08,side*.12]);
+      mesh.material=material.clone();mesh.material.side=THREE.DoubleSide;made.push(mesh);
+    }
+  }else if(type==='claws'){
+    for(const hand of [handL,handR])if(hand)for(let i=0;i<4;i++){
+      const mesh=addBoneMesh(avatar,hand,cone(.012,.09),'horn','Garra '+i,[((i-1.5)*.025),-.035,.045],[Math.PI/2,0,0]);mesh.material=material.clone();made.push(mesh);
+    }
+  }else if(type==='fangs'){
+    for(const side of [-1,1]){const mesh=addBoneMesh(avatar,head,cone(.012,.055),'horn','Colmillo '+side,[side*.035,-.075,.095],[Math.PI,0,0]);mesh.material=material.clone();made.push(mesh);}
+  }else if(type==='scales'){
+    const positions=[];for(let y=-.06;y<=.16;y+=.045)for(let x=-.11;x<=.11;x+=.04)positions.push([x,y,.09]);
+    for(const [x,y,z] of positions){const mesh=addBoneMesh(avatar,chest,new THREE.SphereGeometry(.022,8,6),'scale','Escama corporal',[x,y,z]);mesh.scale.set(1,.55,.22);mesh.material=material.clone();made.push(mesh);}
+  }else if(type==='fur'){
+    for(const side of [-1,1]){const mesh=addBoneMesh(avatar,head,new THREE.SphereGeometry(.075,10,8),'fur','Pelaje facial '+side,[side*.09,-.015,.07]);mesh.scale.set(1,.7,.55);mesh.material=material.clone();made.push(mesh);}
+  }else if(type==='muzzle'){
+    const mesh=addBoneMesh(avatar,head,new THREE.SphereGeometry(.085,16,12),'fur','Hocico semihumano',[0,-.055,.12]);mesh.scale.set(1.1,.65,.8);mesh.material=material.clone();made.push(mesh);
+  }else throw new Error('Rasgo semihumano no reconocido.');
+  return {id:config.id||uid(),type,name:config.name||type,meshes:made,config:{...config,id:config.id||uid(),type}};
+}
+export function removeCustomObjects(root,predicate){
+  const removed=[];root.traverse(node=>{if(node!==root&&predicate(node))removed.push(node);});
+  for(const node of removed){node.parent?.remove(node);node.geometry?.dispose?.();if(Array.isArray(node.material))node.material.forEach(m=>m.dispose?.());else node.material?.dispose?.();}
+  return removed.length;
+}
+export function makeAssetId(){return uid();}
