@@ -1,42 +1,24 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#101923">
-<title>SWORD STUDIO · Engine Lab</title>
-<link rel="stylesheet" href="./engine-lab.css">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101923">
+<title>SWORD STUDIO · Babylon Character Lab</title><link rel="stylesheet" href="./engine-lab.css">
 </head>
-<body>
-<main class="shell">
-  <header><a class="brand" href="../">SWORD <b>STUDIO</b></a><span class="tag">ENGINE LAB / 02</span></header>
-  <section class="intro">
-    <p class="eyebrow">COMPARACIÓN CON EL PERSONAJE REAL DEL PROYECTO</p>
-    <h1>Babylon.js 9 <span>vs.</span> Three.js</h1>
-    <p>Ambos motores cargarán el mismo GLB, exportado desde el modelo base actual de SWORD STUDIO con sus materiales, texturas, ropa y recursos disponibles. No se cambia el creador ni el modelo original.</p>
-  </section>
-  <section class="stage">
-    <div class="stage-head"><div><span class="eyebrow">MODELO BASE REAL</span><strong>HumanForge · mismo archivo GLB para ambos motores</strong></div><span id="runState" class="state">LISTO PARA CARGAR</span></div>
-    <div class="model-controls">
-      <label for="genderSelect">Modelo base</label>
-      <select id="genderSelect"><option value="female">Femenino</option><option value="male">Masculino</option></select>
-      <span id="modelInfo">El modelo se prepara una sola vez y se reutiliza en las dos pruebas.</span>
-    </div>
-    <div class="canvas-wrap"><canvas id="engineCanvas" aria-label="Vista previa del mismo personaje en el motor seleccionado"></canvas><div id="canvasMessage">Pulsa «Ejecutar comparación» para cargar el modelo base y probar ambos motores.</div></div>
-    <div class="actions">
-      <button id="runBoth" class="primary">Ejecutar comparación</button>
-      <button id="runThree">Probar Three.js</button>
-      <button id="runBabylon">Probar Babylon</button>
-    </div>
-  </section>
-  <section class="results">
-    <article class="result-card"><div class="card-head"><h2>Three.js</h2><span id="threeStatus" class="state">SIN PROBAR</span></div><div id="threeMetrics" class="metrics"><p>Esperando el modelo base…</p></div></article>
-    <article class="result-card"><div class="card-head"><h2>Babylon.js 9</h2><span id="babylonStatus" class="state">SIN PROBAR</span></div><div id="babylonMetrics" class="metrics"><p>Esperando el modelo base…</p></div></article>
-  </section>
-  <section class="device"><div class="eyebrow">DATOS DEL DISPOSITIVO Y DEL NAVEGADOR</div><div id="deviceInfo">Se recopilarán al ejecutar la prueba.</div></section>
-  <footer>La comparación usa el mismo GLB y los mismos recursos exportados. La exportación intermedia puede cambiar detalles de materiales que el formato GLB no admita. El laboratorio no modifica la aplicación principal. La memoria GPU real no está expuesta de forma fiable por todos los navegadores.</footer>
+<body><main class="shell">
+<header><a class="brand" href="../">SWORD <b>STUDIO</b></a><span class="tag">BABYLON CHARACTER LAB</span></header>
+<section class="intro"><p class="eyebrow">MOTOR ÚNICO · NUEVOS MODELOS BASE</p><h1>Babylon.js <span>9</span></h1>
+<p>Esta prueba usa únicamente Babylon.js. Los modelos base masculino y femenino son GLB independientes, con un esqueleto humano de 163 huesos, jerarquía corporal, dedos, pies y rostro, y pesos de piel incluidos. El personaje anterior de HumanForge no se migra ni se modifica.</p></section>
+<section class="stage">
+<div class="stage-head"><div><span class="eyebrow">AVATAR BASE RIGGEADO</span><strong id="modelTitle">Base femenina · A-pose · 163 huesos declarados</strong></div><span id="runState" class="state">LISTO</span></div>
+<div class="model-controls"><label for="genderSelect">Modelo base</label><select id="genderSelect"><option value="female">Femenino</option><option value="male">Masculino</option></select><span id="modelInfo">GLB CC0 · 4.3 MB aprox. · 109k triángulos aprox.</span></div>
+<div class="canvas-wrap"><canvas id="engineCanvas" aria-label="Vista 3D del modelo base en Babylon.js"></canvas><div id="canvasMessage">Pulsa «Cargar modelo» para abrir el GLB y revisar su esqueleto.</div></div>
+<div class="actions"><button id="loadModel" class="primary">Cargar modelo</button><button id="showRig">Mostrar esqueleto</button><button id="resetView">Restablecer vista</button></div>
+</section>
+<section class="results">
+<article class="result-card"><div class="card-head"><h2>Integridad del rig</h2><span id="rigStatus" class="state">PENDIENTE</span></div><div id="rigMetrics" class="metrics"><p>Se comprobarán huesos, conexiones y pesos al cargar.</p></div></article>
+<article class="result-card"><div class="card-head"><h2>Modelo y renderizado</h2><span id="modelStatus" class="state">PENDIENTE</span></div><div id="modelMetrics" class="metrics"><p>Se medirán mallas, geometría y materiales.</p></div></article>
+</section>
+<section class="device"><div class="eyebrow">DISPOSITIVO Y MOTOR</div><div id="deviceInfo">Babylon.js 9 · GLB · WebGL</div></section>
+<footer>Modelos de Innerscene, adaptados de MakeHuman CC0. <a href="https://www.innerscene.com/tools/library/3d-parts/female-base-mesh-3d-person-rigged-a-pose-dba97ed5" target="_blank" rel="noreferrer">Base femenina</a> · <a href="https://www.innerscene.com/tools/library/3d-parts/male-base-mesh-3d-person-rigged-a-pose-380e6d89" target="_blank" rel="noreferrer">Base masculina</a>. Ambos se describen con 163 huesos y skin weights. Esta primera prueba requiere Internet para cargar el GLB; todavía no se empaquetan los archivos en la aplicación. La verificación de pesos detecta datos vacíos o mal normalizados, pero no sustituye una prueba de deformación animada.</footer>
 </main>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
-<script type="module" src="./engine-lab.js"></script>
-</body>
-</html>
+<script type="module" src="./engine-lab.js"></script></body></html>
