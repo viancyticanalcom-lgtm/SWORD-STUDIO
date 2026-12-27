@@ -361,7 +361,7 @@ button,.human-select,.material-color{touch-action:manipulation}
   #inspector.mobile-open{
     display:flex;
     flex-direction:column;
-    height:min(82dvh,760px);
+    height:min(62dvh,560px);
     max-height:calc(100dvh - 142px - env(safe-area-inset-top, 0px));
     min-height:340px;
     overflow-x:hidden;
