@@ -5,6 +5,7 @@ const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage({ viewport: { width: 1440, height: 960 } });
 const pageErrors = [];
 const failedRequests = [];
+const failedResponses = [];
 
 async function auditExportedRig(path) {
   const binary = await readFile(path);
@@ -69,6 +70,9 @@ async function auditExportedRig(path) {
 }
 page.on('pageerror', error => pageErrors.push(error.message));
 page.on('console', message => { if (message.type() === 'error') pageErrors.push(message.text()); });
+page.on('response', response => {
+  if (response.status() >= 400) failedResponses.push({ url: response.url(), status: response.status() });
+});
 page.on('requestfailed', request => {
   const url = request.url();
   if (!url.includes('fonts.googleapis.com') && !url.includes('fonts.gstatic.com')) {
@@ -285,7 +289,7 @@ try {
   if (await page.locator('#importedModelSection').isHidden()) throw new Error('Imported-model editing tools disappeared on mobile.');
   await page.screenshot({ path: 'artifacts/sword-studio-mobile.png', fullPage: true });
 
-  if (pageErrors.length) throw new Error('Browser JavaScript errors: ' + pageErrors.join(' | '));
+  if (pageErrors.length || failedResponses.length) throw new Error('Browser JavaScript errors: ' + pageErrors.join(' | ') + ' | HTTP errors: ' + JSON.stringify(failedResponses));
   console.log(JSON.stringify({
     status: 'passed',
     humanforge: 'loaded',
