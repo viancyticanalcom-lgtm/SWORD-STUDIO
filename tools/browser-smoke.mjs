@@ -6,6 +6,7 @@ const page = await browser.newPage({ viewport: { width: 1440, height: 960 } });
 const pageErrors = [];
 const failedRequests = [];
 const failedResponses = [];
+const localHumanAssetRequests = [];
 
 async function auditExportedRig(path) {
   const binary = await readFile(path);
@@ -69,6 +70,10 @@ async function auditExportedRig(path) {
   return { bones: joints.length, rootBone: names[joints.indexOf(roots[0])], hierarchyRoots: roots.length, skinnedPrimitives: skinned.length, morphTargets, checkedVertices, normalizedWeights: true };
 }
 page.on('pageerror', error => pageErrors.push(error.message));
+page.on('request', request => {
+  const url = request.url();
+  if (url.includes('/assets/human/')) localHumanAssetRequests.push(url);
+});
 page.on('console', message => { if (message.type() === 'error') pageErrors.push(message.text()); });
 page.on('response', response => {
   if (response.status() >= 400) failedResponses.push({ url: response.url(), status: response.status() });
@@ -111,6 +116,18 @@ try {
 
   const meshCount = Number(await page.locator('#objectCount').textContent());
   if (!meshCount || meshCount < 1) throw new Error('HumanForge loaded without visible mesh objects.');
+  const localBaseChecks = ['manifest.json', 'body.glb.gz', 'shapes.bin.gz'];
+  for (const asset of localBaseChecks) {
+    if (!localHumanAssetRequests.some(url => url.includes('/assets/human/' + asset))) {
+      throw new Error('Bundled human base asset was not requested locally: ' + asset + ' | requests=' + JSON.stringify(localHumanAssetRequests));
+    }
+  }
+  if (!localHumanAssetRequests.some(url => url.includes('/assets/human/skins/')) || !localHumanAssetRequests.some(url => url.includes('/assets/human/eyes/'))) {
+    throw new Error('Bundled skin or eye textures were not requested locally: ' + JSON.stringify(localHumanAssetRequests));
+  }
+  if (localHumanAssetRequests.some(url => url.includes('cdn.jsdelivr.net/gh/abdulrehman043/humanforge'))) {
+    throw new Error('HumanForge base assets still requested from the CDN.');
+  }
   if (await page.locator('#importedModelSection').isHidden()) throw new Error('Imported model editing inspector did not activate.');
   if (!(await page.locator('#importedModelEditor select').count())) throw new Error('Imported GLB mesh selector is missing.');
   if (!(await page.locator('#importedModelEditor input[type="color"]').count())) throw new Error('Imported model material color editor is missing.');
