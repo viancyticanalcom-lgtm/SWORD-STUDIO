@@ -1,4 +1,4 @@
-import { SRGBColorSpace, Color, Float32BufferAttribute } from 'three';
+import { SRGBColorSpace, Color, Float32BufferAttribute, Object3D } from 'three';
 
 const HUMANFORGE_SOURCE='https://esm.sh/gh/abdulrehman043/humanforge@b629cbc9106f0565c909c4fa15cd91e5c98b38cf/src/human/';
 let humanRuntimePromise=null;
@@ -23,6 +23,7 @@ import { TattooLayerManager } from './tattoo-engine.js';
 import { normalizeWardrobeSelection } from './wardrobe-rules.js';
 import { SmartFitEngine } from './smart-fit.js';
 import { validateAnatomyModuleManifest } from './anatomy-modules.js';
+import { AnatomicalSecondaryMotion, classifySecondaryMotionAction } from './anatomical-secondary-motion.js';
 
 export const HUMAN_ASSET_BASE = 'https://cdn.jsdelivr.net/gh/abdulrehman043/humanforge@b629cbc9106f0565c909c4fa15cd91e5c98b38cf/assets/human';
 export const HAIR_ASSET_BASE = 'https://cdn.jsdelivr.net/gh/viancyticanalcom-lgtm/SWORD-STUDIO@main/assets/hair';
@@ -281,6 +282,29 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
   const overlayIds = new Set([...faceHairIds, ...wardrobeIds]);
   const editorPackage = { ...pkg, manifest: { ...pkg.manifest, proxies: pkg.manifest.proxies.filter(proxy => !overlayIds.has(proxy.id)) } };
   const avatar = new HumanAvatar(pkg);
+  const secondaryMotion = gender === 'female' ? new AnatomicalSecondaryMotion() : null;
+  const secondaryAnchors = { available: false, breastLeft: null, breastRight: null, gluteLeft: null, gluteRight: null };
+  if (secondaryMotion) {
+    const bones = new Map();
+    avatar.group.traverse(node => { if (node.isBone) bones.set(node.name.toLowerCase(), node); });
+    const chest = [...bones.entries()].find(([name]) => /spine2|spine3|chest|upperchest/.test(name))?.[1]
+      || [...bones.entries()].find(([name]) => /spine1|spine/.test(name))?.[1];
+    const pelvis = [...bones.entries()].find(([name]) => /hips|pelvis/.test(name))?.[1];
+    const makeAnchor = (name, parent, position) => {
+      if (!parent) return null;
+      const anchor = new Object3D();
+      anchor.name = 'sword_aux_' + name;
+      anchor.userData.swordStudioSecondaryMotion = { zone: name, weightedSkinBinding: false };
+      anchor.position.set(...position);
+      parent.add(anchor);
+      return anchor;
+    };
+    secondaryAnchors.breastLeft = makeAnchor('breastLeft', chest, [-0.075, 0.015, 0.055]);
+    secondaryAnchors.breastRight = makeAnchor('breastRight', chest, [0.075, 0.015, 0.055]);
+    secondaryAnchors.gluteLeft = makeAnchor('gluteLeft', pelvis, [-0.075, -0.055, -0.045]);
+    secondaryAnchors.gluteRight = makeAnchor('gluteRight', pelvis, [0.075, -0.055, -0.045]);
+    secondaryAnchors.available = Object.values(secondaryAnchors).filter(Boolean).length === 4;
+  }
   const mobileViewport = typeof window !== 'undefined' && window.matchMedia?.('(max-width: 760px)').matches;
   console.info('SWORD STUDIO: base humanoide validada.', baseAudit);
   const tattooManager = new TattooLayerManager(avatar);
@@ -611,6 +635,28 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     manifest: pkg.manifest,
     getAnatomyModules: () => anatomyModuleStatus.modules.filter(module => module.gender === 'unisex' || module.gender === (config.gender === 1 ? 'male' : 'female')),
     getAnatomyModuleStatus: () => ({ available: anatomyModuleStatus.available, count: anatomyModuleStatus.modules.length, errors: [...anatomyModuleStatus.errors] }),
+    getSecondaryMotionStatus: () => ({ enabled: !!secondaryMotion, anchorsAvailable: secondaryAnchors.available, anchors: Object.values(secondaryAnchors).filter(Boolean).length, skinDeformationBound: false, note: 'Los puntos auxiliares siguen huesos del torso y pelvis; faltan pesos de piel reales para deformar la malla.' }),
+    updateSecondaryMotion: (delta, motionState = {}) => {
+      if (!secondaryMotion || config.gender !== 0) return null;
+      const action = classifySecondaryMotionAction(motionState.action || 'idle');
+      const offsets = secondaryMotion.step({
+        action,
+        phase: Number(motionState.phase) || 0,
+        breathing: motionState.breathing !== false,
+        impact: Number(motionState.impact) || 0,
+        dt: delta
+      });
+      for (const name of secondaryMotion.getZoneNames()) {
+        const anchor = secondaryAnchors[name];
+        if (!anchor) continue;
+        const base = name.startsWith('breast')
+          ? (name.endsWith('Left') ? [-0.075, 0.015, 0.055] : [0.075, 0.015, 0.055])
+          : (name.endsWith('Left') ? [-0.075, -0.055, -0.045] : [0.075, -0.055, -0.045]);
+        const offset = offsets[name];
+        anchor.position.set(base[0] + offset.x, base[1] + offset.y, base[2] + offset.z);
+      }
+      return offsets;
+    },
     getFacialHair: () => pkg.manifest.proxies.filter(proxy => faceHairIds.has(proxy.id)).map(proxy => ({ ...proxy, label: FACEHAIR_LABELS[proxy.id] || proxy.id, preview: proxy.preview ? `${FACEHAIR_ASSET_BASE}/${(proxy.preview.startsWith('facehair/') ? proxy.preview.slice(9) : proxy.preview)}` : null })),
     getWardrobe: () => pkg.manifest.proxies.filter(proxy => wardrobeIds.has(proxy.id)).map(proxy => ({ ...proxy, categoryLabel: WARDROBE_CATEGORY_LABELS[proxy.category] || 'Accesorios', label: WARDROBE_LABELS[proxy.id] || proxy.label || proxy.id, fit: proxy.assetFit || fitForId(proxy.id), preview: proxy.preview ? `${WARDROBE_ASSET_BASE}/${(proxy.preview.startsWith('wardrobe/') ? proxy.preview.slice(9) : proxy.preview)}` : null })),
     getEditor: () => editor,
