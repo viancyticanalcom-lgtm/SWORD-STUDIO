@@ -30,6 +30,7 @@ const still = physics.step({ acceleration: { x: 4, y: 2, z: 1 }, action: 'run' }
 assert.deepEqual(still.breastLeft, { x: 0, y: 0, z: 0 });
 physics.setIntensity(1);
 physics.step({ action: 'land', impact: 1, phase: 2, dt: 1 / 30 });
+physics.setIntensity(0);
 physics.reset();
 const reset = physics.step({ dt: 1 / 60, action: 'idle', phase: 0, breathing: false });
 for (const name of physics.getZoneNames()) assert.deepEqual(reset[name], { x: 0, y: 0, z: 0 });
