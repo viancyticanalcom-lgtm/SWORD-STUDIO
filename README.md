@@ -19,7 +19,7 @@ The World/Scene creator and user-facing manual rigging and manual animation edit
 
 The target Android app must include its essential male/female base models, starter clothing, appearance parts, materials, rig templates and basic animation resources inside the installation. Character creation, editing and local project saving must work without a network connection. Online access is optional and only expands the library or adds optional capabilities.
 
-**This requirement is not fully implemented in the current web prototype yet.** The current Three.js modules and HumanForge runtime are loaded from CDNs, and the current human base loader explicitly needs a network connection. This branch first cleans the visible product scope; bundling the engine, base models and starter resources locally is a separate required engineering stage before offline readiness can be claimed.
+**Offline readiness is not complete.** The HumanForge body mesh, morph-shape data, manifest, eye textures and 1K skin textures are now bundled in the Android web package and loaded from local app assets. The Three.js modules and HumanForge runtime code still load from CDNs, and optional hair, facial-hair and wardrobe overlays still use online asset sources. The base body files no longer need a remote model server, but the full character editor still requires a connection until those runtime modules and remaining resources are bundled.
 
 ## Current implementation
 
