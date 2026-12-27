@@ -83,3 +83,10 @@ Application source: MIT. Third-party assets retain their original license and at
 ## Tattoo library
 
 The built-in flash library currently includes original transparent SVG vector designs in blackwork and color: ornamental rose, moth, twin koi, and dagger with rose. These are embedded as SVG data textures, require no external image download, and are marked CC0-1.0. The editor also accepts transparent PNG/WebP imports. External research references include Smithsonian American Art Museum CC0 tattoo flash (https://www.si.edu/object/saam_1998.84.50B) and WolfgangBai's 40 CC0 SVG tattoo stencils (https://wolfgangbai.itch.io/free-tattoo-stencils-svg); those source packs are references, not bundled copies.
+
+
+## Android test package
+
+The Android wrapper is built with Capacitor by the GitHub Actions workflow **Build SWORD STUDIO Android APK**. It produces a debug APK artifact for device testing; it is not a signed store-release package.
+
+The Android bundle includes the application modules, brand files and required manifests. The current character runtime still downloads Three.js, HumanForge and model/wardrobe assets from their configured HTTPS sources. **This build is therefore online-dependent and is not yet an offline-ready release.** The deferred environment packs are excluded from the lean APK because World/Scene Studio is paused.
