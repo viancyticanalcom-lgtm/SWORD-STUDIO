@@ -261,7 +261,10 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
   pkg.getTexture = (key, tier, nativeSize) => {
     const route = overlayRoutes.find(item => key.startsWith(item.prefix));
     let request;
-    if (!route) request = originalGetTexture(key, tier, nativeSize);
+    // The app bundles the 1K skin set only. Force that tier even if the upstream
+    // avatar runtime asks for 2K during its initial config pass.
+    const selectedTier = key.startsWith('skins/') ? '1k' : tier;
+    if (!route) request = originalGetTexture(key, selectedTier, nativeSize);
     else {
       const relative = key.slice(route.prefix.length);
       const url = `${route.base}/${relative}.webp`;
