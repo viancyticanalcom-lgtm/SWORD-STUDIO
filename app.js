@@ -6,6 +6,7 @@ import { TATTOO_ZONES, prepareTattooImage } from './tattoo-engine.js';
 import { renderAppearanceCatalog } from './appearance-library.js';
 import { renderResourceLibrary } from './resource-library.js';
 import { normalizeWardrobeSelection } from './wardrobe-rules.js';
+import { createGarment, createRaceFeature, removeCustomObjects } from './modular-creator.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
@@ -258,6 +259,7 @@ async function recoverCharacterEditor(root,fileName){
       return root;
     }
     humanSession=await loadHumanBase({gender:config.gender>=.5?'male':'female',config});
+    applyModularAssets(humanSession);
     const editableRoot=humanSession.root;
     editableRoot.userData.swordStudio={version:1,humanConfig:humanSession.getConfig()};
     projectStore.setHumanConfig(humanSession.getConfig());
@@ -315,7 +317,22 @@ async function importFiles(selection){
 const humanEditorHost=document.querySelector('#humanEditorControls');
 const humanSectionSelect=document.querySelector('#humanSectionSelect');
 const humanGenderSelect=document.querySelector('#humanGenderSelect');
-const sectionNames={body:'Cuerpo',face:'Rostro',skin:'Piel',eyes:'Ojos',brows:'Cejas',nose:'Nariz',mouth:'Boca',ears:'Orejas',hair:'Cabello',outfit:'Ropa',shoes:'Calzado',hat:'Sombreros',headwear:'Accesorios',facialHair:'Barba y bigote',tops:'Camisetas y tops',pants:'Pantalones',skirts:'Faldas',dresses:'Vestidos',glasses:'Gafas',gloves:'Guantes',hats:'Sombreros',underwearTop:'Ropa interior superior',underwearBottom:'Ropa interior inferior',stockings:'Medias y pantimedias',garters:'Ligas y ligueros',jewelry:'Joyas y piercings',nails:'Uñas',tattoos:'Tatuajes y marcas',makeup:'Maquillaje'};
+let modularAssets=structuredClone(projectStore.project.character?.modularAssets||[]);
+function saveModularAssets(){projectStore.project.character={...(projectStore.project.character||{}),modularAssets:structuredClone(modularAssets)};projectStore.saveLocal();}
+function hasModularAsset(root,id){let found=false;root.traverse(node=>{if(node.userData?.swordStudioAssetId===id)found=true;});return found;}
+function applyModularAssets(session){
+  for(const asset of modularAssets){
+    if(hasModularAsset(session.root,asset.id))continue;
+    try{if(asset.kind==='garment')createGarment(session.avatar,asset.config);else if(asset.kind==='race')createRaceFeature(session.avatar,asset.config);}
+    catch(error){console.warn('No se pudo restaurar el recurso modular '+asset.name,error);}
+  }
+}
+async function saveModularPreview(id){
+  try{const blob=await new Promise(resolve=>renderer.domElement.toBlob(resolve,'image/webp',.72));if(!blob)return;const db=await openModelDatabase();await new Promise((resolve,reject)=>{const tx=db.transaction('models','readwrite');tx.objectStore('models').put({name:id+'.webp',blob},'modular-preview:'+id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});db.close();}catch(error){console.warn('No se pudo guardar la miniatura del recurso.',error);}
+}
+async function readModularPreview(id){try{const db=await openModelDatabase();const record=await new Promise((resolve,reject)=>{const req=db.transaction('models','readonly').objectStore('models').get('modular-preview:'+id);req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error);});db.close();return record?.blob||null;}catch{return null;}}
+
+const sectionNames={body:'Cuerpo',face:'Rostro',skin:'Piel',eyes:'Ojos',brows:'Cejas',nose:'Nariz',mouth:'Boca',ears:'Orejas',hair:'Cabello',outfit:'Ropa',shoes:'Calzado',hat:'Sombreros',headwear:'Accesorios',facialHair:'Barba y bigote',tops:'Camisetas y tops',pants:'Pantalones',skirts:'Faldas',dresses:'Vestidos',glasses:'Gafas',gloves:'Guantes',hats:'Sombreros',underwearTop:'Ropa interior superior',underwearBottom:'Ropa interior inferior',stockings:'Medias y pantimedias',garters:'Ligas y ligueros',jewelry:'Joyas y piercings',nails:'Uñas',tattoos:'Tatuajes y marcas',makeup:'Maquillaje',semihuman:'Rasgos semihumanos'};
 function applyHumanControl(control,value){
   if(!humanSession)return;
   const next=control.apply(humanSession.getConfig(),value);
@@ -343,13 +360,29 @@ function renderHumanEditor(){
   if(facialHair.length){const option=document.createElement('option');option.value='facialHair';option.textContent=sectionNames.facialHair;sectionOptions.push(option);}
   {const option=document.createElement('option');option.value='tattoos';option.textContent=sectionNames.tattoos;sectionOptions.push(option);}
   {const option=document.createElement('option');option.value='makeup';option.textContent=sectionNames.makeup;sectionOptions.push(option);}
+  {const option=document.createElement('option');option.value='semihuman';option.textContent=sectionNames.semihuman;sectionOptions.push(option);}
   const wardrobeCategories=[...new Set(wardrobe.map(item=>item.category))];
   for(const category of wardrobeCategories){const option=document.createElement('option');option.value='wardrobe:'+category;option.textContent=sectionNames[category]||wardrobe.find(item=>item.category===category)?.categoryLabel||category;sectionOptions.push(option);}
   humanSectionSelect.replaceChildren(...sectionOptions);
-  humanSection=editor.sections.some(section=>section.id===previous)?previous:(previous==='facialHair'&&facialHair.length?'facialHair':(['tattoos','makeup'].includes(previous)?previous:(previous.startsWith('wardrobe:')&&wardrobeCategories.includes(previous.slice(9))?previous:editor.sections[0]?.id||'body')));
+  humanSection=editor.sections.some(section=>section.id===previous)?previous:(previous==='facialHair'&&facialHair.length?'facialHair':(['tattoos','makeup','semihuman'].includes(previous)?previous:(previous.startsWith('wardrobe:')&&wardrobeCategories.includes(previous.slice(9))?previous:editor.sections[0]?.id||'body')));
   humanSectionSelect.value=humanSection;
   const section=editor.sections.find(item=>item.id===humanSection);
   humanEditorHost.replaceChildren();
+  if(humanSection==='semihuman'){
+    const intro=document.createElement('p');intro.className='human-section-note';intro.textContent='Módulos raciales sobre una base humanoide humana. Las piezas se anclan al esqueleto y quedan guardadas para reutilizarlas.';humanEditorHost.append(intro);
+    const type=document.createElement('select');type.className='human-select';
+    const options=[['horns','Cuernos'],['ears','Orejas animales'],['tail','Cola'],['wings','Alas'],['claws','Garras'],['fangs','Colmillos'],['scales','Escamas corporales'],['fur','Pelaje facial'],['muzzle','Hocico / fauces']];
+    for(const [value,label] of options){const option=document.createElement('option');option.value=value;option.textContent=label;type.append(option);}humanEditorHost.append(type);
+    const color=document.createElement('input');color.type='color';color.value='#b7a68d';color.className='material-color';humanEditorHost.append(color);
+    const material=document.createElement('select');material.className='human-select';
+    for(const [value,label] of [['horn','Cuerno / queratina'],['fur','Pelaje'],['scale','Escamas'],['armor','Metal'],['leather','Cuero']]){const option=document.createElement('option');option.value=value;option.textContent=label;material.append(option);}humanEditorHost.append(material);
+    const addFeature=document.createElement('button');addFeature.type='button';addFeature.className='rig-button';addFeature.textContent='Crear y añadir al personaje';
+    addFeature.addEventListener('click',()=>{try{const id='race-'+Date.now();const config={id,type:type.value,name:options.find(item=>item[0]===type.value)?.[1]||type.value,color:color.value,material:material.value};createRaceFeature(humanSession.avatar,config);modularAssets.push({id,kind:'race',name:config.name,config});saveModularAssets();renderHumanEditor();say('Rasgo semihumano añadido y guardado.');}catch(error){console.error(error);say(error.message||'No se pudo crear el rasgo.');}});
+    humanEditorHost.append(addFeature);
+    const libraryTitle=document.createElement('p');libraryTitle.className='human-section-note';libraryTitle.textContent='Rasgos guardados';humanEditorHost.append(libraryTitle);
+    for(const asset of modularAssets.filter(item=>item.kind==='race')){const row=document.createElement('div');row.className='modular-library-row';const label=document.createElement('strong');label.textContent=asset.name;const remove=document.createElement('button');remove.type='button';remove.className='rig-button';remove.textContent='Quitar';remove.addEventListener('click',()=>{removeCustomObjects(humanSession.root,node=>node.userData?.swordStudioAssetId===asset.id);modularAssets=modularAssets.filter(item=>item.id!==asset.id);saveModularAssets();renderHumanEditor();say('Rasgo retirado.');});row.append(label,remove);humanEditorHost.append(row);}
+    return;
+  }
   if(humanSection.startsWith('wardrobe:')){
     const category=humanSection.slice(9);
     const items=wardrobe.filter(item=>item.category===category);
@@ -547,7 +580,7 @@ humanGenderSelect.addEventListener('change',async()=>{
 });
 
 document.querySelector('#importBtn').onclick=()=>document.querySelector('#fileInput').click();
-document.querySelector('#createCharacterBtn').onclick=async()=>{const button=document.querySelector('#createCharacterBtn');const hint=document.querySelector('#viewportHint');button.disabled=true;button.classList.add('loading');hint.hidden=false;hint.querySelector('span').textContent='◌';hint.querySelector('strong').textContent='Construyendo personaje';hint.querySelector('small').textContent='Conectando con el motor 3D y preparando la figura…';say('Preparando cuerpo, morphs y apariencia 3D…');try{const saved=await hydrateHumanConfig(projectStore.project.character?.humanConfig||null);const gender=saved?.gender>=.5?'male':'female';const session=await loadHumanBase({gender,config:saved});humanSession=null;add(session.root,'SWORD SEXI STUDIO · Personaje 3D',{name:'HumanForge CC0'});humanSession=session;projectStore.setHumanConfig(session.getConfig());projectStore.setSceneAsset({name:'HumanForge · Personaje 3D',format:'GLB runtime',size:0,source:'HumanForge / MakeHuman / MPFB2',license:'CC0-1.0',triangles:session.manifest.body?.triangles||0});renderHumanEditor();if(window.innerWidth<=650)document.querySelector('#inspector').classList.add('mobile-open');say('Personaje listo. Cuerpo, rostro, cabello y vestuario están conectados.');}catch(error){console.error('SWORD SEXI STUDIO model load:',error);hint.hidden=false;hint.querySelector('span').textContent='!';hint.querySelector('strong').textContent='No se pudo cargar el personaje';hint.querySelector('small').textContent=error.message||'Comprueba la conexión y vuelve a intentarlo.';say(error.message||'No se pudo cargar el personaje.');}finally{button.disabled=false;button.classList.remove('loading');}};
+document.querySelector('#createCharacterBtn').onclick=async()=>{const button=document.querySelector('#createCharacterBtn');const hint=document.querySelector('#viewportHint');button.disabled=true;button.classList.add('loading');hint.hidden=false;hint.querySelector('span').textContent='◌';hint.querySelector('strong').textContent='Construyendo personaje';hint.querySelector('small').textContent='Conectando con el motor 3D y preparando la figura…';say('Preparando cuerpo, morphs y apariencia 3D…');try{const saved=await hydrateHumanConfig(projectStore.project.character?.humanConfig||null);const gender=saved?.gender>=.5?'male':'female';const session=await loadHumanBase({gender,config:saved});humanSession=null;add(session.root,'SWORD SEXI STUDIO · Personaje 3D',{name:'HumanForge CC0'});humanSession=session;applyModularAssets(humanSession);projectStore.setHumanConfig(session.getConfig());projectStore.setSceneAsset({name:'HumanForge · Personaje 3D',format:'GLB runtime',size:0,source:'HumanForge / MakeHuman / MPFB2',license:'CC0-1.0',triangles:session.manifest.body?.triangles||0});renderHumanEditor();if(window.innerWidth<=650)document.querySelector('#inspector').classList.add('mobile-open');say('Personaje listo. Cuerpo, rostro, cabello y vestuario están conectados.');}catch(error){console.error('SWORD SEXI STUDIO model load:',error);hint.hidden=false;hint.querySelector('span').textContent='!';hint.querySelector('strong').textContent='No se pudo cargar el personaje';hint.querySelector('small').textContent=error.message||'Comprueba la conexión y vuelve a intentarlo.';say(error.message||'No se pudo cargar el personaje.');}finally{button.disabled=false;button.classList.remove('loading');}};
 document.querySelector('#saveProjectBtn').textContent='Guardar en este dispositivo';document.querySelector('#saveProjectBtn').onclick=()=>{if(projectStore.saveLocal())say('Proyecto guardado dentro de Sword Sexi Studio en este dispositivo.');else say('No se pudo guardar. Comprueba el almacenamiento disponible.');};
 window.addEventListener('pagehide',()=>projectStore.saveLocal());
 document.querySelector('#fileInput').onchange=e=>{if(e.target.files.length)importFiles(e.target.files);e.target.value=''};
@@ -569,6 +602,39 @@ function showToolPanel(mode){
   else renderScenePanel();
 }
 function showResourcePanel(){catalogHost.hidden=true;emptyLibrary.hidden=true;toolPanel.hidden=false;renderResourceLibrary(toolPanel);}
+function renderModularWardrobeBuilder(){
+  catalogHost.hidden=true;emptyLibrary.hidden=true;toolPanel.hidden=false;toolPanel.replaceChildren();
+  const intro=document.createElement('p');intro.className='human-section-note';intro.textContent='Taller de ropa modular. Las prendas se generan con pesos de piel copiados de la base humana y admiten deformaciones esqueléticas y morph targets disponibles.';toolPanel.append(intro);
+  const name=document.createElement('input');name.className='human-select';name.placeholder='Nombre de la prenda';name.value='Prenda nueva';toolPanel.append(name);
+  const type=document.createElement('select');type.className='human-select';
+  for(const [value,label] of [['top','Torso / camiseta'],['pants','Pantalón'],['skirt','Falda'],['dress','Vestido'],['armor','Pechera / armadura'],['cape','Capa'],['boots','Bota'],['gloves','Guantes']]){const option=document.createElement('option');option.value=value;option.textContent=label;type.append(option);}toolPanel.append(type);
+  const material=document.createElement('select');material.className='human-select';
+  for(const [value,label] of [['cloth','Tela PBR'],['leather','Cuero'],['armor','Metal PBR']]){const option=document.createElement('option');option.value=value;option.textContent=label;material.append(option);}toolPanel.append(material);
+  const color=document.createElement('input');color.type='color';color.value='#596b78';color.className='material-color';toolPanel.append(color);
+  const create=document.createElement('button');create.type='button';create.className='rig-button';create.textContent='Construir, previsualizar y guardar';create.addEventListener('click',async()=>{
+    if(!humanSession){say('Primero crea un personaje para construir ropa ajustada a su cuerpo.');return;}
+    create.disabled=true;
+    try{const id='garment-'+Date.now();const config={id,type:type.value,name:name.value.trim()||'Prenda modular',material:material.value,color:color.value};createGarment(humanSession.avatar,config);modularAssets.push({id,kind:'garment',name:config.name,config});saveModularAssets();await saveModularPreview(id);renderModularWardrobeBuilder();say('Prenda construida, vinculada al esqueleto y guardada.');}
+    catch(error){console.error(error);say(error.message||'No se pudo construir la prenda.');}
+    finally{create.disabled=false;}
+  });toolPanel.append(create);
+  const note=document.createElement('p');note.className='editor-note';note.textContent='Biblioteca local. La simulación avanzada de tela y las colisiones físicas todavía requieren una etapa posterior.';toolPanel.append(note);
+  const title=document.createElement('h3');title.className='resource-group-title';title.textContent='Biblioteca de prendas creadas';toolPanel.append(title);
+  for(const asset of modularAssets.filter(item=>item.kind==='garment')){
+    const card=document.createElement('article');card.className='modular-library-card';
+    const preview=document.createElement('div');preview.className='modular-preview';preview.textContent='3D';
+    readModularPreview(asset.id).then(blob=>{if(blob){const img=document.createElement('img');img.src=URL.createObjectURL(blob);img.alt='Vista previa '+asset.name;preview.replaceChildren(img);}});
+    const label=document.createElement('strong');label.textContent=asset.name;
+    const meta=document.createElement('small');meta.textContent=asset.config.type+' · '+asset.config.material;
+    const apply=document.createElement('button');apply.type='button';apply.className='rig-button';apply.textContent='Aplicar al personaje';apply.disabled=!humanSession;
+    apply.addEventListener('click',()=>{try{if(!hasModularAsset(humanSession.root,asset.id))createGarment(humanSession.avatar,asset.config);say('Prenda aplicada al personaje.');}catch(error){say(error.message||'No se pudo aplicar la prenda.');}});
+    const remove=document.createElement('button');remove.type='button';remove.className='rig-button';remove.textContent='Eliminar';
+    remove.addEventListener('click',()=>{if(humanSession)removeCustomObjects(humanSession.root,node=>node.userData?.swordStudioAssetId===asset.id);modularAssets=modularAssets.filter(item=>item.id!==asset.id);saveModularAssets();renderModularWardrobeBuilder();});
+    card.append(preview,label,meta,apply,remove);toolPanel.append(card);
+  }
+  const sources=document.createElement('button');sources.type='button';sources.className='rig-button';sources.textContent='Consultar catálogo de ropa externa';sources.addEventListener('click',()=>showCatalog('wardrobe'));toolPanel.append(sources);
+}
+
 function renderScenePanel(){
   toolPanel.replaceChildren();
   const intro=document.createElement('p');intro.className='human-section-note';intro.textContent='ESCENARIOS 3D · FONDOS CC0';toolPanel.append(intro);
@@ -681,7 +747,7 @@ document.querySelectorAll('.module').forEach(b=>b.onclick=()=>{
   const title=b.dataset.title;document.querySelector('#panelTitle').textContent=title;
   toolPanel.hidden=true;catalogHost.hidden=true;emptyLibrary.hidden=false;
   if(title==='Personalización')showCatalog('personal');
-  else if(title==='Vestuario')showCatalog('wardrobe');
+  else if(title==='Vestuario')renderModularWardrobeBuilder();
   else if(title==='Recursos')showResourcePanel();
   else hideCatalog();
 });
@@ -692,7 +758,7 @@ const savedHumanConfig=projectStore.project.character?.humanConfig;
   if(savedHumanConfig && projectStore.project.scene.asset?.format==='GLB runtime'){
     try{
       const restoredConfig=await hydrateHumanConfig(savedHumanConfig);const session=await loadHumanBase({gender:restoredConfig.gender>=.5?'male':'female',config:restoredConfig});
-      humanSession=session;
+      humanSession=session;applyModularAssets(humanSession);
       add(session.root,'SWORD SEXI STUDIO · Personaje 3D',{name:'HumanForge CC0'},[]);
       projectStore.setHumanConfig(session.getConfig());
       projectStore.setSceneAsset({name:'HumanForge · Personaje 3D',format:'GLB runtime',size:0,source:'HumanForge / MakeHuman / MPFB2',license:'CC0-1.0',triangles:session.manifest.body?.triangles||0});
