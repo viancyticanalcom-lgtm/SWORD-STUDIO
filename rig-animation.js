@@ -416,9 +416,21 @@ export class RigAnimationController {
       ? summary.bones + ' huesos · ' + summary.skinnedMeshes + ' mallas con skin · ' + summary.clips + ' clips importados'
       : 'No se detectó un esqueleto SkinnedMesh en este modelo.';
     this.host.append(status);
-    if (mode === 'animation') this.renderAnimation(summary);
+    if (mode === 'animation') { this.renderAnimation(summary); this.renderFacialPerformanceControls(); }
     else this.renderRigging();
     this.renderExternalRigTools();
+  }
+
+  renderFacialPerformanceControls() {
+    const section=document.createElement('section');section.className='rig-facial-performance';
+    const heading=document.createElement('p');heading.className='human-section-note';heading.textContent='EXPRESIÓN FACIAL · PARPADEO Y VOZ';section.append(heading);
+    const status=this.getFacialStatus();const note=document.createElement('p');note.className='editor-note';
+    note.textContent='Parpadeo automático: '+(status.blinkAvailable?'disponible':'este modelo no trae morphs de párpados')+' · expresiones: '+(status.expressionsAvailable?'disponibles':'morphs faciales no detectados')+' · boca: '+(status.speechAvailable?'disponible':'sin visemas/morphs de boca');section.append(note);
+    const makeSelect=(labelText,options,initial,onChange)=>{const label=document.createElement('label');label.className='human-field-label';label.textContent=labelText;const select=document.createElement('select');select.className='human-select';for(const [value,title] of options){const option=document.createElement('option');option.value=value;option.textContent=title;select.append(option);}select.value=initial;select.addEventListener('change',()=>onChange(select.value));label.append(select);section.append(label);};
+    makeSelect('Emoción',[['neutral','Neutral'],['joy','Alegría'],['sad','Tristeza'],['anger','Enojo'],['surprise','Sorpresa'],['fear','Miedo'],['disgust','Desagrado']],'neutral',value=>this.setFacialContext({emotion:value}));
+    makeSelect('Tono al hablar',[['neutral','Natural'],['warm','Cálido'],['gentle','Suave'],['excited','Entusiasmado'],['serious','Serio'],['angry','Enfadado'],['sad','Triste'],['surprised','Sorprendido'],['fearful','Temeroso']],'neutral',value=>this.setFacialContext({tone:value}));
+    const label=document.createElement('label');label.className='human-field-label';const checkbox=document.createElement('input');checkbox.type='checkbox';checkbox.addEventListener('change',()=>this.setFacialContext({talking:checkbox.checked}));label.append(checkbox,document.createTextNode(' Simular habla'));section.append(label);
+    this.host.append(section);
   }
 
   note(message) {
