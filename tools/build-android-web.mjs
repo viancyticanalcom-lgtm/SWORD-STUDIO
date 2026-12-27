@@ -14,6 +14,7 @@ for(const entry of await (await import('node:fs/promises')).readdir(root,{withFi
 const essentialAssets=[
   'assets/anatomy/manifest.json',
   'assets/human',
+  'assets/vendor/three',
   'assets/brand/sword-sexi-studio-logo.webp',
   'assets/brand/sword-studio-mark.svg',
   'assets/facehair/manifest.json',
@@ -25,4 +26,4 @@ for(const relative of essentialAssets){
   await mkdir(dirname(target),{recursive:true});
   await cp(join(root,relative),target,{recursive:true});
 }
-console.log('Android bundle prepared: app modules, HumanForge body, morph data, eyes and 1K skin textures are packaged locally; environment packs remain deferred.');
+console.log('Android bundle prepared: app modules, Three.js runtime, HumanForge body, morph data, eyes and 1K skin textures are packaged locally; environment packs remain deferred.');
