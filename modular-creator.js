@@ -56,7 +56,7 @@ function bindToBody(avatar,positions,indices,uvs,config,name){
   }
   out.computeVertexNormals();out.computeBoundingBox();out.computeBoundingSphere();
   const mesh=new THREE.SkinnedMesh(out,materialFor(config));
-  mesh.name=name;mesh.userData.swordStudioCustomAsset=true;
+  mesh.name=name;mesh.userData.swordStudioCustomAsset=true;mesh.userData.swordStudioAssetId=config.id||null;
   mesh.position.copy(body.position);mesh.quaternion.copy(body.quaternion);mesh.scale.copy(body.scale);
   mesh.bind(body.skeleton,body.bindMatrix);
   avatar.group.add(mesh);
@@ -121,13 +121,13 @@ function findBone(map,pattern){return [...map].find(([name])=>pattern.test(name)
 function addBoneMesh(avatar,bone,geometry,material,name,position=[0,0,0],rotation=[0,0,0]){
   if(!bone)throw new Error('No se encontró el hueso necesario para este rasgo.');
   const mesh=new THREE.Mesh(geometry,materialFor({material:material||'horn',color:material==='fur'?'#8b745e':undefined}));
-  mesh.name=name;mesh.userData.swordStudioRaceFeature=true;
+  mesh.name=name;mesh.userData.swordStudioRaceFeature=true;mesh.userData.swordStudioAssetId=assetId;
   mesh.position.set(...position);mesh.rotation.set(...rotation);bone.add(mesh);return mesh;
 }
 export function createRaceFeature(avatar,config={}){
   const type=config.type||'horns',map=boneMap(avatar),head=findBone(map,/head/),hips=findBone(map,/hips|pelvis/),chest=findBone(map,/spine2|spine3|chest|upperchest|spine1/),handL=findBone(map,/lefthand/),handR=findBone(map,/righthand/);
   const color=config.color||'#b7a68d',material=materialFor({material:config.material||'horn',color,roughness:config.roughness??.62,metalness:config.metalness??0});
-  const made=[];
+  const made=[];const assetId=config.id||uid();
   const cone=(r,h)=>new THREE.ConeGeometry(r,h,12,4);
   if(type==='horns'){
     for(const side of [-1,1]){const mesh=addBoneMesh(avatar,head,new THREE.ConeGeometry(.045,.22,16,5), 'horn', 'Cuerno '+side,[side*.075,.11,.025],[0,0,side*.32]);mesh.material=material.clone();mesh.material.color.set(color);made.push(mesh);}
@@ -157,7 +157,7 @@ export function createRaceFeature(avatar,config={}){
   }else if(type==='muzzle'){
     const mesh=addBoneMesh(avatar,head,new THREE.SphereGeometry(.085,16,12),'fur','Hocico semihumano',[0,-.055,.12]);mesh.scale.set(1.1,.65,.8);mesh.material=material.clone();made.push(mesh);
   }else throw new Error('Rasgo semihumano no reconocido.');
-  return {id:config.id||uid(),type,name:config.name||type,meshes:made,config:{...config,id:config.id||uid(),type}};
+  return {id:assetId,type,name:config.name||type,meshes:made,config:{...config,id:assetId,type}};
 }
 export function removeCustomObjects(root,predicate){
   const removed=[];root.traverse(node=>{if(node!==root&&predicate(node))removed.push(node);});
