@@ -20,7 +20,7 @@ try {
   await page.locator('#runBabylon').click();
   await page.waitForFunction(() => document.querySelector('#babylonStatus')?.textContent?.includes('COMPLETADA') || document.querySelector('#babylonStatus')?.textContent?.includes('ERROR'), null, { timeout: 30000 });
   const babylonStatus = await page.locator('#babylonStatus').textContent();
-  if (!babylonStatus.includes('COMPLETADA')) throw new Error('Babylon.js benchmark failed: ' + babylonStatus);
+  if (!babylonStatus.includes('COMPLETADA')) { const detail = await page.locator('#canvasMessage').textContent(); throw new Error('Babylon.js benchmark failed: ' + babylonStatus + '. Detail: ' + detail + '. Browser errors: ' + JSON.stringify(errors)); }
 
   const metrics = await page.evaluate(() => ({
     three: document.querySelector('#threeMetrics')?.innerText || '',
