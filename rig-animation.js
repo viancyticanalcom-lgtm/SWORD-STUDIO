@@ -291,6 +291,7 @@ export class RigAnimationController {
         this.originalPose.set(bone.uuid, { position: bone.position.clone(), quaternion: bone.quaternion.clone(), scale: bone.scale.clone() });
       }
     });
+    this.facialController = new FacialPerformanceController(root);
     this.facialMorphTargets = [];
     this.jawBones = [];
     root.traverse(object => {
@@ -838,9 +839,16 @@ export class RigAnimationController {
     this.onPoseChange(this.exportRigData());
   }
 
+  setFacialContext(context = {}) { this.facialController?.setContext(context); }
+
+  getFacialStatus() { return this.facialController?.getStatus() || { morphTargets: 0, blinkAvailable: false, expressionsAvailable: false, speechAvailable: false }; }
+
   update(delta) {
     if (this.mixer) this.mixer.update(delta);
-    if (this.motion === 'none' || this.motionPaused || !this.bones.length) return;
+    if (this.motion === 'none' || this.motionPaused || !this.bones.length) {
+      this.facialController?.update(delta, { talking: false });
+      return;
+    }
     this.elapsed += Math.min(Math.max(delta, 0), 0.05) * this.speed;
     const t = this.elapsed;
     const motion = this.motion;
@@ -967,28 +975,9 @@ export class RigAnimationController {
       bone.quaternion.copy(base.quaternion).multiply(deltaRotation);
     }
 
-    // Drive real facial controls when the imported model exposes jaw/mouth morphs.
-    // Keep the mouth closed for every motion except speaking and laughter.
     const speaking = motion === 'talk' || motion === 'laugh';
-    const mouthOpen = speaking
-      ? (motion === 'laugh'
-        ? 0.12 + Math.max(0, sin(t * 5.2)) * 0.42
-        : 0.08 + (0.5 + 0.5 * sin(t * 7.4)) * 0.30)
-      : 0;
-    for (const target of this.facialMorphTargets || []) {
-      const name = target.name.toLowerCase();
-      const strength = /viseme/.test(name) ? mouthOpen * 0.72 : mouthOpen;
-      target.object.morphTargetInfluences[target.index] = strength;
-    }
-    if (!(this.facialMorphTargets || []).length) {
-      for (const jaw of this.jawBones || []) {
-        const base = this.originalPose.get(jaw.uuid);
-        if (!base) continue;
-        jaw.quaternion.copy(base.quaternion).multiply(
-          new this.THREE.Quaternion().setFromEuler(new this.THREE.Euler(mouthOpen * 0.24, 0, 0, 'XYZ'))
-        );
-      }
-    }
+    const emotion = motion === 'laugh' ? 'joy' : motion === 'talk' ? 'neutral' : motion === 'wave' ? 'joy' : motion === 'sit' ? 'neutral' : 'neutral';
+    this.facialController?.update(delta, { talking: speaking, emotion });
   }}
 
 const THREE_RAD_TO_DEG = value => value * 180 / Math.PI;
