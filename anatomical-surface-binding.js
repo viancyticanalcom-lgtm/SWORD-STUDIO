@@ -35,12 +35,18 @@ export function createAnatomicalSurfaceBinding(THREE,root,mesh,anchors){
   }
   const inverseMesh=new THREE.Matrix4(),inverseRoot=new THREE.Matrix4(),map=new THREE.Matrix4(),map3=new THREE.Matrix3();
   const temp=new THREE.Vector3(),rootOrigin=new THREE.Vector3(),meshOrigin=new THREE.Vector3();
+  const affectedVertices=Object.fromEntries(ZONES.map(zone=>[zone,weights[zone].reduce((count,value)=>count+(value>.05?1:0),0)]));
+  const missingZone=ZONES.find(zone=>affectedVertices[zone]<8);
+  if(missingZone){mesh.geometry=source;geometry.dispose();return{available:false,reason:'La malla no tiene suficientes vértices en la zona '+missingZone+'.',affectedVertices};}
   const bases={breastLeft:new THREE.Vector3(-.075,.015,.055),breastRight:new THREE.Vector3(.075,.015,.055),gluteLeft:new THREE.Vector3(-.075,-.055,-.045),gluteRight:new THREE.Vector3(.075,-.055,-.045)};
-  let disposed=false;
+  let disposed=false,lastUpdate=0;
   return{
-    available:true,vertexCount:position.count,mesh,
-    update(){
+    available:true,vertexCount:position.count,affectedVertices,mesh,
+    update(delta=1/60){
       if(disposed)return false;
+      lastUpdate+=Math.max(0,Number(delta)||0);
+      if(lastUpdate<1/30)return false;
+      lastUpdate=0;
       root.updateMatrixWorld(true);mesh.updateMatrixWorld(true);
       inverseMesh.copy(mesh.matrixWorld).invert();inverseRoot.copy(root.matrixWorld).invert();
       position.array.set(base);
