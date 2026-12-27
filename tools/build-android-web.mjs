@@ -1,17 +1,27 @@
-import { cp, mkdir, readdir, rm } from 'node:fs/promises';
-import { join } from 'node:path';
+import { cp, mkdir, rm } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
 
 const root=process.cwd();
 const output=join(root,'www');
 await rm(output,{recursive:true,force:true});
 await mkdir(output,{recursive:true});
-const entries=await readdir(root,{withFileTypes:true});
-for(const entry of entries){
-  if(entry.isFile() && (entry.name.endsWith('.html')||entry.name.endsWith('.js')||entry.name.endsWith('.css')||entry.name.endsWith('.json'))){
-    if(entry.name==='capacitor.config.json')continue;
-    await cp(join(root,entry.name),join(output,entry.name));
-  }else if(entry.isDirectory() && entry.name==='assets'){
-    await cp(join(root,'assets'),join(output,'assets'),{recursive:true});
-  }
+for(const name of ['index.html','styles.css']){
+  await cp(join(root,name),join(output,name));
 }
-console.log('Android web bundle prepared in www/.');
+for(const entry of await (await import('node:fs/promises')).readdir(root,{withFileTypes:true})){
+  if(entry.isFile()&&entry.name.endsWith('.js'))await cp(join(root,entry.name),join(output,entry.name));
+}
+const essentialAssets=[
+  'assets/anatomy/manifest.json',
+  'assets/brand/sword-sexi-studio-logo.webp',
+  'assets/brand/sword-studio-mark.svg',
+  'assets/facehair/manifest.json',
+  'assets/hair/manifest.json',
+  'assets/wardrobe/manifest.json'
+];
+for(const relative of essentialAssets){
+  const target=join(output,relative);
+  await mkdir(dirname(target),{recursive:true});
+  await cp(join(root,relative),target);
+}
+console.log('Lean Android bundle prepared: app modules, brand files and required manifests only. Deferred environment packs and CDN-served model assets are excluded.');
