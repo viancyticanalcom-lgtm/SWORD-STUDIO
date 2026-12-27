@@ -255,6 +255,14 @@ try {
   await page.waitForFunction(() => (document.querySelector('#toast')?.textContent || '').includes('Prenda construida'), null, { timeout: 30000 });
   if (!(await page.locator('#toolPanel .modular-library-card').count())) throw new Error('Created garment was not added to the local library.');
 
+  await sectionSelect.selectOption('customWardrobe');
+  if (!(await page.locator('#humanEditorControls .modular-library-row').count())) throw new Error('Saved garments are not available inside the character creator.');
+  const wardrobeToggle=page.locator('#humanEditorControls .modular-library-row button').first();
+  await wardrobeToggle.click();
+  await page.locator('#humanEditorControls .modular-library-row button').first().waitFor();
+  if (!(await page.locator('#humanEditorControls .modular-library-row').textContent()).includes('Vestir')) throw new Error('Custom garment could not be unequipped and re-equipped from the character creator.');
+  await page.locator('#humanEditorControls .modular-library-row button').first().click();
+
   // Exercise a race feature on the human skeleton and verify it enters the saved library.
   await sectionSelect.selectOption('semihuman');
   await page.locator('#humanEditorControls button').filter({hasText:'Crear y añadir al personaje'}).click();
