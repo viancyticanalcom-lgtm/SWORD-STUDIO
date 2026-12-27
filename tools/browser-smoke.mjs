@@ -31,7 +31,7 @@ async function auditExportedRig(path) {
   const readAccessor = index => {
     const accessor = glb.accessors[index];
     const view = glb.bufferViews[accessor.bufferView];
-    const start = 20 + jsonLength + (view.byteOffset || 0) + (accessor.byteOffset || 0);
+    const start = 28 + jsonLength + (view.byteOffset || 0) + (accessor.byteOffset || 0);
     const stride = view.byteStride || (accessor.type === 'VEC4' ? 16 : 4);
     const componentBytes = accessor.componentType === 5126 || accessor.componentType === 5125 ? 4 : accessor.componentType === 5123 ? 2 : 1;
     const read = offset => {
@@ -61,7 +61,7 @@ async function auditExportedRig(path) {
       checkedVertices++;
     }
   }
-  return { bones: joints.length, rootBone: names[0], hierarchyRoots: roots.length, skinnedPrimitives: skinned.length, checkedVertices, normalizedWeights: true };
+  return { bones: joints.length, rootBone: names[joints.indexOf(roots[0])], hierarchyRoots: roots.length, skinnedPrimitives: skinned.length, checkedVertices, normalizedWeights: true };
 }
 page.on('pageerror', error => pageErrors.push(error.message));
 page.on('console', message => { if (message.type() === 'error') pageErrors.push(message.text()); });
