@@ -77,7 +77,15 @@ function bindToBody(avatar,positions,indices,uvs,config,name){
   if(g.morphAttributes?.position?.length){
     out.morphAttributes.position=g.morphAttributes.position.map(attr=>{
       const values=[];
-      for(const index of nearestIndices)values.push(attr.getX(index),attr.getY(index),attr.getZ(index));
+      for(let i=0;i<nearestIndices.length;i++){
+        const index=nearestIndices[i],offset=i*3;
+        if(g.morphTargetsRelative)values.push(attr.getX(index),attr.getY(index),attr.getZ(index));
+        else values.push(
+          positions[offset]+attr.getX(index)-source.getX(index),
+          positions[offset+1]+attr.getY(index)-source.getY(index),
+          positions[offset+2]+attr.getZ(index)-source.getZ(index)
+        );
+      }
       return new THREE.Float32BufferAttribute(values,3);
     });
     out.morphTargetsRelative=g.morphTargetsRelative;
