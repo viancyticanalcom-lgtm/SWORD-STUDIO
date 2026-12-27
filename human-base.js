@@ -1,4 +1,4 @@
-import { SRGBColorSpace, Color, Float32BufferAttribute, Object3D } from 'three';
+import { SRGBColorSpace, Color, Float32BufferAttribute, Object3D, Vector3, Matrix4, Matrix3 } from 'three';
 
 const HUMANFORGE_SOURCE='https://esm.sh/gh/abdulrehman043/humanforge@b629cbc9106f0565c909c4fa15cd91e5c98b38cf/src/human/';
 let humanRuntimePromise=null;
@@ -24,6 +24,7 @@ import { normalizeWardrobeSelection } from './wardrobe-rules.js';
 import { SmartFitEngine } from './smart-fit.js';
 import { validateAnatomyModuleManifest } from './anatomy-modules.js';
 import { AnatomicalSecondaryMotion, classifySecondaryMotionAction } from './anatomical-secondary-motion.js';
+import { createAnatomicalSurfaceBinding } from './anatomical-surface-binding.js';
 
 export const HUMAN_ASSET_BASE = 'https://cdn.jsdelivr.net/gh/abdulrehman043/humanforge@b629cbc9106f0565c909c4fa15cd91e5c98b38cf/assets/human';
 export const HAIR_ASSET_BASE = 'https://cdn.jsdelivr.net/gh/viancyticanalcom-lgtm/SWORD-STUDIO@main/assets/hair';
@@ -305,6 +306,9 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     secondaryAnchors.gluteRight = makeAnchor('gluteRight', pelvis, [0.075, -0.055, -0.045]);
     secondaryAnchors.available = Object.values(secondaryAnchors).filter(Boolean).length === 4;
   }
+  const secondarySurface = secondaryAnchors.available && avatar.body?.geometry
+    ? createAnatomicalSurfaceBinding({ Vector3, Matrix4, Matrix3 }, avatar.group, avatar.body, secondaryAnchors)
+    : { available: false, reason: 'La malla corporal no expone una geometría deformable.' };
   const mobileViewport = typeof window !== 'undefined' && window.matchMedia?.('(max-width: 760px)').matches;
   console.info('SWORD STUDIO: base humanoide validada.', baseAudit);
   const tattooManager = new TattooLayerManager(avatar);
@@ -635,7 +639,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     manifest: pkg.manifest,
     getAnatomyModules: () => anatomyModuleStatus.modules.filter(module => module.gender === 'unisex' || module.gender === (config.gender === 1 ? 'male' : 'female')),
     getAnatomyModuleStatus: () => ({ available: anatomyModuleStatus.available, count: anatomyModuleStatus.modules.length, errors: [...anatomyModuleStatus.errors] }),
-    getSecondaryMotionStatus: () => ({ enabled: config.gender === 0, anchorsAvailable: secondaryAnchors.available, anchors: Object.values(secondaryAnchors).filter(Boolean).length, skinDeformationBound: false, note: 'Los puntos auxiliares siguen huesos del torso y pelvis; faltan pesos de piel reales para deformar la malla.' }),
+    getSecondaryMotionStatus: () => ({ enabled: config.gender === 0, anchorsAvailable: secondaryAnchors.available, anchors: Object.values(secondaryAnchors).filter(Boolean).length, skinDeformationBound: !!secondarySurface.available, vertices: secondarySurface.vertexCount || 0, note: secondarySurface.available ? 'La superficie corporal recibe deformación localizada de las cuatro zonas.' : (secondarySurface.reason || 'La malla corporal no está conectada a la simulación.') }),
     updateSecondaryMotion: (delta, motionState = {}) => {
       if (!secondaryMotion || config.gender !== 0) return null;
       const action = classifySecondaryMotionAction(motionState.action || 'idle');
@@ -644,7 +648,9 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
         phase: Number(motionState.phase) || 0,
         breathing: motionState.breathing !== false,
         impact: Number(motionState.impact) || 0,
-        dt: delta
+        dt: delta,
+        acceleration: motionState.acceleration || { x: 0, y: 0, z: 0 },
+        poseMotion: motionState.poseMotion || { x: 0, y: 0, z: 0 }
       });
       for (const name of secondaryMotion.getZoneNames()) {
         const anchor = secondaryAnchors[name];
@@ -655,6 +661,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
         const offset = offsets[name];
         anchor.position.set(base[0] + offset.x, base[1] + offset.y, base[2] + offset.z);
       }
+      secondarySurface.update?.();
       return offsets;
     },
     getFacialHair: () => pkg.manifest.proxies.filter(proxy => faceHairIds.has(proxy.id)).map(proxy => ({ ...proxy, label: FACEHAIR_LABELS[proxy.id] || proxy.id, preview: proxy.preview ? `${FACEHAIR_ASSET_BASE}/${(proxy.preview.startsWith('facehair/') ? proxy.preview.slice(9) : proxy.preview)}` : null })),
