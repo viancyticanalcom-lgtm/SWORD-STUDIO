@@ -111,7 +111,7 @@ try {
 
   const result = await page.locator('#toast').textContent();
   if (!result?.includes('Personaje listo')) {
-    throw new Error('HumanForge runtime did not finish: ' + result + ' | browserErrors=' + JSON.stringify(pageErrors) + ' | failedRequests=' + JSON.stringify(failedRequests));
+    throw new Error('HumanForge runtime did not finish: ' + result + ' | browserErrors=' + JSON.stringify(pageErrors) + ' | failedResponses=' + JSON.stringify(failedResponses) + ' | failedRequests=' + JSON.stringify(failedRequests));
   }
 
   const meshCount = Number(await page.locator('#objectCount').textContent());
