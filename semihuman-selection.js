@@ -9,9 +9,14 @@
 const CATEGORIES = new Set(['ears','horns','tails','wings','scales','eyes','claws','fur']);
 const MODES = new Set(['surface-weld','body-material-layer','skinned-appendage','eye-surface-variant']);
 
-function validRuntimeAsset(item, body) {
-  if (!item || item.runtimeReady !== true || !item.runtimeAsset) return false;
-  const integration = item.integration;
+function validRuntimeAsset(item, body, gender = 'default') {
+  if (!item) return false;
+  const variant = item.variants?.[gender];
+  if (item.variants && !variant) return false;
+  const runtimeReady = variant ? variant.runtimeReady : item.runtimeReady;
+  const runtimeAsset = variant ? variant.runtimeAsset : item.runtimeAsset;
+  const integration = variant ? variant.integration : item.integration;
+  if (runtimeReady !== true || !runtimeAsset) return false;
   if (!integration || !MODES.has(integration.mode)) return false;
   if (integration.bodyTopology !== body.topologyId) return false;
   if (integration.skeleton !== body.skeletonId) return false;
@@ -34,15 +39,26 @@ function validRuntimeAsset(item, body) {
   return integration.eyeSurface === 'existing-eye-mesh' && integration.morphAware === true;
 }
 
-export function createSemihumanSelection(manifest, bodyDescriptor, initialSelection = []) {
+export function createSemihumanSelection(manifest, bodyDescriptor, initialSelection = [], initialGender = 'female') {
   if (!manifest || manifest.schemaVersion !== 1 || !Array.isArray(manifest.categories)) {
     throw new Error('La biblioteca semihumana no tiene un manifiesto compatible.');
   }
-  if (!bodyDescriptor?.topologyId || !bodyDescriptor?.skeletonId || !bodyDescriptor?.morphSetId ||
-      !bodyDescriptor?.uvSet || !Array.isArray(bodyDescriptor.bones)) {
-    throw new Error('La base del personaje no declara topología, esqueleto, morphs, UV y huesos.');
+  const isSingleBody = !!bodyDescriptor?.topologyId;
+  const descriptors = isSingleBody ? { default: bodyDescriptor } : bodyDescriptor;
+  const bodies = {};
+  for (const gender of ['female', 'male']) {
+    const descriptor = descriptors?.[gender];
+    if (isSingleBody && gender === 'male') continue;
+    if (!descriptor?.topologyId || !descriptor?.skeletonId || !descriptor?.morphSetId ||
+        !descriptor?.uvSet || !Array.isArray(descriptor.bones)) {
+      if (isSingleBody) throw new Error('La base del personaje no declara topología, esqueleto, morphs, UV y huesos.');
+      throw new Error('Falta la descripción anatómica independiente del cuerpo ' + gender + '.');
+    }
+    bodies[gender] = { ...descriptor, bones: new Set(descriptor.bones) };
   }
-  const body = { ...bodyDescriptor, bones: new Set(bodyDescriptor.bones) };
+  if (isSingleBody) bodies.default = { ...bodyDescriptor, bones: new Set(bodyDescriptor.bones) };
+  let activeGender = isSingleBody ? 'default' : initialGender;
+  if (!bodies[activeGender]) throw new Error('El cuerpo activo no tiene una base compatible.');
   const entries = new Map();
   for (const category of manifest.categories) {
     if (!CATEGORIES.has(category.id)) continue;
@@ -52,9 +68,9 @@ export function createSemihumanSelection(manifest, bodyDescriptor, initialSelect
     }
   }
   const selected = new Set();
-  const unavailable = id => {
+  const unavailable = (id, gender = activeGender) => {
     const item = entries.get(id);
-    return !item || !validRuntimeAsset(item, body);
+    return !item || !validRuntimeAsset(item, bodies[gender], gender);
   };
   for (const id of initialSelection) {
     if (!unavailable(id)) selected.add(id);
@@ -66,8 +82,9 @@ export function createSemihumanSelection(manifest, bodyDescriptor, initialSelect
         category: item.category,
         label: item.label,
         selectable: !unavailable(item.id),
+        compatibleGenders: isSingleBody ? ['default'] : ['female','male'].filter(gender => !unavailable(item.id, gender)),
         selected: selected.has(item.id),
-        reason: unavailable(item.id) ? 'Pendiente de integración anatómica y validación 3D.' : null,
+        reason: unavailable(item.id) ? 'La pieza no tiene una variante validada para este cuerpo y su esqueleto.' : null,
       }));
     },
     select(id, enabled = true) {
@@ -77,6 +94,13 @@ export function createSemihumanSelection(manifest, bodyDescriptor, initialSelect
       else selected.delete(id);
       return { ok: true, selected: [...selected] };
     },
+    switchBody(gender) {
+      if (isSingleBody || !bodies[gender]) return { ok: false, reason: 'La base corporal solicitada no está disponible.' };
+      activeGender = gender;
+      for (const id of [...selected]) if (unavailable(id, activeGender)) selected.delete(id);
+      return { ok: true, gender: activeGender, selected: [...selected] };
+    },
+    bodyGender() { return activeGender; },
     selected() { return [...selected]; },
     isSelected(id) { return selected.has(id); },
   });
