@@ -91,8 +91,8 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/human-female
-          git commit -m "Add dedicated female body mesh and rest-pose skeleton" || echo "Female package unchanged"
+          git add assets/human assets/human-female
+          git commit -m "Add separate male and female body meshes and rest-pose skeletons" || echo "Female package unchanged"
           git push origin HEAD:feature/semihuman-and-offline-assets
 
   verify-and-build:
