@@ -2,7 +2,7 @@ name: Browser runtime smoke test
 
 on:
   push:
-    branches: [main, cleanup/character-studio-focus]
+    branches: [main, cleanup/character-studio-focus, feature/semihuman-and-offline-assets]
   pull_request:
     branches: [main]
   workflow_dispatch:
