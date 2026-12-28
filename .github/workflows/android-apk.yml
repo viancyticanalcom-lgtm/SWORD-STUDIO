@@ -2,7 +2,7 @@ name: Build SWORD STUDIO Android APK
 
 on:
   push:
-    branches: [cleanup/character-studio-focus]
+    branches: [cleanup/character-studio-focus, feature/semihuman-and-offline-assets]
   pull_request:
     branches: [main]
   workflow_dispatch:
