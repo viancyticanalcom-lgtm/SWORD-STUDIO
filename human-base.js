@@ -10,9 +10,9 @@ import { createAnatomicalSurfaceBinding } from './anatomical-surface-binding.js'
 import { createAnatomicalClothingBinding } from './anatomical-clothing-binding.js';
 
 export const HUMAN_ASSET_BASE = './assets/human';
-export const HAIR_ASSET_BASE = 'https://cdn.jsdelivr.net/gh/viancyticanalcom-lgtm/SWORD-STUDIO@main/assets/hair';
-export const FACEHAIR_ASSET_BASE = 'https://cdn.jsdelivr.net/gh/viancyticanalcom-lgtm/SWORD-STUDIO@main/assets/facehair';
-export const WARDROBE_ASSET_BASE = 'https://cdn.jsdelivr.net/gh/viancyticanalcom-lgtm/SWORD-STUDIO@main/assets/wardrobe';
+export const HAIR_ASSET_BASE = './assets/hair';
+export const FACEHAIR_ASSET_BASE = './assets/facehair';
+export const WARDROBE_ASSET_BASE = './assets/wardrobe';
 export const ANATOMY_MODULE_MANIFEST = './assets/anatomy/manifest.json';
 
 const fitForId = id => /^female_|_female(?:_|$)/i.test(id) ? 'female' : /^male_|_male(?:_|$)/i.test(id) ? 'male' : 'unisex';

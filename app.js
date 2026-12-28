@@ -326,7 +326,7 @@ function applyModularAssets(session){
   for(const asset of modularAssets){
     if(!equipped.has(asset.id))continue;
     if(hasModularAsset(session.root,asset.id))continue;
-    try{if(asset.kind==='garment')createGarment(session.avatar,asset.config);else if(asset.kind==='race')createRaceFeature(session.avatar,asset.config);}
+    try{if(asset.kind==='garment')createGarment(session.avatar,asset.config);else if(asset.kind==='race')console.warn('Rasgo semihumano antiguo omitido: se requiere una malla anatómica soldada y con rig validado.',asset.name);}
     catch(error){console.warn('No se pudo restaurar el recurso modular '+asset.name,error);}
   }
 }
@@ -389,18 +389,19 @@ function renderHumanEditor(){
     return;
   }
   if(humanSection==='semihuman'){
-    const intro=document.createElement('p');intro.className='human-section-note';intro.textContent='Módulos raciales sobre una base humanoide humana. Las piezas se anclan al esqueleto y quedan guardadas para reutilizarlas.';humanEditorHost.append(intro);
-    const type=document.createElement('select');type.className='human-select';
-    const options=[['horns','Cuernos'],['ears','Orejas animales'],['tail','Cola'],['wings','Alas'],['claws','Garras'],['fangs','Colmillos'],['scales','Escamas corporales'],['fur','Pelaje facial'],['muzzle','Hocico / fauces'],['mane','Melena / pelo animal']];
-    for(const [value,label] of options){const option=document.createElement('option');option.value=value;option.textContent=label;type.append(option);}humanEditorHost.append(type);
-    const color=document.createElement('input');color.type='color';color.value='#b7a68d';color.className='material-color';humanEditorHost.append(color);
-    const material=document.createElement('select');material.className='human-select';
-    for(const [value,label] of [['horn','Cuerno / queratina'],['fur','Pelaje'],['scale','Escamas'],['armor','Metal'],['leather','Cuero']]){const option=document.createElement('option');option.value=value;option.textContent=label;material.append(option);}humanEditorHost.append(material);
-    const addFeature=document.createElement('button');addFeature.type='button';addFeature.className='rig-button';addFeature.textContent='Crear y añadir al personaje';
-    addFeature.addEventListener('click',()=>{try{const id='race-'+Date.now();const config={id,type:type.value,name:options.find(item=>item[0]===type.value)?.[1]||type.value,color:color.value,material:material.value};createRaceFeature(humanSession.avatar,config);modularAssets.push({id,kind:'race',name:config.name,config});saveModularAssets();setModularEquipped(id,true);renderHumanEditor();say('Rasgo semihumano añadido y guardado.');}catch(error){console.error(error);say(error.message||'No se pudo crear el rasgo.');}});
-    humanEditorHost.append(addFeature);
-    const libraryTitle=document.createElement('p');libraryTitle.className='human-section-note';libraryTitle.textContent='Rasgos guardados';humanEditorHost.append(libraryTitle);
-    for(const asset of modularAssets.filter(item=>item.kind==='race')){const row=document.createElement('div');row.className='modular-library-row';const label=document.createElement('strong');label.textContent=asset.name;const equipped=(projectStore.project.character?.equippedModularIds||[]).includes(asset.id);const toggle=document.createElement('button');toggle.type='button';toggle.className='rig-button';toggle.textContent=equipped?'Retirar':'Aplicar';toggle.addEventListener('click',()=>{if(equipped)removeCustomObjects(humanSession.root,node=>node.userData?.swordStudioAssetId===asset.id);else if(!hasModularAsset(humanSession.root,asset.id))createRaceFeature(humanSession.avatar,asset.config);setModularEquipped(asset.id,!equipped);renderHumanEditor();});const remove=document.createElement('button');remove.type='button';remove.className='rig-button';remove.textContent='Eliminar de biblioteca';remove.addEventListener('click',()=>{removeCustomObjects(humanSession.root,node=>node.userData?.swordStudioAssetId===asset.id);setModularEquipped(asset.id,false);modularAssets=modularAssets.filter(item=>item.id!==asset.id);saveModularAssets();renderHumanEditor();});row.append(label,toggle,remove);humanEditorHost.append(row);}
+    const intro=document.createElement('p');intro.className='human-section-note';intro.textContent='Biblioteca semihumana descargada. Estamos convirtiendo cada pieza para que forme parte real del cuerpo, comparta sus morphs y no quede como un objeto pegado.';humanEditorHost.append(intro);
+    const groups=[
+      ['Orejas y rasgos faciales','Orejas felinas, caninas y de conejo; hocicos y formas animales.'],
+      ['Cuernos','Fauno, minotauro y variantes fantásticas.'],
+      ['Colas','Colas felinas, tigre, demoníacas y peludas.'],
+      ['Alas','Dragón, hueso, mariposa y libélula.'],
+      ['Escamas y piel reptiliana','Capas de superficie con mapas de color, relieve y rugosidad.'],
+      ['Ojos semihumanos','Iris felino de pupila vertical, ámbar lupino, reptiliano y luminoso.'],
+      ['Garras y pelaje localizado','Rasgos integrados con dedos, cara y superficie corporal.']
+    ];
+    for(const [heading,detail] of groups){const card=document.createElement('article');card.className='modular-library-card';const title=document.createElement('strong');title.textContent=heading;const note=document.createElement('p');note.textContent=detail;const status=document.createElement('small');status.textContent='Fuente descargada · adaptación anatómica pendiente';card.append(title,note,status);humanEditorHost.append(card);}
+    const warning=document.createElement('p');warning.className='editor-note';warning.textContent='No se activan todavía como piezas equipables: las deformaciones MakeHuman no coinciden con la malla HumanForge. Primero hay que adaptar topología, soldar las uniones, crear pesos de piel y probar el movimiento. Así evitamos huecos, costuras y piezas flotantes.';humanEditorHost.append(warning);
+    const eyeNote=document.createElement('p');eyeNote.className='editor-note';eyeNote.textContent='Los nueve mapas de ojos actuales ya están incluidos localmente. Las variantes felina, lupina, reptiliana y luminosa se crearán sobre la superficie ocular existente, no como ojos flotantes.';humanEditorHost.append(eyeNote);
     return;
   }
   if(humanSection.startsWith('wardrobe:')){

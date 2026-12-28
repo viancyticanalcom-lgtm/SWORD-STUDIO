@@ -1,0 +1,734 @@
+{
+  "schemaVersion": 1,
+  "packs": [
+    {
+      "archive": "animal01_cc0.zip",
+      "sizeBytes": 441574,
+      "entries": 11,
+      "files": [
+        {
+          "path": "targets/animal/culturalibre_faun_face.thumb",
+          "sizeBytes": 64605
+        },
+        {
+          "path": "targets/animal/titleknown_catgirl_ears.thumb",
+          "sizeBytes": 67973
+        },
+        {
+          "path": "targets/animal/titleknown_catgirl_ears.target",
+          "sizeBytes": 21590
+        },
+        {
+          "path": "targets/animal/culturalibre_faun_face.target",
+          "sizeBytes": 82867
+        },
+        {
+          "path": "targets/animal/jaldmic_equinus_headv2.target",
+          "sizeBytes": 103965
+        },
+        {
+          "path": "targets/animal/elvs_piggy_nose1.target",
+          "sizeBytes": 7173
+        },
+        {
+          "path": "targets/animal/jaldmic_donkey_head.target",
+          "sizeBytes": 130817
+        },
+        {
+          "path": "targets/animal/elvs_piggy_nose1.thumb",
+          "sizeBytes": 61325
+        },
+        {
+          "path": "targets/animal/jaldmic_equinus_headv2.thumb",
+          "sizeBytes": 63199
+        },
+        {
+          "path": "targets/animal/jaldmic_donkey_head.thumb",
+          "sizeBytes": 70370
+        },
+        {
+          "path": "packs/animal01.json",
+          "sizeBytes": 2391
+        }
+      ]
+    },
+    {
+      "archive": "animal02_cc-by.zip",
+      "sizeBytes": 629070,
+      "entries": 17,
+      "files": [
+        {
+          "path": "targets/animal/jaldmic_shark_mouth.target",
+          "sizeBytes": 37893
+        },
+        {
+          "path": "targets/animal/jaldmic_dropped_ears.target",
+          "sizeBytes": 28507
+        },
+        {
+          "path": "targets/animal/jaldmic_bunny_rabbit_ears_v2.target",
+          "sizeBytes": 19726
+        },
+        {
+          "path": "targets/animal/jaldmic_furry_mouth_feline_v4.thumb",
+          "sizeBytes": 69687
+        },
+        {
+          "path": "targets/animal/jaldmic_canine_ears_v2.thumb",
+          "sizeBytes": 63283
+        },
+        {
+          "path": "targets/animal/jaldmic_furry_mouth_reptile.target",
+          "sizeBytes": 32581
+        },
+        {
+          "path": "targets/animal/jaldmic_shark_mouth.thumb",
+          "sizeBytes": 70334
+        },
+        {
+          "path": "targets/animal/jaldmic_furry_mouth_reptile.thumb",
+          "sizeBytes": 73316
+        },
+        {
+          "path": "targets/animal/jaldmic_furrymouth_canine_v4.target",
+          "sizeBytes": 29714
+        },
+        {
+          "path": "targets/animal/jaldmic_canine_ears_v2.target",
+          "sizeBytes": 19408
+        },
+        {
+          "path": "targets/animal/jaldmic_bunny_rabbit_ears_v2.thumb",
+          "sizeBytes": 62700
+        },
+        {
+          "path": "targets/animal/jaldmic_furry_mouth_feline_v4.target",
+          "sizeBytes": 30447
+        },
+        {
+          "path": "targets/animal/jaldmic_furrymouth_canine_v4.thumb",
+          "sizeBytes": 70655
+        },
+        {
+          "path": "targets/animal/jaldmic_dropped_ears.thumb",
+          "sizeBytes": 72116
+        },
+        {
+          "path": "targets/animal/jaldmic_feline_ears_v2.thumb",
+          "sizeBytes": 73542
+        },
+        {
+          "path": "targets/animal/jaldmic_feline_ears_v2.target",
+          "sizeBytes": 19623
+        },
+        {
+          "path": "packs/animal02.json",
+          "sizeBytes": 3759
+        }
+      ]
+    },
+    {
+      "archive": "animal03_cc-by.zip",
+      "sizeBytes": 1814584,
+      "entries": 33,
+      "files": [
+        {
+          "path": "targets/animal/jaldmic_perro_dog_head.thumb",
+          "sizeBytes": 80386
+        },
+        {
+          "path": "targets/animal/jaldmic_care_bear_head.target",
+          "sizeBytes": 101747
+        },
+        {
+          "path": "targets/animal/jaldmic_squirrel_head.thumb",
+          "sizeBytes": 62160
+        },
+        {
+          "path": "targets/animal/jaldmic_pikachu_head.thumb",
+          "sizeBytes": 68277
+        },
+        {
+          "path": "targets/animal/jaldmic_wolf_headv3.target",
+          "sizeBytes": 121218
+        },
+        {
+          "path": "targets/animal/jaldmic_rabbit_hare_head.target",
+          "sizeBytes": 111595
+        },
+        {
+          "path": "targets/animal/jaldmic_mirage_head.thumb",
+          "sizeBytes": 84424
+        },
+        {
+          "path": "targets/animal/jaldmic_tiger_head.thumb",
+          "sizeBytes": 76247
+        },
+        {
+          "path": "targets/animal/jaldmic_fox_head_cartoon.thumb",
+          "sizeBytes": 72401
+        },
+        {
+          "path": "targets/animal/jaldmic_care_bear_head.thumb",
+          "sizeBytes": 76673
+        },
+        {
+          "path": "targets/animal/jaldmic_fox_head_cartoon.target",
+          "sizeBytes": 129999
+        },
+        {
+          "path": "targets/animal/jaldmic_tiger_head.target",
+          "sizeBytes": 130003
+        },
+        {
+          "path": "targets/animal/jaldmic_cat_head.thumb",
+          "sizeBytes": 63641
+        },
+        {
+          "path": "targets/animal/jaldmic_bear_head.target",
+          "sizeBytes": 132402
+        },
+        {
+          "path": "targets/animal/jaldmic_hazel_rabbit_head.target",
+          "sizeBytes": 129233
+        },
+        {
+          "path": "targets/animal/jaldmic_wolf_headv3.thumb",
+          "sizeBytes": 59820
+        },
+        {
+          "path": "targets/animal/jaldmic_mirage_head.target",
+          "sizeBytes": 128737
+        },
+        {
+          "path": "targets/animal/jaldmic_squirrel_head.target",
+          "sizeBytes": 128328
+        },
+        {
+          "path": "targets/animal/jaldmic_lion.thumb",
+          "sizeBytes": 62367
+        },
+        {
+          "path": "targets/animal/jaldmic_vaca_cow_head.thumb",
+          "sizeBytes": 73019
+        },
+        {
+          "path": "targets/animal/jaldmic_perro_dog_head.target",
+          "sizeBytes": 131078
+        },
+        {
+          "path": "targets/animal/jaldmic_bear_head_cartoon.target",
+          "sizeBytes": 129154
+        },
+        {
+          "path": "targets/animal/jaldmic_hazel_rabbit_head.thumb",
+          "sizeBytes": 77407
+        },
+        {
+          "path": "targets/animal/jaldmic_vulpix_head.target",
+          "sizeBytes": 99391
+        },
+        {
+          "path": "targets/animal/jaldmic_vaca_cow_head.target",
+          "sizeBytes": 130773
+        },
+        {
+          "path": "targets/animal/jaldmic_pikachu_head.target",
+          "sizeBytes": 94601
+        },
+        {
+          "path": "targets/animal/jaldmic_vulpix_head.thumb",
+          "sizeBytes": 77698
+        },
+        {
+          "path": "targets/animal/jaldmic_bear_head.thumb",
+          "sizeBytes": 81625
+        },
+        {
+          "path": "targets/animal/jaldmic_bear_head_cartoon.thumb",
+          "sizeBytes": 80762
+        },
+        {
+          "path": "targets/animal/jaldmic_rabbit_hare_head.thumb",
+          "sizeBytes": 58388
+        },
+        {
+          "path": "targets/animal/jaldmic_cat_head.target",
+          "sizeBytes": 122667
+        },
+        {
+          "path": "targets/animal/jaldmic_lion.target",
+          "sizeBytes": 130782
+        },
+        {
+          "path": "packs/animal03.json",
+          "sizeBytes": 7918
+        }
+      ]
+    },
+    {
+      "archive": "animal04_cc-by.zip",
+      "sizeBytes": 1141267,
+      "entries": 11,
+      "files": [
+        {
+          "path": "targets/animal/jaldmic_donkey.thumb",
+          "sizeBytes": 58621
+        },
+        {
+          "path": "targets/animal/jaldmic_perro_dog.target",
+          "sizeBytes": 475577
+        },
+        {
+          "path": "targets/animal/jaldmic_horse.thumb",
+          "sizeBytes": 63471
+        },
+        {
+          "path": "targets/animal/jaldmic_care_bear_body_experiment.thumb",
+          "sizeBytes": 69578
+        },
+        {
+          "path": "targets/animal/jaldmic_donkey.target",
+          "sizeBytes": 474187
+        },
+        {
+          "path": "targets/animal/jaldmic_horse.target",
+          "sizeBytes": 477080
+        },
+        {
+          "path": "targets/animal/jaldmic_perro_dog.thumb",
+          "sizeBytes": 64784
+        },
+        {
+          "path": "targets/animal/jaldmic_vaca_cow.target",
+          "sizeBytes": 476049
+        },
+        {
+          "path": "targets/animal/jaldmic_vaca_cow.thumb",
+          "sizeBytes": 67820
+        },
+        {
+          "path": "targets/animal/jaldmic_care_bear_body_experiment.target",
+          "sizeBytes": 439065
+        },
+        {
+          "path": "packs/animal04.json",
+          "sizeBytes": 2521
+        }
+      ]
+    },
+    {
+      "archive": "bodyparts01_cc0.zip",
+      "sizeBytes": 829685,
+      "entries": 20,
+      "files": [
+        {
+          "path": "clothes/culturalibre_faun_horns/culturalibre_faun_horns.thumb",
+          "sizeBytes": 24523
+        },
+        {
+          "path": "clothes/culturalibre_faun_horns/faun_horns.mhmat",
+          "sizeBytes": 224
+        },
+        {
+          "path": "clothes/culturalibre_faun_horns/culturalibre_faun_horns.mhclo",
+          "sizeBytes": 435294
+        },
+        {
+          "path": "clothes/culturalibre_faun_horns/faun_horns.obj",
+          "sizeBytes": 513226
+        },
+        {
+          "path": "clothes/culturalibre_faun_horns/faun_horns.png",
+          "sizeBytes": 126707
+        },
+        {
+          "path": "clothes/culturalibre_minotaur_horns/culturalibre_minotaur_horns.thumb",
+          "sizeBytes": 19374
+        },
+        {
+          "path": "clothes/culturalibre_minotaur_horns/minotaur_horns.mhmat",
+          "sizeBytes": 219
+        },
+        {
+          "path": "clothes/culturalibre_minotaur_horns/minotaur_horns.obj",
+          "sizeBytes": 90338
+        },
+        {
+          "path": "clothes/culturalibre_minotaur_horns/horns.png",
+          "sizeBytes": 39193
+        },
+        {
+          "path": "clothes/culturalibre_minotaur_horns/culturalibre_minotaur_horns.mhclo",
+          "sizeBytes": 82259
+        },
+        {
+          "path": "clothes/freezychan_lucoa_quetzalcoatl_horns/HornsDiff.png",
+          "sizeBytes": 204679
+        },
+        {
+          "path": "clothes/freezychan_lucoa_quetzalcoatl_horns/freezychan_lucoa_quetzalcoatl_horns.mhclo",
+          "sizeBytes": 52671
+        },
+        {
+          "path": "clothes/freezychan_lucoa_quetzalcoatl_horns/lucoa_horns.obj",
+          "sizeBytes": 69464
+        },
+        {
+          "path": "clothes/freezychan_lucoa_quetzalcoatl_horns/freezychan_lucoa_quetzalcoatl_horns.thumb",
+          "sizeBytes": 11430
+        },
+        {
+          "path": "clothes/freezychan_lucoa_quetzalcoatl_horns/lucoa_horns.mhmat",
+          "sizeBytes": 485
+        },
+        {
+          "path": "clothes/jaldmic_houndoom_horns/jaldmic_houndoom_horns.thumb",
+          "sizeBytes": 39641
+        },
+        {
+          "path": "clothes/jaldmic_houndoom_horns/houndoom_horns.mhmat",
+          "sizeBytes": 455
+        },
+        {
+          "path": "clothes/jaldmic_houndoom_horns/jaldmic_houndoom_horns.mhclo",
+          "sizeBytes": 29394
+        },
+        {
+          "path": "clothes/jaldmic_houndoom_horns/houndoom_horns.obj",
+          "sizeBytes": 33578
+        },
+        {
+          "path": "packs/bodyparts01.json",
+          "sizeBytes": 2020
+        }
+      ]
+    },
+    {
+      "archive": "bodyparts03_cc-by.zip",
+      "sizeBytes": 38804877,
+      "entries": 61,
+      "files": [
+        {
+          "path": "clothes/elvs_static_wings1_dragonfly/dragonfly_wings1.mhmat",
+          "sizeBytes": 833
+        },
+        {
+          "path": "clothes/elvs_static_wings1_dragonfly/dftex41.png",
+          "sizeBytes": 1236988
+        },
+        {
+          "path": "clothes/elvs_static_wings1_dragonfly/elvs_static_wings1_dragonfly.thumb",
+          "sizeBytes": 43276
+        },
+        {
+          "path": "clothes/elvs_static_wings1_dragonfly/elvs_static_wings1_dragonfly.mhclo",
+          "sizeBytes": 471889
+        },
+        {
+          "path": "clothes/elvs_static_wings1_dragonfly/dragonfly_wings1.obj",
+          "sizeBytes": 567843
+        },
+        {
+          "path": "clothes/elvs_static_wings2_dragon1/elvs_dragonwing1.mhmat",
+          "sizeBytes": 835
+        },
+        {
+          "path": "clothes/elvs_static_wings2_dragon1/elvs_static_wings2_dragon1.thumb",
+          "sizeBytes": 24498
+        },
+        {
+          "path": "clothes/elvs_static_wings2_dragon1/elvs_static_wings2_dragon1.mhclo",
+          "sizeBytes": 35178
+        },
+        {
+          "path": "clothes/elvs_static_wings2_dragon1/dragonwingstex4.png",
+          "sizeBytes": 1575891
+        },
+        {
+          "path": "clothes/elvs_static_wings2_dragon1/elvs_dragonwing1.obj",
+          "sizeBytes": 39564
+        },
+        {
+          "path": "clothes/elvs_childrens_costume_wings1/wingcostume_child1.mhmat",
+          "sizeBytes": 785
+        },
+        {
+          "path": "clothes/elvs_childrens_costume_wings1/elvs_childrens_costume_wings1.mhclo",
+          "sizeBytes": 740147
+        },
+        {
+          "path": "clothes/elvs_childrens_costume_wings1/wingstex1.png",
+          "sizeBytes": 583474
+        },
+        {
+          "path": "clothes/elvs_childrens_costume_wings1/wingcostume_child1.obj",
+          "sizeBytes": 1008542
+        },
+        {
+          "path": "clothes/elvs_childrens_costume_wings1/elvs_childrens_costume_wings1.thumb",
+          "sizeBytes": 32303
+        },
+        {
+          "path": "clothes/elvs_cat_tail_as_clothes_1/cat_tail_1b.mhmat",
+          "sizeBytes": 912
+        },
+        {
+          "path": "clothes/elvs_cat_tail_as_clothes_1/elvs_cat_tail_as_clothes_1.thumb",
+          "sizeBytes": 11136
+        },
+        {
+          "path": "clothes/elvs_cat_tail_as_clothes_1/white_fur_displacement.png",
+          "sizeBytes": 2979057
+        },
+        {
+          "path": "clothes/elvs_cat_tail_as_clothes_1/white_fur_bump.png",
+          "sizeBytes": 2866795
+        },
+        {
+          "path": "clothes/elvs_cat_tail_as_clothes_1/white_fur_specs.png",
+          "sizeBytes": 2368536
+        },
+        {
+          "path": "clothes/elvs_cat_tail_as_clothes_1/elvs_cat_tail_as_clothes_1.mhclo",
+          "sizeBytes": 31454
+        },
+        {
+          "path": "clothes/elvs_cat_tail_as_clothes_1/white_fur_normals.png",
+          "sizeBytes": 2226046
+        },
+        {
+          "path": "clothes/elvs_cat_tail_as_clothes_1/white_fur_texture2.png",
+          "sizeBytes": 4266195
+        },
+        {
+          "path": "clothes/elvs_cat_tail_as_clothes_1/cat_tail_1b.obj",
+          "sizeBytes": 37137
+        },
+        {
+          "path": "clothes/culturalibre_cl_devil_tail/tail.png",
+          "sizeBytes": 98239
+        },
+        {
+          "path": "clothes/culturalibre_cl_devil_tail/cl_devil_tail.obj",
+          "sizeBytes": 16696
+        },
+        {
+          "path": "clothes/culturalibre_cl_devil_tail/culturalibre_cl_devil_tail.mhclo",
+          "sizeBytes": 17093
+        },
+        {
+          "path": "clothes/culturalibre_cl_devil_tail/cl_devil_tail.mhmat",
+          "sizeBytes": 511
+        },
+        {
+          "path": "clothes/culturalibre_cl_devil_tail/culturalibre_cl_devil_tail.thumb",
+          "sizeBytes": 10911
+        },
+        {
+          "path": "clothes/elvs_static_wings4_bone_wings1/bone2.png",
+          "sizeBytes": 1343949
+        },
+        {
+          "path": "clothes/elvs_static_wings4_bone_wings1/bonewings1.obj",
+          "sizeBytes": 956447
+        },
+        {
+          "path": "clothes/elvs_static_wings4_bone_wings1/elvs_static_wings4_bone_wings1.thumb",
+          "sizeBytes": 24516
+        },
+        {
+          "path": "clothes/elvs_static_wings4_bone_wings1/elvs_static_wings4_bone_wings1.mhclo",
+          "sizeBytes": 714753
+        },
+        {
+          "path": "clothes/elvs_static_wings4_bone_wings1/bonewings1.mhmat",
+          "sizeBytes": 868
+        },
+        {
+          "path": "clothes/elvs_static_wings5_fairy_moth1/mothwingtex1a.png",
+          "sizeBytes": 1542794
+        },
+        {
+          "path": "clothes/elvs_static_wings5_fairy_moth1/elvs_static_wings5_fairy_moth1.mhclo",
+          "sizeBytes": 931499
+        },
+        {
+          "path": "clothes/elvs_static_wings5_fairy_moth1/elvs_static_wings5_fairy_moth1.thumb",
+          "sizeBytes": 65738
+        },
+        {
+          "path": "clothes/elvs_static_wings5_fairy_moth1/fairy_buttflywing2.mhmat",
+          "sizeBytes": 842
+        },
+        {
+          "path": "clothes/elvs_static_wings5_fairy_moth1/fairy_buttflywing2.obj",
+          "sizeBytes": 1732762
+        },
+        {
+          "path": "clothes/culturalibre_tigra_tail/tigra_tail.mhmat",
+          "sizeBytes": 748
+        },
+        {
+          "path": "clothes/culturalibre_tigra_tail/culturalibre_tigra_tail.thumb",
+          "sizeBytes": 9769
+        },
+        {
+          "path": "clothes/culturalibre_tigra_tail/tigra_tail.obj",
+          "sizeBytes": 16288
+        },
+        {
+          "path": "clothes/culturalibre_tigra_tail/tigra_tail.png",
+          "sizeBytes": 21192
+        },
+        {
+          "path": "clothes/culturalibre_tigra_tail/culturalibre_tigra_tail.mhclo",
+          "sizeBytes": 15416
+        },
+        {
+          "path": "clothes/elvs_dual_fanned_wings_collaberation/dual_fanned_wings_v.obj",
+          "sizeBytes": 1461437
+        },
+        {
+          "path": "clothes/elvs_dual_fanned_wings_collaberation/elvs_dual_fanned_wings_collaberation.thumb",
+          "sizeBytes": 45623
+        },
+        {
+          "path": "clothes/elvs_dual_fanned_wings_collaberation/dual_fanned_wings_v.mhmat",
+          "sizeBytes": 866
+        },
+        {
+          "path": "clothes/elvs_dual_fanned_wings_collaberation/dual_fanned_wings_v_nrm.png",
+          "sizeBytes": 4462814
+        },
+        {
+          "path": "clothes/elvs_dual_fanned_wings_collaberation/elvs_dual_fanned_wings_collaberation.mhclo",
+          "sizeBytes": 1209590
+        },
+        {
+          "path": "clothes/elvs_dual_fanned_wings_collaberation/dual_fanned_wings_v.png",
+          "sizeBytes": 4767928
+        },
+        {
+          "path": "clothes/elvs_fluffy_tail_as_clothes_1/elvs_fluffy_tail_as_clothes_1.mhclo",
+          "sizeBytes": 21068
+        },
+        {
+          "path": "clothes/elvs_fluffy_tail_as_clothes_1/white-fur-texture.png",
+          "sizeBytes": 3860690
+        },
+        {
+          "path": "clothes/elvs_fluffy_tail_as_clothes_1/fluffytail1.obj",
+          "sizeBytes": 23778
+        },
+        {
+          "path": "clothes/elvs_fluffy_tail_as_clothes_1/elvs_fluffy_tail_as_clothes_1.thumb",
+          "sizeBytes": 35861
+        },
+        {
+          "path": "clothes/elvs_fluffy_tail_as_clothes_1/fluffytail1.mhmat",
+          "sizeBytes": 488
+        },
+        {
+          "path": "clothes/elvs_static_wings3_butterfly1/elvs_static_wings3_butterfly1.thumb",
+          "sizeBytes": 45965
+        },
+        {
+          "path": "clothes/elvs_static_wings3_butterfly1/elv_butterflywing1.obj",
+          "sizeBytes": 412529
+        },
+        {
+          "path": "clothes/elvs_static_wings3_butterfly1/elvs_static_wings3_butterfly1.mhclo",
+          "sizeBytes": 306013
+        },
+        {
+          "path": "clothes/elvs_static_wings3_butterfly1/testwings4.png",
+          "sizeBytes": 1209784
+        },
+        {
+          "path": "clothes/elvs_static_wings3_butterfly1/elv_butterflywing1.mhmat",
+          "sizeBytes": 816
+        },
+        {
+          "path": "packs/bodyparts03.json",
+          "sizeBytes": 6352
+        }
+      ]
+    },
+    {
+      "archive": "ears01_cc0.zip",
+      "sizeBytes": 568297,
+      "entries": 17,
+      "files": [
+        {
+          "path": "targets/ears/mindfront_ear_in.target",
+          "sizeBytes": 10419
+        },
+        {
+          "path": "targets/ears/elvs_flap_ears_1.target",
+          "sizeBytes": 15311
+        },
+        {
+          "path": "targets/ears/mindfront_ear_in.thumb",
+          "sizeBytes": 52597
+        },
+        {
+          "path": "targets/ears/mindfront_ear_details.target",
+          "sizeBytes": 12464
+        },
+        {
+          "path": "targets/ears/jujube_ear_canal.target",
+          "sizeBytes": 1933
+        },
+        {
+          "path": "targets/ears/rehmanpolanski_ear_flatten.thumb",
+          "sizeBytes": 54567
+        },
+        {
+          "path": "targets/ears/elvs_flap_ears_3.target",
+          "sizeBytes": 10728
+        },
+        {
+          "path": "targets/ears/elvs_flap_ears_2.thumb",
+          "sizeBytes": 57231
+        },
+        {
+          "path": "targets/ears/elvs_ear_flap_bottom_out.thumb",
+          "sizeBytes": 61265
+        },
+        {
+          "path": "targets/ears/jujube_ear_canal.thumb",
+          "sizeBytes": 80817
+        },
+        {
+          "path": "targets/ears/mindfront_ear_details.thumb",
+          "sizeBytes": 99418
+        },
+        {
+          "path": "targets/ears/elvs_flap_ears_2.target",
+          "sizeBytes": 5507
+        },
+        {
+          "path": "targets/ears/rehmanpolanski_ear_flatten.target",
+          "sizeBytes": 12204
+        },
+        {
+          "path": "targets/ears/elvs_ear_flap_bottom_out.target",
+          "sizeBytes": 3427
+        },
+        {
+          "path": "targets/ears/elvs_flap_ears_3.thumb",
+          "sizeBytes": 68048
+        },
+        {
+          "path": "targets/ears/elvs_flap_ears_1.thumb",
+          "sizeBytes": 69958
+        },
+        {
+          "path": "packs/ears01.json",
+          "sizeBytes": 4132
+        }
+      ]
+    }
+  ]
+}

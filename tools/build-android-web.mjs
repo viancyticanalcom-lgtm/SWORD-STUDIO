@@ -20,14 +20,33 @@ const essentialAssets=[
   'assets/vendor/humanforge',
   'assets/brand/sword-sexi-studio-logo.webp',
   'assets/brand/sword-studio-mark.svg',
-  'assets/facehair/manifest.json',
-  'assets/hair/manifest.json',
-  'assets/wardrobe/manifest.json'
+  'assets/facehair',
+  'assets/hair',
+  'assets/wardrobe',
+  'assets/anatomy',
+  'assets/semihuman'
 ];
 for(const relative of essentialAssets){
   const target=join(output,relative);
   await mkdir(dirname(target),{recursive:true});
   await cp(join(root,relative),target,{recursive:true});
+}
+// Convert compressed MakeHuman overlay GLBs to plain GLB files and keep
+// their manifests in sync. This makes local wardrobe/hair/face-hair assets
+// resilient to Android asset-packaging filename normalization.
+for(const folder of ['wardrobe','hair','facehair']){
+  const manifestPath=join(output,'assets',folder,'manifest.json');
+  const manifest=JSON.parse(await readFile(manifestPath,'utf8'));
+  for(const proxy of manifest.proxies||[]){
+    if(!proxy.file?.endsWith('.glb.gz'))continue;
+    const compressedPath=join(output,'assets',proxy.file);
+    const plainFile=proxy.file.slice(0,-3);
+    const plainPath=join(output,'assets',plainFile);
+    await writeFile(plainPath,gunzipSync(await readFile(compressedPath)));
+    await unlink(compressedPath);
+    proxy.file=plainFile;
+  }
+  await writeFile(manifestPath,JSON.stringify(manifest));
 }
 // Android's asset packaging can strip the .gz suffix from compressed assets.
 // Store the base mesh and morph data uncompressed with matching manifest paths.

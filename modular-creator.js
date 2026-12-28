@@ -1,4 +1,4 @@
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from './assets/vendor/three/build/three.module.js';
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const uid=()=> 'forge-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7);

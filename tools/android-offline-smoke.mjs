@@ -1,6 +1,6 @@
 import { chromium } from 'playwright';
 
-const browser=await chromium.launch({headless:true});
+const browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-webgl','--ignore-gpu-blocklist']});
 const page=await browser.newPage({viewport:{width:390,height:844}});
 const errors=[];const failed=[];const external=[];const human=[];
 page.on('pageerror',e=>errors.push(e.message));
@@ -17,14 +17,30 @@ try{
   if(scene.canvas!==1||!scene.grid||!scene.axes||!scene.drawCalls)throw new Error('Offline viewport/grid did not initialize: '+JSON.stringify(scene));
   await page.locator('#createCharacterBtn').click();
   await page.waitForFunction(()=>{const s=document.querySelector('#toast')?.textContent||'';return s.includes('Personaje listo')||s.includes('No se pudo')||s.includes('Error')},null,{timeout:60000});
+  const localCatalog=await page.evaluate(async()=>{
+    const read=async path=>{const r=await fetch(path);if(!r.ok)throw new Error(path+' HTTP '+r.status);return r.json();};
+    const [wardrobe,hair,facehair,semihuman]=await Promise.all([
+      read('./assets/wardrobe/manifest.json'),read('./assets/hair/manifest.json'),
+      read('./assets/facehair/manifest.json'),read('./assets/semihuman/manifest.json')
+    ]);
+    const sample=(wardrobe.proxies||[]).find(x=>x.category==='tops'&&x.file)||(wardrobe.proxies||[]).find(x=>x.file);
+    if(!sample)throw new Error('Wardrobe manifest has no downloadable items.');
+    const asset=await fetch('./assets/'+sample.file);
+    if(!asset.ok)throw new Error('Local wardrobe mesh failed: '+sample.file+' HTTP '+asset.status);
+    if(sample.texture){const texture=await fetch('./assets/'+sample.texture);if(!texture.ok)throw new Error('Local wardrobe texture failed: '+sample.texture);}
+    const eye=await fetch('./assets/human/eyes/green.webp');
+    if(!eye.ok)throw new Error('Local human eye texture missing.');
+    return {wardrobeItems:wardrobe.proxies.length,hairItems:hair.proxies.length,faceHairItems:facehair.proxies.length,semihumanCategories:semihuman.categories.length,sampleWardrobe:sample.id,eyeTextureOk:eye.ok};
+  });
   const toast=await page.locator('#toast').textContent();
   if(!toast.includes('Personaje listo'))throw new Error('Offline HumanForge failed: '+toast+' | errors='+JSON.stringify(errors)+' | failed='+JSON.stringify(failed));
   const meshes=Number(await page.locator('#objectCount').textContent());
   if(meshes<1)throw new Error('Offline character loaded without meshes.');
+  if(localCatalog.wardrobeItems<1||localCatalog.hairItems<1||localCatalog.faceHairItems<1||localCatalog.semihumanCategories<6)throw new Error('Local appearance libraries are incomplete: '+JSON.stringify(localCatalog));
   if(external.length)throw new Error('Unexpected external requests while offline: '+JSON.stringify(external));
   if(failed.length)throw new Error('Offline bundle has HTTP failures: '+JSON.stringify(failed));
   if(errors.length)throw new Error('Offline JavaScript errors: '+JSON.stringify(errors));
   if(!human.some(p=>p.endsWith('/manifest.json'))||!human.some(p=>p.endsWith('/body.glb'))||!human.some(p=>p.endsWith('/shapes.bin')))throw new Error('HumanForge offline base assets not all requested: '+JSON.stringify(human));
   await page.screenshot({path:'artifacts/sword-studio-android-offline.png',fullPage:true});
-  console.log(JSON.stringify({status:'passed',offline:true,scene,meshCount:meshes,localHumanAssets:human,externalRequests:external,failedResponses:failed},null,2));
+  console.log(JSON.stringify({status:'passed',offline:true,scene,meshCount:meshes,localCatalog,localHumanAssets:human,externalRequests:external,failedResponses:failed},null,2));
 }finally{await browser.close()}

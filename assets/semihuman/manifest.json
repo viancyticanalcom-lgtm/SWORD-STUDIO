@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "title": "SWORD STUDIO Semihuman Library",
+  "baseBody": "HumanForge humanoid, shared Mixamo-compatible skeleton",
+  "policy": {
+    "noFloatingDecorations": true,
+    "surfaceFeatures": "Must be conformed to body surface, morph-aware, with closed/welded boundaries and material continuity.",
+    "appendages": "Tail and wing meshes must be skinned to dedicated auxiliary bone chains parented to Hips/Pelvis and Spine/Chest, with natural secondary motion.",
+    "eyes": "Eye variants must modify the eye surface/material/iris geometry, not float as decorative objects.",
+    "runtimeRule": "Only assets marked runtimeReady=true may be shown as equipable."
+  },
+  "categories": [
+    {
+      "id": "ears",
+      "label": "Orejas semihumanas",
+      "sources": [
+        "ears01_cc0.zip",
+        "animal01_cc0.zip",
+        "animal02_cc-by.zip"
+      ],
+      "license": "CC0 / CC-BY-4.0",
+      "runtimeReady": false,
+      "conversion": "MakeHuman target topology must be rebuilt for HumanForge and surface-welded."
+    },
+    {
+      "id": "horns",
+      "label": "Cuernos",
+      "sources": [
+        "bodyparts01_cc0.zip"
+      ],
+      "license": "CC0-1.0",
+      "runtimeReady": false,
+      "conversion": "Convert OBJ to GLB, conform base, close intersection, skin to Head and add morph support."
+    },
+    {
+      "id": "tails",
+      "label": "Colas",
+      "sources": [
+        "bodyparts03_cc-by.zip"
+      ],
+      "license": "CC-BY-4.0",
+      "runtimeReady": false,
+      "conversion": "Convert OBJ to skinned GLB, create tail_01..tail_06 chain parented to Hips and preserve credits."
+    },
+    {
+      "id": "wings",
+      "label": "Alas",
+      "sources": [
+        "bodyparts03_cc-by.zip"
+      ],
+      "license": "CC-BY-4.0",
+      "runtimeReady": false,
+      "conversion": "Convert OBJ to skinned GLB, create wing clavicle/upper/fold chains parented to Chest and preserve credits."
+    },
+    {
+      "id": "scales",
+      "label": "Escamas y pieles reptilianas",
+      "sources": [
+        "bodyparts03_cc-by.zip"
+      ],
+      "license": "CC-BY-4.0 for sourced textures; original SWORD procedural maps otherwise",
+      "runtimeReady": false,
+      "conversion": "Use a conformal surface layer or body material masks with color, normal and roughness maps. No bead-like spheres."
+    },
+    {
+      "id": "eyes",
+      "label": "Ojos semihumanos",
+      "sources": [
+        "assets/human/eyes/*"
+      ],
+      "license": "CC0-1.0 base eye textures; new variants original SWORD STUDIO",
+      "runtimeReady": false,
+      "conversion": "Add iris/pupil variants (feline slit, wolf amber, reptilian, luminous) on the existing eye surface and preserve eye deformation."
+    },
+    {
+      "id": "claws",
+      "label": "Garras",
+      "sources": [
+        "bodyparts01_cc0.zip",
+        "animal02_cc-by.zip"
+      ],
+      "license": "CC0 / CC-BY-4.0",
+      "runtimeReady": false,
+      "conversion": "Use anatomical finger/toe attachment and matching skin deformation; not detached cones."
+    },
+    {
+      "id": "fur",
+      "label": "Pelaje localizado",
+      "sources": [
+        "animal02_cc-by.zip",
+        "animal03_cc-by.zip"
+      ],
+      "license": "CC-BY-4.0",
+      "runtimeReady": false,
+      "conversion": "Surface fur masks/strands conformed to body and face, with no floating primitive patches."
+    }
+  ],
+  "sourceArchivePath": "research/semihuman/makehuman-packs/",
+  "attribution": "Retain each original pack's author, license and source link. CC-BY assets require visible attribution in the app credits."
+}
