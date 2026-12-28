@@ -17,8 +17,8 @@ try{
   await page.waitForFunction(()=>document.querySelector('#viewport')?.dataset.sceneReady==='true',null,{timeout:30000});
   const scene=await page.evaluate(()=>({canvas:document.querySelectorAll('#viewport canvas').length,grid:window.__SWORD_STUDIO_DIAGNOSTICS__?.grid?.visible,axes:window.__SWORD_STUDIO_DIAGNOSTICS__?.axes?.visible,drawCalls:window.__SWORD_STUDIO_DIAGNOSTICS__?.renderer?.info?.render?.calls||0,canvasSize:[document.querySelector('#viewport canvas')?.width,document.querySelector('#viewport canvas')?.height]}));
   if(scene.canvas!==1||!scene.grid||!scene.axes||!scene.drawCalls)throw new Error('Offline viewport/grid did not initialize: '+JSON.stringify(scene));
-  await page.evaluate(async()=>{const button=document.querySelector('#createCharacterBtn');if(typeof button?.onclick!=='function')throw new Error('Character creation handler is missing.');await button.onclick();});
-  await page.waitForFunction(()=>{const s=document.querySelector('#toast')?.textContent||'';return s.includes('Personaje listo')||s.includes('No se pudo')||s.includes('Error')},null,{timeout:60000});
+  const creation=await page.evaluate(async()=>{const button=document.querySelector('#createCharacterBtn');if(typeof button?.onclick!=='function')throw new Error('Character creation handler is missing.');await button.onclick();return {toast:document.querySelector('#toast')?.textContent||'',buttonDisabled:button.disabled,sceneReady:document.querySelector('#viewport')?.dataset.sceneReady||''};},{timeout:90000});
+  if(!creation.toast.includes('Personaje listo'))throw new Error('Offline HumanForge character creation did not finish successfully: '+JSON.stringify(creation)+' | errors='+JSON.stringify(errors)+' | failed='+JSON.stringify(failed));
   const localCatalog=await page.evaluate(async()=>{
     const read=async path=>{const r=await fetch(path);if(!r.ok)throw new Error(path+' HTTP '+r.status);return r.json();};
     const [wardrobe,hair,facehair,semihuman]=await Promise.all([
