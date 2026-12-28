@@ -1,6 +1,6 @@
 import { SRGBColorSpace, Color, Float32BufferAttribute, Object3D, Vector3, Matrix4, Matrix3, Quaternion } from 'three';
 
-import { HumanAvatar, loadHumanPackage, createHumanEditor } from './assets/vendor/humanforge/humanforge.js';
+import { HumanAvatar, loadHumanPackage, createHumanEditor, gunzipAssetBytes } from './assets/vendor/humanforge/humanforge.js';
 import { TattooLayerManager } from './tattoo-engine.js';
 import { normalizeWardrobeSelection } from './wardrobe-rules.js';
 import { SmartFitEngine } from './smart-fit.js';
@@ -205,10 +205,16 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     }
   }
   const originalFetchBinary = pkg.fetchBinary.bind(pkg);
-  pkg.fetchBinary = (url) => {
+  pkg.fetchBinary = async (url) => {
     for (const route of overlayRoutes) {
       const marker = `/${route.prefix}`;
-      if (url.includes(marker)) return originalFetchBinary(`${route.base}/${url.split(marker).pop()}`);
+      if (!url.includes(marker)) continue;
+      const target = `${route.base}/${url.split(marker).pop()}`;
+      const response = await fetch(target, { cache: 'force-cache' });
+      if (!response.ok) throw new Error(`No se pudo cargar un recurso local (${response.status}): ${target}`);
+      const bytes = new Uint8Array(await response.arrayBuffer());
+      const raw = target.endsWith('.glb.gzip') ? gunzipAssetBytes(bytes) : bytes;
+      return raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength);
     }
     return originalFetchBinary(url);
   };

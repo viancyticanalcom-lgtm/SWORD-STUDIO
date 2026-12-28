@@ -31,20 +31,20 @@ for(const relative of essentialAssets){
   await mkdir(dirname(target),{recursive:true});
   await cp(join(root,relative),target,{recursive:true});
 }
-// Convert compressed MakeHuman overlay GLBs to plain GLB files and keep
-// their manifests in sync. This makes local wardrobe/hair/face-hair assets
-// resilient to Android asset-packaging filename normalization.
+// Keep overlay meshes compressed to reduce APK size, but rename .glb.gz to
+// .glb.gzip so Android does not strip the suffix. HumanForge inflates these
+// bytes at runtime with its bundled fflate implementation.
 for(const folder of ['wardrobe','hair','facehair']){
   const manifestPath=join(output,'assets',folder,'manifest.json');
   const manifest=JSON.parse(await readFile(manifestPath,'utf8'));
   for(const proxy of manifest.proxies||[]){
     if(!proxy.file?.endsWith('.glb.gz'))continue;
     const compressedPath=join(output,'assets',proxy.file);
-    const plainFile=proxy.file.slice(0,-3);
-    const plainPath=join(output,'assets',plainFile);
-    await writeFile(plainPath,gunzipSync(await readFile(compressedPath)));
+    const packedFile=proxy.file.slice(0,-3)+'gzip';
+    const packedPath=join(output,'assets',packedFile);
+    await writeFile(packedPath,await readFile(compressedPath));
     await unlink(compressedPath);
-    proxy.file=plainFile;
+    proxy.file=packedFile;
   }
   await writeFile(manifestPath,JSON.stringify(manifest));
 }

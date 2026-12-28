@@ -1,2 +1,2 @@
-export { HumanAvatar, loadHumanPackage } from './runtime';
+export { HumanAvatar, loadHumanPackage, gunzipAssetBytes } from './runtime';
 export { createHumanEditor } from './editor';

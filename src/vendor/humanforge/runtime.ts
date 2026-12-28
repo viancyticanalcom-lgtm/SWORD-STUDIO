@@ -14,6 +14,11 @@ import { GlbPrimitive, readGlb, toFloat } from './glb';
 import { clothingInfo } from './catalog';
 import { moodBlendshapes, MoodId } from './mood';
 
+/** Inflate bundled overlay archives whose suffix is .gzip (kept intact by Android asset packaging). */
+export function gunzipAssetBytes(input: Uint8Array | ArrayBuffer): Uint8Array {
+  return gunzipSync(input instanceof Uint8Array ? input : new Uint8Array(input));
+}
+
 // ---------------------------------------------------------------- config
 export interface HumanConfig {
   /** 0 = female, 1 = male */
