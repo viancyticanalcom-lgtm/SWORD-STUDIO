@@ -1,5 +1,7 @@
 import { cp, mkdir, rm } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
+import { readFile, writeFile, unlink } from 'node:fs/promises';
+import { gunzipSync } from 'node:zlib';
 
 const root=process.cwd();
 const output=join(root,'www');
@@ -27,4 +29,23 @@ for(const relative of essentialAssets){
   await mkdir(dirname(target),{recursive:true});
   await cp(join(root,relative),target,{recursive:true});
 }
-console.log('Android bundle prepared: app modules, Three.js runtime, HumanForge body, morph data, eyes and 1K skin textures are packaged locally; environment packs remain deferred.');
+// Android's asset packaging can strip the .gz suffix from compressed assets.
+// Store the base mesh and morph data uncompressed with matching manifest paths.
+const humanManifestPath=join(output,'assets/human/manifest.json');
+const humanManifest=JSON.parse(await readFile(humanManifestPath,'utf8'));
+for(const key of ['body','shapes']){
+  const asset=humanManifest[key];
+  if(!asset?.file?.endsWith('.gz'))continue;
+  const compressedPath=join(output,'assets/human',asset.file);
+  const uncompressedPath=compressedPath.slice(0,-3);
+  await writeFile(uncompressedPath,gunzipSync(await readFile(compressedPath)));
+  await unlink(compressedPath);
+  asset.file=asset.file.slice(0,-3);
+}
+await writeFile(humanManifestPath,JSON.stringify(humanManifest));
+for(const file of [humanManifest.body.file,humanManifest.shapes.file]){
+  const path=join(output,'assets/human',file);
+  const data=await readFile(path);
+  if(!data.length)throw new Error('Empty bundled HumanForge asset: '+file);
+}
+console.log('Android bundle prepared: Three.js and HumanForge runtime are local; HumanForge manifest points to the uncompressed body.glb and shapes.bin assets to avoid Android .gz filename rewriting.');

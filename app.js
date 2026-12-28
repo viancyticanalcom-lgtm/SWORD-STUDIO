@@ -806,3 +806,6 @@ document.querySelectorAll('.view-tab').forEach(b=>b.onclick=()=>{document.queryS
 
 const clock=new THREE.Clock();
 function loop(){requestAnimationFrame(loop);const delta=Math.min(clock.getDelta(),.05);controls.update();rigTools.update(delta);if(humanSession?.updateSecondaryMotion){const clipName=rigTools.action?.getClip?.()?.name||rigTools.action?._clip?.name||'';const actionName=rigTools.motion!=='none'?rigTools.motion:clipName;humanSession.updateSecondaryMotion(delta,{action:actionName,phase:rigTools.elapsed||clock.elapsedTime||0,breathing:true});}renderer.render(scene,camera)}loop();stats();
+host.dataset.sceneReady='true';
+host.dataset.gridReady=String(grid.visible&&axes.visible);
+window.__SWORD_STUDIO_DIAGNOSTICS__={scene,renderer,camera,grid,axes};
