@@ -472,7 +472,8 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     : [];
   // New female characters always receive removable underwear overlays. If a saved
   // project already has clothing, preserve it and add only missing underwear slots.
-  const initialConfig = savedConfig ? { ...savedConfig } : { ...editor.initial };
+  // The requested base selection is authoritative, even when the saved project was created with the other body type.
+  const initialConfig = { ...(savedConfig || editor.initial), gender: gender === 'male' ? 1 : 0 };
   if (gender === 'female') {
     const initialClothes = Array.isArray(initialConfig.clothes) ? [...initialConfig.clothes] : [];
     const hasTop = initialClothes.some(id => pkg.manifest.proxies.find(proxy => proxy.id === id)?.category === 'underwearTop');
