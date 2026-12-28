@@ -64,7 +64,7 @@ jobs:
           npm run build:human -- /tmp/mpfb2/src/mpfb/data /tmp/mh_assets "$GITHUB_WORKSPACE/assets/human-female"
           node --input-type=module - <<'JS'
           import fs from 'node:fs';
-          const p='assets/human-female/manifest.json';
+          const p=process.env.GITHUB_WORKSPACE+'/assets/human-female/manifest.json';
           const m=JSON.parse(fs.readFileSync(p,'utf8'));
           m.baseGender='female';
           fs.writeFileSync(p,JSON.stringify(m,null,2)+'\n');
