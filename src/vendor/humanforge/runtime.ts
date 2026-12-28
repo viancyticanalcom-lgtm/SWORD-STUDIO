@@ -546,7 +546,11 @@ export class HumanAvatar {
       const m = p.mesh.material as MeshStandardMaterial;
       if (slot === 'hair') { m.color.set(c.hairColor); (p.soft?.material as MeshStandardMaterial | undefined)?.color.set(c.hairColor); }
       if (slot === 'eyebrows') m.color.set(c.eyebrowColor);
-      if (slot === 'eyes' && m.map !== eyeTex) { if (!m.map) m.needsUpdate = true; m.map = eyeTex; }
+      if (slot === 'eyes') {
+        // Keep the eye atlas untinted so iris detail, pupil and selected eye color remain visible.
+        m.color.set('#ffffff');
+        if (m.map !== eyeTex) { if (!m.map) m.needsUpdate = true; m.map = eyeTex; }
+      }
       if (p.meta.kind === 'clothes' && p.meta.tintable) m.color.set(c.garmentColors?.[clothingInfo(p.meta.id).slot] ?? p.meta.color ?? '#ffffff');
     }
     this.reshape();
@@ -623,7 +627,8 @@ export class HumanAvatar {
       map, normalMap, metalness: 0,
       roughness: meta.roughness ?? (meta.kind === 'eyes' ? 0.15 : meta.kind === 'hair' ? 0.55 : 0.8),
       side: meta.doubleSided ? DoubleSide : FrontSide,
-      vertexColors: !!geo.getAttribute('color'),
+      // Eye atlas already carries iris and pupil colors. Ignore warm source vertex tint.
+      vertexColors: meta.kind === 'eyes' ? false : !!geo.getAttribute('color'),
     });
     if (meta.tileable) for (const t of [map, normalMap]) if (t && t.wrapS !== RepeatWrapping) { t.wrapS = t.wrapT = RepeatWrapping; t.needsUpdate = true; }
     let soft: SkinnedMesh | undefined;
