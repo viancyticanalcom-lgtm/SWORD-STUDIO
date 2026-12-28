@@ -81,6 +81,8 @@ export interface HumanManifest {
     morphs: { name: string; offset: number; count: number; scale: number; bits: 8 | 16 }[];
   };
   bones: { name: string; parent: number; head: number[]; tail: number[] }[];
+  /** Marks a separately baked body package and its dedicated rest-pose skeleton. */
+  baseGender?: 'female' | 'male';
   proxies: ProxyMeta[];
   /** `swatch`: the skin tone as rendered (hex), from tools/build-previews.mts. */
   skins: { id: string; tags: string[]; swatch?: string }[];
@@ -343,6 +345,8 @@ function ensureGenderBases(pkg: HumanPackage) {
   if (pkg.genderBases) return pkg.genderBases;
   const bake = (sex: 'F' | 'M') => {
     const morph = pkg.morphs.get(`macro/sex${sex}`);
+    // A gender-specific package already contains that sex's baked mesh and rest-pose rig.
+    if (!morph && pkg.manifest.baseGender === (sex === 'F' ? 'female' : 'male')) return new Float32Array(pkg.base);
     if (!morph) throw new Error(`HumanForge: falta el morph base macro/sex${sex}; no se puede construir el cuerpo ${sex === 'F' ? 'femenino' : 'masculino'}.`);
     const positions = new Float32Array(pkg.base);
     for (let i = 0; i < morph.idx.length; i++) {
