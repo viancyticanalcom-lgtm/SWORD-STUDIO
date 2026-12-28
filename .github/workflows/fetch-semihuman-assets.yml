@@ -40,6 +40,13 @@ jobs:
             curl --fail --location --retry 3 --retry-delay 2 --connect-timeout 30 "${packs[$name]}" -o "research/semihuman/makehuman-packs/$name"
             unzip -t "research/semihuman/makehuman-packs/$name"
           done
+          mkdir -p research/semihuman/material-packs assets/semihuman/materials/serpent-scales assets/semihuman/materials/blue-eye-iris
+          curl --fail --location --retry 3 --retry-delay 2 --connect-timeout 30 "https://cdn.livepbr.com/recipes/smooth-iridescent-serpent-scales/smooth-iridescent-serpent-scales_1k_pbr.zip" -o research/semihuman/material-packs/serpent-scales-1k-cc0.zip
+          curl --fail --location --retry 3 --retry-delay 2 --connect-timeout 30 "https://cdn.livepbr.com/recipes/ocean-blue-fibrous-human-eye-iris/ocean-blue-fibrous-human-eye-iris_1k_pbr.zip" -o research/semihuman/material-packs/blue-eye-iris-1k-cc0.zip
+          unzip -t research/semihuman/material-packs/serpent-scales-1k-cc0.zip
+          unzip -t research/semihuman/material-packs/blue-eye-iris-1k-cc0.zip
+          unzip -q research/semihuman/material-packs/serpent-scales-1k-cc0.zip -d assets/semihuman/materials/serpent-scales
+          unzip -q research/semihuman/material-packs/blue-eye-iris-1k-cc0.zip -d assets/semihuman/materials/blue-eye-iris
 
       - name: Build source inventory and checksums
         shell: bash
@@ -62,6 +69,18 @@ jobs:
                   })
           (root / "inventory.json").write_text(json.dumps({"schemaVersion": 1, "packs": packs}, indent=2) + "\n")
           PY
+          cd ../material-packs
+          sha256sum *.zip > SHA256SUMS.txt
+          python3 - <<'PY'
+          import json, pathlib, zipfile
+          root = pathlib.Path(".")
+          packs = []
+          for archive in sorted(root.glob("*.zip")):
+              with zipfile.ZipFile(archive) as z:
+                  members = [i for i in z.infolist() if not i.is_dir()]
+                  packs.append({"archive": archive.name, "sizeBytes": archive.stat().st_size, "entries": len(members), "files": [{"path": i.filename, "sizeBytes": i.file_size} for i in members]})
+          (root / "inventory.json").write_text(json.dumps({"schemaVersion": 1, "packs": packs}, indent=2) + "\\n")
+          PY
 
       - name: Commit downloaded source packs
         shell: bash
@@ -69,7 +88,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add research/semihuman/makehuman-packs
+          git add research/semihuman/makehuman-packs research/semihuman/material-packs assets/semihuman/materials
           if git diff --cached --quiet; then
             echo "No asset changes to commit."
             exit 0
