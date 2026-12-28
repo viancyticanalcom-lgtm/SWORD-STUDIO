@@ -15,6 +15,7 @@ const essentialAssets=[
   'assets/anatomy/manifest.json',
   'assets/human',
   'assets/vendor/three',
+  'assets/vendor/humanforge',
   'assets/brand/sword-sexi-studio-logo.webp',
   'assets/brand/sword-studio-mark.svg',
   'assets/facehair/manifest.json',

@@ -31,7 +31,9 @@ jobs:
         with:
           packages: platform-tools
       - name: Install Capacitor
-        run: npm install --no-save @capacitor/core@6.2.0 @capacitor/cli@6.2.0 @capacitor/android@6.2.0
+        run: npm install --no-save @capacitor/core@6.2.0 @capacitor/cli@6.2.0 @capacitor/android@6.2.0 esbuild@0.25.12 fflate@0.8.3
+      - name: Build bundled HumanForge runtime
+        run: npm run build:humanforge
       - name: Prepare local web bundle
         run: node tools/build-android-web.mjs
       - name: Generate Android project

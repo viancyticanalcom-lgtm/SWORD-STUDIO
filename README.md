@@ -19,7 +19,7 @@ The World/Scene creator and user-facing manual rigging and manual animation edit
 
 The target Android app must include its essential male/female base models, starter clothing, appearance parts, materials, rig templates and basic animation resources inside the installation. Character creation, editing and local project saving must work without a network connection. Online access is optional and only expands the library or adds optional capabilities.
 
-**Offline readiness is not complete.** The HumanForge body mesh, morph-shape data, manifest, eye textures and 1K skin textures are now bundled in the Android web package and loaded from local app assets. The Three.js modules and HumanForge runtime code still load from CDNs, and optional hair, facial-hair and wardrobe overlays still use online asset sources. The base body files no longer need a remote model server, but the full character editor still requires a connection until those runtime modules and remaining resources are bundled.
+**Offline readiness is partial and must be verified in the APK.** The HumanForge runtime and editor source are vendored under the upstream MIT license and bundled into a local JavaScript module during CI builds. The body mesh, morph-shape data, manifest, eye textures and 1K skin textures are packaged locally; Three.js is also local. Optional hair, facial-hair and wardrobe overlays still use remote asset routes in this revision, so those catalog items are not yet guaranteed offline.
 
 ## Current implementation
 
@@ -60,7 +60,7 @@ See [docs/EXTERNAL-ASSET-SOURCES.md](docs/EXTERNAL-ASSET-SOURCES.md) for newly r
 
 Serve the repository root as a static website, or enable GitHub Pages. For the first publication, open repository Settings → Pages, set **Build and deployment → Source** to **GitHub Actions**, and save. This one-time setting must be enabled by a repository owner; the deployment workflow deliberately does not try to create or enable the Pages site because the connected GitHub App does not have that permission. After saving, open Actions → Deploy SWORD STUDIO to GitHub Pages and run the workflow, or push a new commit to `main`.
 
-A modern browser with WebGL and ES module support is required. Three.js and HumanForge runtime modules are loaded from CDNs; character and selected proxy assets are fetched on demand, so an internet connection is required.
+A modern browser with WebGL and ES module support is required. Three.js and the HumanForge runtime/editor are built into local modules. The base body package is loaded from local app assets. Optional hair, facial-hair and wardrobe overlays still use configured remote asset routes in this revision.
 
 ## Formats
 
@@ -89,4 +89,4 @@ The built-in flash library currently includes original transparent SVG vector de
 
 The Android wrapper is built with Capacitor by the GitHub Actions workflow **Build SWORD STUDIO Android APK**. It produces a debug APK artifact for device testing; it is not a signed store-release package.
 
-The Android bundle includes the application modules, brand files and required manifests. The current character runtime still downloads Three.js, HumanForge and model/wardrobe assets from their configured HTTPS sources. **This build is therefore online-dependent and is not yet an offline-ready release.** The deferred environment packs are excluded from the lean APK because World/Scene Studio is paused.
+The Android bundle includes the application modules, Three.js, the bundled HumanForge runtime/editor, brand files and the base body/morph/skin/eye package. Optional hair, facial-hair and wardrobe overlays still use their configured HTTPS asset routes. **The base HumanForge engine and base model are local; the entire character editor is not yet fully offline.** The deferred environment packs are excluded from the lean APK because World/Scene Studio is paused.

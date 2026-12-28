@@ -7,6 +7,10 @@ const pageErrors = [];
 const failedRequests = [];
 const failedResponses = [];
 const localHumanAssetRequests = [];
+const remoteHumanForgeRequests = [];
+page.on('request', request => {
+  if (request.url().includes('esm.sh/gh/abdulrehman043/humanforge')) remoteHumanForgeRequests.push(request.url());
+});
 
 async function auditExportedRig(path) {
   const binary = await readFile(path);
@@ -125,6 +129,7 @@ try {
   if (!localHumanAssetRequests.some(url => url.includes('/assets/human/skins/')) || !localHumanAssetRequests.some(url => url.includes('/assets/human/eyes/'))) {
     throw new Error('Bundled skin or eye textures were not requested locally: ' + JSON.stringify(localHumanAssetRequests));
   }
+  if (remoteHumanForgeRequests.length) throw new Error('HumanForge runtime was requested from the network: ' + remoteHumanForgeRequests.join(', '));
   if (localHumanAssetRequests.some(url => url.includes('cdn.jsdelivr.net/gh/abdulrehman043/humanforge'))) {
     throw new Error('HumanForge base assets still requested from the CDN.');
   }
@@ -330,7 +335,8 @@ try {
   if (pageErrors.length || failedResponses.length) throw new Error('Browser JavaScript errors: ' + pageErrors.join(' | ') + ' | HTTP errors: ' + JSON.stringify(failedResponses));
   console.log(JSON.stringify({
     status: 'passed',
-    humanforge: 'loaded',
+    humanforge: 'loaded locally',
+    remoteHumanForgeRequests,
     rigAudit,
     meshCount,
     hairChoices: hairChoiceCount,
