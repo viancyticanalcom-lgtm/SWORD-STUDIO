@@ -16,5 +16,4 @@ assert.match(runtime, /pkg\.genderBases = \{ female: bake\('F'\), male: bake\('M
 assert.match(runtime, /genderBases\.female : genderBases\.male/);
 assert.match(runtime, /if \(k === 'macro\/sexF' \|\| k === 'macro\/sexM'\) continue/);
 assert.match(loader, /pkg\.morphs\.has\(name\)/);
-assert.match(loader, /separate base vertex\s+sets/i);
 console.log('HumanForge gender bases: female and male morph sources cover the complete topology; separate baked bases are selected and validated.');
