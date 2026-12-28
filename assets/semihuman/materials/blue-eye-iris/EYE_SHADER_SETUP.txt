@@ -1,0 +1,21 @@
+Dual-Layer Digital Human Eye Shader Setup (ocean-blue-fibrous-human-eye-iris)
+======================================================
+Production Role: Dual-Layer / Parallax Eye Shader (inner concave iris stroma + smooth wet cornea coat).
+Do NOT plug this texture set onto a single convex sphere without parallax refraction.
+
+Channel Wiring (Unreal Engine 5 Digital Human Eye / EyeRefraction):
+  - BaseColor         -> Base Color (sRGB)
+  - NormalGL          -> Inner Iris Stroma Normal (Linear, invert G for DirectX/UE5)
+  - CoatNormalGL      -> Clear Coat / Outer Smooth Wet Cornea Normal (Linear, invert G for UE5)
+  - Height            -> Iris Parallax Depth / BumpOffset (Linear 16-bit; 1.0=sclera/limbus -> ~0.18=concave pupil)
+  - EdgeMask          -> IrisMask (Linear; 1.0=iris refraction zone, 0.0=sclera)
+  - Roughness         -> Inner Stroma / Sclera Roughness (Linear)
+  - CoatWeight        -> Wet Cornea Clearcoat Weight (Linear)
+  - CoatRoughness     -> Wet Tear-Film Coat Roughness (~0.01-0.02, Linear)
+  - SpecularIOR       -> Cornea IOR (1.376 encoded, Linear)
+  - SubsurfaceWeight  -> Sclera / Iris Subsurface Scattering Mask (Linear)
+  - SubsurfaceColor   -> Subsurface Tint (sRGB)
+
+Channel Wiring (Blender Dual-Layer Eye / Principled BSDF):
+  - Inner Eyeball Mesh: BaseColor, NormalGL (Non-Color), Roughness, Subsurface Weight/Scale, Height -> Parallax/Displacement.
+  - Outer Cornea Shell (or Coat Layer): Coat Weight=CoatWeight, Coat Roughness=CoatRoughness, Coat Normal=CoatNormalGL, IOR=1.376.

@@ -56,7 +56,8 @@
       "id": "scales",
       "label": "Escamas y pieles reptilianas",
       "sources": [
-        "bodyparts03_cc-by.zip"
+        "bodyparts03_cc-by.zip",
+        "assets/semihuman/materials/serpent-scales/"
       ],
       "license": "CC-BY-4.0 for sourced textures; original SWORD procedural maps otherwise",
       "runtimeReady": false,
@@ -66,7 +67,8 @@
       "id": "eyes",
       "label": "Ojos semihumanos",
       "sources": [
-        "assets/human/eyes/*"
+        "assets/human/eyes/*",
+        "assets/semihuman/materials/blue-eye-iris/"
       ],
       "license": "CC0-1.0 base eye textures; new variants original SWORD STUDIO",
       "runtimeReady": false,
@@ -96,5 +98,51 @@
     }
   ],
   "sourceArchivePath": "research/semihuman/makehuman-packs/",
-  "attribution": "Retain each original pack's author, license and source link. CC-BY assets require visible attribution in the app credits."
+  "attribution": "Retain each original pack's author, license and source link. CC-BY assets require visible attribution in the app credits.",
+  "materialSources": [
+    {
+      "id": "serpent-scales-1k",
+      "path": "assets/semihuman/materials/serpent-scales/",
+      "license": "CC0-1.0",
+      "source": "https://livepbr.com/textures/smooth-iridescent-serpent-scales/",
+      "maps": [
+        "BaseColor",
+        "NormalGL",
+        "Roughness",
+        "AO",
+        "Height",
+        "CoatWeight",
+        "CoatRoughness",
+        "CoatNormalGL",
+        "SubsurfaceWeight",
+        "SubsurfaceColor"
+      ],
+      "size": "1K",
+      "runtimeReady": false,
+      "reason": "PBR maps downloaded; body UV mask and seamless material blending still need integration."
+    },
+    {
+      "id": "blue-eye-iris-1k",
+      "path": "assets/semihuman/materials/blue-eye-iris/",
+      "license": "CC0-1.0",
+      "source": "https://livepbr.com/textures/ocean-blue-fibrous-human-eye-iris/",
+      "maps": [
+        "BaseColor",
+        "NormalGL",
+        "Roughness",
+        "AO",
+        "Height",
+        "CoatWeight",
+        "CoatRoughness",
+        "CoatNormalGL",
+        "SubsurfaceWeight",
+        "SubsurfaceColor",
+        "SpecularIOR",
+        "EdgeMask"
+      ],
+      "size": "1K",
+      "runtimeReady": false,
+      "reason": "PBR iris maps downloaded; iris UV placement and pupil variants still need integration into existing eye surfaces."
+    }
+  ]
 }

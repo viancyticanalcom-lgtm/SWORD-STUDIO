@@ -1,0 +1,15 @@
+Ocean Blue Fibrous Dual-Layer Digital Human Eye Iris (ocean-blue-fibrous-human-eye-iris)
+License: CC0-1.0 Universal Public Domain (https://creativecommons.org/publicdomain/zero/1.0/)
+Free for commercial & personal use, no attribution required.
+Physical Size: 0.05m x 0.05m
+Recommended Displacement Height: 2.5 mm (0.0025 m, midlevel 0.5)
+Resolution: 1K (1024x1024)
+Bit Depth: 8-bit PNG (BaseColor/NormalGL/Roughness/Metallic/AO/Opacity) + 16-bit PNG Height (Full 16-bit GL/DX Normal & 4K available live in LivePBR WebGPU Studio)
+Normal Map Convention: OpenGL (+Y, NormalGL — enable Flip Green Channel in UE5/DirectX)
+OpenPBR Channel Calibration:
+  - SpecularIOR [0..1] encodes physical IOR 1.0..2.5:
+      IOR = raw * 1.5 + 1.0 (e.g. 0.22 = 1.33 water, 0.355 = 1.53 glass; wire to BSDF IOR, NOT Specular Level)
+  - SubsurfaceColor (sRGB): Scattering tint; in Blender Cycles wire to Subsurface Radius (Subsurface Scale ~0.05).
+  - EdgeMask (Linear): [0..1] structural ridges & recessed seams mask for procedural wear or NPR/Cel outlines.
+Material Page: https://livepbr.com/textures/ocean-blue-fibrous-human-eye-iris/
+Powered by LivePBR (https://livepbr.com)

@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 1,
+  "packs": [
+    {
+      "archive": "blue-eye-iris-1k-cc0.zip",
+      "sizeBytes": 3405810,
+      "entries": 14,
+      "files": [
+        {
+          "path": "ocean-blue-fibrous-human-eye-iris_BaseColor.png",
+          "sizeBytes": 465275
+        },
+        {
+          "path": "ocean-blue-fibrous-human-eye-iris_NormalGL.png",
+          "sizeBytes": 578600
+        },
+        {
+          "path": "ocean-blue-fibrous-human-eye-iris_Roughness.png",
+          "sizeBytes": 270017
+        },
+        {
+          "path": "ocean-blue-fibrous-human-eye-iris_AO.png",
+          "sizeBytes": 166858
+        },
+        {
+          "path": "ocean-blue-fibrous-human-eye-iris_Height.png",
+          "sizeBytes": 1227131
+        },
+        {
+          "path": "ocean-blue-fibrous-human-eye-iris_CoatWeight.png",
+          "sizeBytes": 16085
+        },
+        {
+          "path": "ocean-blue-fibrous-human-eye-iris_CoatRoughness.png",
+          "sizeBytes": 79486
+        },
+        {
+          "path": "ocean-blue-fibrous-human-eye-iris_CoatNormalGL.png",
+          "sizeBytes": 11120
+        },
+        {
+          "path": "ocean-blue-fibrous-human-eye-iris_SubsurfaceWeight.png",
+          "sizeBytes": 135018
+        },
+        {
+          "path": "ocean-blue-fibrous-human-eye-iris_SubsurfaceColor.png",
+          "sizeBytes": 418395
+        },
+        {
+          "path": "ocean-blue-fibrous-human-eye-iris_SpecularIOR.png",
+          "sizeBytes": 7954
+        },
+        {
+          "path": "ocean-blue-fibrous-human-eye-iris_EdgeMask.png",
+          "sizeBytes": 24890
+        },
+        {
+          "path": "EYE_SHADER_SETUP.txt",
+          "sizeBytes": 1516
+        },
+        {
+          "path": "LICENSE-CC0.txt",
+          "sizeBytes": 1159
+        }
+      ]
+    },
+    {
+      "archive": "serpent-scales-1k-cc0.zip",
+      "sizeBytes": 5926081,
+      "entries": 11,
+      "files": [
+        {
+          "path": "smooth-iridescent-serpent-scales_BaseColor.png",
+          "sizeBytes": 751624
+        },
+        {
+          "path": "smooth-iridescent-serpent-scales_NormalGL.png",
+          "sizeBytes": 1289618
+        },
+        {
+          "path": "smooth-iridescent-serpent-scales_Roughness.png",
+          "sizeBytes": 176451
+        },
+        {
+          "path": "smooth-iridescent-serpent-scales_AO.png",
+          "sizeBytes": 430286
+        },
+        {
+          "path": "smooth-iridescent-serpent-scales_Height.png",
+          "sizeBytes": 1714508
+        },
+        {
+          "path": "smooth-iridescent-serpent-scales_CoatWeight.png",
+          "sizeBytes": 317304
+        },
+        {
+          "path": "smooth-iridescent-serpent-scales_CoatRoughness.png",
+          "sizeBytes": 168753
+        },
+        {
+          "path": "smooth-iridescent-serpent-scales_CoatNormalGL.png",
+          "sizeBytes": 228112
+        },
+        {
+          "path": "smooth-iridescent-serpent-scales_SubsurfaceWeight.png",
+          "sizeBytes": 220229
+        },
+        {
+          "path": "smooth-iridescent-serpent-scales_SubsurfaceColor.png",
+          "sizeBytes": 626501
+        },
+        {
+          "path": "LICENSE-CC0.txt",
+          "sizeBytes": 867
+        }
+      ]
+    }
+  ]
+}\n

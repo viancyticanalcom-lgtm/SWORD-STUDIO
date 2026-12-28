@@ -395,11 +395,11 @@ function renderHumanEditor(){
       ['Cuernos','Fauno, minotauro y variantes fantásticas.'],
       ['Colas','Colas felinas, tigre, demoníacas y peludas.'],
       ['Alas','Dragón, hueso, mariposa y libélula.'],
-      ['Escamas y piel reptiliana','Capas de superficie con mapas de color, relieve y rugosidad.'],
-      ['Ojos semihumanos','Iris felino de pupila vertical, ámbar lupino, reptiliano y luminoso.'],
+      ['Escamas y piel reptiliana','PBR 1K CC0 local: color, normal, rugosidad, AO, altura y capas de brillo/subsuperficie.'],
+      ['Ojos semihumanos','Iris PBR 1K CC0 local, con normal, rugosidad, altura y máscara. Las pupilas felina, lupina y reptiliana se integrarán en el ojo existente.'],
       ['Garras y pelaje localizado','Rasgos integrados con dedos, cara y superficie corporal.']
     ];
-    for(const [heading,detail] of groups){const card=document.createElement('article');card.className='modular-library-card';const title=document.createElement('strong');title.textContent=heading;const note=document.createElement('p');note.textContent=detail;const status=document.createElement('small');status.textContent='Fuente descargada · adaptación anatómica pendiente';card.append(title,note,status);humanEditorHost.append(card);}
+    for(const [heading,detail] of groups){const card=document.createElement('article');card.className='modular-library-card';const title=document.createElement('strong');title.textContent=heading;const note=document.createElement('p');note.textContent=detail;const status=document.createElement('small');status.textContent=(heading==='Escamas y piel reptiliana'||heading==='Ojos semihumanos')?'Mapas PBR CC0 descargados · integración en superficie pendiente':'Fuente descargada · adaptación anatómica pendiente';card.append(title,note,status);humanEditorHost.append(card);}
     const warning=document.createElement('p');warning.className='editor-note';warning.textContent='No se activan todavía como piezas equipables: las deformaciones MakeHuman no coinciden con la malla HumanForge. Primero hay que adaptar topología, soldar las uniones, crear pesos de piel y probar el movimiento. Así evitamos huecos, costuras y piezas flotantes.';humanEditorHost.append(warning);
     const eyeNote=document.createElement('p');eyeNote.className='editor-note';eyeNote.textContent='Los nueve mapas de ojos actuales ya están incluidos localmente. Las variantes felina, lupina, reptiliana y luminosa se crearán sobre la superficie ocular existente, no como ojos flotantes.';humanEditorHost.append(eyeNote);
     return;
