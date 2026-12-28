@@ -17,4 +17,12 @@ assert.match(runtime, /if \(k === 'macro\/sexF' \|\| k === 'macro\/sexM'\) conti
 assert.match(loader, /const initialConfig = \{ \.\.\.\(savedConfig \|\| editor\.initial\), gender: gender === 'male' \? 1 : 0 \}/,
   'The requested gender must override a conflicting gender stored in a saved project.');
 
+
+assert.match(runtime, /baseGender\?: 'female' \| 'male'/,
+  'HumanForge must recognize a gender-specific body package with its own rest-pose rig.');
+assert.match(runtime, /pkg\.manifest\.baseGender === \(sex === 'F' \? 'female' : 'male'\)/,
+  'A pre-baked gender-specific package must use its own mesh as the base.');
+assert.match(loader, /gender === 'female' \? HUMAN_FEMALE_ASSET_BASE : HUMAN_ASSET_BASE/,
+  'Female characters must load their dedicated local mesh and skeleton package.');
+
 console.log('Gender base selection checks passed.');
