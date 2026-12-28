@@ -207,9 +207,11 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
   const originalFetchBinary = pkg.fetchBinary.bind(pkg);
   pkg.fetchBinary = async (url) => {
     for (const route of overlayRoutes) {
-      const marker = `/${route.prefix}`;
-      if (!url.includes(marker)) continue;
-      const target = `${route.base}/${url.split(marker).pop()}`;
+      const prefix = route.prefix.replace(/^\\/+|\\/+$/g, '');
+      const marker = `/${prefix}/`;
+      const relative = url.includes(marker) ? url.split(marker).pop() : (url.startsWith(`${prefix}/`) ? url.slice(prefix.length + 1) : null);
+      if (relative === null) continue;
+      const target = `${route.base}/${relative.replace(/^\\/+/, '')}`;
       const response = await fetch(target, { cache: 'force-cache' });
       if (!response.ok) throw new Error(`No se pudo cargar un recurso local (${response.status}): ${target}`);
       const bytes = new Uint8Array(await response.arrayBuffer());
