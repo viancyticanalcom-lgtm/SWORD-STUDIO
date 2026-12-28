@@ -215,6 +215,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
       const bytes = new Uint8Array(await response.arrayBuffer());
       const isGzip = bytes[0] === 0x1f && bytes[1] === 0x8b;
       const raw = isGzip ? gunzipAssetBytes(bytes) : bytes;
+      if(raw[0]!==0x67||raw[1]!==0x6c||raw[2]!==0x54||raw[3]!==0x46)throw new Error(`Recurso de vestuario no es GLB: ${target}; gzip=${isGzip}; bytes=${bytes.length}; inflated=${raw.length}; magic=${Array.from(raw.subarray(0,4)).map(x=>x.toString(16)).join(' ')}`);
       return raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength);
     }
     return originalFetchBinary(url);
