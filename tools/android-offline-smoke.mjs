@@ -11,7 +11,9 @@ try{
   await page.route('**/*',route=>{const u=new URL(route.request().url());if(u.origin==='http://127.0.0.1:4174')return route.continue();return route.abort('internetdisconnected')});
   const response=await page.goto('http://127.0.0.1:4174/',{waitUntil:'networkidle',timeout:30000});
   if(!response?.ok())throw new Error('Android web bundle did not open: '+response?.status());
-  await page.locator('#viewport canvas').waitFor({state:'attached',timeout:30000});
+  await page.waitForTimeout(3000);
+  if(!(await page.locator('#viewport canvas').count()))throw new Error('Offline app did not create its WebGL canvas. JS errors='+JSON.stringify(errors)+' failed='+JSON.stringify(failed)+' external='+JSON.stringify(external));
+
   await page.waitForFunction(()=>document.querySelector('#viewport')?.dataset.sceneReady==='true',null,{timeout:30000});
   const scene=await page.evaluate(()=>({canvas:document.querySelectorAll('#viewport canvas').length,grid:window.__SWORD_STUDIO_DIAGNOSTICS__?.grid?.visible,axes:window.__SWORD_STUDIO_DIAGNOSTICS__?.axes?.visible,drawCalls:window.__SWORD_STUDIO_DIAGNOSTICS__?.renderer?.info?.render?.calls||0,canvasSize:[document.querySelector('#viewport canvas')?.width,document.querySelector('#viewport canvas')?.height]}));
   if(scene.canvas!==1||!scene.grid||!scene.axes||!scene.drawCalls)throw new Error('Offline viewport/grid did not initialize: '+JSON.stringify(scene));
