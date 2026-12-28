@@ -119,6 +119,8 @@ export interface HumanPackage {
   baseUrl: string;
   manifest: HumanManifest;
   base: Float32Array;
+  /** Independent baked vertex bases for the female and male body forms. */
+  genderBases?: { female: Float32Array; male: Float32Array };
   morphs: Map<string, Morph>;
   body: GlbPrimitive;
   loadTexture: HumanTextureLoader;
@@ -332,9 +334,33 @@ export function macroWeights(c: HumanConfig): Record<string, number> {
   return w;
 }
 
+/**
+ * Bake the sex-specific MakeHuman morphs into two independent base vertex sets.
+ * Both variants retain the same topology, UVs, skeleton and skin weights, so the
+ * editor can switch bodies without swapping incompatible rigs or garment bindings.
+ */
+function ensureGenderBases(pkg: HumanPackage) {
+  if (pkg.genderBases) return pkg.genderBases;
+  const bake = (sex: 'F' | 'M') => {
+    const morph = pkg.morphs.get(`macro/sex${sex}`);
+    if (!morph) throw new Error(`HumanForge: falta el morph base macro/sex${sex}; no se puede construir el cuerpo ${sex === 'F' ? 'femenino' : 'masculino'}.`);
+    const positions = new Float32Array(pkg.base);
+    for (let i = 0; i < morph.idx.length; i++) {
+      const offset = morph.idx[i] * 3;
+      positions[offset] += morph.d[i * 3] * morph.scale;
+      positions[offset + 1] += morph.d[i * 3 + 1] * morph.scale;
+      positions[offset + 2] += morph.d[i * 3 + 2] * morph.scale;
+    }
+    return positions;
+  };
+  pkg.genderBases = { female: bake('F'), male: bake('M') };
+  return pkg.genderBases;
+}
+
 /** Full shape (all MakeHuman vertices incl. helpers), metres, before grounding. */
 export function evaluateShape(pkg: HumanPackage, c: HumanConfig, out: Float32Array = new Float32Array(pkg.base.length)) {
-  out.set(pkg.base);
+  const genderBases = ensureGenderBases(pkg);
+  out.set(clamp01(c.gender) < 0.5 ? genderBases.female : genderBases.male);
   const add = (name: string, weight: number) => {
     const m = pkg.morphs.get(name);
     if (!m || Math.abs(weight) < 1e-4) return;
@@ -344,7 +370,11 @@ export function evaluateShape(pkg: HumanPackage, c: HumanConfig, out: Float32Arr
       out[o] += m.d[i * 3] * s; out[o + 1] += m.d[i * 3 + 1] * s; out[o + 2] += m.d[i * 3 + 2] * s;
     }
   };
-  for (const [k, v] of Object.entries(macroWeights(c))) add(k, v);
+  // Sex morphs are already baked into the selected independent base above.
+  for (const [k, v] of Object.entries(macroWeights(c))) {
+    if (k === 'macro/sexF' || k === 'macro/sexM') continue;
+    add(k, v);
+  }
   for (const s of DETAIL_SLIDERS) {
     const v = c.detail[s.id] ?? 0;
     if (v > 0) s.pos.forEach((t) => add(t, v));
