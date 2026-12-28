@@ -1,5 +1,5 @@
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import { DecalGeometry } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/geometries/DecalGeometry.js';
+import * as THREE from './assets/vendor/three/build/three.module.js';
+import { DecalGeometry } from './assets/vendor/three/examples/jsm/geometries/DecalGeometry.js';
 
 
 // Zonas normalizadas respecto a la caja del cuerpo. X: izquierda/derecha,

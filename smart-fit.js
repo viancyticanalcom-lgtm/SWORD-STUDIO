@@ -1,4 +1,4 @@
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from './assets/vendor/three/build/three.module.js';
 
 // Conservative, local-first garment correction. It works on existing garment meshes,
 // preserves UVs/materials/skin weights and only moves vertices that penetrate the body.
