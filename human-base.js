@@ -1,32 +1,19 @@
-import { SRGBColorSpace, Color, Float32BufferAttribute } from 'three';
+import { SRGBColorSpace, Color, Float32BufferAttribute, Object3D, Vector3, Matrix4, Matrix3, Quaternion } from 'three';
 
-const HUMANFORGE_SOURCE='https://esm.sh/gh/abdulrehman043/humanforge@b629cbc9106f0565c909c4fa15cd91e5c98b38cf/src/human/';
-let humanRuntimePromise=null;
-let humanEditorPromise=null;
-async function loadHumanForgeModules(){
-  if(!humanRuntimePromise)humanRuntimePromise=(async()=>{
-    const urls=[HUMANFORGE_SOURCE+'runtime.ts?external=three',HUMANFORGE_SOURCE+'runtime.ts?bundle&external=three'];
-    let lastError;
-    for(const url of urls){try{return await import(url)}catch(error){lastError=error;}}
-    throw new Error('No se pudo conectar con el motor HumanForge. Comprueba la conexión y vuelve a intentarlo. Detalle: '+(lastError?.message||'módulo no disponible'));
-  })();
-  if(!humanEditorPromise)humanEditorPromise=(async()=>{
-    const urls=[HUMANFORGE_SOURCE+'editor.ts?external=three',HUMANFORGE_SOURCE+'editor.ts?bundle&external=three'];
-    let lastError;
-    for(const url of urls){try{return await import(url)}catch(error){lastError=error;}}
-    throw new Error('No se pudo cargar el editor de personajes: '+(lastError?.message||'módulo no disponible'));
-  })();
-  const [runtime,editor]=await Promise.all([humanRuntimePromise,humanEditorPromise]);
-  return { ...runtime, createHumanEditor:editor.createHumanEditor };
-}
+import { HumanAvatar, loadHumanPackage, createHumanEditor } from './assets/vendor/humanforge/humanforge.js';
 import { TattooLayerManager } from './tattoo-engine.js';
 import { normalizeWardrobeSelection } from './wardrobe-rules.js';
 import { SmartFitEngine } from './smart-fit.js';
+import { validateAnatomyModuleManifest } from './anatomy-modules.js';
+import { AnatomicalSecondaryMotion, classifySecondaryMotionAction } from './anatomical-secondary-motion.js';
+import { createAnatomicalSurfaceBinding } from './anatomical-surface-binding.js';
+import { createAnatomicalClothingBinding } from './anatomical-clothing-binding.js';
 
-export const HUMAN_ASSET_BASE = 'https://cdn.jsdelivr.net/gh/abdulrehman043/humanforge@b629cbc9106f0565c909c4fa15cd91e5c98b38cf/assets/human';
+export const HUMAN_ASSET_BASE = './assets/human';
 export const HAIR_ASSET_BASE = 'https://cdn.jsdelivr.net/gh/viancyticanalcom-lgtm/SWORD-STUDIO@main/assets/hair';
 export const FACEHAIR_ASSET_BASE = 'https://cdn.jsdelivr.net/gh/viancyticanalcom-lgtm/SWORD-STUDIO@main/assets/facehair';
 export const WARDROBE_ASSET_BASE = 'https://cdn.jsdelivr.net/gh/viancyticanalcom-lgtm/SWORD-STUDIO@main/assets/wardrobe';
+export const ANATOMY_MODULE_MANIFEST = './assets/anatomy/manifest.json';
 
 const fitForId = id => /^female_|_female(?:_|$)/i.test(id) ? 'female' : /^male_|_male(?:_|$)/i.test(id) ? 'male' : 'unisex';
 
@@ -133,16 +120,60 @@ const FACEHAIR_LABELS = {
   grinsegold_moustache: 'Bigote clásico',
 };
 
+function validateHumanPackage(pkg) {
+  const manifest = pkg?.manifest;
+  const bones = manifest?.bones;
+  const morphs = manifest?.shapes?.morphs;
+  const body = manifest?.body;
+  if (!Array.isArray(bones) || bones.length < 50) {
+    throw new Error('La base humanoide necesita un esqueleto completo de al menos 50 huesos.');
+  }
+  if (!Array.isArray(morphs) || morphs.length < 150) {
+    throw new Error('La base humanoide no contiene suficientes deformaciones anatómicas.');
+  }
+  if (!Number.isFinite(body?.vertexCount) || body.vertexCount < 10000) {
+    throw new Error('La malla base no alcanza el nivel mínimo de detalle esperado.');
+  }
+  const names = new Set();
+  let roots = 0;
+  bones.forEach((bone, index) => {
+    if (!bone?.name || names.has(bone.name)) throw new Error('El esqueleto contiene nombres de hueso vacíos o duplicados.');
+    names.add(bone.name);
+    if (bone.parent === -1) roots++;
+    else if (!Number.isInteger(bone.parent) || bone.parent < 0 || bone.parent >= index) {
+      throw new Error('La jerarquía del esqueleto contiene un padre inválido en ' + bone.name + '.');
+    }
+  });
+  if (roots !== 1) throw new Error('El esqueleto debe tener una única raíz.');
+  const required = ['mixamorig:Hips', 'mixamorig:Spine', 'mixamorig:Head', 'mixamorig:LeftArm', 'mixamorig:RightArm', 'mixamorig:LeftUpLeg', 'mixamorig:RightUpLeg'];
+  const missing = required.filter(name => !names.has(name));
+  if (missing.length) throw new Error('Faltan huesos esenciales: ' + missing.join(', '));
+  return { bones: bones.length, morphs: morphs.length, vertices: body.vertexCount, roots };
+}
+
 export async function loadHumanBase({ gender = 'female', config: savedConfig = null } = {}) {
-  const { HumanAvatar, loadHumanPackage, createHumanEditor } = await loadHumanForgeModules();
   const pkg = await loadHumanPackage(HUMAN_ASSET_BASE, {
     textureFormat: 'webp',
     fetch: async (url) => {
       const response = await fetch(url, { cache: 'force-cache' });
-      if (!response.ok) throw new Error(`No se pudo descargar un recurso de personaje (${response.status}).`);
+      if (!response.ok) throw new Error(`No se pudo cargar un recurso de personaje (${response.status}): ${url}`);
       return response.arrayBuffer();
     },
   });
+  const baseAudit = validateHumanPackage(pkg);
+  // The shared body remains one morph-driven humanoid. Genital anatomy is
+  // deliberately a separate, gender-filtered module set, never baked into
+  // duplicate male/female body meshes. Missing packs stay disabled, not faked.
+  let anatomyModuleStatus = { available: false, modules: [], errors: ['Todavía no hay módulos anatómicos instalados.'] };
+  try {
+    const response = await fetch(ANATOMY_MODULE_MANIFEST, { cache: 'force-cache' });
+    if (response.ok) {
+      const validation = validateAnatomyModuleManifest(await response.json());
+      anatomyModuleStatus = { available: validation.valid && validation.modules.length > 0, modules: validation.valid ? validation.modules : [], errors: validation.errors };
+    }
+  } catch (error) {
+    anatomyModuleStatus = { available: false, modules: [], errors: [error?.message || 'No se pudo leer el manifiesto anatómico.'] };
+  }
   const faceHairIds = new Set();
   const wardrobeIds = new Set();
   const hairIds = new Set();
@@ -211,7 +242,10 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
   pkg.getTexture = (key, tier, nativeSize) => {
     const route = overlayRoutes.find(item => key.startsWith(item.prefix));
     let request;
-    if (!route) request = originalGetTexture(key, tier, nativeSize);
+    // The app bundles the 1K skin set only. Force that tier even if the upstream
+    // avatar runtime asks for 2K during its initial config pass.
+    const selectedTier = key.startsWith('skins/') ? '1k' : tier;
+    if (!route) request = originalGetTexture(key, selectedTier, nativeSize);
     else {
       const relative = key.slice(route.prefix.length);
       const url = `${route.base}/${relative}.webp`;
@@ -231,9 +265,88 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     const isHairTexture = key.startsWith('hair/') || key.startsWith('textures/hair-');
     return isHairTexture ? request.then(neutralizeHairTexture) : request;
   };
+  // The bundled HumanForge package intentionally contains only the body, morph data,
+  // skin maps and eye maps. Its original proxy meshes are not bundled; keep only the
+  // separately managed overlay catalogs, whose fetch routes are handled above.
+  const bundledOverlayIds = new Set([...faceHairIds, ...hairIds, ...wardrobeIds]);
+  pkg.manifest.proxies = pkg.manifest.proxies.filter(proxy => bundledOverlayIds.has(proxy.id));
   const overlayIds = new Set([...faceHairIds, ...wardrobeIds]);
   const editorPackage = { ...pkg, manifest: { ...pkg.manifest, proxies: pkg.manifest.proxies.filter(proxy => !overlayIds.has(proxy.id)) } };
   const avatar = new HumanAvatar(pkg);
+  avatar.textureSize = '1k';
+  avatar.anisotropy = 2;
+  const syncCustomGarmentMorphs = () => {
+    const body = avatar.body;
+    if (!body?.morphTargetDictionary || !body?.morphTargetInfluences) return 0;
+    let synced = 0;
+    avatar.group.traverse(object => {
+      if (!object.isSkinnedMesh || object === body || !object.userData?.swordStudioCustomAsset || !object.morphTargetDictionary || !object.morphTargetInfluences) return;
+      for (const [name, sourceIndex] of Object.entries(body.morphTargetDictionary)) {
+        const targetIndex = object.morphTargetDictionary[name];
+        if (targetIndex !== undefined) object.morphTargetInfluences[targetIndex] = body.morphTargetInfluences[sourceIndex] || 0;
+      }
+      synced++;
+    });
+    return synced;
+  };
+  const secondaryMotion = new AnatomicalSecondaryMotion();
+  const secondaryAnchors = { available: false, breastLeft: null, breastRight: null, gluteLeft: null, gluteRight: null };
+  if (secondaryMotion) {
+    const bones = new Map();
+    avatar.group.traverse(node => { if (node.isBone) bones.set(node.name.toLowerCase(), node); });
+    const chest = [...bones.entries()].find(([name]) => /spine2|spine3|chest|upperchest/.test(name))?.[1]
+      || [...bones.entries()].find(([name]) => /spine1|spine/.test(name))?.[1];
+    const pelvis = [...bones.entries()].find(([name]) => /hips|pelvis/.test(name))?.[1];
+    const makeAnchor = (name, parent, position) => {
+      if (!parent) return null;
+      const anchor = new Object3D();
+      anchor.name = 'sword_aux_' + name;
+      anchor.userData.swordStudioSecondaryMotion = { zone: name, weightedSkinBinding: false };
+      anchor.position.set(...position);
+      parent.add(anchor);
+      return anchor;
+    };
+    secondaryAnchors.breastLeft = makeAnchor('breastLeft', chest, [-0.075, 0.015, 0.055]);
+    secondaryAnchors.breastRight = makeAnchor('breastRight', chest, [0.075, 0.015, 0.055]);
+    secondaryAnchors.gluteLeft = makeAnchor('gluteLeft', pelvis, [-0.075, -0.055, -0.045]);
+    secondaryAnchors.gluteRight = makeAnchor('gluteRight', pelvis, [0.075, -0.055, -0.045]);
+    secondaryAnchors.available = Object.values(secondaryAnchors).filter(Boolean).length === 4;
+  }
+  const rigMotionHistory = new Map();
+  const sampleBoneDynamics = (bone, delta) => {
+    if (!bone || !Number.isFinite(delta) || delta <= 0) return null;
+    const dt = Math.max(1 / 240, Math.min(delta, 0.05));
+    avatar.group.updateMatrixWorld(true);
+    const position = bone.getWorldPosition(new Vector3());
+    avatar.group.worldToLocal(position);
+    const rootRotation = avatar.group.getWorldQuaternion(new Quaternion()).invert();
+    const rotation = rootRotation.multiply(bone.getWorldQuaternion(new Quaternion())).normalize();
+    const previous = rigMotionHistory.get(bone.uuid);
+    if (!previous) {
+      rigMotionHistory.set(bone.uuid, { position: position.clone(), rotation: rotation.clone(), velocity: new Vector3(), angularVelocity: new Vector3() });
+      return null;
+    }
+    const velocity = position.clone().sub(previous.position).multiplyScalar(1 / dt);
+    const acceleration = velocity.clone().sub(previous.velocity).multiplyScalar(1 / dt);
+    const deltaRotation = previous.rotation.clone().invert().multiply(rotation).normalize();
+    if (deltaRotation.w < 0) {
+      deltaRotation.x *= -1; deltaRotation.y *= -1; deltaRotation.z *= -1; deltaRotation.w *= -1;
+    }
+    const angle = 2 * Math.acos(Math.max(-1, Math.min(1, deltaRotation.w)));
+    const sinHalf = Math.sqrt(Math.max(0, 1 - deltaRotation.w * deltaRotation.w));
+    const angularVelocity = sinHalf > 1e-5
+      ? new Vector3(deltaRotation.x, deltaRotation.y, deltaRotation.z).multiplyScalar(angle / (sinHalf * dt))
+      : new Vector3();
+    const angularAcceleration = angularVelocity.clone().sub(previous.angularVelocity).multiplyScalar(1 / dt);
+    rigMotionHistory.set(bone.uuid, { position: position.clone(), rotation: rotation.clone(), velocity, angularVelocity });
+    return { acceleration, angularVelocity, angularAcceleration };
+  };
+  const crossVector = (a, b) => new Vector3().crossVectors(a, b);
+  const secondarySurface = secondaryAnchors.available && avatar.body?.geometry
+    ? createAnatomicalSurfaceBinding({ Vector3, Matrix4, Matrix3 }, avatar.group, avatar.body, secondaryAnchors)
+    : { available: false, reason: 'La malla corporal no expone una geometría deformable.' };
+  const mobileViewport = typeof window !== 'undefined' && window.matchMedia?.('(max-width: 760px)').matches;
+  console.info('SWORD STUDIO: base humanoide validada.', baseAudit);
   const tattooManager = new TattooLayerManager(avatar);
   const smartFitEngine = new SmartFitEngine(avatar);
   // HumanForge deletes skin triangles under worn proxies. Keep the complete body
@@ -275,9 +388,10 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
       }
     });
   };
-  avatar.textureSize = '512';
-  avatar.anisotropy = 1;
-  avatar.normalMaps = false;
+  const lowMemoryDevice = mobileViewport || (typeof navigator !== 'undefined' && Number(navigator.deviceMemory) > 0 && Number(navigator.deviceMemory) <= 4);
+  avatar.textureSize = lowMemoryDevice ? '1k' : '2k';
+  avatar.anisotropy = lowMemoryDevice ? 2 : 4;
+  avatar.normalMaps = true;
   const labels = {
     body: 'Cuerpo', face: 'Rostro', skin: 'Piel', eyes: 'Ojos', brows: 'Cejas',
     nose: 'Nariz', mouth: 'Boca', ears: 'Orejas', hair: 'Cabello',
@@ -353,6 +467,23 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     initialConfig.clothes = [];
   }
   let config = normalize(initialConfig, editor);
+  const clothingSurface = createAnatomicalClothingBinding(
+    { Vector3, Matrix4, Matrix3 },
+    avatar.group,
+    secondaryAnchors,
+    () => {
+      const equipped = new Set(config.clothes || []);
+      if (!equipped.size) return [];
+      const meshes = [];
+      avatar.group.traverse(object => {
+        if (!object.isMesh || object === avatar.body || !object.geometry?.attributes?.position) return;
+        const tags = [object.name, object.userData?.proxyId, object.userData?.assetId, object.userData?.id]
+          .filter(Boolean).map(String);
+        if ([...equipped].some(id => tags.some(tag => tag === id || tag.toLowerCase().includes(id.toLowerCase())))) meshes.push(object);
+      });
+      return meshes;
+    }
+  );
   let makeupTargetCount=0;
   const applyMakeup = () => {
     const makeup=config.makeup||{};
@@ -520,7 +651,9 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     });
   };
   await avatar.setConfig(config);
+  syncCustomGarmentMorphs();
   restoreFullBodySurface();
+  clothingSurface.refresh();
   applyWardrobeRenderLayers();
   applyNailColor();
   applyMakeup();
@@ -537,7 +670,9 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     }
     config = normalize({ ...config, gender: nextGender === 'male' ? 1 : 0, clothes: compatibleClothes }, editor);
     await avatar.setConfig(config);
+    syncCustomGarmentMorphs();
     restoreFullBodySurface();
+    clothingSurface.refresh();
     applyWardrobeRenderLayers();
     applyNailColor();
     applyMakeup();
@@ -547,7 +682,9 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
   const setConfig = async (nextConfig) => {
     config = normalize(nextConfig, editor);
     await avatar.setConfig(config);
+    syncCustomGarmentMorphs();
     restoreFullBodySurface();
+    clothingSurface.refresh();
     applyWardrobeRenderLayers();
     applyNailColor();
     applyMakeup();
@@ -559,6 +696,60 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     avatar,
     pkg,
     manifest: pkg.manifest,
+    getAnatomyModules: () => anatomyModuleStatus.modules.filter(module => module.gender === 'unisex' || module.gender === (config.gender === 1 ? 'male' : 'female')),
+    getAnatomyModuleStatus: () => ({ available: anatomyModuleStatus.available, count: anatomyModuleStatus.modules.length, errors: [...anatomyModuleStatus.errors] }),
+    getSecondaryMotionStatus: () => ({ enabled: config.gender === 0, anchorsAvailable: secondaryAnchors.available, anchors: Object.values(secondaryAnchors).filter(Boolean).length, skinDeformationBound: !!secondarySurface.available, vertices: secondarySurface.vertexCount || 0, clothing: clothingSurface.getStatus(), note: secondarySurface.available ? 'La piel y las prendas equipadas reciben desplazamientos localizados de las cuatro zonas anatómicas.' : (secondarySurface.reason || 'La malla corporal no está conectada a la simulación.') }),
+    updateSecondaryMotion: (delta, motionState = {}) => {
+      if (!secondaryMotion || config.gender !== 0) return null;
+      const action = classifySecondaryMotionAction(motionState.action || 'idle');
+      const chestBone = secondaryAnchors.breastLeft?.parent;
+      const pelvisBone = secondaryAnchors.gluteLeft?.parent;
+      const chestDynamics = sampleBoneDynamics(chestBone, delta);
+      const pelvisDynamics = sampleBoneDynamics(pelvisBone, delta);
+      const zoneAccelerations = {};
+      for (const name of secondaryMotion.getZoneNames()) {
+        const breast = name.startsWith('breast');
+        const dynamics = breast ? chestDynamics : pelvisDynamics;
+        const base = name.startsWith('breast')
+          ? (name.endsWith('Left') ? [-0.075, 0.015, 0.055] : [0.075, 0.015, 0.055])
+          : (name.endsWith('Left') ? [-0.075, -0.055, -0.045] : [0.075, -0.055, -0.045]);
+        const radius = new Vector3(...base);
+        const rotational = dynamics
+          ? crossVector(dynamics.angularAcceleration, radius).add(
+              crossVector(dynamics.angularVelocity, crossVector(dynamics.angularVelocity, radius))
+            )
+          : new Vector3();
+        const translation = dynamics?.acceleration || new Vector3();
+        zoneAccelerations[name] = dynamics ? {
+          x: translation.x + rotational.x,
+          y: translation.y + rotational.y,
+          z: translation.z + rotational.z
+        } : null;
+      }
+      const offsets = secondaryMotion.step({
+        action,
+        phase: Number(motionState.phase) || 0,
+        breathing: motionState.breathing !== false,
+        impact: Number(motionState.impact) || 0,
+        dt: delta,
+        acceleration: motionState.acceleration || { x: 0, y: 0, z: 0 },
+        zoneAccelerations,
+        motionSourceAvailable: !!(chestDynamics || pelvisDynamics),
+        poseMotion: motionState.poseMotion || { x: 0, y: 0, z: 0 }
+      });
+      for (const name of secondaryMotion.getZoneNames()) {
+        const anchor = secondaryAnchors[name];
+        if (!anchor) continue;
+        const base = name.startsWith('breast')
+          ? (name.endsWith('Left') ? [-0.075, 0.015, 0.055] : [0.075, 0.015, 0.055])
+          : (name.endsWith('Left') ? [-0.075, -0.055, -0.045] : [0.075, -0.055, -0.045]);
+        const offset = offsets[name];
+        anchor.position.set(base[0] + offset.x, base[1] + offset.y, base[2] + offset.z);
+      }
+      secondarySurface.update?.(delta);
+      clothingSurface.update?.(delta);
+      return offsets;
+    },
     getFacialHair: () => pkg.manifest.proxies.filter(proxy => faceHairIds.has(proxy.id)).map(proxy => ({ ...proxy, label: FACEHAIR_LABELS[proxy.id] || proxy.id, preview: proxy.preview ? `${FACEHAIR_ASSET_BASE}/${(proxy.preview.startsWith('facehair/') ? proxy.preview.slice(9) : proxy.preview)}` : null })),
     getWardrobe: () => pkg.manifest.proxies.filter(proxy => wardrobeIds.has(proxy.id)).map(proxy => ({ ...proxy, categoryLabel: WARDROBE_CATEGORY_LABELS[proxy.category] || 'Accesorios', label: WARDROBE_LABELS[proxy.id] || proxy.label || proxy.id, fit: proxy.assetFit || fitForId(proxy.id), preview: proxy.preview ? `${WARDROBE_ASSET_BASE}/${(proxy.preview.startsWith('wardrobe/') ? proxy.preview.slice(9) : proxy.preview)}` : null })),
     getEditor: () => editor,

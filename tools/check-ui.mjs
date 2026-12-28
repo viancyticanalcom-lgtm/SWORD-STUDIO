@@ -193,3 +193,15 @@ if (!humanBase.includes('restoreFullBodySurface') || !humanBase.includes('avatar
 if (!smartFit.includes('mesh.getVertexPosition') || !smartFit.includes('surface-conform') || !smartFit.includes('gapVertices') || !smartFit.includes('conformDistance=intentionalOpenwork ? 0.022 : (elastic ? 0.06 : 0.04)')) throw new Error('SmartFit must measure skinned garment vertices and close small accidental gaps.');
 if (!humanBase.includes('vertexColors=true') || !humanBase.includes('swordStudioMakeupBaseColors')) throw new Error('Makeup must create localized face color layers instead of relying only on material names.');
 
+
+
+const modularCreator = readFileSync('modular-creator.js','utf8');
+const modularChecks=[];
+if(!app.includes("humanSection==='semihuman'")||!app.includes('createRaceFeature'))modularChecks.push('semihuman feature editor is not connected');
+for(const feature of ['horns','ears','tail','wings','claws','fangs','scales','fur','muzzle','mane'])if(!modularCreator.includes("type==='"+feature+"'"))modularChecks.push('missing semihuman generator: '+feature);
+for(const garment of ['top','pants','skirt','dress','armor','cape','boots','gloves','collar','sleeves','belt','shoulderPads','bracers'])if(!app.includes("['"+garment+"'"))modularChecks.push('missing clothing builder choice: '+garment);
+if(!modularCreator.includes('skinIndex')||!modularCreator.includes('skinWeight')||!modularCreator.includes('morphAttributes.position'))modularChecks.push('custom garments must inherit body skinning and morph deltas');
+if(!humanBase.includes('syncCustomGarmentMorphs'))modularChecks.push('custom garment morph weights must stay synchronized with body edits');
+if(!app.includes('equippedModularIds')||!app.includes('saveModularPreview')||!app.includes('readModularPreview'))modularChecks.push('modular asset library must persist equipment state and previews');
+if(modularChecks.length)throw new Error('Modular creator checks failed: '+modularChecks.join('; '));
+console.log('Modular creator checks passed: skinned clothing, morph sync, saved library and semihuman modules.');

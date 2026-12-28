@@ -2,7 +2,7 @@ name: Browser runtime smoke test
 
 on:
   push:
-    branches: [main]
+    branches: [main, cleanup/character-studio-focus]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -13,7 +13,7 @@ permissions:
 jobs:
   browser-smoke:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -23,21 +23,28 @@ jobs:
           node-version: 22
       - name: Install browser test runtime
         run: |
-          npm install --no-save playwright@1.56.1
+          npm install --no-save playwright@1.56.1 esbuild@0.25.12 fflate@0.8.3
           npx playwright install --with-deps chromium
-      - name: Serve SWORD STUDIO
+      - name: Build bundled HumanForge runtime
+        run: npm run build:humanforge
+      - name: Prepare Android web bundle
+        run: node tools/build-android-web.mjs
+      - name: Serve source and Android bundle
         run: |
           python3 -m http.server 4173 --bind 127.0.0.1 > /tmp/sword-http.log 2>&1 &
+          (cd www && python3 -m http.server 4174 --bind 127.0.0.1) > /tmp/sword-www-http.log 2>&1 &
           for i in $(seq 1 30); do
-            if curl --silent --fail http://127.0.0.1:4173/ > /dev/null; then exit 0; fi
+            if curl --silent --fail http://127.0.0.1:4173/ > /dev/null && curl --silent --fail http://127.0.0.1:4174/ > /dev/null; then exit 0; fi
             sleep 1
           done
-          cat /tmp/sword-http.log
+          cat /tmp/sword-http.log /tmp/sword-www-http.log
           exit 1
       - name: Load human base and test wardrobe selection
         run: |
           mkdir -p artifacts
           node tools/browser-smoke.mjs
+      - name: Test Android bundle completely offline
+        run: node tools/android-offline-smoke.mjs
       - name: Upload browser evidence
         if: always()
         uses: actions/upload-artifact@v4

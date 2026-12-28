@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import { FacialPerformanceController } from '../facial-performance.js';
+const mesh={morphTargetDictionary:{'expr/eye-left-closure':0,'expr/eye-right-closure':1,'expr/mouth-corner-puller':2,'expr/eyebrows-left-down':3,'expr/mouth-open':4,'expr/mouth-pursing':5},morphTargetInfluences:[0,0,0,0,0,0]};
+const root={traverse(fn){fn(mesh);}};
+const face=new FacialPerformanceController(root);
+const status=face.getStatus();
+assert.equal(status.blinkAvailable,true);
+assert.equal(status.expressionsAvailable,true);
+assert.equal(status.speechAvailable,true);
+face.setContext({emotion:'joy',tone:'neutral',talking:false});
+face.update(.016);
+assert.ok(mesh.morphTargetInfluences[2]>.4,'alegría debe activar la sonrisa');
+face.setContext({emotion:'anger',tone:'angry',talking:false});
+face.update(.016);
+assert.ok(mesh.morphTargetInfluences[3]>.3,'enojo debe activar el ceño');
+face.setContext({talking:true,tone:'excited'});
+for(let i=0;i<20;i++)face.update(.016);
+assert.ok(mesh.morphTargetInfluences[4]>0||mesh.morphTargetInfluences[5]>0,'hablar debe mover boca/visemas');
+let blinkSeen=false;
+for(let i=0;i<260;i++){face.update(.016);if(mesh.morphTargetInfluences[0]>0||mesh.morphTargetInfluences[1]>0)blinkSeen=true;}
+assert.ok(blinkSeen,'debe producirse un parpadeo automático');
+console.log('Facial blink, emotion and speech controller: PASS');

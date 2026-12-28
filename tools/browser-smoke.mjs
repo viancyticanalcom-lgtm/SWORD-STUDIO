@@ -1,11 +1,87 @@
 import { chromium } from 'playwright';
+import { readFile } from 'node:fs/promises';
 
 const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage({ viewport: { width: 1440, height: 960 } });
 const pageErrors = [];
 const failedRequests = [];
+const failedResponses = [];
+const localHumanAssetRequests = [];
+const remoteHumanForgeRequests = [];
+page.on('request', request => {
+  if (request.url().includes('esm.sh/gh/abdulrehman043/humanforge')) remoteHumanForgeRequests.push(request.url());
+});
+
+async function auditExportedRig(path) {
+  const binary = await readFile(path);
+  if (binary.toString('ascii', 0, 4) !== 'glTF') throw new Error('Exported character is not a GLB file.');
+  const jsonLength = binary.readUInt32LE(12);
+  const glb = JSON.parse(binary.toString('utf8', 20, 20 + jsonLength));
+  const skin = (glb.skins || []).find(item => Array.isArray(item.joints) && item.joints.length);
+  if (!skin) throw new Error('Exported character has no skin skeleton.');
+  const joints = skin.joints;
+  const jointSet = new Set(joints);
+  if (jointSet.size !== joints.length) throw new Error('Skeleton contains duplicate joint references.');
+  const parentJoints = new Set();
+  (glb.nodes || []).forEach((node, parentIndex) => {
+    if (!jointSet.has(parentIndex)) return;
+    (node.children || []).forEach(child => {
+      if (jointSet.has(child)) parentJoints.add(child);
+    });
+  });
+  const roots = joints.filter(index => !parentJoints.has(index));
+  if (roots.length !== 1) throw new Error('Skeleton hierarchy must have exactly one root, found ' + roots.length + '.');
+  const names = joints.map(index => glb.nodes?.[index]?.name || '');
+  if (names.some(name => !name)) throw new Error('Skeleton contains unnamed joints.');
+  if (new Set(names).size !== names.length) throw new Error('Skeleton contains duplicate bone names.');
+  const primitives = (glb.meshes || []).flatMap(mesh => mesh.primitives || []);
+  const skinned = primitives.filter(primitive => primitive.attributes?.JOINTS_0 !== undefined && primitive.attributes?.WEIGHTS_0 !== undefined);
+  const morphTargets = Math.max(0, ...primitives.map(primitive => primitive.targets?.length || 0));
+  if (!skinned.length) throw new Error('No mesh primitive contains both joint indices and skin weights.');
+  const readAccessor = index => {
+    const accessor = glb.accessors[index];
+    const view = glb.bufferViews[accessor.bufferView];
+    const start = 28 + jsonLength + (view.byteOffset || 0) + (accessor.byteOffset || 0);
+    const componentBytes = accessor.componentType === 5126 || accessor.componentType === 5125 ? 4 : accessor.componentType === 5123 ? 2 : 1;
+    const stride = view.byteStride || componentBytes * (accessor.type === 'VEC4' ? 4 : accessor.type === 'VEC3' ? 3 : accessor.type === 'VEC2' ? 2 : 1);
+    const read = offset => {
+      if (accessor.componentType === 5126) return binary.readFloatLE(offset);
+      if (accessor.componentType === 5125) return binary.readUInt32LE(offset);
+      if (accessor.componentType === 5123) return accessor.normalized ? binary.readUInt16LE(offset) / 65535 : binary.readUInt16LE(offset);
+      const value = binary.readUInt8(offset);
+      return accessor.normalized ? value / 255 : value;
+    };
+    return { accessor, start, stride, componentBytes, read };
+  };
+  let checkedVertices = 0;
+  for (const primitive of skinned) {
+    const jointsData = readAccessor(primitive.attributes.JOINTS_0);
+    const weightsData = readAccessor(primitive.attributes.WEIGHTS_0);
+    if (jointsData.accessor.count !== weightsData.accessor.count) throw new Error('Joint and weight vertex counts do not match.');
+    for (let vertex = 0; vertex < jointsData.accessor.count; vertex++) {
+      let sum = 0;
+      for (let influence = 0; influence < 4; influence++) {
+        const joint = jointsData.read(jointsData.start + vertex * jointsData.stride + influence * jointsData.componentBytes);
+        const weight = weightsData.read(weightsData.start + vertex * weightsData.stride + influence * weightsData.componentBytes);
+        if (weight < -0.001 || weight > 1.001) throw new Error('Skin weight outside valid range at vertex ' + vertex + '.');
+        if (weight > 0 && joint >= joints.length) throw new Error('Skin weight references a missing bone at vertex ' + vertex + '.');
+        sum += weight;
+      }
+      if (sum < 0.98 || sum > 1.02) throw new Error('Skin weights are not normalized at vertex ' + vertex + ': ' + sum.toFixed(4));
+      checkedVertices++;
+    }
+  }
+  return { bones: joints.length, rootBone: names[joints.indexOf(roots[0])], hierarchyRoots: roots.length, skinnedPrimitives: skinned.length, morphTargets, checkedVertices, normalizedWeights: true };
+}
 page.on('pageerror', error => pageErrors.push(error.message));
+page.on('request', request => {
+  const url = request.url();
+  if (url.includes('/assets/human/')) localHumanAssetRequests.push(url);
+});
 page.on('console', message => { if (message.type() === 'error') pageErrors.push(message.text()); });
+page.on('response', response => {
+  if (response.status() >= 400) failedResponses.push({ url: response.url(), status: response.status() });
+});
 page.on('requestfailed', request => {
   const url = request.url();
   if (!url.includes('fonts.googleapis.com') && !url.includes('fonts.gstatic.com')) {
@@ -39,11 +115,24 @@ try {
 
   const result = await page.locator('#toast').textContent();
   if (!result?.includes('Personaje listo')) {
-    throw new Error('HumanForge runtime did not finish: ' + result + ' | browserErrors=' + JSON.stringify(pageErrors) + ' | failedRequests=' + JSON.stringify(failedRequests));
+    throw new Error('HumanForge runtime did not finish: ' + result + ' | browserErrors=' + JSON.stringify(pageErrors) + ' | failedResponses=' + JSON.stringify(failedResponses) + ' | failedRequests=' + JSON.stringify(failedRequests));
   }
 
   const meshCount = Number(await page.locator('#objectCount').textContent());
   if (!meshCount || meshCount < 1) throw new Error('HumanForge loaded without visible mesh objects.');
+  const localBaseChecks = ['manifest.json', 'body.glb.gz', 'shapes.bin.gz'];
+  for (const asset of localBaseChecks) {
+    if (!localHumanAssetRequests.some(url => url.includes('/assets/human/' + asset))) {
+      throw new Error('Bundled human base asset was not requested locally: ' + asset + ' | requests=' + JSON.stringify(localHumanAssetRequests));
+    }
+  }
+  if (!localHumanAssetRequests.some(url => url.includes('/assets/human/skins/')) || !localHumanAssetRequests.some(url => url.includes('/assets/human/eyes/'))) {
+    throw new Error('Bundled skin or eye textures were not requested locally: ' + JSON.stringify(localHumanAssetRequests));
+  }
+  if (remoteHumanForgeRequests.length) throw new Error('HumanForge runtime was requested from the network: ' + remoteHumanForgeRequests.join(', '));
+  if (localHumanAssetRequests.some(url => url.includes('cdn.jsdelivr.net/gh/abdulrehman043/humanforge'))) {
+    throw new Error('HumanForge base assets still requested from the CDN.');
+  }
   if (await page.locator('#importedModelSection').isHidden()) throw new Error('Imported model editing inspector did not activate.');
   if (!(await page.locator('#importedModelEditor select').count())) throw new Error('Imported GLB mesh selector is missing.');
   if (!(await page.locator('#importedModelEditor input[type="color"]').count())) throw new Error('Imported model material color editor is missing.');
@@ -115,26 +204,14 @@ try {
   await hairSwatches.last().click();
   await page.screenshot({ path: 'artifacts/sword-studio-hair-tint.png', fullPage: true });
 
-  if (await page.locator('.module[data-title="Rigging"]').count()) throw new Error('Manual rigging entry should be removed from the user interface.');
-  await page.locator('.module[data-title="Animación"]').click();
-  if (!(await page.locator('#toolPanel').isVisible())) throw new Error('Animation panel did not open.');
-  const animationSummary = await page.locator('#toolPanel .rig-summary').textContent();
-  const animationChoices = await page.locator('#toolPanel select option').allTextContents();
-  if (!animationSummary) throw new Error('Animation panel did not report imported clips or procedural rig options.');
-  if (!['Reposo y respiración','Caminar · pasos alternos','Baile suave coordinado'].every(name => animationChoices.includes(name))) {
-    throw new Error('Expected procedural cycles were not offered for the 52-bone HumanForge rig: ' + animationChoices.join(', '));
+  // World Studio, manual rigging and manual animation are paused by the approved
+  // Character Studio scope. The smoke test verifies they stay out of the UI.
+  for (const retiredTitle of ['Rigging', 'Animación', 'Escena']) {
+    if (await page.locator('.module[data-title="' + retiredTitle + '"]').count()) {
+      throw new Error('Paused module is still exposed in the user interface: ' + retiredTitle);
+    }
   }
-  await page.locator('.module[data-title="Escena"]').click();
-  const sceneNames = await page.locator('#toolPanel .scene-card strong').allTextContents();
-  if (!(await page.locator('#toolPanel button').filter({hasText:'Importar escenario GLB desde el dispositivo'}).count())) throw new Error('Local GLB scene import control is missing.');
-  if (!['Dormitorio','Baño','Sala de estar','Cocina','Dormitorio juvenil','Club nocturno y cabina DJ'].every(name => sceneNames.includes(name))) {
-    throw new Error('Scene panel is missing one or more environment choices: ' + sceneNames.join(', '));
-  }
-  await page.locator('#toolPanel .scene-card').nth(5).locator('button').click();
-  await page.waitForFunction(() => (document.querySelector('#toast')?.textContent || '').includes('Escenario cargado'), null, { timeout: 60000 });
-  const loadedScene = await page.locator('#toast').textContent();
-  if (!loadedScene.includes('Club nocturno')) throw new Error('Nightclub environment did not load: ' + loadedScene);
-  await page.locator('#toolPanel button').filter({ hasText: 'Quitar escenario' }).click();
+
 
   const wardrobeSelect = page.locator('#humanSectionSelect');
   // The earlier makeup and animation checks intentionally use the male body.
@@ -163,6 +240,8 @@ try {
   const download = await exported;
   const exportedPath = await download.path();
   if (!exportedPath) throw new Error('Could not retrieve exported Sword Studio GLB for round-trip test.');
+  const rigAudit = await auditExportedRig(exportedPath);
+  if (rigAudit.bones < 50) throw new Error('Base character skeleton has fewer than 50 bones: ' + rigAudit.bones);
   await page.locator('#fileInput').setInputFiles(exportedPath);
   await page.waitForFunction(() => {
     const gender=document.querySelector('#humanGenderSelect');
@@ -191,6 +270,27 @@ try {
   if (!(await page.locator('#humanEditorControls input[type="file"][accept="image/png,image/webp"]').count())) throw new Error('Transparent PNG/WebP tattoo import is missing.');
   if (!(await page.locator('#humanEditorControls').textContent()).includes('Catálogo provisional retirado')) throw new Error('Low-quality placeholder tattoo catalog is still visible.');
 
+  // Exercise the new modular garment workshop against the loaded, skinned HumanForge body.
+  await page.locator('.module[data-title="Vestuario"]').click();
+  if (!(await page.locator('#toolPanel').textContent()).includes('Taller de ropa modular')) throw new Error('Modular clothing workshop did not open.');
+  await page.locator('#toolPanel button').filter({hasText:'Construir, previsualizar y guardar'}).click();
+  await page.waitForFunction(() => (document.querySelector('#toast')?.textContent || '').includes('Prenda construida'), null, { timeout: 30000 });
+  if (!(await page.locator('#toolPanel .modular-library-card').count())) throw new Error('Created garment was not added to the local library.');
+
+  await sectionSelect.selectOption('customWardrobe');
+  if (!(await page.locator('#humanEditorControls .modular-library-row').count())) throw new Error('Saved garments are not available inside the character creator.');
+  const wardrobeToggle=page.locator('#humanEditorControls .modular-library-row button').first();
+  await wardrobeToggle.click();
+  await page.locator('#humanEditorControls .modular-library-row button').first().waitFor();
+  if (!(await page.locator('#humanEditorControls .modular-library-row').textContent()).includes('Vestir')) throw new Error('Custom garment could not be unequipped and re-equipped from the character creator.');
+  await page.locator('#humanEditorControls .modular-library-row button').first().click();
+
+  // Exercise a race feature on the human skeleton and verify it enters the saved library.
+  await sectionSelect.selectOption('semihuman');
+  await page.locator('#humanEditorControls button').filter({hasText:'Crear y añadir al personaje'}).click();
+  await page.waitForFunction(() => (document.querySelector('#toast')?.textContent || '').includes('Rasgo semihumano añadido'), null, { timeout: 20000 });
+  if (!(await page.locator('#humanEditorControls .modular-library-row').count())) throw new Error('Semihuman feature was not saved in the character library.');
+
   await page.setViewportSize({ width: 390, height: 844 });
   const mobileWidth = await page.evaluate(() => document.documentElement.scrollWidth);
   if (mobileWidth > 390) throw new Error('Mobile layout overflows horizontally: ' + mobileWidth + 'px at 390px viewport.');
@@ -204,15 +304,40 @@ try {
   if (!(await page.locator('#inspector').evaluate(el => el.classList.contains('mobile-open')))) {
     throw new Error('Mobile inspector drawer did not open.');
   }
+  const editorScrollMetrics = await page.locator('#inspector').evaluate(el => ({
+    clientHeight: el.clientHeight,
+    scrollHeight: el.scrollHeight,
+    overflowY: getComputedStyle(el).overflowY,
+    paddingBottom: parseFloat(getComputedStyle(el).paddingBottom) || 0,
+  }));
+  if (!['auto','scroll'].includes(editorScrollMetrics.overflowY)) {
+    throw new Error('Mobile customization panel is not independently scrollable: ' + JSON.stringify(editorScrollMetrics));
+  }
+  if (editorScrollMetrics.paddingBottom < 24) {
+    throw new Error('Mobile customization panel has insufficient bottom finger/safe-area clearance: ' + JSON.stringify(editorScrollMetrics));
+  }
+  await page.locator('#inspector').evaluate(el => { el.scrollTop = el.scrollHeight; });
+  const lastEditorItem = await page.locator('#humanEditorControls').evaluate(el => {
+    const child = el.lastElementChild;
+    if (!child) return null;
+    const rect = child.getBoundingClientRect();
+    const panel = document.querySelector('#inspector').getBoundingClientRect();
+    return { itemBottom: rect.bottom, panelBottom: panel.bottom, panelTop: panel.top };
+  });
+  if (!lastEditorItem || lastEditorItem.itemBottom > lastEditorItem.panelBottom - 8) {
+    throw new Error('Last customization option cannot be reached above the mobile panel bottom: ' + JSON.stringify(lastEditorItem));
+  }
   const viewportRect = await page.locator('#viewport').boundingBox();
   if (!viewportRect || viewportRect.width < 250 || viewportRect.height < 180) throw new Error('The 3D model viewport is not remaining visible beside the mobile editor.');
   if (await page.locator('#importedModelSection').isHidden()) throw new Error('Imported-model editing tools disappeared on mobile.');
   await page.screenshot({ path: 'artifacts/sword-studio-mobile.png', fullPage: true });
 
-  if (pageErrors.length) throw new Error('Browser JavaScript errors: ' + pageErrors.join(' | '));
+  if (pageErrors.length || failedResponses.length) throw new Error('Browser JavaScript errors: ' + pageErrors.join(' | ') + ' | HTTP errors: ' + JSON.stringify(failedResponses));
   console.log(JSON.stringify({
     status: 'passed',
-    humanforge: 'loaded',
+    humanforge: 'loaded locally',
+    remoteHumanForgeRequests,
+    rigAudit,
     meshCount,
     hairChoices: hairChoiceCount,
     extraHairApplied: extraHairAvailable,
@@ -225,10 +350,7 @@ try {
     clearSlot: 'passed',
     mobileWidth,
     mobileInspector: 'passed',
-    animationSummary,
-    animationChoices,
-    sceneNames,
-    loadedScene: 'nightclub passed',
+    pausedModulesHidden: ['Rigging', 'Animación', 'Escena'],
     failedRequests,
   }, null, 2));
 } finally {

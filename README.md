@@ -1,6 +1,25 @@
 # SWORD STUDIO
 
-SWORD STUDIO is a browser-based modular 3D character creation and animation workspace.
+SWORD STUDIO is a browser-first 3D character creation workspace, being narrowed toward an offline-first Android application.
+
+
+## Current product direction — Character Studio
+
+The active workspace is intentionally focused on character creation:
+
+- Character Creator with human male/female base bodies and appearance customization.
+- Personalization, including skin, hair, facial features, tattoos and the existing makeup/anatomy workstream.
+- Clothing Studio using modular wardrobe pieces and body-aware fitting.
+- A lightweight, local-first SWORD AI workstream for guided automation, automatic rigging and animation adaptation.
+- A local resource library containing the essential starter assets, with optional online expansion.
+
+The World/Scene creator and user-facing manual rigging and manual animation editors are out of the active interface for now. Their legacy implementation files are retained in this cleanup branch rather than deleted, so useful import, skeleton and playback code can be reviewed and reused. Automatic rigging and animation remain planned capabilities; they must not be confused with the deferred manual editors.
+
+### Offline requirement and current limitation
+
+The target Android app must include its essential male/female base models, starter clothing, appearance parts, materials, rig templates and basic animation resources inside the installation. Character creation, editing and local project saving must work without a network connection. Online access is optional and only expands the library or adds optional capabilities.
+
+**Offline readiness is partial and must be verified in the APK.** The HumanForge runtime and editor source are vendored under the upstream MIT license and bundled into a local JavaScript module during CI builds. The body mesh, morph-shape data, manifest, eye textures and 1K skin textures are packaged locally; Three.js is also local. Optional hair, facial-hair and wardrobe overlays still use remote asset routes in this revision, so those catalog items are not yet guaranteed offline.
 
 ## Current implementation
 
@@ -41,7 +60,7 @@ See [docs/EXTERNAL-ASSET-SOURCES.md](docs/EXTERNAL-ASSET-SOURCES.md) for newly r
 
 Serve the repository root as a static website, or enable GitHub Pages. For the first publication, open repository Settings → Pages, set **Build and deployment → Source** to **GitHub Actions**, and save. This one-time setting must be enabled by a repository owner; the deployment workflow deliberately does not try to create or enable the Pages site because the connected GitHub App does not have that permission. After saving, open Actions → Deploy SWORD STUDIO to GitHub Pages and run the workflow, or push a new commit to `main`.
 
-A modern browser with WebGL and ES module support is required. Three.js and HumanForge runtime modules are loaded from CDNs; character and selected proxy assets are fetched on demand, so an internet connection is required.
+A modern browser with WebGL and ES module support is required. Three.js and the HumanForge runtime/editor are built into local modules. The base body package is loaded from local app assets. Optional hair, facial-hair and wardrobe overlays still use configured remote asset routes in this revision.
 
 ## Formats
 
@@ -64,3 +83,12 @@ Application source: MIT. Third-party assets retain their original license and at
 ## Tattoo library
 
 The built-in flash library currently includes original transparent SVG vector designs in blackwork and color: ornamental rose, moth, twin koi, and dagger with rose. These are embedded as SVG data textures, require no external image download, and are marked CC0-1.0. The editor also accepts transparent PNG/WebP imports. External research references include Smithsonian American Art Museum CC0 tattoo flash (https://www.si.edu/object/saam_1998.84.50B) and WolfgangBai's 40 CC0 SVG tattoo stencils (https://wolfgangbai.itch.io/free-tattoo-stencils-svg); those source packs are references, not bundled copies.
+
+
+## Android test package
+
+The Android wrapper is built with Capacitor by the GitHub Actions workflow **Build SWORD STUDIO Android APK**. It produces a debug APK artifact for device testing; it is not a signed store-release package.
+
+The Android bundle includes the application modules, Three.js, the bundled HumanForge runtime/editor, brand files and the base body/morph/skin/eye package. Optional hair, facial-hair and wardrobe overlays still use their configured HTTPS asset routes. **The base HumanForge engine and base model are local; the entire character editor is not yet fully offline.** The deferred environment packs are excluded from the lean APK because World/Scene Studio is paused.
+
+Android packaging expands the compressed HumanForge body and morph data into `body.glb` and `shapes.bin`, then updates the bundled manifest to those exact local paths. The Android offline smoke test checks the viewport grid, axes, character mesh, and absence of external requests.

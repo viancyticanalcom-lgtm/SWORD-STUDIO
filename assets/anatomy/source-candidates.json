@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "target": {
+    "engine": "HumanForge / Three.js",
+    "bodyVertexCount": 14517,
+    "directMakeHumanProxyCompatibility": false
+  },
+  "sources": [
+    {
+      "id": "makehuman-adult-female-genitalia",
+      "title": "Adult Female Genitalia",
+      "author": "wolgade",
+      "license": "AGPL",
+      "format": ["OBJ", "MakeHuman .proxy"],
+      "source": "https://files.makehumancommunity.org/sites/default/files/proxies/14/adult_female_genitalia.obj",
+      "proxy": "https://files.makehumancommunity.org/sites/default/files/proxies/14/adult_female_genitalia.proxy",
+      "faces": 13642,
+      "type": "full-body-topology-proxy",
+      "status": "reference-only",
+      "blockers": ["No es una pieza modular independiente", "Requiere MakeHuman base-vertex mapping", "AGPL terms must be reviewed before redistribution", "No verified HumanForge correspondence"]
+    },
+    {
+      "id": "makehuman-adult-male-genitalia",
+      "title": "Adult Male Genitalia",
+      "author": "wolgade",
+      "license": "AGPL",
+      "format": ["OBJ", "MakeHuman .proxy"],
+      "source": "https://files.makehumancommunity.org/sites/default/files/proxies/14/adult_male_genitalia.obj",
+      "proxy": "https://files.makehumancommunity.org/sites/default/files/proxies/14/adult_male_genitalia.proxy",
+      "faces": 13772,
+      "type": "full-body-topology-proxy",
+      "status": "reference-only",
+      "blockers": ["No es una pieza modular independiente", "Requiere MakeHuman base-vertex mapping", "AGPL terms must be reviewed before redistribution", "No verified HumanForge correspondence"]
+    },
+    {
+      "id": "makehuman-adult-female-genitalia-old",
+      "title": "Adult Female Genitalia (old)",
+      "author": "wolgade",
+      "license": "AGPL",
+      "format": ["OBJ", "MakeHuman .proxy"],
+      "source": "https://files.makehumancommunity.org/sites/default/files/proxies/14/adult_female_genitalia_old.obj",
+      "proxy": "https://files.makehumancommunity.org/sites/default/files/proxies/14/adult_female_genitalia_old.proxy",
+      "faces": 14956,
+      "type": "full-body-topology-proxy",
+      "status": "reference-only",
+      "blockers": ["Topología corporal completa", "Requiere correspondencia MakeHuman-HumanForge", "AGPL terms must be reviewed before redistribution", "No verified HumanForge correspondence"]
+    },
+    {
+      "id": "makehuman-man-genital-clothing",
+      "title": "man genital",
+      "author": "JALdMIC",
+      "license": null,
+      "format": ["OBJ", "MHCLO"],
+      "source": "https://files.makehumancommunity.org/sites/default/files/clothes/7580/1518244446/man_genital.obj",
+      "proxy": "https://files.makehumancommunity.org/sites/default/files/clothes/7580/1366233569/man_genital.mhclo",
+      "type": "clothing-mesh",
+      "status": "quarantined",
+      "blockers": ["Asset registry does not declare a license", "MakeHuman 1.1.x asset", "No verified seam, UV or HumanForge bone mapping"]
+    }
+  ]
+}

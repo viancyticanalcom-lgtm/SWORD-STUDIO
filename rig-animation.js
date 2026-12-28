@@ -1,3 +1,5 @@
+import { FacialPerformanceController } from './facial-performance.js';
+
 function canonicalRigBoneName(value) {
   const raw=String(value||'').split(/[|/]/).pop().replace(/^.*:/,'').toLowerCase();
   const side=/left/.test(raw)||/[._-]l(?:$|[._-])/.test(raw)?'l':(/right/.test(raw)||/[._-]r(?:$|[._-])/.test(raw)?'r':'');
@@ -291,6 +293,7 @@ export class RigAnimationController {
         this.originalPose.set(bone.uuid, { position: bone.position.clone(), quaternion: bone.quaternion.clone(), scale: bone.scale.clone() });
       }
     });
+    this.facialController = new FacialPerformanceController(root);
     this.facialMorphTargets = [];
     this.jawBones = [];
     root.traverse(object => {
@@ -415,9 +418,21 @@ export class RigAnimationController {
       ? summary.bones + ' huesos · ' + summary.skinnedMeshes + ' mallas con skin · ' + summary.clips + ' clips importados'
       : 'No se detectó un esqueleto SkinnedMesh en este modelo.';
     this.host.append(status);
-    if (mode === 'animation') this.renderAnimation(summary);
+    if (mode === 'animation') { this.renderAnimation(summary); this.renderFacialPerformanceControls(); }
     else this.renderRigging();
     this.renderExternalRigTools();
+  }
+
+  renderFacialPerformanceControls() {
+    const section=document.createElement('section');section.className='rig-facial-performance';
+    const heading=document.createElement('p');heading.className='human-section-note';heading.textContent='EXPRESIÓN FACIAL · PARPADEO Y VOZ';section.append(heading);
+    const status=this.getFacialStatus();const note=document.createElement('p');note.className='editor-note';
+    note.textContent='Parpadeo automático: '+(status.blinkAvailable?'disponible':'este modelo no trae morphs de párpados')+' · expresiones: '+(status.expressionsAvailable?'disponibles':'morphs faciales no detectados')+' · boca: '+(status.speechAvailable?'disponible':'sin visemas/morphs de boca');section.append(note);
+    const makeSelect=(labelText,options,initial,onChange)=>{const label=document.createElement('label');label.className='human-field-label';label.textContent=labelText;const select=document.createElement('select');select.className='human-select';for(const [value,title] of options){const option=document.createElement('option');option.value=value;option.textContent=title;select.append(option);}select.value=initial;select.addEventListener('change',()=>onChange(select.value));label.append(select);section.append(label);};
+    makeSelect('Emoción',[['neutral','Neutral'],['joy','Alegría'],['sad','Tristeza'],['anger','Enojo'],['surprise','Sorpresa'],['fear','Miedo'],['disgust','Desagrado']],'neutral',value=>this.setFacialContext({emotion:value}));
+    makeSelect('Tono al hablar',[['neutral','Natural'],['warm','Cálido'],['gentle','Suave'],['excited','Entusiasmado'],['serious','Serio'],['angry','Enfadado'],['sad','Triste'],['surprised','Sorprendido'],['fearful','Temeroso']],'neutral',value=>this.setFacialContext({tone:value}));
+    const label=document.createElement('label');label.className='human-field-label';const checkbox=document.createElement('input');checkbox.type='checkbox';checkbox.addEventListener('change',()=>this.setFacialContext({talking:checkbox.checked}));label.append(checkbox,document.createTextNode(' Simular habla'));section.append(label);
+    this.host.append(section);
   }
 
   note(message) {
@@ -838,9 +853,16 @@ export class RigAnimationController {
     this.onPoseChange(this.exportRigData());
   }
 
+  setFacialContext(context = {}) { this.facialController?.setContext(context); }
+
+  getFacialStatus() { return this.facialController?.getStatus() || { morphTargets: 0, blinkAvailable: false, expressionsAvailable: false, speechAvailable: false }; }
+
   update(delta) {
     if (this.mixer) this.mixer.update(delta);
-    if (this.motion === 'none' || this.motionPaused || !this.bones.length) return;
+    if (this.motion === 'none' || this.motionPaused || !this.bones.length) {
+      this.facialController?.update(delta, { talking: !!this.facialController?.talking });
+      return;
+    }
     this.elapsed += Math.min(Math.max(delta, 0), 0.05) * this.speed;
     const t = this.elapsed;
     const motion = this.motion;
@@ -967,28 +989,9 @@ export class RigAnimationController {
       bone.quaternion.copy(base.quaternion).multiply(deltaRotation);
     }
 
-    // Drive real facial controls when the imported model exposes jaw/mouth morphs.
-    // Keep the mouth closed for every motion except speaking and laughter.
     const speaking = motion === 'talk' || motion === 'laugh';
-    const mouthOpen = speaking
-      ? (motion === 'laugh'
-        ? 0.12 + Math.max(0, sin(t * 5.2)) * 0.42
-        : 0.08 + (0.5 + 0.5 * sin(t * 7.4)) * 0.30)
-      : 0;
-    for (const target of this.facialMorphTargets || []) {
-      const name = target.name.toLowerCase();
-      const strength = /viseme/.test(name) ? mouthOpen * 0.72 : mouthOpen;
-      target.object.morphTargetInfluences[target.index] = strength;
-    }
-    if (!(this.facialMorphTargets || []).length) {
-      for (const jaw of this.jawBones || []) {
-        const base = this.originalPose.get(jaw.uuid);
-        if (!base) continue;
-        jaw.quaternion.copy(base.quaternion).multiply(
-          new this.THREE.Quaternion().setFromEuler(new this.THREE.Euler(mouthOpen * 0.24, 0, 0, 'XYZ'))
-        );
-      }
-    }
+    const emotion = motion === 'laugh' || motion === 'wave' ? 'joy' : motion === 'jump' || motion === 'look' ? 'surprise' : undefined;
+    this.facialController?.update(delta, { talking: speaking, emotion });
   }}
 
 const THREE_RAD_TO_DEG = value => value * 180 / Math.PI;

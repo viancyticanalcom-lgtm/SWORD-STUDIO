@@ -1,0 +1,9 @@
+{
+  "appId": "com.swordstudio.characterstudio",
+  "appName": "SWORD STUDIO",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": false
+  }
+}
