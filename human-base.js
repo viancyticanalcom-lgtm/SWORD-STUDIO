@@ -213,7 +213,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
       const response = await fetch(target, { cache: 'force-cache' });
       if (!response.ok) throw new Error(`No se pudo cargar un recurso local (${response.status}): ${target}`);
       const bytes = new Uint8Array(await response.arrayBuffer());
-      const raw = target.endsWith('.glb.gzip') ? gunzipAssetBytes(bytes) : bytes;
+      const raw = (target.endsWith('.glb.gzip') || target.endsWith('.glb.gz')) ? gunzipAssetBytes(bytes) : bytes;
       return raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength);
     }
     return originalFetchBinary(url);

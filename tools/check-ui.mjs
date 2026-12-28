@@ -18,6 +18,7 @@ if (missing.length || missingImports.length) {
 console.log('UI consistency check passed: ' + selectors.length + ' selectors and ' + imports.length + ' local imports resolved.');
 
 const humanBase = readFileSync('human-base.js', 'utf8');
+const androidBundleBuilder = readFileSync('tools/build-android-web.mjs', 'utf8');
 const tattooEngine = readFileSync('tattoo-engine.js', 'utf8');
 const tattooChecks = [];
 if (!tattooEngine.includes('morphAttributes.position') || !tattooEngine.includes('body.morphTargetInfluences')) tattooChecks.push('tattoo decals must inherit body morph targets');
@@ -197,11 +198,13 @@ if (!humanBase.includes('vertexColors=true') || !humanBase.includes('swordStudio
 
 const modularCreator = readFileSync('modular-creator.js','utf8');
 const modularChecks=[];
-if(!app.includes("humanSection==='semihuman'")||!app.includes('createRaceFeature'))modularChecks.push('semihuman feature editor is not connected');
-for(const feature of ['horns','ears','tail','wings','claws','fangs','scales','fur','muzzle','mane'])if(!modularCreator.includes("type==='"+feature+"'"))modularChecks.push('missing semihuman generator: '+feature);
+if(!app.includes("humanSection==='semihuman'")||!app.includes('Ojos semihumanos')||!app.includes('Escamas y piel reptiliana'))modularChecks.push('semihuman source library must expose eyes and scales');
+if(!app.includes('No se activan todavía como piezas equipables')||!modularCreator.includes('No se crearán conos, esferas ni piezas flotantes'))modularChecks.push('unconverted semihuman primitives must remain disabled');
+if(!humanBase.includes("HAIR_ASSET_BASE = './assets/hair'")||!humanBase.includes("FACEHAIR_ASSET_BASE = './assets/facehair'")||!humanBase.includes("WARDROBE_ASSET_BASE = './assets/wardrobe'"))modularChecks.push('appearance asset routes must stay local');
+if(!androidBundleBuilder.includes("'assets/wardrobe'")||!androidBundleBuilder.includes("'assets/hair'")||!androidBundleBuilder.includes("'assets/facehair'")||!androidBundleBuilder.includes('.glb.gzip'))modularChecks.push('Android bundle must include compressed local appearance assets');
 for(const garment of ['top','pants','skirt','dress','armor','cape','boots','gloves','collar','sleeves','belt','shoulderPads','bracers'])if(!app.includes("['"+garment+"'"))modularChecks.push('missing clothing builder choice: '+garment);
 if(!modularCreator.includes('skinIndex')||!modularCreator.includes('skinWeight')||!modularCreator.includes('morphAttributes.position'))modularChecks.push('custom garments must inherit body skinning and morph deltas');
 if(!humanBase.includes('syncCustomGarmentMorphs'))modularChecks.push('custom garment morph weights must stay synchronized with body edits');
 if(!app.includes('equippedModularIds')||!app.includes('saveModularPreview')||!app.includes('readModularPreview'))modularChecks.push('modular asset library must persist equipment state and previews');
 if(modularChecks.length)throw new Error('Modular creator checks failed: '+modularChecks.join('; '));
-console.log('Modular creator checks passed: skinned clothing, morph sync, saved library and semihuman modules.');
+console.log('Modular creator checks passed: skinned clothing, morph sync, saved library, local appearance assets and guarded semihuman source library.');
