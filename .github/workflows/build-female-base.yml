@@ -47,33 +47,46 @@ jobs:
           done
           test -s /tmp/makehuman_system_assets_cc0.zip
           unzip -q /tmp/makehuman_system_assets_cc0.zip -d /tmp/mh_assets
-      - name: Build female mesh and its own rest-pose skeleton
+      - name: Build separate male and female meshes with dedicated rest-pose skeletons
         working-directory: /tmp/humanforge
         run: |
+          npm install --legacy-peer-deps
           python - <<'PY'
           from pathlib import Path
           p = Path('tools/build-human.ts')
           s = p.read_text()
           old = "const DEFAULTS: Macro = { gender: 0.5,"
-          new = "const DEFAULTS: Macro = { gender: 0,"
           if old not in s:
               raise SystemExit('Could not locate the pinned builder default gender.')
-          p.write_text(s.replace(old, new, 1))
+          p.write_text(s.replace(old, "const DEFAULTS: Macro = { gender: 1,", 1))
           PY
-          npm install --legacy-peer-deps
+          npm run build:human -- /tmp/mpfb2/src/mpfb/data /tmp/mh_assets "$GITHUB_WORKSPACE/assets/human"
+          python - <<'PY'
+          from pathlib import Path
+          p = Path('tools/build-human.ts')
+          s = p.read_text()
+          old = "const DEFAULTS: Macro = { gender: 1,"
+          if old not in s:
+              raise SystemExit('Could not switch the builder from male to female.')
+          p.write_text(s.replace(old, "const DEFAULTS: Macro = { gender: 0,", 1))
+          PY
           npm run build:human -- /tmp/mpfb2/src/mpfb/data /tmp/mh_assets "$GITHUB_WORKSPACE/assets/human-female"
           node --input-type=module - <<'JS'
           import fs from 'node:fs';
-          const p=process.env.GITHUB_WORKSPACE+'/assets/human-female/manifest.json';
-          const m=JSON.parse(fs.readFileSync(p,'utf8'));
-          m.baseGender='female';
-          fs.writeFileSync(p,JSON.stringify(m,null,2)+'\n');
-          if(!Array.isArray(m.bones) || m.bones.length < 50) throw new Error('Female rig is incomplete');
-          if(!m.body?.file || !m.shapes?.file) throw new Error('Female mesh package is incomplete');
-          console.log('Female package:',m.body.vertexCount,'vertices,',m.bones.length,'bones,',m.shapes.morphs.length,'morphs');
+          for (const [folder, gender] of [['human','male'],['human-female','female']]) {
+            const p=process.env.GITHUB_WORKSPACE+'/assets/'+folder+'/manifest.json';
+            const m=JSON.parse(fs.readFileSync(p,'utf8'));
+            m.baseGender=gender;
+            fs.writeFileSync(p,JSON.stringify(m,null,2)+'\\n');
+            if(!Array.isArray(m.bones) || m.bones.length < 50) throw new Error(gender+' rig is incomplete');
+            if(!m.body?.file || !m.shapes?.file) throw new Error(gender+' mesh package is incomplete');
+            console.log(gender+' package:',m.body.vertexCount,'vertices,',m.bones.length,'bones,',m.shapes.morphs.length,'morphs');
+          }
           JS
-          test -s "$GITHUB_WORKSPACE/assets/human-female/body.glb.gz"
-          test -s "$GITHUB_WORKSPACE/assets/human-female/shapes.bin.gz"
+          for folder in human human-female; do
+            test -s "$GITHUB_WORKSPACE/assets/$folder/body.glb.gz"
+            test -s "$GITHUB_WORKSPACE/assets/$folder/shapes.bin.gz"
+          done
       - name: Commit the local female package
         run: |
           git config user.name "github-actions[bot]"
@@ -108,7 +121,9 @@ jobs:
             for (const f of [m.body.file,m.shapes.file]) if(!fs.existsSync(`assets/${gender}/${f}`)) throw new Error(`Missing ${gender}/${f}`);
             if(!Array.isArray(m.bones) || m.bones.length < 50) throw new Error(`Invalid rig ${gender}`);
           }
+          const male=JSON.parse(fs.readFileSync('assets/human/manifest.json','utf8'));
           const female=JSON.parse(fs.readFileSync('assets/human-female/manifest.json','utf8'));
+          if(male.baseGender!=='male') throw new Error('Male package marker missing');
           if(female.baseGender!=='female') throw new Error('Female package marker missing');
           console.log('Male and female local mesh/rig packages verified.');
           JS
