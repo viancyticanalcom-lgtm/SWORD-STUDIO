@@ -285,11 +285,14 @@ try {
   if (!(await page.locator('#humanEditorControls .modular-library-row').textContent()).includes('Vestir')) throw new Error('Custom garment could not be unequipped and re-equipped from the character creator.');
   await page.locator('#humanEditorControls .modular-library-row button').first().click();
 
-  // Exercise a race feature on the human skeleton and verify it enters the saved library.
+  // Semihuman sources must be visible as conversion candidates, never as floating placeholder primitives.
   await sectionSelect.selectOption('semihuman');
-  await page.locator('#humanEditorControls button').filter({hasText:'Crear y añadir al personaje'}).click();
-  await page.waitForFunction(() => (document.querySelector('#toast')?.textContent || '').includes('Rasgo semihumano añadido'), null, { timeout: 20000 });
-  if (!(await page.locator('#humanEditorControls .modular-library-row').count())) throw new Error('Semihuman feature was not saved in the character library.');
+  const semihumanText=await page.locator('#humanEditorControls').textContent();
+  for(const expected of ['Orejas y rasgos faciales','Cuernos','Colas','Alas','Escamas y piel reptiliana','Ojos semihumanos','Garras y pelaje localizado']) {
+    if(!semihumanText.includes(expected)) throw new Error('Semihuman library is missing category: '+expected);
+  }
+  if(await page.locator('#humanEditorControls button').filter({hasText:'Crear y añadir al personaje'}).count()) throw new Error('Unconverted semihuman placeholders must not be equipable.');
+  if(!semihumanText.includes('No se activan todavía como piezas equipables')) throw new Error('Semihuman conversion warning is missing.');
 
   await page.setViewportSize({ width: 390, height: 844 });
   const mobileWidth = await page.evaluate(() => document.documentElement.scrollWidth);
