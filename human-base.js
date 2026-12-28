@@ -131,6 +131,12 @@ function validateHumanPackage(pkg) {
   if (!Array.isArray(morphs) || morphs.length < 150) {
     throw new Error('La base humanoide no contiene suficientes deformaciones anatómicas.');
   }
+  const morphNames = new Set(morphs.map(morph => morph.name));
+  for (const name of ['macro/sexF', 'macro/sexM']) {
+    if (!morphNames.has(name) || !pkg.morphs.has(name)) {
+      throw new Error('Falta la base anatómica independiente requerida: ' + name + '.');
+    }
+  }
   if (!Number.isFinite(body?.vertexCount) || body.vertexCount < 10000) {
     throw new Error('La malla base no alcanza el nivel mínimo de detalle esperado.');
   }
@@ -161,9 +167,10 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     },
   });
   const baseAudit = validateHumanPackage(pkg);
-  // The shared body remains one morph-driven humanoid. Genital anatomy is
-  // deliberately a separate, gender-filtered module set, never baked into
-  // duplicate male/female body meshes. Missing packs stay disabled, not faked.
+  // HumanForge bakes the female and male sex morphs into separate base vertex
+  // sets at first reshape. They share topology and rig data for safe clothing and
+  // animation compatibility, but never fall back to a single neutral body shape.
+  // Genital anatomy remains a separate, gender-filtered module set.
   let anatomyModuleStatus = { available: false, modules: [], errors: ['Todavía no hay módulos anatómicos instalados.'] };
   try {
     const response = await fetch(ANATOMY_MODULE_MANIFEST, { cache: 'force-cache' });
