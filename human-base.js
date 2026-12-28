@@ -167,9 +167,8 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     },
   });
   const baseAudit = validateHumanPackage(pkg);
-  // HumanForge bakes the female and male sex morphs into separate base vertex
-  // sets at first reshape. They share topology and rig data for safe clothing and
-  // animation compatibility, but never fall back to a single neutral body shape.
+  // HumanForge bakes the female and male sex morphs into separate base vertex sets at first reshape.
+  // They share topology and rig data for safe clothing and animation compatibility, but never fall back to a neutral body.
   // Genital anatomy remains a separate, gender-filtered module set.
   let anatomyModuleStatus = { available: false, modules: [], errors: ['Todavía no hay módulos anatómicos instalados.'] };
   try {
