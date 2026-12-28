@@ -10,6 +10,7 @@ import { createAnatomicalSurfaceBinding } from './anatomical-surface-binding.js'
 import { createAnatomicalClothingBinding } from './anatomical-clothing-binding.js';
 
 export const HUMAN_ASSET_BASE = './assets/human';
+export const HUMAN_FEMALE_ASSET_BASE = './assets/human-female';
 export const HAIR_ASSET_BASE = './assets/hair';
 export const FACEHAIR_ASSET_BASE = './assets/facehair';
 export const WARDROBE_ASSET_BASE = './assets/wardrobe';
@@ -158,7 +159,8 @@ function validateHumanPackage(pkg) {
 }
 
 export async function loadHumanBase({ gender = 'female', config: savedConfig = null } = {}) {
-  const pkg = await loadHumanPackage(HUMAN_ASSET_BASE, {
+  const selectedHumanAssetBase = gender === 'female' ? HUMAN_FEMALE_ASSET_BASE : HUMAN_ASSET_BASE;
+  const pkg = await loadHumanPackage(selectedHumanAssetBase, {
     textureFormat: 'webp',
     fetch: async (url) => {
       const response = await fetch(url, { cache: 'force-cache' });
