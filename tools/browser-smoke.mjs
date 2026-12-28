@@ -77,7 +77,7 @@ async function auditExportedRig(path) {
 page.on('pageerror', error => pageErrors.push(error.message));
 page.on('request', request => {
   const url = request.url();
-  if (/\\/assets\\/human(?:-female)?\\//.test(url)) localHumanAssetRequests.push(url);
+  if (/\/assets\/human(?:-female)?\//.test(url)) localHumanAssetRequests.push(url);
 });
 page.on('console', message => { if (message.type() === 'error') pageErrors.push(message.text()); });
 page.on('response', response => {
