@@ -178,43 +178,8 @@ function addBoneMesh(avatar,bone,geometry,material,name,position=[0,0,0],rotatio
   mesh.name=name;mesh.userData.swordStudioRaceFeature=true;
   mesh.position.set(...position);mesh.rotation.set(...rotation);bone.add(mesh);return mesh;
 }
-export function createRaceFeature(avatar,config={}){
-  const type=config.type||'horns',map=boneMap(avatar),head=findBone(map,/head/),hips=findBone(map,/hips|pelvis/),chest=findBone(map,/spine2|spine3|chest|upperchest|spine1/),handL=findBone(map,/lefthand/),handR=findBone(map,/righthand/);
-  const color=config.color||'#b7a68d',material=materialFor({material:config.material||'horn',color,roughness:config.roughness??.62,metalness:config.metalness??0});
-  const made=[];const assetId=config.id||uid();
-  const cone=(r,h)=>new THREE.ConeGeometry(r,h,12,4);
-  if(type==='horns'){
-    for(const side of [-1,1]){const mesh=addBoneMesh(avatar,head,new THREE.ConeGeometry(.045,.22,16,5), 'horn', 'Cuerno '+side,[side*.075,.11,.025],[0,0,side*.32]);mesh.material=material.clone();mesh.material.color.set(color);made.push(mesh);}
-  }else if(type==='ears'){
-    for(const side of [-1,1]){const mesh=addBoneMesh(avatar,head,new THREE.ConeGeometry(.055,.22,16,3),'fur','Oreja semihumana '+side,[side*.14,.07,0],[0,0,side*-0.5]);mesh.scale.set(.75,1.35,.55);mesh.material=material.clone();made.push(mesh);}
-  }else if(type==='tail'){
-    const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(0,-.08,-.02),new THREE.Vector3(0,-.12,-.18),new THREE.Vector3(0,-.02,-.34),new THREE.Vector3(.03,.08,-.48)]);
-    const mesh=addBoneMesh(avatar,hips,new THREE.TubeGeometry(curve,24,.035,10,false),'fur','Cola semihumana');
-    mesh.material=material.clone();made.push(mesh);
-  }else if(type==='wings'){
-    for(const side of [-1,1]){
-      const shape=new THREE.Shape();shape.moveTo(0,0);shape.quadraticCurveTo(side*.2,.16,side*.38,.28);shape.quadraticCurveTo(side*.32,.04,side*.22,-.18);shape.quadraticCurveTo(side*.1,-.1,0,0);
-      const geo=new THREE.ShapeGeometry(shape,12);const mesh=addBoneMesh(avatar,chest,geo,'fur','Ala semihumana '+side,[side*.1,.02,-.08],[0,side*.08,side*.12]);
-      mesh.material=material.clone();mesh.material.side=THREE.DoubleSide;made.push(mesh);
-    }
-  }else if(type==='claws'){
-    for(const hand of [handL,handR])if(hand)for(let i=0;i<4;i++){
-      const mesh=addBoneMesh(avatar,hand,cone(.012,.09),'horn','Garra '+i,[((i-1.5)*.025),-.035,.045],[Math.PI/2,0,0]);mesh.material=material.clone();made.push(mesh);
-    }
-  }else if(type==='fangs'){
-    for(const side of [-1,1]){const mesh=addBoneMesh(avatar,head,cone(.012,.055),'horn','Colmillo '+side,[side*.035,-.075,.095],[Math.PI,0,0]);mesh.material=material.clone();made.push(mesh);}
-  }else if(type==='scales'){
-    const positions=[];for(let y=-.06;y<=.16;y+=.045)for(let x=-.11;x<=.11;x+=.04)positions.push([x,y,.09]);
-    for(const [x,y,z] of positions){const mesh=addBoneMesh(avatar,chest,new THREE.SphereGeometry(.022,8,6),'scale','Escama corporal',[x,y,z]);mesh.scale.set(1,.55,.22);mesh.material=material.clone();made.push(mesh);}
-  }else if(type==='fur'){
-    for(const side of [-1,1]){const mesh=addBoneMesh(avatar,head,new THREE.SphereGeometry(.075,10,8),'fur','Pelaje facial '+side,[side*.09,-.015,.07]);mesh.scale.set(1,.7,.55);mesh.material=material.clone();made.push(mesh);}
-  }else if(type==='mane'){
-    for(let i=0;i<7;i++){const x=(i-3)*.045;const mesh=addBoneMesh(avatar,head,new THREE.SphereGeometry(.065,10,8),'fur','Melena animal '+i,[x,-.015,-.045]);mesh.scale.set(.8,1.55,.8);mesh.material=material.clone();made.push(mesh);}
-  }else if(type==='muzzle'){
-    const mesh=addBoneMesh(avatar,head,new THREE.SphereGeometry(.085,16,12),'fur','Hocico semihumano',[0,-.055,.12]);mesh.scale.set(1.1,.65,.8);mesh.material=material.clone();made.push(mesh);
-  }else throw new Error('Rasgo semihumano no reconocido.');
-  for(const mesh of made)mesh.userData.swordStudioAssetId=assetId;
-  return {id:assetId,type,name:config.name||type,meshes:made,config:{...config,id:assetId,type}};
+export function createRaceFeature(){
+  throw new Error('Los rasgos semihumanos de origen todavía no están adaptados a HumanForge. No se crearán conos, esferas ni piezas flotantes: primero deben convertirse en mallas anatómicas soldadas, compatibles con morphs y rig.');
 }
 export function removeCustomObjects(root,predicate){
   const removed=[];root.traverse(node=>{if(node!==root&&predicate(node))removed.push(node);});

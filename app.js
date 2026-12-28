@@ -6,7 +6,7 @@ import { TATTOO_ZONES, prepareTattooImage } from './tattoo-engine.js';
 import { renderAppearanceCatalog } from './appearance-library.js';
 import { renderResourceLibrary } from './resource-library.js';
 import { normalizeWardrobeSelection } from './wardrobe-rules.js';
-import { createGarment, createRaceFeature, removeCustomObjects } from './modular-creator.js';
+import { createGarment, removeCustomObjects } from './modular-creator.js';
 import * as THREE from './assets/vendor/three/build/three.module.js';
 import { OrbitControls } from './assets/vendor/three/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from './assets/vendor/three/examples/jsm/loaders/GLTFLoader.js';
