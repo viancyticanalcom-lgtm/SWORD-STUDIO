@@ -1,5 +1,6 @@
 import { chromium } from 'playwright';
 import { readFile } from 'node:fs/promises';
+import { gunzipSync } from 'node:zlib';
 
 const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage({ viewport: { width: 1440, height: 960 } });
@@ -76,7 +77,7 @@ async function auditExportedRig(path) {
 page.on('pageerror', error => pageErrors.push(error.message));
 page.on('request', request => {
   const url = request.url();
-  if (url.includes('/assets/human/')) localHumanAssetRequests.push(url);
+  if (/\\/assets\\/human(?:-female)?\\//.test(url)) localHumanAssetRequests.push(url);
 });
 page.on('console', message => { if (message.type() === 'error') pageErrors.push(message.text()); });
 page.on('response', response => {
@@ -122,13 +123,32 @@ try {
   if (!meshCount || meshCount < 1) throw new Error('HumanForge loaded without visible mesh objects.');
   const localBaseChecks = ['manifest.json', 'body.glb.gz', 'shapes.bin.gz'];
   for (const asset of localBaseChecks) {
-    if (!localHumanAssetRequests.some(url => url.includes('/assets/human/' + asset))) {
-      throw new Error('Bundled human base asset was not requested locally: ' + asset + ' | requests=' + JSON.stringify(localHumanAssetRequests));
+    if (!localHumanAssetRequests.some(url => url.includes('/assets/human-female/' + asset))) {
+      throw new Error('Dedicated female base asset was not requested locally: ' + asset + ' | requests=' + JSON.stringify(localHumanAssetRequests));
     }
   }
-  if (!localHumanAssetRequests.some(url => url.includes('/assets/human/skins/')) || !localHumanAssetRequests.some(url => url.includes('/assets/human/eyes/'))) {
+  if (!localHumanAssetRequests.some(url => url.includes('/assets/human-female/skins/')) || !localHumanAssetRequests.some(url => url.includes('/assets/human-female/eyes/'))) {
     throw new Error('Bundled skin or eye textures were not requested locally: ' + JSON.stringify(localHumanAssetRequests));
   }
+  const femaleManifest = JSON.parse(await readFile('assets/human-female/manifest.json', 'utf8'));
+  const maleManifest = JSON.parse(await readFile('assets/human/manifest.json', 'utf8'));
+  if (femaleManifest.baseGender !== 'female' || maleManifest.baseGender !== 'male') throw new Error('Gender-specific base package markers are incorrect.');
+  const rigSignature = async file => {
+    const binary = gunzipSync(await readFile(file));
+    const jsonLength = binary.readUInt32LE(12);
+    const glb = JSON.parse(binary.toString('utf8', 20, 20 + jsonLength));
+    const skin = (glb.skins || []).find(item => Array.isArray(item.joints) && item.joints.length);
+    if (!skin) throw new Error('Gender package has no dedicated skin rig: ' + file);
+    return JSON.stringify(skin.joints.map(index => {
+      const node = glb.nodes[index] || {};
+      return [node.name, node.translation || [], node.rotation || []];
+    }));
+  };
+  const [femaleRig, maleRig] = await Promise.all([
+    rigSignature('assets/human-female/body.glb.gz'),
+    rigSignature('assets/human/body.glb.gz'),
+  ]);
+  if (femaleRig === maleRig) throw new Error('Female and male body packages still share the same rest-pose skeleton.');
   if (remoteHumanForgeRequests.length) throw new Error('HumanForge runtime was requested from the network: ' + remoteHumanForgeRequests.join(', '));
   if (localHumanAssetRequests.some(url => url.includes('cdn.jsdelivr.net/gh/abdulrehman043/humanforge'))) {
     throw new Error('HumanForge base assets still requested from the CDN.');
@@ -180,6 +200,8 @@ try {
   }
   await genderSelect.selectOption('male');
   await page.waitForFunction(() => (document.querySelector('#toast')?.textContent || '').includes('Tipo de cuerpo actualizado'), null, { timeout: 30000 });
+  await page.waitForFunction(() => window.performance.getEntriesByType('resource').some(entry => entry.name.includes('/assets/human/manifest.json')), null, { timeout: 30000 });
+  if (!localHumanAssetRequests.some(url => url.includes('/assets/human/manifest.json'))) throw new Error('Male character did not load its own local mesh package.');
   await sectionSelect.selectOption('tattoos');
   if (!(await page.locator('#humanEditorControls select').count() >= 1)) throw new Error('Tattoo editor is missing the body-zone selector.');
   if (await page.getByRole('button', { name: 'Aplicar diseño de biblioteca' }).count()) throw new Error('Retired placeholder tattoo catalog is still exposed.');
