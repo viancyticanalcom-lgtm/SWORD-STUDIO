@@ -1,0 +1,153 @@
+name: Build dedicated offline female HumanForge base
+
+on:
+  push:
+    branches: [feature/semihuman-and-offline-assets]
+    paths:
+      - '.github/workflows/build-female-base.yml'
+      - 'human-base.js'
+      - 'src/vendor/humanforge/runtime.ts'
+      - 'tools/check-gender-base-selection.mjs'
+      - 'tools/check-eye-material.mjs'
+      - 'package.json'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sword-female-base-feature/semihuman-and-offline-assets
+  cancel-in-progress: false
+
+jobs:
+  build-female-base:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feature/semihuman-and-offline-assets
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Checkout pinned HumanForge asset builder
+        run: |
+          git clone --filter=blob:none https://github.com/abdulrehman043/humanforge.git /tmp/humanforge
+          git -C /tmp/humanforge checkout b629cbc9106f0565c909c4fa15cd91e5c98b38cf
+      - name: Get MakeHuman source data
+        run: |
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/makehumancommunity/mpfb2.git /tmp/mpfb2
+          git -C /tmp/mpfb2 sparse-checkout set src/mpfb/data
+          mkdir -p /tmp/mh_assets
+          for host in files.makehumancommunity.org files2.makehumancommunity.org; do
+            if curl --retry 3 --retry-all-errors --connect-timeout 15 --max-time 240 --fail --location \
+              "https://${host}/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip" \
+              --output /tmp/makehuman_system_assets_cc0.zip; then break; fi
+          done
+          test -s /tmp/makehuman_system_assets_cc0.zip
+          unzip -q /tmp/makehuman_system_assets_cc0.zip -d /tmp/mh_assets
+      - name: Build female mesh and its own rest-pose skeleton
+        working-directory: /tmp/humanforge
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p = Path('tools/build-human.ts')
+          s = p.read_text()
+          old = "const DEFAULTS: Macro = { gender: 0.5,"
+          new = "const DEFAULTS: Macro = { gender: 0,"
+          if old not in s:
+              raise SystemExit('Could not locate the pinned builder default gender.')
+          p.write_text(s.replace(old, new, 1))
+          PY
+          npm install --legacy-peer-deps
+          npm run build:human -- /tmp/mpfb2/src/mpfb/data /tmp/mh_assets "$GITHUB_WORKSPACE/assets/human-female"
+          node --input-type=module - <<'JS'
+          import fs from 'node:fs';
+          const p='assets/human-female/manifest.json';
+          const m=JSON.parse(fs.readFileSync(p,'utf8'));
+          m.baseGender='female';
+          fs.writeFileSync(p,JSON.stringify(m,null,2)+'\n');
+          if(!Array.isArray(m.bones) || m.bones.length < 50) throw new Error('Female rig is incomplete');
+          if(!m.body?.file || !m.shapes?.file) throw new Error('Female mesh package is incomplete');
+          console.log('Female package:',m.body.vertexCount,'vertices,',m.bones.length,'bones,',m.shapes.morphs.length,'morphs');
+          JS
+          test -s "$GITHUB_WORKSPACE/assets/human-female/body.glb.gz"
+          test -s "$GITHUB_WORKSPACE/assets/human-female/shapes.bin.gz"
+      - name: Commit the local female package
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/human-female
+          git commit -m "Add dedicated female body mesh and rest-pose skeleton" || echo "Female package unchanged"
+          git push origin HEAD:feature/semihuman-and-offline-assets
+
+  verify-and-build:
+    needs: build-female-base
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feature/semihuman-and-offline-assets
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install browser and Android build dependencies
+        run: |
+          npm install --no-save playwright@1.56.1 esbuild@0.25.12 fflate@0.8.3 \
+            @capacitor/core@6.2.0 @capacitor/cli@6.2.0 @capacitor/android@6.2.0
+          npx playwright install --with-deps chromium
+      - name: Validate source and gender packages
+        run: |
+          npm run check
+          node --input-type=module - <<'JS'
+          import fs from 'node:fs';
+          for (const gender of ['human','human-female']) {
+            const m=JSON.parse(fs.readFileSync(`assets/${gender}/manifest.json`,'utf8'));
+            for (const f of [m.body.file,m.shapes.file]) if(!fs.existsSync(`assets/${gender}/${f}`)) throw new Error(`Missing ${gender}/${f}`);
+            if(!Array.isArray(m.bones) || m.bones.length < 50) throw new Error(`Invalid rig ${gender}`);
+          }
+          const female=JSON.parse(fs.readFileSync('assets/human-female/manifest.json','utf8'));
+          if(female.baseGender!=='female') throw new Error('Female package marker missing');
+          console.log('Male and female local mesh/rig packages verified.');
+          JS
+      - name: Build bundled HumanForge runtime and offline web package
+        run: |
+          npm run build:humanforge
+          node tools/build-android-web.mjs
+      - name: Run browser and offline smoke tests
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 > /tmp/sword-http.log 2>&1 &
+          (cd www && python3 -m http.server 4174 --bind 127.0.0.1) > /tmp/sword-www-http.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl --silent --fail http://127.0.0.1:4173/ >/dev/null && curl --silent --fail http://127.0.0.1:4174/ >/dev/null; then break; fi
+            sleep 1
+          done
+          mkdir -p artifacts
+          node tools/browser-smoke.mjs
+          node tools/android-offline-smoke.mjs
+      - name: Set up Java and Android SDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+      - name: Build debug APK
+        run: |
+          npx cap add android
+          npx cap sync android
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+      - name: Upload APK and browser evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: SWORD-STUDIO-female-offline-debug
+          path: |
+            android/app/build/outputs/apk/debug/app-debug.apk
+            artifacts/*.png
+          if-no-files-found: error
+          retention-days: 30
