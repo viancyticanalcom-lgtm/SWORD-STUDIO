@@ -90,3 +90,5 @@ The built-in flash library currently includes original transparent SVG vector de
 The Android wrapper is built with Capacitor by the GitHub Actions workflow **Build SWORD STUDIO Android APK**. It produces a debug APK artifact for device testing; it is not a signed store-release package.
 
 The Android bundle includes the application modules, Three.js, the bundled HumanForge runtime/editor, brand files and the base body/morph/skin/eye package. Optional hair, facial-hair and wardrobe overlays still use their configured HTTPS asset routes. **The base HumanForge engine and base model are local; the entire character editor is not yet fully offline.** The deferred environment packs are excluded from the lean APK because World/Scene Studio is paused.
+
+Android packaging expands the compressed HumanForge body and morph data into `body.glb` and `shapes.bin`, then updates the bundled manifest to those exact local paths. The Android offline smoke test checks the viewport grid, axes, character mesh, and absence of external requests.
