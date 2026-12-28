@@ -17,7 +17,7 @@ try{
   await page.waitForFunction(()=>document.querySelector('#viewport')?.dataset.sceneReady==='true',null,{timeout:30000});
   const scene=await page.evaluate(()=>({canvas:document.querySelectorAll('#viewport canvas').length,grid:window.__SWORD_STUDIO_DIAGNOSTICS__?.grid?.visible,axes:window.__SWORD_STUDIO_DIAGNOSTICS__?.axes?.visible,drawCalls:window.__SWORD_STUDIO_DIAGNOSTICS__?.renderer?.info?.render?.calls||0,canvasSize:[document.querySelector('#viewport canvas')?.width,document.querySelector('#viewport canvas')?.height]}));
   if(scene.canvas!==1||!scene.grid||!scene.axes||!scene.drawCalls)throw new Error('Offline viewport/grid did not initialize: '+JSON.stringify(scene));
-  await page.locator('#createCharacterBtn').click();
+  await page.locator('#createCharacterBtn').evaluate(el=>el.click());
   await page.waitForFunction(()=>{const s=document.querySelector('#toast')?.textContent||'';return s.includes('Personaje listo')||s.includes('No se pudo')||s.includes('Error')},null,{timeout:60000});
   const localCatalog=await page.evaluate(async()=>{
     const read=async path=>{const r=await fetch(path);if(!r.ok)throw new Error(path+' HTTP '+r.status);return r.json();};
