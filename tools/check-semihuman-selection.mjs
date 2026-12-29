@@ -32,7 +32,7 @@ assert.equal(selection.select('fox-tail-v1', false).ok, true);
 assert.deepEqual(selection.selected(), []);
 assert.equal(selection.select('fox-tail-v1').ok, true);
 assert.deepEqual(selection.selected(), ['fox-tail-v1']);
-assert.throws(() => createSemihumanSelection(manifest, { bones: [] }), /no declara/);
+assert.throws(() => createSemihumanSelection(manifest, { topologyId: 'broken-body', bones: [] }), /no declara/);
 
 const femaleBody = { topologyId:'human-female-v1', skeletonId:'mixamo-female-v1', morphSetId:'female-morphs-v1', uvSet:'UVMap', bones:['Hips','Spine','Head','tail_f_01'] };
 const maleBody = { topologyId:'human-male-v1', skeletonId:'mixamo-male-v1', morphSetId:'male-morphs-v1', uvSet:'UVMap', bones:['Hips','Spine','Head','tail_m_01'] };
