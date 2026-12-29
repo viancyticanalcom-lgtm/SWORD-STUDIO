@@ -77,7 +77,7 @@ jobs:
             const p=process.env.GITHUB_WORKSPACE+'/assets/'+folder+'/manifest.json';
             const m=JSON.parse(fs.readFileSync(p,'utf8'));
             m.baseGender=gender;
-            fs.writeFileSync(p,JSON.stringify(m,null,2)+'\\n');
+            fs.writeFileSync(p,JSON.stringify(m,null,2)+'\n');
             if(!Array.isArray(m.bones) || m.bones.length < 50) throw new Error(gender+' rig is incomplete');
             if(!m.body?.file || !m.shapes?.file) throw new Error(gender+' mesh package is incomplete');
             console.log(gender+' package:',m.body.vertexCount,'vertices,',m.bones.length,'bones,',m.shapes.morphs.length,'morphs');
