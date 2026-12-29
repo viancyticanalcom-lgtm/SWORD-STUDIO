@@ -591,13 +591,24 @@ humanSectionSelect.addEventListener('change',()=>{humanSection=humanSectionSelec
 humanGenderSelect.addEventListener('change',async()=>{
   if(!humanSession)return;
   humanGenderSelect.disabled=true;
+  const previousGender=humanSession.getConfig().gender>=.5?'male':'female';
   try{
-    await humanSession.setGender(humanGenderSelect.value);
+    // Gender selection swaps the complete local base package, including its
+    // dedicated mesh and rest-pose skeleton. It must not morph the old body.
+    const nextGender=humanGenderSelect.value==='male'?'male':'female';
+    const nextConfig=await hydrateHumanConfig({...humanSession.getConfig(),gender:nextGender==='male'?1:0});
+    const nextSession=await loadHumanBase({gender:nextGender,config:nextConfig});
+    applyModularAssets(nextSession);
+    add(nextSession.root,'SWORD SEXI STUDIO · Personaje 3D',{name:'HumanForge CC0'});
+    humanSession=nextSession;
     projectStore.setHumanConfig(humanSession.getConfig());
-    if(model)fit(model);
-    renderHumanEditor();say('Tipo de cuerpo actualizado.');
-  }catch(error){console.error(error);say(error.message||'No se pudo cambiar el tipo de cuerpo.');}
-  finally{humanGenderSelect.disabled=false;}
+    projectStore.setSceneAsset({name:'HumanForge · Personaje 3D',format:'GLB runtime',size:0,source:'HumanForge / MakeHuman / MPFB2',license:'CC0-1.0',triangles:humanSession.manifest.body?.triangles||0});
+    renderHumanEditor();say('Tipo de cuerpo actualizado con su modelo y esqueleto propios.');
+  }catch(error){
+    console.error(error);
+    humanGenderSelect.value=previousGender;
+    say(error.message||'No se pudo cambiar el tipo de cuerpo.');
+  }finally{humanGenderSelect.disabled=false;}
 });
 
 document.querySelector('#importBtn').onclick=()=>document.querySelector('#fileInput').click();
