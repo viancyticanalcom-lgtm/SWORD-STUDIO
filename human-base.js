@@ -775,6 +775,20 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
       return offsets;
     },
     getFacialHair: () => pkg.manifest.proxies.filter(proxy => faceHairIds.has(proxy.id)).map(proxy => ({ ...proxy, label: FACEHAIR_LABELS[proxy.id] || proxy.id, preview: proxy.preview ? `${FACEHAIR_ASSET_BASE}/${(proxy.preview.startsWith('facehair/') ? proxy.preview.slice(9) : proxy.preview)}` : null })),
+    getEyeStatus: () => {
+      const mesh = avatar.group.getObjectByName('eyes-high-poly');
+      const materials = mesh ? (Array.isArray(mesh.material) ? mesh.material : [mesh.material]) : [];
+      const material = materials.find(item => item?.map) || materials[0] || null;
+      const image = material?.map?.image;
+      return {
+        meshFound: !!mesh,
+        textureReady: !!image && (image.width || image.videoWidth || 0) > 0 && (image.height || image.videoHeight || 0) > 0,
+        textureWidth: image?.width || image?.videoWidth || 0,
+        textureHeight: image?.height || image?.videoHeight || 0,
+        neutralTint: material?.color?.getHexString?.() === 'ffffff',
+        vertexColorsDisabled: material?.vertexColors === false,
+      };
+    },
     getBaseGender: () => gender,
     getWardrobe: () => pkg.manifest.proxies.filter(proxy => wardrobeIds.has(proxy.id)).map(proxy => ({ ...proxy, categoryLabel: WARDROBE_CATEGORY_LABELS[proxy.category] || 'Accesorios', label: WARDROBE_LABELS[proxy.id] || proxy.label || proxy.id, fit: proxy.assetFit || fitForId(proxy.id), preview: proxy.preview ? `${WARDROBE_ASSET_BASE}/${(proxy.preview.startsWith('wardrobe/') ? proxy.preview.slice(9) : proxy.preview)}` : null })).filter(item => item.fit === 'unisex' || item.fit === gender),
     getEditor: () => editor,
