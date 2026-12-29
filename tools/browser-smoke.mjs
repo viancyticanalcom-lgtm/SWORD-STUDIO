@@ -118,6 +118,12 @@ try {
   if (!result?.includes('Personaje listo')) {
     throw new Error('HumanForge runtime did not finish: ' + result + ' | browserErrors=' + JSON.stringify(pageErrors) + ' | failedResponses=' + JSON.stringify(failedResponses) + ' | failedRequests=' + JSON.stringify(failedRequests));
   }
+  await page.waitForFunction(() => {
+    const host=document.querySelector('#humanEditorControls');
+    return host?.dataset.eyeMeshReady==='true' && host?.dataset.eyeTextureReady==='true' && host?.dataset.eyeVertexColorsDisabled==='true';
+  }, null, { timeout: 30000 });
+  const initialEyeSize=await page.locator('#humanEditorControls').getAttribute('data-eye-texture-size');
+  if(!initialEyeSize || !/^[1-9]\\d*x[1-9]\\d*$/.test(initialEyeSize)) throw new Error('The female eye surface did not receive a decoded iris/pupil texture: '+initialEyeSize);
 
   const meshCount = Number(await page.locator('#objectCount').textContent());
   if (!meshCount || meshCount < 1) throw new Error('HumanForge loaded without visible mesh objects.');
@@ -200,6 +206,10 @@ try {
   }
   await genderSelect.selectOption('male');
   await page.waitForFunction(() => document.querySelector('#humanEditorControls')?.dataset.baseGender === 'male', null, { timeout: 30000 });
+  await page.waitForFunction(() => {
+    const host=document.querySelector('#humanEditorControls');
+    return host?.dataset.eyeMeshReady==='true' && host?.dataset.eyeTextureReady==='true' && host?.dataset.eyeVertexColorsDisabled==='true';
+  }, null, { timeout: 30000 });
   await page.waitForFunction(() => window.performance.getEntriesByType('resource').some(entry => entry.name.includes('/assets/human/manifest.json')), null, { timeout: 30000 });
   if (!localHumanAssetRequests.some(url => url.includes('/assets/human/manifest.json'))) throw new Error('Male character did not load its own local mesh package.');
   await sectionSelect.selectOption('tattoos');
