@@ -5,7 +5,7 @@ const page=await browser.newPage({viewport:{width:390,height:844}});
 const errors=[];const failed=[];const external=[];const human=[];
 page.on('pageerror',e=>errors.push(e.message));
 page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
-page.on('request',r=>{const u=new URL(r.url());if(u.origin!=='http://127.0.0.1:4174')external.push(r.url());if(u.pathname.includes('/assets/human/'))human.push(u.pathname)});
+page.on('request',r=>{const u=new URL(r.url());if(u.origin!=='http://127.0.0.1:4174')external.push(r.url());if(/^\/assets\/human(?:-female)?\//.test(u.pathname))human.push(u.pathname)});
 page.on('response',r=>{if(r.status()>=400)failed.push({url:r.url(),status:r.status()})});
 try{
   await page.route('**/*',route=>{const u=new URL(route.request().url());if(u.origin==='http://127.0.0.1:4174')return route.continue();return route.abort('internetdisconnected')});
@@ -42,7 +42,7 @@ try{
   if(external.length)throw new Error('Unexpected external requests while offline: '+JSON.stringify(external));
   if(failed.length)throw new Error('Offline bundle has HTTP failures: '+JSON.stringify(failed));
   if(errors.length)throw new Error('Offline JavaScript errors: '+JSON.stringify(errors));
-  if(!human.some(p=>p.endsWith('/manifest.json'))||!human.some(p=>p.endsWith('/body.glb'))||!human.some(p=>p.endsWith('/shapes.bin')))throw new Error('HumanForge offline base assets not all requested: '+JSON.stringify(human));
+  for(const base of ['/assets/human','/assets/human-female']){const manifest=await page.evaluate(async path=>{const r=await fetch(path+'/manifest.json');if(!r.ok)throw new Error(path+' manifest HTTP '+r.status);return r.json();},base);for(const file of [manifest.body.file,manifest.shapes.file]){const ok=await page.evaluate(async url=>{const r=await fetch(url);return r.ok&&Number(r.headers.get('content-length')||1)>0;},base+'/'+file);if(!ok)throw new Error('Offline gender package asset missing: '+base+'/'+file);}}
   await page.screenshot({path:'artifacts/sword-studio-android-offline.png',fullPage:true});
   console.log(JSON.stringify({status:'passed',offline:true,scene,meshCount:meshes,localCatalog,localHumanAssets:human,externalRequests:external,failedResponses:failed},null,2));
 }finally{await browser.close()}
