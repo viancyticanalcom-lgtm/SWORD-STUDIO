@@ -287,10 +287,11 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     const isHairTexture = key.startsWith('hair/') || key.startsWith('textures/hair-');
     return isHairTexture ? request.then(neutralizeHairTexture) : request;
   };
-  // The bundled HumanForge package intentionally contains only the body, morph data,
-  // skin maps and eye maps. Its original proxy meshes are not bundled; keep only the
-  // separately managed overlay catalogs, whose fetch routes are handled above.
-  const bundledOverlayIds = new Set([...faceHairIds, ...hairIds, ...wardrobeIds]);
+  // Keep the original eye proxy alongside the bundled body and eye maps. Hair, face-hair
+  // and wardrobe meshes continue to use their separately managed local overlay catalogs.
+  // Keep the native eye surface proxy: without it the body shows only the warm eye socket base,
+  // which looks like solid orange eyes even though iris textures are bundled locally.
+  const bundledOverlayIds = new Set([...faceHairIds, ...hairIds, ...wardrobeIds, 'eyes-high-poly']);
   pkg.manifest.proxies = pkg.manifest.proxies.filter(proxy => bundledOverlayIds.has(proxy.id));
   const overlayIds = new Set([...faceHairIds, ...wardrobeIds]);
   const editorPackage = { ...pkg, manifest: { ...pkg.manifest, proxies: pkg.manifest.proxies.filter(proxy => !overlayIds.has(proxy.id)) } };
