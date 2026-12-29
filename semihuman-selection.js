@@ -44,19 +44,23 @@ export function createSemihumanSelection(manifest, bodyDescriptor, initialSelect
     throw new Error('La biblioteca semihumana no tiene un manifiesto compatible.');
   }
   const isSingleBody = !!bodyDescriptor?.topologyId;
-  const descriptors = isSingleBody ? { default: bodyDescriptor } : bodyDescriptor;
   const bodies = {};
-  for (const gender of ['female', 'male']) {
-    const descriptor = descriptors?.[gender];
-    if (isSingleBody && gender === 'male') continue;
-    if (!descriptor?.topologyId || !descriptor?.skeletonId || !descriptor?.morphSetId ||
-        !descriptor?.uvSet || !Array.isArray(descriptor.bones)) {
-      if (isSingleBody) throw new Error('La base del personaje no declara topología, esqueleto, morphs, UV y huesos.');
-      throw new Error('Falta la descripción anatómica independiente del cuerpo ' + gender + '.');
+  if (isSingleBody) {
+    if (!bodyDescriptor.topologyId || !bodyDescriptor.skeletonId || !bodyDescriptor.morphSetId ||
+        !bodyDescriptor.uvSet || !Array.isArray(bodyDescriptor.bones)) {
+      throw new Error('La base del personaje no declara topología, esqueleto, morphs, UV y huesos.');
     }
-    bodies[gender] = { ...descriptor, bones: new Set(descriptor.bones) };
+    bodies.default = { ...bodyDescriptor, bones: new Set(bodyDescriptor.bones) };
+  } else {
+    for (const gender of ['female', 'male']) {
+      const descriptor = bodyDescriptor?.[gender];
+      if (!descriptor?.topologyId || !descriptor?.skeletonId || !descriptor?.morphSetId ||
+          !descriptor?.uvSet || !Array.isArray(descriptor.bones)) {
+        throw new Error('Falta la descripción anatómica independiente del cuerpo ' + gender + '.');
+      }
+      bodies[gender] = { ...descriptor, bones: new Set(descriptor.bones) };
+    }
   }
-  if (isSingleBody) bodies.default = { ...bodyDescriptor, bones: new Set(bodyDescriptor.bones) };
   let activeGender = isSingleBody ? 'default' : initialGender;
   if (!bodies[activeGender]) throw new Error('El cuerpo activo no tiene una base compatible.');
   const entries = new Map();
