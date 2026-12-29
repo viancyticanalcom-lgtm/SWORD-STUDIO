@@ -359,6 +359,7 @@ function renderHumanEditor(){
   });
   const facialHair=humanSession.getFacialHair();
   const bodyType=humanSession.getBaseGender?.()||(config.gender>=.5?'male':'female');
+  humanEditorHost.dataset.baseGender=bodyType;
   const wardrobe=humanSession.getWardrobe().filter(item=>item.fit==='unisex'||item.fit===bodyType);
   if(facialHair.length){const option=document.createElement('option');option.value='facialHair';option.textContent=sectionNames.facialHair;sectionOptions.push(option);}
   {const option=document.createElement('option');option.value='tattoos';option.textContent=sectionNames.tattoos;sectionOptions.push(option);}
