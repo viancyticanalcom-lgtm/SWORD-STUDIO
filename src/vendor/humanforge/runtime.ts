@@ -167,7 +167,8 @@ export async function loadHumanPackage(baseUrl: string, opts: LoadOptions = {}):
   // `.gz` files are gunzipped in JS, so no server Content-Encoding setup is needed (and it works in RN).
   const fetchBinary = async (u: string) => {
     const buf = new Uint8Array(await rawFetch(u));
-    const raw = u.endsWith('.gz') && buf[0] === 0x1f && buf[1] === 0x8b ? gunzipSync(buf) : buf;
+    // Android may normalize compressed asset suffixes; trust the gzip signature, not the filename.
+    const raw = buf[0] === 0x1f && buf[1] === 0x8b ? gunzipSync(buf) : buf;
     return raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength) as ArrayBuffer;
   };
   const manifestBytes = new Uint8Array(await rawFetch(`${root}/manifest.json`));
