@@ -239,7 +239,7 @@ try {
   // The earlier makeup and animation checks intentionally use the male body.
   // Restore female before asserting the female-only wardrobe catalog.
   await genderSelect.selectOption('female');
-  await page.waitForFunction(() => (document.querySelector('#toast')?.textContent || '').includes('Tipo de cuerpo actualizado'), null, { timeout: 30000 });
+  await page.waitForFunction(() => document.querySelector('#humanEditorControls')?.dataset.baseGender === 'female', null, { timeout: 30000 });
   await wardrobeSelect.selectOption('wardrobe:tops');
   const choices = page.locator('#humanEditorControls .human-choice');
   await choices.first().waitFor({ state: 'visible' });
