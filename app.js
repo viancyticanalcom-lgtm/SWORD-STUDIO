@@ -351,14 +351,14 @@ function renderHumanEditor(){
     humanGenderSelect.disabled=true;humanSectionSelect.disabled=true;return;
   }
   const editor=humanSession.getEditor(),config=humanSession.getConfig();
-  humanGenderSelect.disabled=false;humanGenderSelect.value=config.gender>=.5?'male':'female';
+  humanGenderSelect.disabled=false;humanGenderSelect.value=humanSession.getBaseGender?.()||(config.gender>=.5?'male':'female');
   humanSectionSelect.disabled=false;
   const previous=humanSection;
   const sectionOptions=editor.sections.map(section=>{
     const option=document.createElement('option');option.value=section.id;option.textContent=sectionNames[section.id]||section.label;return option;
   });
   const facialHair=humanSession.getFacialHair();
-  const bodyType=config.gender>=.5?'male':'female';
+  const bodyType=humanSession.getBaseGender?.()||(config.gender>=.5?'male':'female');
   const wardrobe=humanSession.getWardrobe().filter(item=>item.fit==='unisex'||item.fit===bodyType);
   if(facialHair.length){const option=document.createElement('option');option.value='facialHair';option.textContent=sectionNames.facialHair;sectionOptions.push(option);}
   {const option=document.createElement('option');option.value='tattoos';option.textContent=sectionNames.tattoos;sectionOptions.push(option);}
@@ -591,7 +591,7 @@ humanSectionSelect.addEventListener('change',()=>{humanSection=humanSectionSelec
 humanGenderSelect.addEventListener('change',async()=>{
   if(!humanSession)return;
   humanGenderSelect.disabled=true;
-  const previousGender=humanSession.getConfig().gender>=.5?'male':'female';
+  const previousGender=humanSession.getBaseGender?.()||(humanSession.getConfig().gender>=.5?'male':'female');
   try{
     // Gender selection swaps the complete local base package, including its
     // dedicated mesh and rest-pose skeleton. It must not morph the old body.
