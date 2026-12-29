@@ -121,7 +121,7 @@ const FACEHAIR_LABELS = {
   grinsegold_moustache: 'Bigote clásico',
 };
 
-function validateHumanPackage(pkg) {
+function validateHumanPackage(pkg, expectedGender = 'female') {
   const manifest = pkg?.manifest;
   const bones = manifest?.bones;
   const morphs = manifest?.shapes?.morphs;
@@ -132,11 +132,15 @@ function validateHumanPackage(pkg) {
   if (!Array.isArray(morphs) || morphs.length < 150) {
     throw new Error('La base humanoide no contiene suficientes deformaciones anatómicas.');
   }
+  if (manifest.baseGender !== expectedGender) {
+    throw new Error('La base cargada no corresponde al cuerpo ' + expectedGender + '.');
+  }
+  // Each package already contains its own sex-specific shape as the neutral mesh.
+  // Only the opposite-sex morph must remain available for deliberate gender switching.
+  const alternateMorph = expectedGender === 'female' ? 'macro/sexM' : 'macro/sexF';
   const morphNames = new Set(morphs.map(morph => morph.name));
-  for (const name of ['macro/sexF', 'macro/sexM']) {
-    if (!morphNames.has(name) || !pkg.morphs.has(name)) {
-      throw new Error('Falta la base anatómica independiente requerida: ' + name + '.');
-    }
+  if (!morphNames.has(alternateMorph) || !pkg.morphs.has(alternateMorph)) {
+    throw new Error('Falta la deformación alternativa requerida: ' + alternateMorph + '.');
   }
   if (!Number.isFinite(body?.vertexCount) || body.vertexCount < 10000) {
     throw new Error('La malla base no alcanza el nivel mínimo de detalle esperado.');
@@ -168,7 +172,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
       return response.arrayBuffer();
     },
   });
-  const baseAudit = validateHumanPackage(pkg);
+  const baseAudit = validateHumanPackage(pkg, gender);
   // HumanForge bakes the female and male sex morphs into separate base vertex sets at first reshape.
   // They share topology and rig data for safe clothing and animation compatibility, but never fall back to a neutral body.
   // Genital anatomy remains a separate, gender-filtered module set.
