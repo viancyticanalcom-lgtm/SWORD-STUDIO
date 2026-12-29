@@ -64,13 +64,11 @@ for(const genderFolder of ['human','human-female']){
     await unlink(compressedPath);
     asset.file=asset.file.slice(0,-3);
   }
-  await writeFile(manifestPath,JSON.stringify(manifest));
   for(const file of [manifest.body.file,manifest.shapes.file]){
     const assetPath=join(folder,file);
     const data=await readFile(assetPath);
     if(!data.length)throw new Error('Empty bundled HumanForge asset: '+genderFolder+'/'+file);
   }
-}
   // Keep the original iris/pupil eye surface mesh inside the APK. Android can
   // strip the .gz suffix, so store the compressed bytes under .glb and let the
   // runtime detect gzip by its magic signature before parsing the GLB.
@@ -86,4 +84,4 @@ for(const genderFolder of ['human','human-female']){
   }
   await writeFile(manifestPath,JSON.stringify(manifest));
 }
-console.log('Android bundle prepared: Three.js, HumanForge runtime, and separate male/female body and morph assets are local and packaged without .gz suffix rewriting.');
+console.log('Android bundle prepared: Three.js, HumanForge runtime, and separate male/female body, morph and eye-surface assets are local.');
