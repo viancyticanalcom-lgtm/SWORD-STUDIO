@@ -123,7 +123,7 @@ try {
     return host?.dataset.eyeMeshReady==='true' && host?.dataset.eyeTextureReady==='true' && host?.dataset.eyeVertexColorsDisabled==='true';
   }, null, { timeout: 30000 });
   const initialEyeSize=await page.locator('#humanEditorControls').getAttribute('data-eye-texture-size');
-  if(!initialEyeSize || !/^[1-9]\\d*x[1-9]\\d*$/.test(initialEyeSize)) throw new Error('The female eye surface did not receive a decoded iris/pupil texture: '+initialEyeSize);
+  if(!initialEyeSize || !/^[1-9]\d*x[1-9]\d*$/.test(initialEyeSize)) throw new Error('The female eye surface did not receive a decoded iris/pupil texture: '+initialEyeSize);
 
   const meshCount = Number(await page.locator('#objectCount').textContent());
   if (!meshCount || meshCount < 1) throw new Error('HumanForge loaded without visible mesh objects.');
