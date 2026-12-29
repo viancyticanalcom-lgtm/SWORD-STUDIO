@@ -199,7 +199,7 @@ try {
     console.log('Underwear overlay is not installed in this build yet; skipping underwear-default assertion.');
   }
   await genderSelect.selectOption('male');
-  await page.waitForFunction(() => (document.querySelector('#toast')?.textContent || '').includes('Tipo de cuerpo actualizado'), null, { timeout: 30000 });
+  await page.waitForFunction(() => document.querySelector('#humanEditorControls')?.dataset.baseGender === 'male', null, { timeout: 30000 });
   await page.waitForFunction(() => window.performance.getEntriesByType('resource').some(entry => entry.name.includes('/assets/human/manifest.json')), null, { timeout: 30000 });
   if (!localHumanAssetRequests.some(url => url.includes('/assets/human/manifest.json'))) throw new Error('Male character did not load its own local mesh package.');
   await sectionSelect.selectOption('tattoos');
@@ -285,7 +285,7 @@ try {
   if (maleTitles.some(title => /Female/i.test(title))) throw new Error('Female-only tops are visible on the male body.');
   if (!maleTitles.some(title => /Male/i.test(title))) throw new Error('Male-specific tops are missing from the male body catalog.');
   await genderSelect.selectOption('female');
-  await page.waitForFunction(() => (document.querySelector('#toast')?.textContent || '').includes('Tipo de cuerpo actualizado'), null, { timeout: 30000 });
+  await page.waitForFunction(() => document.querySelector('#humanEditorControls')?.dataset.baseGender === 'female', null, { timeout: 30000 });
 
 
   await sectionSelect.selectOption('tattoos');
