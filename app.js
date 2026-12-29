@@ -351,6 +351,11 @@ function renderHumanEditor(){
     humanGenderSelect.disabled=true;humanSectionSelect.disabled=true;return;
   }
   const editor=humanSession.getEditor(),config=humanSession.getConfig();
+  const eyeStatus=humanSession.getEyeStatus?.()||{};
+  humanEditorHost.dataset.eyeMeshReady=String(eyeStatus.meshFound===true);
+  humanEditorHost.dataset.eyeTextureReady=String(eyeStatus.textureReady===true);
+  humanEditorHost.dataset.eyeVertexColorsDisabled=String(eyeStatus.vertexColorsDisabled===true);
+  humanEditorHost.dataset.eyeTextureSize=eyeStatus.textureWidth&&eyeStatus.textureHeight?eyeStatus.textureWidth+'x'+eyeStatus.textureHeight:'';
   humanGenderSelect.disabled=false;humanGenderSelect.value=humanSession.getBaseGender?.()||(config.gender>=.5?'male':'female');
   humanSectionSelect.disabled=false;
   const previous=humanSection;
