@@ -256,17 +256,23 @@ try {
   const initialSections = await sectionSelect.locator('option').evaluateAll(items => items.map(item => item.value));
   if (initialSections.includes('wardrobe:underwearTop') && initialSections.includes('wardrobe:underwearBottom')) {
     await sectionSelect.selectOption('wardrobe:underwearTop');
-    const underwearTopTitles = await page.locator('#humanEditorControls .human-choice.selected').evaluateAll(items => items.map(item => item.title));
-    if (!underwearTopTitles.some(title => title.includes('Sujetador deportivo'))) {
-      throw new Error('Female base model did not start with the removable underwear top.');
+    const initialTopTitles = await page.locator('#humanEditorControls .human-choice.selected').evaluateAll(items => items.map(item => item.title));
+    if (initialTopTitles.some(title => title.includes('Sujetador deportivo'))) {
+      throw new Error('New female base must show the body without auto-equipping a bra.');
     }
+    const sportBra = page.locator('#humanEditorControls .human-choice').filter({ hasText: 'Sujetador deportivo' }).first();
+    await sportBra.click();
+    await page.waitForFunction(() => [...document.querySelectorAll('#humanEditorControls .human-choice.selected')].some(item => (item.title || '').includes('Sujetador deportivo')), null, { timeout: 30000 });
     await sectionSelect.selectOption('wardrobe:underwearBottom');
-    const underwearBottomTitles = await page.locator('#humanEditorControls .human-choice.selected').evaluateAll(items => items.map(item => item.title));
-    if (!underwearBottomTitles.some(title => title.includes('Braguita deportiva'))) {
-      throw new Error('Female base model did not start with the removable underwear bottom.');
+    const initialBottomTitles = await page.locator('#humanEditorControls .human-choice.selected').evaluateAll(items => items.map(item => item.title));
+    if (initialBottomTitles.some(title => title.includes('Braguita deportiva'))) {
+      throw new Error('New female base must show the body without auto-equipping briefs.');
     }
+    const sportBriefs = page.locator('#humanEditorControls .human-choice').filter({ hasText: 'Braguita deportiva' }).first();
+    await sportBriefs.click();
+    await page.waitForFunction(() => [...document.querySelectorAll('#humanEditorControls .human-choice.selected')].some(item => (item.title || '').includes('Braguita deportiva')), null, { timeout: 30000 });
   } else {
-    console.log('Underwear overlay is not installed in this build yet; skipping underwear-default assertion.');
+    console.log('Underwear catalog is unavailable; skipping optional underwear selection test.');
   }
   await genderSelect.selectOption('male');
   await page.waitForFunction(() => document.querySelector('#humanEditorControls')?.dataset.baseGender === 'male', null, { timeout: 30000 });
