@@ -891,6 +891,7 @@ host.dataset.sceneReady='true';
 host.dataset.gridReady=String(grid.visible&&axes.visible);
 window.__SWORD_STUDIO_DIAGNOSTICS__={
   scene,renderer,camera,grid,axes,
+  getHumanRoot:()=>humanSession?.root || null,
   projectMesh(name){
     const object=scene.getObjectByName(name);
     const position=object?.geometry?.attributes?.position;
@@ -899,17 +900,24 @@ window.__SWORD_STUDIO_DIAGNOSTICS__={
     camera.updateMatrixWorld(true);
     object.updateMatrixWorld(true);
     const min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];
+    const rawMin=[Infinity,Infinity,Infinity],rawMax=[-Infinity,-Infinity,-Infinity];
+    const worldMin=[Infinity,Infinity,Infinity],worldMax=[-Infinity,-Infinity,-Infinity];
     const point=object.position.clone();
     let samples=0,inside=0;
     for(let i=0;i<position.count;i++){
       point.fromBufferAttribute(position,i);
-      point.applyMatrix4(object.matrixWorld).project(camera);
+      const raw=[point.x,point.y,point.z];
+      for(let k=0;k<3;k++){if(raw[k]<rawMin[k])rawMin[k]=raw[k];if(raw[k]>rawMax[k])rawMax[k]=raw[k];}
+      point.applyMatrix4(object.matrixWorld);
+      const worldPoint=[point.x,point.y,point.z];
+      for(let k=0;k<3;k++){if(worldPoint[k]<worldMin[k])worldMin[k]=worldPoint[k];if(worldPoint[k]>worldMax[k])worldMax[k]=worldPoint[k];}
+      point.project(camera);
       const ndc=[point.x,point.y,point.z];
       if(!ndc.every(Number.isFinite))continue;
       for(let k=0;k<3;k++){if(ndc[k]<min[k])min[k]=ndc[k];if(ndc[k]>max[k])max[k]=ndc[k];}
       samples++;
       if(ndc[0]>=-1&&ndc[0]<=1&&ndc[1]>=-1&&ndc[1]<=1&&ndc[2]>=-1&&ndc[2]<=1)inside++;
     }
-    return {samples,inside,ndcMin:min,ndcMax:max};
+    return {samples,inside,rawMin,rawMax,worldMin,worldMax,ndcMin:min,ndcMax:max};
   }
 };
