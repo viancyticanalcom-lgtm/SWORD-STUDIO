@@ -213,10 +213,15 @@ try {
   const initialRenderAudit = await page.evaluate(() => {
     const diagnostics = window.__SWORD_STUDIO_DIAGNOSTICS__;
     const body = diagnostics?.scene?.getObjectByName('body');
+    const activeRoot = diagnostics?.getHumanRoot?.();
+    const activeBody = activeRoot?.getObjectByName('body');
     const probe = diagnostics?.scene?.getObjectByName('body-static-debug-probe');
     const rendererInfo = diagnostics?.renderer?.info?.render || {};
     return {
       bodyFound: !!body,
+      activeBodyFound: !!activeBody,
+      sceneBodyIsActiveBody: body === activeBody,
+      probeSharesActiveBodyGeometry: probe?.geometry === activeBody?.geometry,
       bodyVisible: body?.visible === true,
       bodyParent: body?.parent?.type || null,
       bodyLayers: body?.layers?.mask ?? null,
