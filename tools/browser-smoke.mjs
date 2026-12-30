@@ -133,6 +133,11 @@ try {
       triangles: Number(el.dataset.bodyTriangles || 0),
       drawTriangles: Number(el.dataset.bodyDrawTriangles || 0),
       drawRangeCount: Number(el.dataset.bodyDrawRangeCount || 0),
+      referencedVertices: Number(el.dataset.bodyReferencedVertices || 0),
+      outOfRangeIndices: Number(el.dataset.bodyOutOfRangeIndices || 0),
+      referencedHeight: Number(el.dataset.bodyReferencedHeight || 0),
+      referencedWidth: Number(el.dataset.bodyReferencedWidth || 0),
+      referencedDepth: Number(el.dataset.bodyReferencedDepth || 0),
       normalCount: Number(el.dataset.bodyNormalCount || 0),
       normalMagnitudeSamples: Number(el.dataset.bodyNormalMagnitudeSamples || 0),
       materialColor: el.dataset.bodyMaterialColor || '',
@@ -153,6 +158,7 @@ try {
     if (audit.gender !== expectedGender) throw new Error('Expected ' + expectedGender + ' base, got ' + audit.gender + '.');
     if (!audit.visible || audit.vertices < 10000) throw new Error(expectedGender + ' body mesh is missing or hidden: ' + JSON.stringify(audit));
     if (!audit.expectedTriangles || audit.triangles < audit.expectedTriangles * 0.98 || audit.drawTriangles < audit.expectedTriangles * 0.98) throw new Error(expectedGender + ' body draw geometry is incomplete: ' + JSON.stringify(audit));
+    if (audit.referencedVertices < audit.vertices * 0.98 || audit.outOfRangeIndices || audit.referencedHeight < 1.2 || audit.referencedWidth < 0.25) throw new Error(expectedGender + ' body triangles do not cover the full humanoid surface: ' + JSON.stringify(audit));
     if (audit.normalCount !== audit.vertices || audit.normalMagnitudeSamples < 100) throw new Error(expectedGender + ' body normals are missing or degenerate: ' + JSON.stringify(audit));
     if (!Number.isFinite(audit.height) || audit.height < 1.2 || audit.height > 2.2) throw new Error(expectedGender + ' body bounds do not describe a complete humanoid: ' + JSON.stringify(audit));
     if (audit.skinIndexCount !== audit.vertices || audit.skinWeightCount !== audit.vertices || audit.positiveWeightSamples < 100) throw new Error(expectedGender + ' body skinning attributes are incomplete: ' + JSON.stringify(audit));
