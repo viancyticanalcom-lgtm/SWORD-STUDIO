@@ -190,7 +190,6 @@ try {
       materialAlphaTest: Number(el.dataset.bodyMaterialAlphaTest || 0),
       renderOrder: Number(el.dataset.bodyRenderOrder || 0),
       layersMask: Number(el.dataset.bodyLayersMask || 0),
-      renderCount: Number(el.dataset.bodyRenderCount || 0),
     }));
     audit.renderPassObserved = renderPassObserved;
     if (audit.gender !== expectedGender) throw new Error('Expected ' + expectedGender + ' base, got ' + audit.gender + '.');
