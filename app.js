@@ -415,7 +415,6 @@ function renderHumanEditor(){
   humanEditorHost.dataset.bodyMaterialAlphaTest=String(bodyStatus.materialAlphaTest??0);
   humanEditorHost.dataset.bodyRenderOrder=String(bodyStatus.renderOrder??0);
   humanEditorHost.dataset.bodyLayersMask=String(bodyStatus.layersMask??0);
-  humanEditorHost.dataset.bodyRenderCount=String(bodyStatus.renderCount||0);
   humanEditorHost.dataset.eyeMeshReady=String(eyeStatus.meshFound===true);
   humanEditorHost.dataset.eyeTextureReady=String(eyeStatus.textureReady===true);
   humanEditorHost.dataset.eyeVertexColorsDisabled=String(eyeStatus.vertexColorsDisabled===true);
