@@ -367,6 +367,33 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     const material = materials.find(Boolean);
     const mapImage = material?.map?.image;
     const indexCount = geometry.index?.count || 0;
+    const indexArray = geometry.index?.array;
+    const positionVersion = position.version || 0;
+    if (geometry.userData.swordStudioIndexAudit?.indexArray !== indexArray ||
+        geometry.userData.swordStudioIndexAudit?.positionVersion !== positionVersion) {
+      const referenced = new Uint8Array(position.count);
+      let outOfRange = 0, maxReferencedIndex = 0;
+      if (indexArray) for (let i = 0; i < indexArray.length; i++) {
+        const vertexIndex = Number(indexArray[i]);
+        if (!Number.isInteger(vertexIndex) || vertexIndex < 0 || vertexIndex >= position.count) { outOfRange++; continue; }
+        referenced[vertexIndex] = 1;
+        if (vertexIndex > maxReferencedIndex) maxReferencedIndex = vertexIndex;
+      }
+      const refMin = new Vector3(Infinity, Infinity, Infinity);
+      const refMax = new Vector3(-Infinity, -Infinity, -Infinity);
+      let referencedVertexCount = 0;
+      for (let i = 0; i < referenced.length; i++) if (referenced[i]) {
+        sample.fromBufferAttribute(position, i);
+        refMin.min(sample); refMax.max(sample); referencedVertexCount++;
+      }
+      geometry.userData.swordStudioIndexAudit = {
+        indexArray, positionVersion, referencedVertexCount, outOfRange, maxReferencedIndex,
+        referencedHeight: referencedVertexCount ? refMax.y - refMin.y : 0,
+        referencedWidth: referencedVertexCount ? refMax.x - refMin.x : 0,
+        referencedDepth: referencedVertexCount ? refMax.z - refMin.z : 0,
+      };
+    }
+    const indexAudit = geometry.userData.swordStudioIndexAudit;
     const normal = geometry.getAttribute('normal');
     let normalMagnitudeSamples = 0;
     if (normal) {
@@ -382,6 +409,12 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
       triangles: (avatar.fullIndex?.length || 0) / 3,
       drawTriangles: indexCount / 3,
       drawRangeCount: geometry.drawRange?.count ?? 0,
+      referencedVertexCount: indexAudit.referencedVertexCount,
+      outOfRangeIndices: indexAudit.outOfRange,
+      maxReferencedIndex: indexAudit.maxReferencedIndex,
+      referencedHeight: indexAudit.referencedHeight,
+      referencedWidth: indexAudit.referencedWidth,
+      referencedDepth: indexAudit.referencedDepth,
       normalCount: normal?.count || 0,
       normalMagnitudeSamples,
       materialColor: material?.color?.getHexString?.() || null,
