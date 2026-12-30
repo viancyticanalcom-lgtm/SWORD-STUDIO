@@ -352,6 +352,12 @@ function renderHumanEditor(){
   }
   const editor=humanSession.getEditor(),config=humanSession.getConfig();
   const eyeStatus=humanSession.getEyeStatus?.()||{};
+  const bodyStatus=humanSession.getBodyStatus?.()||{};
+  humanEditorHost.dataset.bodyVisible=String(bodyStatus.mesh===true&&bodyStatus.visible===true);
+  humanEditorHost.dataset.bodyVertices=String(bodyStatus.vertices||0);
+  humanEditorHost.dataset.bodyTriangles=String(bodyStatus.triangles||0);
+  humanEditorHost.dataset.bodyExpectedTriangles=String(bodyStatus.expectedTriangles||0);
+  humanEditorHost.dataset.bodyHeight=String(bodyStatus.height||0);
   humanEditorHost.dataset.eyeMeshReady=String(eyeStatus.meshFound===true);
   humanEditorHost.dataset.eyeTextureReady=String(eyeStatus.textureReady===true);
   humanEditorHost.dataset.eyeVertexColorsDisabled=String(eyeStatus.vertexColorsDisabled===true);
