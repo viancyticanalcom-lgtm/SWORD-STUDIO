@@ -1,4 +1,4 @@
-import { SRGBColorSpace, Color, DoubleSide, Float32BufferAttribute, MeshBasicMaterial, Object3D, Vector3, Matrix4, Matrix3, Quaternion } from 'three';
+import { SRGBColorSpace, Color, DoubleSide, Float32BufferAttribute, Mesh, MeshBasicMaterial, Object3D, Vector3, Matrix4, Matrix3, Quaternion } from 'three';
 
 import { HumanAvatar, loadHumanPackage, createHumanEditor, gunzipAssetBytes } from './assets/vendor/humanforge/humanforge.js';
 import { TattooLayerManager } from './tattoo-engine.js';
@@ -841,6 +841,24 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     });
   };
   await avatar.setConfig(config);
+  // Temporary static-mesh probe: render the already-deformed body positions
+  // without the GPU skinning path to isolate skeleton/shader issues.
+  if (gender === 'female') {
+    const staticProbe = new Mesh(avatar.body.geometry, new MeshBasicMaterial({
+      color: new Color('#ff00ff'),
+      side: DoubleSide,
+      depthTest: false,
+      depthWrite: false,
+      wireframe: false,
+    }));
+    staticProbe.name = 'body-static-debug-probe';
+    staticProbe.position.copy(avatar.body.position);
+    staticProbe.quaternion.copy(avatar.body.quaternion);
+    staticProbe.scale.copy(avatar.body.scale);
+    staticProbe.renderOrder = 999;
+    staticProbe.frustumCulled = false;
+    avatar.group.add(staticProbe);
+  }
   let bodyRenderCount = 0;
   const bodyRenderHost = typeof document !== 'undefined' ? document.getElementById('humanEditorControls') : null;
   avatar.body.onBeforeRender = () => {
