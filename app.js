@@ -892,20 +892,29 @@ window.__SWORD_STUDIO_DIAGNOSTICS__={
     if(!object||!position)return null;
     scene.updateMatrixWorld(true);
     camera.updateMatrixWorld(true);
-    object.skeleton?.update?.();
-    const min=new THREE.Vector3(Infinity,Infinity,Infinity);
-    const max=new THREE.Vector3(-Infinity,-Infinity,-Infinity);
-    const point=new THREE.Vector3();
+    const multiply=(m,x,y,z,w)=>[
+      m[0]*x+m[4]*y+m[8]*z+m[12]*w,
+      m[1]*x+m[5]*y+m[9]*z+m[13]*w,
+      m[2]*x+m[6]*y+m[10]*z+m[14]*w,
+      m[3]*x+m[7]*y+m[11]*z+m[15]*w
+    ];
+    const world=object.matrixWorld.elements;
+    const view=camera.matrixWorldInverse.elements;
+    const projection=camera.projectionMatrix.elements;
+    const min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];
     const step=Math.max(1,Math.floor(position.count/1024));
     let samples=0,inside=0;
     for(let i=0;i<position.count;i+=step){
-      point.fromBufferAttribute(position,i);
-      if(object.isSkinnedMesh)object.applyBoneTransform(i,point);
-      point.applyMatrix4(object.matrixWorld).project(camera);
-      if(!Number.isFinite(point.x)||!Number.isFinite(point.y)||!Number.isFinite(point.z))continue;
-      min.min(point);max.max(point);samples++;
-      if(point.x>=-1&&point.x<=1&&point.y>=-1&&point.y<=1&&point.z>=-1&&point.z<=1)inside++;
+      const worldPoint=multiply(world,position.getX(i),position.getY(i),position.getZ(i),1);
+      const viewPoint=multiply(view,worldPoint[0],worldPoint[1],worldPoint[2],worldPoint[3]);
+      const clip=multiply(projection,viewPoint[0],viewPoint[1],viewPoint[2],viewPoint[3]);
+      if(!Number.isFinite(clip[3])||Math.abs(clip[3])<1e-8)continue;
+      const ndc=[clip[0]/clip[3],clip[1]/clip[3],clip[2]/clip[3]];
+      if(!ndc.every(Number.isFinite))continue;
+      for(let k=0;k<3;k++){if(ndc[k]<min[k])min[k]=ndc[k];if(ndc[k]>max[k])max[k]=ndc[k];}
+      samples++;
+      if(ndc[0]>=-1&&ndc[0]<=1&&ndc[1]>=-1&&ndc[1]<=1&&ndc[2]>=-1&&ndc[2]<=1)inside++;
     }
-    return {samples,inside,ndcMin:[min.x,min.y,min.z],ndcMax:[max.x,max.y,max.z]};
+    return {samples,inside,ndcMin:min,ndcMax:max};
   }
 };
