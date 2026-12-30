@@ -191,7 +191,6 @@ try {
       renderOrder: Number(el.dataset.bodyRenderOrder || 0),
       layersMask: Number(el.dataset.bodyLayersMask || 0),
     }));
-    audit.renderPassObserved = renderPassObserved;
     if (audit.gender !== expectedGender) throw new Error('Expected ' + expectedGender + ' base, got ' + audit.gender + '.');
     if (!audit.visible || audit.vertices < 10000) throw new Error(expectedGender + ' body mesh is missing or hidden: ' + JSON.stringify(audit));
     if (!audit.expectedTriangles || audit.triangles < audit.expectedTriangles * 0.98 || audit.drawTriangles < audit.expectedTriangles * 0.98) throw new Error(expectedGender + ' body draw geometry is incomplete: ' + JSON.stringify(audit));
