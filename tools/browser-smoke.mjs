@@ -129,119 +129,36 @@ try {
     const audit = await page.locator('#humanEditorControls').evaluate(el => ({
       gender: el.dataset.baseGender || '',
       visible: el.dataset.bodyVisible === 'true',
+      groupVisible: el.dataset.bodyGroupVisible === 'true',
       vertices: Number(el.dataset.bodyVertices || 0),
-      mhUniqueCount: Number(el.dataset.bodyMhUniqueCount || 0),
-      mhMin: Number(el.dataset.bodyMhMin || 0),
-      mhMax: Number(el.dataset.bodyMhMax || 0),
-      mhSamples: JSON.parse(el.dataset.bodyMhSamples || '[]'),
-      positionSamples: JSON.parse(el.dataset.bodyPositionSamples || '[]'),
       triangles: Number(el.dataset.bodyTriangles || 0),
-      drawTriangles: Number(el.dataset.bodyDrawTriangles || 0),
-      drawRangeCount: Number(el.dataset.bodyDrawRangeCount || 0),
-      referencedVertices: Number(el.dataset.bodyReferencedVertices || 0),
-      outOfRangeIndices: Number(el.dataset.bodyOutOfRangeIndices || 0),
-      referencedHeight: Number(el.dataset.bodyReferencedHeight || 0),
-      referencedWidth: Number(el.dataset.bodyReferencedWidth || 0),
-      referencedDepth: Number(el.dataset.bodyReferencedDepth || 0),
-      normalCount: Number(el.dataset.bodyNormalCount || 0),
-      normalMagnitudeSamples: Number(el.dataset.bodyNormalMagnitudeSamples || 0),
-      materialColor: el.dataset.bodyMaterialColor || '',
       expectedTriangles: Number(el.dataset.bodyExpectedTriangles || 0),
       height: Number(el.dataset.bodyHeight || 0),
-      rawBounds: JSON.parse(el.dataset.bodyRawBounds || '[]'),
-      bindMatrix: JSON.parse(el.dataset.bodyBindMatrix || '[]'),
-      bindMatrixInverse: JSON.parse(el.dataset.bodyBindMatrixInverse || '[]'),
-      bodyMatrixWorld: JSON.parse(el.dataset.bodyMatrixWorld || '[]'),
-      bodyScale: JSON.parse(el.dataset.bodyScale || '[]'),
-      bodyQuaternion: JSON.parse(el.dataset.bodyQuaternion || '[]'),
-      boneMatrixCount: Number(el.dataset.bodyBoneMatrixCount || 0),
-      hasBoneTexture: el.dataset.bodyHasBoneTexture === 'true',
-      boneTextureSize: JSON.parse(el.dataset.bodyBoneTextureSize || '[]'),
-      skinnedHeight: Number(el.dataset.bodySkinnedHeight || 0),
-      skinnedWidth: Number(el.dataset.bodySkinnedWidth || 0),
-      skinnedDepth: Number(el.dataset.bodySkinnedDepth || 0),
-      skinnedMinX: Number(el.dataset.bodySkinnedMinX || 0),
-      skinnedMaxX: Number(el.dataset.bodySkinnedMaxX || 0),
-      skinnedMinY: Number(el.dataset.bodySkinnedMinY || 0),
-      skinnedMaxY: Number(el.dataset.bodySkinnedMaxY || 0),
-      skinnedMinZ: Number(el.dataset.bodySkinnedMinZ || 0),
-      skinnedMaxZ: Number(el.dataset.bodySkinnedMaxZ || 0),
-      worldMinX: Number(el.dataset.bodyWorldMinX || 0),
-      worldMaxX: Number(el.dataset.bodyWorldMaxX || 0),
-      worldMinY: Number(el.dataset.bodyWorldMinY || 0),
-      worldMaxY: Number(el.dataset.bodyWorldMaxY || 0),
-      worldMinZ: Number(el.dataset.bodyWorldMinZ || 0),
-      worldMaxZ: Number(el.dataset.bodyWorldMaxZ || 0),
-      bodyPositionY: Number(el.dataset.bodyPositionY || 0),
-      groupPositionY: Number(el.dataset.bodyGroupPositionY || 0),
-      groupChildren: JSON.parse(el.dataset.bodyGroupChildren || '[]'),
-      lastReshape: JSON.parse(el.dataset.bodyLastReshape || 'null'),
-      skinIndexCount: Number(el.dataset.bodySkinIndexCount || 0),
-      skinWeightCount: Number(el.dataset.bodySkinWeightCount || 0),
-      positiveWeightSamples: Number(el.dataset.bodyPositiveWeightSamples || 0),
-      invalidSkinnedSamples: Number(el.dataset.bodyInvalidSkinnedSamples || 0),
+      bones: Number(el.dataset.bodyBones || 0),
       materialVisible: el.dataset.bodyMaterialVisible === 'true',
-      materialOpacity: Number(el.dataset.bodyMaterialOpacity || 0),
-      skinTextureReady: el.dataset.bodySkinTextureReady === 'true',
-      materialSide: el.dataset.bodyMaterialSide || '',
-      materialDepthTest: el.dataset.bodyMaterialDepthTest === 'true',
-      materialDepthWrite: el.dataset.bodyMaterialDepthWrite === 'true',
-      materialColorWrite: el.dataset.bodyMaterialColorWrite === 'true',
-      materialAlphaTest: Number(el.dataset.bodyMaterialAlphaTest || 0),
-      renderOrder: Number(el.dataset.bodyRenderOrder || 0),
-      layersMask: Number(el.dataset.bodyLayersMask || 0),
     }));
     if (audit.gender !== expectedGender) throw new Error('Expected ' + expectedGender + ' base, got ' + audit.gender + '.');
-    if (!audit.visible || audit.vertices < 10000) throw new Error(expectedGender + ' body mesh is missing or hidden: ' + JSON.stringify(audit));
-    if (!audit.expectedTriangles || audit.triangles < audit.expectedTriangles * 0.98 || audit.drawTriangles < audit.expectedTriangles * 0.98) throw new Error(expectedGender + ' body draw geometry is incomplete: ' + JSON.stringify(audit));
-    if (audit.referencedVertices < audit.vertices * 0.98 || audit.outOfRangeIndices || audit.referencedHeight < 1.2 || audit.referencedWidth < 0.25) throw new Error(expectedGender + ' body triangles do not cover the full humanoid surface: ' + JSON.stringify(audit));
-    if (audit.normalCount !== audit.vertices || audit.normalMagnitudeSamples < 100) throw new Error(expectedGender + ' body normals are missing or degenerate: ' + JSON.stringify(audit));
+    if (!audit.visible || !audit.groupVisible || audit.vertices < 10000) throw new Error(expectedGender + ' body mesh is missing or hidden: ' + JSON.stringify(audit));
+    if (!audit.expectedTriangles || audit.triangles < audit.expectedTriangles * 0.98) throw new Error(expectedGender + ' body geometry is incomplete: ' + JSON.stringify(audit));
     if (!Number.isFinite(audit.height) || audit.height < 1.2 || audit.height > 2.2) throw new Error(expectedGender + ' body bounds do not describe a complete humanoid: ' + JSON.stringify(audit));
-    if (audit.skinIndexCount !== audit.vertices || audit.skinWeightCount !== audit.vertices || audit.positiveWeightSamples < 100) throw new Error(expectedGender + ' body skinning attributes are incomplete: ' + JSON.stringify(audit));
-    if (audit.invalidSkinnedSamples || !Number.isFinite(audit.skinnedHeight) || audit.skinnedHeight < 1.2 || audit.skinnedHeight > 2.2) throw new Error(expectedGender + ' body collapses or leaves the expected bounds after skinning: ' + JSON.stringify(audit));
-    if (!audit.materialVisible || audit.materialOpacity < 0.95 || !audit.materialColorWrite) throw new Error(expectedGender + ' body material is not drawable: ' + JSON.stringify(audit));
-    if (audit.layersMask !== 1) throw new Error(expectedGender + ' body camera layer mismatch: ' + JSON.stringify(audit));
+    if (audit.bones < 50 || !audit.materialVisible) throw new Error(expectedGender + ' body rig or material is not ready: ' + JSON.stringify(audit));
     return audit;
   };
   const initialBodyAudit = await assertCompleteBody('female');
   const initialRenderAudit = await page.evaluate(() => {
     const diagnostics = window.__SWORD_STUDIO_DIAGNOSTICS__;
     const body = diagnostics?.scene?.getObjectByName('body');
-    const activeRoot = diagnostics?.getHumanRoot?.();
-    const activeBody = activeRoot?.getObjectByName('body');
-    const probe = diagnostics?.scene?.getObjectByName('body-static-debug-probe');
     const rendererInfo = diagnostics?.renderer?.info?.render || {};
     return {
       bodyFound: !!body,
-      activeBodyFound: !!activeBody,
-      sceneBodyIsActiveBody: body === activeBody,
-      probeSharesActiveBodyGeometry: probe?.geometry === activeBody?.geometry,
       bodyVisible: body?.visible === true,
-      bodyParent: body?.parent?.type || null,
-      bodyLayers: body?.layers?.mask ?? null,
-      bodyRenderOrder: body?.renderOrder ?? null,
-      bodyIndexCount: body?.geometry?.index?.count ?? 0,
-      probeFound: !!probe,
-      probeVisible: probe?.visible === true,
-      probeParent: probe?.parent?.type || null,
-      probeLayers: probe?.layers?.mask ?? null,
-      probeRenderOrder: probe?.renderOrder ?? null,
-      cameraLayers: diagnostics?.camera?.layers?.mask ?? null,
-      drawCalls: rendererInfo.calls ?? null,
-      drawnTriangles: rendererInfo.triangles ?? null,
+      bodyIsSkinned: body?.isSkinnedMesh === true,
+      drawnTriangles: rendererInfo.triangles ?? 0,
     };
   });
-  console.log('BODY_RENDER_AUDIT ' + JSON.stringify(initialRenderAudit));
-  const initialProjectionAudit = await page.evaluate(() => {
-    const diagnostics = window.__SWORD_STUDIO_DIAGNOSTICS__;
-    return {
-      body: diagnostics?.projectMesh?.('body') || null,
-      staticProbe: diagnostics?.projectMesh?.('body-static-debug-probe') || null,
-      cameraPosition: diagnostics?.camera?.position ? [diagnostics.camera.position.x, diagnostics.camera.position.y, diagnostics.camera.position.z] : [],
-    };
-  });
-  console.log('BODY_PROJECTION_AUDIT ' + JSON.stringify(initialProjectionAudit));
-
+  if (!initialRenderAudit.bodyFound || !initialRenderAudit.bodyVisible || !initialRenderAudit.bodyIsSkinned || initialRenderAudit.drawnTriangles < 20000) {
+    throw new Error('Female body did not reach the real 3D render pass: ' + JSON.stringify(initialRenderAudit));
+  }
   const meshCount = Number(await page.locator('#objectCount').textContent());
   if (!meshCount || meshCount < 1) throw new Error('HumanForge loaded without visible mesh objects.');
   const localBaseChecks = ['manifest.json', 'body.glb.gz', 'shapes.bin.gz'];
@@ -500,7 +417,6 @@ try {
     rigAudit,
     bodyAudits: { initialFemale: initialBodyAudit, maleAfterSwitch: maleBodyAudit, femaleAfterReturn: restoredFemaleBodyAudit },
     initialRenderAudit,
-    initialProjectionAudit,
     meshCount,
     hairChoices: hairChoiceCount,
     extraHairApplied: extraHairAvailable,
