@@ -161,6 +161,13 @@ try {
       materialOpacity: Number(el.dataset.bodyMaterialOpacity || 0),
       skinTextureReady: el.dataset.bodySkinTextureReady === 'true',
       materialSide: el.dataset.bodyMaterialSide || '',
+      materialDepthTest: el.dataset.bodyMaterialDepthTest === 'true',
+      materialDepthWrite: el.dataset.bodyMaterialDepthWrite === 'true',
+      materialColorWrite: el.dataset.bodyMaterialColorWrite === 'true',
+      materialAlphaTest: Number(el.dataset.bodyMaterialAlphaTest || 0),
+      renderOrder: Number(el.dataset.bodyRenderOrder || 0),
+      layersMask: Number(el.dataset.bodyLayersMask || 0),
+      renderCount: Number(el.dataset.bodyRenderCount || 0),
     }));
     if (audit.gender !== expectedGender) throw new Error('Expected ' + expectedGender + ' base, got ' + audit.gender + '.');
     if (!audit.visible || audit.vertices < 10000) throw new Error(expectedGender + ' body mesh is missing or hidden: ' + JSON.stringify(audit));
@@ -170,7 +177,8 @@ try {
     if (!Number.isFinite(audit.height) || audit.height < 1.2 || audit.height > 2.2) throw new Error(expectedGender + ' body bounds do not describe a complete humanoid: ' + JSON.stringify(audit));
     if (audit.skinIndexCount !== audit.vertices || audit.skinWeightCount !== audit.vertices || audit.positiveWeightSamples < 100) throw new Error(expectedGender + ' body skinning attributes are incomplete: ' + JSON.stringify(audit));
     if (audit.invalidSkinnedSamples || !Number.isFinite(audit.skinnedHeight) || audit.skinnedHeight < 1.2 || audit.skinnedHeight > 2.2) throw new Error(expectedGender + ' body collapses or leaves the expected bounds after skinning: ' + JSON.stringify(audit));
-    if (!audit.materialVisible || audit.materialOpacity < 0.95 || !audit.skinTextureReady) throw new Error(expectedGender + ' body skin material is not render-ready: ' + JSON.stringify(audit));
+    if (!audit.materialVisible || audit.materialOpacity < 0.95 || !audit.skinTextureReady || !audit.materialColorWrite) throw new Error(expectedGender + ' body skin material is not render-ready: ' + JSON.stringify(audit));
+    if (audit.renderCount < 1 || audit.layersMask !== 1) throw new Error(expectedGender + ' body never reached the camera render pass: ' + JSON.stringify(audit));
     return audit;
   };
   const initialBodyAudit = await assertCompleteBody('female');
