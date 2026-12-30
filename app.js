@@ -898,13 +898,11 @@ window.__SWORD_STUDIO_DIAGNOSTICS__={
     scene.updateMatrixWorld(true);
     camera.updateMatrixWorld(true);
     object.updateMatrixWorld(true);
-    if(object.isSkinnedMesh)object.skeleton?.update?.();
     const min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];
     const point=object.position.clone();
     let samples=0,inside=0;
     for(let i=0;i<position.count;i++){
       point.fromBufferAttribute(position,i);
-      if(object.isSkinnedMesh)object.applyBoneTransform(i,point);
       point.applyMatrix4(object.matrixWorld).project(camera);
       const ndc=[point.x,point.y,point.z];
       if(!ndc.every(Number.isFinite))continue;
