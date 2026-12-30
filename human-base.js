@@ -399,11 +399,22 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     }
     const indexAudit = geometry.userData.swordStudioIndexAudit;
     const mh = avatar.mh;
-    const mhUnique = new Set(mh || []);
-    const mhSamples = mh ? [0,1,2,3,4,100,101,102,1000,1001,5000,10000,mh.length-1].filter(i => i >= 0 && i < mh.length).map(i => [i, mh[i]]) : [];
-    const positionSamples = [0,1,2,3,4,100,101,102,1000,1001,5000,10000,position.count-1]
-      .filter(i => i >= 0 && i < position.count)
-      .map(i => [i, position.getX(i), position.getY(i), position.getZ(i)]);
+    if (!geometry.userData.swordStudioMhAudit) {
+      const mhUnique = new Set(mh || []);
+      geometry.userData.swordStudioMhAudit = {
+        mhUniqueCount: mhUnique.size,
+        mhMin: mh?.length ? Math.min(...mh) : 0,
+        mhMax: mh?.length ? Math.max(...mh) : 0,
+        mhSamples: mh ? [0,1,2,3,4,100,101,102,1000,1001,5000,10000,mh.length-1].filter(i => i >= 0 && i < mh.length).map(i => [i, mh[i]]) : [],
+      };
+    }
+    if (!geometry.userData.swordStudioPositionSamples) {
+      geometry.userData.swordStudioPositionSamples = [0,1,2,3,4,100,101,102,1000,1001,5000,10000,position.count-1]
+        .filter(i => i >= 0 && i < position.count)
+        .map(i => [i, position.getX(i), position.getY(i), position.getZ(i)]);
+    }
+    const mhAudit = geometry.userData.swordStudioMhAudit;
+    const positionSamples = geometry.userData.swordStudioPositionSamples;
     const normal = geometry.getAttribute('normal');
     let normalMagnitudeSamples = 0;
     if (normal) {
@@ -416,10 +427,10 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
       mesh: body.isMesh === true,
       visible: body.visible === true && avatar.group.visible !== false,
       vertices: position.count,
-      mhUniqueCount: mhUnique.size,
-      mhMin: mh?.length ? Math.min(...mh) : 0,
-      mhMax: mh?.length ? Math.max(...mh) : 0,
-      mhSamples,
+      mhUniqueCount: mhAudit.mhUniqueCount,
+      mhMin: mhAudit.mhMin,
+      mhMax: mhAudit.mhMax,
+      mhSamples: mhAudit.mhSamples,
       positionSamples,
       triangles: (avatar.fullIndex?.length || 0) / 3,
       drawTriangles: indexCount / 3,
