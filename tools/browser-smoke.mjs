@@ -180,6 +180,7 @@ try {
       bodyPositionY: Number(el.dataset.bodyPositionY || 0),
       groupPositionY: Number(el.dataset.bodyGroupPositionY || 0),
       groupChildren: JSON.parse(el.dataset.bodyGroupChildren || '[]'),
+      lastReshape: JSON.parse(el.dataset.bodyLastReshape || 'null'),
       skinIndexCount: Number(el.dataset.bodySkinIndexCount || 0),
       skinWeightCount: Number(el.dataset.bodySkinWeightCount || 0),
       positiveWeightSamples: Number(el.dataset.bodyPositiveWeightSamples || 0),
