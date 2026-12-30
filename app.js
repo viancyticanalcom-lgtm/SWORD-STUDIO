@@ -903,28 +903,22 @@ window.__SWORD_STUDIO_DIAGNOSTICS__={
       m[2]*x+m[6]*y+m[10]*z+m[14]*w,
       m[3]*x+m[7]*y+m[11]*z+m[15]*w
     ];
-    const world=object.matrixWorld.elements;
-    const view=camera.matrixWorldInverse.elements;
-    const projection=camera.projectionMatrix.elements;
+    object.updateMatrixWorld(true);
+    if(object.isSkinnedMesh)object.skeleton?.update?.();
     const min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];
-    const step=Math.max(1,Math.floor(position.count/1024));
+    const point=object.position.clone();
     let samples=0,inside=0;
-    for(let i=0;i<position.count;i+=step){
-      const worldPoint=multiply(world,position.getX(i),position.getY(i),position.getZ(i),1);
-      const viewPoint=multiply(view,worldPoint[0],worldPoint[1],worldPoint[2],worldPoint[3]);
-      const clip=multiply(projection,viewPoint[0],viewPoint[1],viewPoint[2],viewPoint[3]);
-      if(!Number.isFinite(clip[3])||Math.abs(clip[3])<1e-8)continue;
-      const ndc=[clip[0]/clip[3],clip[1]/clip[3],clip[2]/clip[3]];
+    for(let i=0;i<position.count;i++){
+      point.fromBufferAttribute(position,i);
+      if(object.isSkinnedMesh)object.applyBoneTransform(i,point);
+      point.applyMatrix4(object.matrixWorld).project(camera);
+      const ndc=[point.x,point.y,point.z];
       if(!ndc.every(Number.isFinite))continue;
       for(let k=0;k<3;k++){if(ndc[k]<min[k])min[k]=ndc[k];if(ndc[k]>max[k])max[k]=ndc[k];}
       samples++;
       if(ndc[0]>=-1&&ndc[0]<=1&&ndc[1]>=-1&&ndc[1]<=1&&ndc[2]>=-1&&ndc[2]<=1)inside++;
     }
-    const sampleIds=[0,Math.floor(position.count/4),Math.floor(position.count/2),Math.floor(position.count*3/4),position.count-1];
-    const rawSamples=sampleIds.map(i=>[position.getX(i),position.getY(i),position.getZ(i)]);
-    return {
-      samples,inside,ndcMin:min,ndcMax:max,rawSamples,
-      objectWorld:Array.from(world),cameraView:Array.from(view),cameraProjection:Array.from(projection)
-    };
+    return {samples,inside,ndcMin:min,ndcMax:max};
+  };
   }
 };
