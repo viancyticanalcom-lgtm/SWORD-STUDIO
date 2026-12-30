@@ -297,7 +297,40 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
   const editorPackage = { ...pkg, manifest: { ...pkg.manifest, proxies: pkg.manifest.proxies.filter(proxy => !overlayIds.has(proxy.id)) } };
   const avatar = new HumanAvatar(pkg);
   avatar.textureSize = '1k';
-  avatar.anisotropy = 2;
+  avatar.anisotropy = 4;
+  // A package can pass manifest checks while its body mesh is still missing,
+  // hidden, or detached from its skin rig. Fail the load instead of showing
+  // an apparently successful empty female character.
+  const assertRenderableBody = (stage = 'carga') => {
+    const body = avatar.body;
+    if (!body?.isMesh || !body.geometry?.attributes?.position) {
+      throw new Error('La base ' + gender + ' no creó una malla corporal visible durante la ' + stage + '.');
+    }
+    const vertexCount = body.geometry.attributes.position.count;
+    if (vertexCount < 10000) {
+      throw new Error('La malla corporal ' + gender + ' está incompleta (' + vertexCount + ' vértices).');
+    }
+    if (!body.skeleton?.bones || body.skeleton.bones.length < 50) {
+      throw new Error('La malla corporal ' + gender + ' no quedó conectada a su esqueleto.');
+    }
+    body.visible = true;
+    body.frustumCulled = false;
+    const materials = Array.isArray(body.material) ? body.material : [body.material];
+    for (const material of materials) {
+      if (material) {
+        material.visible = true;
+        material.needsUpdate = true;
+      }
+    }
+    body.geometry.computeBoundingBox();
+    body.geometry.computeBoundingSphere();
+    avatar.group.visible = true;
+    avatar.group.updateMatrixWorld(true);
+    if (!body.parent || !body.matrixWorld) {
+      throw new Error('La malla corporal ' + gender + ' no está conectada a la escena 3D.');
+    }
+    return { vertices: vertexCount, bones: body.skeleton.bones.length };
+  };
   const syncCustomGarmentMorphs = () => {
     const body = avatar.body;
     if (!body?.morphTargetDictionary || !body?.morphTargetInfluences) return 0;
@@ -413,7 +446,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
   };
   const lowMemoryDevice = mobileViewport || (typeof navigator !== 'undefined' && Number(navigator.deviceMemory) > 0 && Number(navigator.deviceMemory) <= 4);
   avatar.textureSize = lowMemoryDevice ? '1k' : '2k';
-  avatar.anisotropy = lowMemoryDevice ? 2 : 4;
+  avatar.anisotropy = lowMemoryDevice ? 4 : 8;
   avatar.normalMaps = true;
   const labels = {
     body: 'Cuerpo', face: 'Rostro', skin: 'Piel', eyes: 'Ojos', brows: 'Cejas',
@@ -675,6 +708,8 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     });
   };
   await avatar.setConfig(config);
+  const bodyAudit = assertRenderableBody('inicialización');
+  console.info('SWORD STUDIO: malla corporal renderizable.', { gender, ...bodyAudit });
   syncCustomGarmentMorphs();
   restoreFullBodySurface();
   clothingSurface.refresh();
@@ -694,6 +729,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     }
     config = normalize({ ...config, gender: nextGender === 'male' ? 1 : 0, clothes: compatibleClothes }, editor);
     await avatar.setConfig(config);
+    assertRenderableBody('actualización de apariencia');
     syncCustomGarmentMorphs();
     restoreFullBodySurface();
     clothingSurface.refresh();
