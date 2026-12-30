@@ -1,4 +1,4 @@
-import { SRGBColorSpace, Color, DoubleSide, Float32BufferAttribute, Object3D, Vector3, Matrix4, Matrix3, Quaternion } from 'three';
+import { SRGBColorSpace, Color, DoubleSide, Float32BufferAttribute, MeshBasicMaterial, Object3D, Vector3, Matrix4, Matrix3, Quaternion } from 'three';
 
 import { HumanAvatar, loadHumanPackage, createHumanEditor, gunzipAssetBytes } from './assets/vendor/humanforge/humanforge.js';
 import { TattooLayerManager } from './tattoo-engine.js';
@@ -770,6 +770,23 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     });
   };
   await avatar.setConfig(config);
+  // Diagnostic fallback: isolate body geometry/skinning from PBR lighting and
+  // normal-dependent shading. Keep the same skin atlas and vertex colors.
+  if (gender === 'female') {
+    const sourceMaterial = avatar.skinMat;
+    const diagnosticMaterial = new MeshBasicMaterial({
+      map: sourceMaterial.map,
+      color: sourceMaterial.color.clone(),
+      vertexColors: sourceMaterial.vertexColors,
+      side: DoubleSide,
+      transparent: false,
+      depthTest: true,
+      depthWrite: true,
+    });
+    avatar.skinMat = diagnosticMaterial;
+    avatar.body.material = diagnosticMaterial;
+    sourceMaterial.dispose();
+  }
   const bodyAudit = assertRenderableBody('inicialización');
   console.info('SWORD STUDIO: malla corporal renderizable.', { gender, ...bodyAudit });
   syncCustomGarmentMorphs();
