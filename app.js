@@ -903,9 +903,12 @@ window.__SWORD_STUDIO_DIAGNOSTICS__={
     const rawMin=[Infinity,Infinity,Infinity],rawMax=[-Infinity,-Infinity,-Infinity];
     const worldMin=[Infinity,Infinity,Infinity],worldMax=[-Infinity,-Infinity,-Infinity];
     const point=object.position.clone();
+    const values=position.array;
+    const stride=position.itemSize || 3;
     let samples=0,inside=0;
     for(let i=0;i<position.count;i++){
-      point.fromBufferAttribute(position,i);
+      const offset=i*stride;
+      point.set(values[offset],values[offset+1],values[offset+2]);
       const raw=[point.x,point.y,point.z];
       for(let k=0;k<3;k++){if(raw[k]<rawMin[k])rawMin[k]=raw[k];if(raw[k]>rawMax[k])rawMax[k]=raw[k];}
       point.applyMatrix4(object.matrixWorld);
