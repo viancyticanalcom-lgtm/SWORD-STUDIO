@@ -358,6 +358,17 @@ function renderHumanEditor(){
   humanEditorHost.dataset.bodyTriangles=String(bodyStatus.triangles||0);
   humanEditorHost.dataset.bodyExpectedTriangles=String(bodyStatus.expectedTriangles||0);
   humanEditorHost.dataset.bodyHeight=String(bodyStatus.height||0);
+  humanEditorHost.dataset.bodySkinnedHeight=String(bodyStatus.skinnedHeight||0);
+  humanEditorHost.dataset.bodySkinnedWidth=String(bodyStatus.skinnedWidth||0);
+  humanEditorHost.dataset.bodySkinnedDepth=String(bodyStatus.skinnedDepth||0);
+  humanEditorHost.dataset.bodySkinIndexCount=String(bodyStatus.skinIndexCount||0);
+  humanEditorHost.dataset.bodySkinWeightCount=String(bodyStatus.skinWeightCount||0);
+  humanEditorHost.dataset.bodyPositiveWeightSamples=String(bodyStatus.positiveWeightSamples||0);
+  humanEditorHost.dataset.bodyInvalidSkinnedSamples=String(bodyStatus.invalidSkinnedSamples||0);
+  humanEditorHost.dataset.bodyMaterialVisible=String(bodyStatus.materialVisible===true);
+  humanEditorHost.dataset.bodyMaterialOpacity=String(bodyStatus.materialOpacity??0);
+  humanEditorHost.dataset.bodySkinTextureReady=String(bodyStatus.skinTextureReady===true);
+  humanEditorHost.dataset.bodyMaterialSide=String(bodyStatus.materialSide??'');
   humanEditorHost.dataset.eyeMeshReady=String(eyeStatus.meshFound===true);
   humanEditorHost.dataset.eyeTextureReady=String(eyeStatus.textureReady===true);
   humanEditorHost.dataset.eyeVertexColorsDisabled=String(eyeStatus.vertexColorsDisabled===true);
