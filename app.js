@@ -358,6 +358,11 @@ function renderHumanEditor(){
   humanEditorHost.dataset.bodyTriangles=String(bodyStatus.triangles||0);
   humanEditorHost.dataset.bodyDrawTriangles=String(bodyStatus.drawTriangles||0);
   humanEditorHost.dataset.bodyDrawRangeCount=String(bodyStatus.drawRangeCount??0);
+  humanEditorHost.dataset.bodyReferencedVertices=String(bodyStatus.referencedVertexCount||0);
+  humanEditorHost.dataset.bodyOutOfRangeIndices=String(bodyStatus.outOfRangeIndices||0);
+  humanEditorHost.dataset.bodyReferencedHeight=String(bodyStatus.referencedHeight||0);
+  humanEditorHost.dataset.bodyReferencedWidth=String(bodyStatus.referencedWidth||0);
+  humanEditorHost.dataset.bodyReferencedDepth=String(bodyStatus.referencedDepth||0);
   humanEditorHost.dataset.bodyNormalCount=String(bodyStatus.normalCount||0);
   humanEditorHost.dataset.bodyNormalMagnitudeSamples=String(bodyStatus.normalMagnitudeSamples||0);
   humanEditorHost.dataset.bodyMaterialColor=String(bodyStatus.materialColor||'');
