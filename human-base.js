@@ -498,7 +498,6 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
       materialAlphaTest: Number(material?.alphaTest ?? 0),
       renderOrder: body.renderOrder,
       layersMask: body.layers?.mask ?? 0,
-      renderCount: bodyRenderCount,
       materialColor: material?.color?.getHexString?.() || null,
       skinTextureReady: !!mapImage && (mapImage.width || mapImage.videoWidth || 0) > 0 && (mapImage.height || mapImage.videoHeight || 0) > 0,
       frustumCulled: body.frustumCulled === true,
