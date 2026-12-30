@@ -852,13 +852,15 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
   if (gender === 'female') {
     const sourceMaterial = avatar.skinMat;
     const diagnosticMaterial = new MeshBasicMaterial({
-      map: sourceMaterial.map,
-      color: sourceMaterial.color.clone(),
-      vertexColors: sourceMaterial.vertexColors,
+      // Deliberately remove every texture/light dependency for one isolation run.
+      map: null,
+      color: new Color('#ff00ff'),
+      vertexColors: false,
       side: DoubleSide,
       transparent: false,
-      depthTest: true,
-      depthWrite: true,
+      depthTest: false,
+      depthWrite: false,
+      wireframe: false,
     });
     avatar.skinMat = diagnosticMaterial;
     avatar.body.material = diagnosticMaterial;
