@@ -159,6 +159,18 @@ try {
   if (!initialRenderAudit.bodyFound || !initialRenderAudit.bodyVisible || !initialRenderAudit.bodyIsSkinned || initialRenderAudit.drawnTriangles < 20000) {
     throw new Error('Female body did not reach the real 3D render pass: ' + JSON.stringify(initialRenderAudit));
   }
+  await sectionSelect.selectOption('body');
+  const musculatureSlider = page.locator('#humanEditorControls .human-control').filter({ hasText: 'Musculatura' }).locator('input[type="range"]').first();
+  if (!(await musculatureSlider.count())) throw new Error('Female body musculature morph control is missing.');
+  await musculatureSlider.evaluate(el => {
+    const min = Number(el.min || 0), max = Number(el.max || 1);
+    const next = Math.min(max, Math.max(min, Number(el.value) + (max - min) * 0.18));
+    el.value = String(next);
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  await page.waitForTimeout(500);
+  const bodyAfterMorphAudit = await assertCompleteBody('female');
   const meshCount = Number(await page.locator('#objectCount').textContent());
   if (!meshCount || meshCount < 1) throw new Error('HumanForge loaded without visible mesh objects.');
   const localBaseChecks = ['manifest.json', 'body.glb.gz', 'shapes.bin.gz'];
@@ -415,7 +427,7 @@ try {
     humanforge: 'loaded locally',
     remoteHumanForgeRequests,
     rigAudit,
-    bodyAudits: { initialFemale: initialBodyAudit, maleAfterSwitch: maleBodyAudit, femaleAfterReturn: restoredFemaleBodyAudit },
+    bodyAudits: { initialFemale: initialBodyAudit, femaleAfterMorph: bodyAfterMorphAudit, maleAfterSwitch: maleBodyAudit, femaleAfterReturn: restoredFemaleBodyAudit },
     initialRenderAudit,
     meshCount,
     hairChoices: hairChoiceCount,
