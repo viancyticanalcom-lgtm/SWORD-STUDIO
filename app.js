@@ -386,6 +386,13 @@ function renderHumanEditor(){
   humanEditorHost.dataset.bodyMaterialOpacity=String(bodyStatus.materialOpacity??0);
   humanEditorHost.dataset.bodySkinTextureReady=String(bodyStatus.skinTextureReady===true);
   humanEditorHost.dataset.bodyMaterialSide=String(bodyStatus.materialSide??'');
+  humanEditorHost.dataset.bodyMaterialDepthTest=String(bodyStatus.materialDepthTest===true);
+  humanEditorHost.dataset.bodyMaterialDepthWrite=String(bodyStatus.materialDepthWrite===true);
+  humanEditorHost.dataset.bodyMaterialColorWrite=String(bodyStatus.materialColorWrite===true);
+  humanEditorHost.dataset.bodyMaterialAlphaTest=String(bodyStatus.materialAlphaTest??0);
+  humanEditorHost.dataset.bodyRenderOrder=String(bodyStatus.renderOrder??0);
+  humanEditorHost.dataset.bodyLayersMask=String(bodyStatus.layersMask??0);
+  humanEditorHost.dataset.bodyRenderCount=String(bodyStatus.renderCount||0);
   humanEditorHost.dataset.eyeMeshReady=String(eyeStatus.meshFound===true);
   humanEditorHost.dataset.eyeTextureReady=String(eyeStatus.textureReady===true);
   humanEditorHost.dataset.eyeVertexColorsDisabled=String(eyeStatus.vertexColorsDisabled===true);
