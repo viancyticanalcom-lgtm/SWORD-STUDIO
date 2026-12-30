@@ -485,6 +485,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
         visible: child.visible !== false,
         vertices: child.geometry?.attributes?.position?.count || 0,
       })),
+      lastReshape: body.userData?.swordStudioLastReshape || null,
       skinnedSamples,
       invalidSkinnedSamples,
       positiveWeightSamples,
