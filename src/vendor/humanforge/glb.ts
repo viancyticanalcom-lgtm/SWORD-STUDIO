@@ -1,7 +1,7 @@
-// Minimal GLB geometry reader (no DOM, no TextDecoder, no GLTFLoader) so the human
-// runtime works the same in browsers and React Native. Reads the first mesh primitive:
-// attributes (incl. custom _MH/_REFS/... and KHR_mesh_quantization types) and indices.
-
+// Minimal GLB geometry reader for browsers and React Native.
+// A glTF mesh may contain several primitives (often split by material). The
+// previous reader silently kept only primitives[0], which could discard most
+// of a character while still producing a valid-looking SkinnedMesh.
 export interface GlbAttribute {
   array: Float32Array | Uint8Array | Uint16Array | Uint32Array | Int8Array | Int16Array;
   itemSize: number;
@@ -40,7 +40,6 @@ export function readGlb(buffer: ArrayBuffer): GlbPrimitive {
     if (stride === size * T.BYTES_PER_ELEMENT && start % T.BYTES_PER_ELEMENT === 0) {
       out.set(new T(buffer, start, acc.count * size));
     } else {
-      // padded / interleaved: copy element by element
       const getter = ({ 5120: 'getInt8', 5121: 'getUint8', 5122: 'getInt16', 5123: 'getUint16', 5125: 'getUint32', 5126: 'getFloat32' } as any)[acc.componentType];
       for (let e = 0; e < acc.count; e++) for (let k = 0; k < size; k++) {
         out[e * size + k] = (dv as any)[getter](start + e * stride + k * T.BYTES_PER_ELEMENT, true);
@@ -48,10 +47,66 @@ export function readGlb(buffer: ArrayBuffer): GlbPrimitive {
     }
     return { array: out, itemSize: size, normalized: !!acc.normalized };
   };
-  const prim = json.meshes[0].primitives[0];
+
+  const primitives = (json.meshes?.[0]?.primitives || []).filter((p: any) => p.mode === undefined || p.mode === 4);
+  if (!primitives.length) throw new Error('GLB mesh has no triangle primitives.');
+
+  const parsed = primitives.map((primitive: any) => {
+    const attributes: Record<string, GlbAttribute> = {};
+    for (const [name, accessor] of Object.entries(primitive.attributes || {})) attributes[name] = read(accessor as number);
+    const vertexCount = attributes.POSITION?.array.length ? attributes.POSITION.array.length / 3 : 0;
+    if (!vertexCount) throw new Error('GLB primitive has no POSITION vertices.');
+    const index = primitive.indices === undefined
+      ? Uint32Array.from({ length: vertexCount }, (_, i) => i)
+      : read(primitive.indices).array;
+    return { attributes, index, vertexCount, accessorLayout: JSON.stringify(Object.entries(primitive.attributes || {}).sort(([a], [b]) => a.localeCompare(b))) };
+  });
+
+  const first = parsed[0];
+  const sameVertexLayout = parsed.every(p => p.accessorLayout === first.accessorLayout);
+  const attributeNames = Object.keys(first.attributes).sort();
+  if (!sameVertexLayout) {
+    for (const primitive of parsed) {
+      const names = Object.keys(primitive.attributes).sort();
+      if (JSON.stringify(names) !== JSON.stringify(attributeNames)) {
+        throw new Error('GLB primitives use incompatible vertex attributes; refusing to drop character geometry.');
+      }
+      for (const name of attributeNames) {
+        const a = first.attributes[name], b = primitive.attributes[name];
+        if (a.itemSize !== b.itemSize || a.normalized !== b.normalized || a.array.constructor !== b.array.constructor) {
+          throw new Error('GLB primitives use incompatible ' + name + ' attributes.');
+        }
+      }
+    }
+  }
+
   const attributes: Record<string, GlbAttribute> = {};
-  for (const [name, idx] of Object.entries(prim.attributes)) attributes[name] = read(idx as number);
-  const index = read(prim.indices).array as Uint16Array | Uint32Array;
+  if (sameVertexLayout) {
+    for (const name of attributeNames) attributes[name] = first.attributes[name];
+  } else {
+    for (const name of attributeNames) {
+      const source = first.attributes[name];
+      const total = parsed.reduce((sum, p) => sum + p.attributes[name].array.length, 0);
+      const merged = new (source.array.constructor as any)(total);
+      let at = 0;
+      for (const p of parsed) { merged.set(p.attributes[name].array, at); at += p.attributes[name].array.length; }
+      attributes[name] = { array: merged, itemSize: source.itemSize, normalized: source.normalized };
+    }
+  }
+
+  const totalIndices = parsed.reduce((sum, p) => sum + p.index.length, 0);
+  let maxIndex = 0;
+  for (const p of parsed) for (let i = 0; i < p.index.length; i++) {
+    const value = Number(p.index[i]) + (sameVertexLayout ? 0 : parsed.slice(0, parsed.indexOf(p)).reduce((sum, prior) => sum + prior.vertexCount, 0));
+    if (value > maxIndex) maxIndex = value;
+  }
+  const IndexType = maxIndex > 65535 ? Uint32Array : Uint16Array;
+  const index = new IndexType(totalIndices);
+  let indexAt = 0, vertexOffset = 0;
+  for (const p of parsed) {
+    for (let i = 0; i < p.index.length; i++) index[indexAt++] = Number(p.index[i]) + (sameVertexLayout ? 0 : vertexOffset);
+    if (!sameVertexLayout) vertexOffset += p.vertexCount;
+  }
   return { attributes, index };
 }
 
