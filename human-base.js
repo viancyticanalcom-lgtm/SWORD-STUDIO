@@ -310,6 +310,11 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     if (vertexCount < 10000) {
       throw new Error('La malla corporal ' + gender + ' está incompleta (' + vertexCount + ' vértices).');
     }
+    const fullTriangleCount = (avatar.fullIndex?.length || 0) / 3;
+    const expectedTriangleCount = Number(pkg.manifest.body?.triangles) || 0;
+    if (expectedTriangleCount && fullTriangleCount < expectedTriangleCount * 0.98) {
+      throw new Error('La geometría ' + gender + ' está incompleta: se cargaron ' + fullTriangleCount + ' de ' + expectedTriangleCount + ' triángulos. Se rechazó una malla parcial.');
+    }
     if (!body.skeleton?.bones || body.skeleton.bones.length < 50) {
       throw new Error('La malla corporal ' + gender + ' no quedó conectada a su esqueleto.');
     }
@@ -329,7 +334,25 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     if (!body.parent || !body.matrixWorld) {
       throw new Error('La malla corporal ' + gender + ' no está conectada a la escena 3D.');
     }
-    return { vertices: vertexCount, bones: body.skeleton.bones.length };
+    return { vertices: vertexCount, bones: body.skeleton.bones.length, triangles: fullTriangleCount, expectedTriangles: expectedTriangleCount };
+  };
+  const getBodyStatus = () => {
+    const body = avatar.body;
+    const geometry = body?.geometry;
+    if (!geometry?.attributes?.position) return { mesh: false, visible: false, vertices: 0, triangles: 0, expectedTriangles: Number(pkg.manifest.body?.triangles) || 0, height: 0 };
+    geometry.computeBoundingBox();
+    const bounds = geometry.boundingBox;
+    return {
+      mesh: body.isMesh === true,
+      visible: body.visible === true && avatar.group.visible !== false,
+      vertices: geometry.attributes.position.count,
+      triangles: (avatar.fullIndex?.length || 0) / 3,
+      expectedTriangles: Number(pkg.manifest.body?.triangles) || 0,
+      height: bounds ? bounds.max.y - bounds.min.y : 0,
+      width: bounds ? bounds.max.x - bounds.min.x : 0,
+      depth: bounds ? bounds.max.z - bounds.min.z : 0,
+      bones: body.skeleton?.bones?.length || 0,
+    };
   };
   const syncCustomGarmentMorphs = () => {
     const body = avatar.body;
@@ -811,6 +834,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
       return offsets;
     },
     getFacialHair: () => pkg.manifest.proxies.filter(proxy => faceHairIds.has(proxy.id)).map(proxy => ({ ...proxy, label: FACEHAIR_LABELS[proxy.id] || proxy.id, preview: proxy.preview ? `${FACEHAIR_ASSET_BASE}/${(proxy.preview.startsWith('facehair/') ? proxy.preview.slice(9) : proxy.preview)}` : null })),
+    getBodyStatus,
     getEyeStatus: () => {
       const mesh = avatar.group.getObjectByName('eyes-high-poly');
       const materials = mesh ? (Array.isArray(mesh.material) ? mesh.material : [mesh.material]) : [];
