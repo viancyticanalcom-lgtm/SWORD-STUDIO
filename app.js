@@ -835,38 +835,4 @@ const clock=new THREE.Clock();
 function loop(){requestAnimationFrame(loop);const delta=Math.min(clock.getDelta(),.05);controls.update();rigTools.update(delta);if(humanSession?.updateSecondaryMotion){const clipName=rigTools.action?.getClip?.()?.name||rigTools.action?._clip?.name||'';const actionName=rigTools.motion!=='none'?rigTools.motion:clipName;humanSession.updateSecondaryMotion(delta,{action:actionName,phase:rigTools.elapsed||clock.elapsedTime||0,breathing:true});}renderer.render(scene,camera)}loop();stats();
 host.dataset.sceneReady='true';
 host.dataset.gridReady=String(grid.visible&&axes.visible);
-window.__SWORD_STUDIO_DIAGNOSTICS__={
-  scene,renderer,camera,grid,axes,
-  getHumanRoot:()=>humanSession?.root || null,
-  projectMesh(name){
-    const object=scene.getObjectByName(name);
-    const position=object?.geometry?.attributes?.position;
-    if(!object||!position)return null;
-    scene.updateMatrixWorld(true);
-    camera.updateMatrixWorld(true);
-    object.updateMatrixWorld(true);
-    const min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];
-    const rawMin=[Infinity,Infinity,Infinity],rawMax=[-Infinity,-Infinity,-Infinity];
-    const worldMin=[Infinity,Infinity,Infinity],worldMax=[-Infinity,-Infinity,-Infinity];
-    const point=object.position.clone();
-    const values=position.array;
-    const stride=position.itemSize || 3;
-    let samples=0,inside=0;
-    for(let i=0;i<position.count;i++){
-      const offset=i*stride;
-      point.set(values[offset],values[offset+1],values[offset+2]);
-      const raw=[point.x,point.y,point.z];
-      for(let k=0;k<3;k++){if(raw[k]<rawMin[k])rawMin[k]=raw[k];if(raw[k]>rawMax[k])rawMax[k]=raw[k];}
-      point.applyMatrix4(object.matrixWorld);
-      const worldPoint=[point.x,point.y,point.z];
-      for(let k=0;k<3;k++){if(worldPoint[k]<worldMin[k])worldMin[k]=worldPoint[k];if(worldPoint[k]>worldMax[k])worldMax[k]=worldPoint[k];}
-      point.project(camera);
-      const ndc=[point.x,point.y,point.z];
-      if(!ndc.every(Number.isFinite))continue;
-      for(let k=0;k<3;k++){if(ndc[k]<min[k])min[k]=ndc[k];if(ndc[k]>max[k])max[k]=ndc[k];}
-      samples++;
-      if(ndc[0]>=-1&&ndc[0]<=1&&ndc[1]>=-1&&ndc[1]<=1&&ndc[2]>=-1&&ndc[2]<=1)inside++;
-    }
-    return {samples,inside,rawMin,rawMax,worldMin,worldMax,ndcMin:min,ndcMax:max};
-  }
-};
+window.__SWORD_STUDIO_DIAGNOSTICS__={scene,renderer,camera,grid,axes};
