@@ -42,6 +42,14 @@ export function createAnatomicalSurfaceBinding(THREE,root,mesh,anchors){
   let disposed=false,lastUpdate=0;
   return{
     available:true,vertexCount:position.count,affectedVertices,mesh,
+    // HumanForge reshapes the body after this binding is created. Rebase the
+    // dynamic surface snapshot after every reshape so motion never restores
+    // the zero-filled geometry that existed during initial construction.
+    rebase(){
+      if(disposed)return false;
+      base.set(position.array);
+      return true;
+    },
     update(delta=1/60){
       if(disposed)return false;
       lastUpdate+=Math.max(0,Number(delta)||0);
