@@ -400,6 +400,7 @@ function renderHumanEditor(){
   humanEditorHost.dataset.bodyPositionY=String(bodyStatus.bodyPositionY||0);
   humanEditorHost.dataset.bodyGroupPositionY=String(bodyStatus.groupPositionY||0);
   humanEditorHost.dataset.bodyGroupChildren=JSON.stringify(bodyStatus.groupChildren||[]);
+  humanEditorHost.dataset.bodyLastReshape=JSON.stringify(bodyStatus.lastReshape||null);
   humanEditorHost.dataset.bodySkinIndexCount=String(bodyStatus.skinIndexCount||0);
   humanEditorHost.dataset.bodySkinWeightCount=String(bodyStatus.skinWeightCount||0);
   humanEditorHost.dataset.bodyPositiveWeightSamples=String(bodyStatus.positiveWeightSamples||0);
