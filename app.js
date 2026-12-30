@@ -884,4 +884,28 @@ const clock=new THREE.Clock();
 function loop(){requestAnimationFrame(loop);const delta=Math.min(clock.getDelta(),.05);controls.update();rigTools.update(delta);if(humanSession?.updateSecondaryMotion){const clipName=rigTools.action?.getClip?.()?.name||rigTools.action?._clip?.name||'';const actionName=rigTools.motion!=='none'?rigTools.motion:clipName;humanSession.updateSecondaryMotion(delta,{action:actionName,phase:rigTools.elapsed||clock.elapsedTime||0,breathing:true});}renderer.render(scene,camera)}loop();stats();
 host.dataset.sceneReady='true';
 host.dataset.gridReady=String(grid.visible&&axes.visible);
-window.__SWORD_STUDIO_DIAGNOSTICS__={scene,renderer,camera,grid,axes};
+window.__SWORD_STUDIO_DIAGNOSTICS__={
+  scene,renderer,camera,grid,axes,
+  projectMesh(name){
+    const object=scene.getObjectByName(name);
+    const position=object?.geometry?.attributes?.position;
+    if(!object||!position)return null;
+    scene.updateMatrixWorld(true);
+    camera.updateMatrixWorld(true);
+    object.skeleton?.update?.();
+    const min=new THREE.Vector3(Infinity,Infinity,Infinity);
+    const max=new THREE.Vector3(-Infinity,-Infinity,-Infinity);
+    const point=new THREE.Vector3();
+    const step=Math.max(1,Math.floor(position.count/1024));
+    let samples=0,inside=0;
+    for(let i=0;i<position.count;i+=step){
+      point.fromBufferAttribute(position,i);
+      if(object.isSkinnedMesh)object.applyBoneTransform(i,point);
+      point.applyMatrix4(object.matrixWorld).project(camera);
+      if(!Number.isFinite(point.x)||!Number.isFinite(point.y)||!Number.isFinite(point.z))continue;
+      min.min(point);max.max(point);samples++;
+      if(point.x>=-1&&point.x<=1&&point.y>=-1&&point.y<=1&&point.z>=-1&&point.z<=1)inside++;
+    }
+    return {samples,inside,ndcMin:[min.x,min.y,min.z],ndcMax:[max.x,max.y,max.z]};
+  }
+};
