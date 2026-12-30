@@ -356,6 +356,11 @@ function renderHumanEditor(){
   humanEditorHost.dataset.bodyVisible=String(bodyStatus.mesh===true&&bodyStatus.visible===true);
   humanEditorHost.dataset.bodyVertices=String(bodyStatus.vertices||0);
   humanEditorHost.dataset.bodyTriangles=String(bodyStatus.triangles||0);
+  humanEditorHost.dataset.bodyDrawTriangles=String(bodyStatus.drawTriangles||0);
+  humanEditorHost.dataset.bodyDrawRangeCount=String(bodyStatus.drawRangeCount??0);
+  humanEditorHost.dataset.bodyNormalCount=String(bodyStatus.normalCount||0);
+  humanEditorHost.dataset.bodyNormalMagnitudeSamples=String(bodyStatus.normalMagnitudeSamples||0);
+  humanEditorHost.dataset.bodyMaterialColor=String(bodyStatus.materialColor||'');
   humanEditorHost.dataset.bodyExpectedTriangles=String(bodyStatus.expectedTriangles||0);
   humanEditorHost.dataset.bodyHeight=String(bodyStatus.height||0);
   humanEditorHost.dataset.bodySkinnedHeight=String(bodyStatus.skinnedHeight||0);
