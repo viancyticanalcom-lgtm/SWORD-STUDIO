@@ -638,20 +638,13 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     return normalized;
   };
   let editor = makeEditor(gender);
-  const defaultUnderwear = gender === 'female'
-    ? ['punkduck_sport_bra', 'punkduck_sport_briefs'].filter(id => wardrobeIds.has(id))
-    : [];
-  // New female characters always receive removable underwear overlays. If a saved
-  // project already has clothing, preserve it and add only missing underwear slots.
-  // The requested base selection is authoritative, even when the saved project was created with the other body type.
+  // A new character must reveal its actual body base before any clothing is
+  // equipped. Underwear remains available in the wardrobe, but is never forced
+  // onto the female model where a misfitted proxy could obscure the anatomy.
+  // Saved projects keep the clothing selections they explicitly stored.
   const initialConfig = { ...(savedConfig || editor.initial), gender: gender === 'male' ? 1 : 0 };
   if (gender === 'female') {
-    const initialClothes = Array.isArray(initialConfig.clothes) ? [...initialConfig.clothes] : [];
-    const hasTop = initialClothes.some(id => pkg.manifest.proxies.find(proxy => proxy.id === id)?.category === 'underwearTop');
-    const hasBottom = initialClothes.some(id => pkg.manifest.proxies.find(proxy => proxy.id === id)?.category === 'underwearBottom');
-    if (!hasTop && defaultUnderwear[0]) initialClothes.push(defaultUnderwear[0]);
-    if (!hasBottom && defaultUnderwear[1]) initialClothes.push(defaultUnderwear[1]);
-    initialConfig.clothes = initialClothes;
+    initialConfig.clothes = Array.isArray(initialConfig.clothes) ? [...initialConfig.clothes] : [];
   } else if (!Array.isArray(initialConfig.clothes)) {
     initialConfig.clothes = [];
   }
