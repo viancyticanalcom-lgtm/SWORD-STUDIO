@@ -897,12 +897,6 @@ window.__SWORD_STUDIO_DIAGNOSTICS__={
     if(!object||!position)return null;
     scene.updateMatrixWorld(true);
     camera.updateMatrixWorld(true);
-    const multiply=(m,x,y,z,w)=>[
-      m[0]*x+m[4]*y+m[8]*z+m[12]*w,
-      m[1]*x+m[5]*y+m[9]*z+m[13]*w,
-      m[2]*x+m[6]*y+m[10]*z+m[14]*w,
-      m[3]*x+m[7]*y+m[11]*z+m[15]*w
-    ];
     object.updateMatrixWorld(true);
     if(object.isSkinnedMesh)object.skeleton?.update?.();
     const min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];
