@@ -228,6 +228,16 @@ try {
     };
   });
   console.log('BODY_RENDER_AUDIT ' + JSON.stringify(initialRenderAudit));
+  const initialProjectionAudit = await page.evaluate(() => {
+    const diagnostics = window.__SWORD_STUDIO_DIAGNOSTICS__;
+    return {
+      body: diagnostics?.projectMesh?.('body') || null,
+      staticProbe: diagnostics?.projectMesh?.('body-static-debug-probe') || null,
+      cameraPosition: diagnostics?.camera?.position ? [diagnostics.camera.position.x, diagnostics.camera.position.y, diagnostics.camera.position.z] : [],
+      cameraTarget: diagnostics?.camera?.getWorldDirection ? (() => { const d=diagnostics.camera.getWorldDirection(new THREE.Vector3()); return [d.x,d.y,d.z]; })() : [],
+    };
+  });
+  console.log('BODY_PROJECTION_AUDIT ' + JSON.stringify(initialProjectionAudit));
 
   const meshCount = Number(await page.locator('#objectCount').textContent());
   if (!meshCount || meshCount < 1) throw new Error('HumanForge loaded without visible mesh objects.');
@@ -487,6 +497,7 @@ try {
     rigAudit,
     bodyAudits: { initialFemale: initialBodyAudit, maleAfterSwitch: maleBodyAudit, femaleAfterReturn: restoredFemaleBodyAudit },
     initialRenderAudit,
+    initialProjectionAudit,
     meshCount,
     hairChoices: hairChoiceCount,
     extraHairApplied: extraHairAvailable,
