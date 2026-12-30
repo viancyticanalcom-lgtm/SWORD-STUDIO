@@ -366,11 +366,25 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     const materials = Array.isArray(body.material) ? body.material : [body.material];
     const material = materials.find(Boolean);
     const mapImage = material?.map?.image;
+    const indexCount = geometry.index?.count || 0;
+    const normal = geometry.getAttribute('normal');
+    let normalMagnitudeSamples = 0;
+    if (normal) {
+      for (let i = 0; i < normal.count; i += Math.max(1, Math.floor(normal.count / 512))) {
+        const length = Math.hypot(normal.getX(i), normal.getY(i), normal.getZ(i));
+        if (Number.isFinite(length) && length > 0.5) normalMagnitudeSamples++;
+      }
+    }
     return {
       mesh: body.isMesh === true,
       visible: body.visible === true && avatar.group.visible !== false,
       vertices: position.count,
       triangles: (avatar.fullIndex?.length || 0) / 3,
+      drawTriangles: indexCount / 3,
+      drawRangeCount: geometry.drawRange?.count ?? 0,
+      normalCount: normal?.count || 0,
+      normalMagnitudeSamples,
+      materialColor: material?.color?.getHexString?.() || null,
       expectedTriangles: Number(pkg.manifest.body?.triangles) || 0,
       height: bounds ? bounds.max.y - bounds.min.y : 0,
       width: bounds ? bounds.max.x - bounds.min.x : 0,
