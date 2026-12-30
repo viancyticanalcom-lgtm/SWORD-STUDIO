@@ -354,13 +354,19 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     const step = Math.max(1, Math.floor(position.count / 768));
     const skinnedMin = new Vector3(Infinity, Infinity, Infinity);
     const skinnedMax = new Vector3(-Infinity, -Infinity, -Infinity);
+    const worldMin = new Vector3(Infinity, Infinity, Infinity);
+    const worldMax = new Vector3(-Infinity, -Infinity, -Infinity);
     const sample = new Vector3();
+    const worldSample = new Vector3();
     let skinnedSamples = 0, invalidSkinnedSamples = 0, positiveWeightSamples = 0;
     for (let i = 0; i < position.count; i += step) {
       sample.fromBufferAttribute(position, i);
       if (typeof body.applyBoneTransform === 'function') body.applyBoneTransform(i, sample);
       if (![sample.x, sample.y, sample.z].every(Number.isFinite)) { invalidSkinnedSamples++; continue; }
-      skinnedMin.min(sample); skinnedMax.max(sample); skinnedSamples++;
+      skinnedMin.min(sample); skinnedMax.max(sample);
+      worldSample.copy(sample); body.localToWorld(worldSample);
+      worldMin.min(worldSample); worldMax.max(worldSample);
+      skinnedSamples++;
       if (skinWeight && skinWeight.getX(i) + skinWeight.getY(i) + skinWeight.getZ(i) + skinWeight.getW(i) > 0.98) positiveWeightSamples++;
     }
     const materials = Array.isArray(body.material) ? body.material : [body.material];
@@ -423,6 +429,18 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
       skinnedHeight: skinnedSamples ? skinnedMax.y - skinnedMin.y : 0,
       skinnedWidth: skinnedSamples ? skinnedMax.x - skinnedMin.x : 0,
       skinnedDepth: skinnedSamples ? skinnedMax.z - skinnedMin.z : 0,
+      skinnedMinY: skinnedSamples ? skinnedMin.y : 0,
+      skinnedMaxY: skinnedSamples ? skinnedMax.y : 0,
+      worldMinY: skinnedSamples ? worldMin.y : 0,
+      worldMaxY: skinnedSamples ? worldMax.y : 0,
+      bodyPositionY: body.position.y,
+      groupPositionY: avatar.group.position.y,
+      groupChildren: avatar.group.children.map(child => ({
+        name: child.name || child.type,
+        mesh: child.isMesh === true,
+        visible: child.visible !== false,
+        vertices: child.geometry?.attributes?.position?.count || 0,
+      })),
       skinnedSamples,
       invalidSkinnedSamples,
       positiveWeightSamples,
