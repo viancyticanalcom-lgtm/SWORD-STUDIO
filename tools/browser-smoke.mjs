@@ -125,6 +125,23 @@ try {
   const initialEyeSize=await page.locator('#humanEditorControls').getAttribute('data-eye-texture-size');
   if(!initialEyeSize || !/^[1-9]\d*x[1-9]\d*$/.test(initialEyeSize)) throw new Error('The female eye surface did not receive a decoded iris/pupil texture: '+initialEyeSize);
 
+  const assertCompleteBody = async expectedGender => {
+    const audit = await page.locator('#humanEditorControls').evaluate(el => ({
+      gender: el.dataset.baseGender || '',
+      visible: el.dataset.bodyVisible === 'true',
+      vertices: Number(el.dataset.bodyVertices || 0),
+      triangles: Number(el.dataset.bodyTriangles || 0),
+      expectedTriangles: Number(el.dataset.bodyExpectedTriangles || 0),
+      height: Number(el.dataset.bodyHeight || 0),
+    }));
+    if (audit.gender !== expectedGender) throw new Error('Expected ' + expectedGender + ' base, got ' + audit.gender + '.');
+    if (!audit.visible || audit.vertices < 10000) throw new Error(expectedGender + ' body mesh is missing or hidden: ' + JSON.stringify(audit));
+    if (!audit.expectedTriangles || audit.triangles < audit.expectedTriangles * 0.98) throw new Error(expectedGender + ' body geometry is incomplete: ' + JSON.stringify(audit));
+    if (!Number.isFinite(audit.height) || audit.height < 1.2 || audit.height > 2.2) throw new Error(expectedGender + ' body bounds do not describe a complete humanoid: ' + JSON.stringify(audit));
+    return audit;
+  };
+  const initialBodyAudit = await assertCompleteBody('female');
+
   const meshCount = Number(await page.locator('#objectCount').textContent());
   if (!meshCount || meshCount < 1) throw new Error('HumanForge loaded without visible mesh objects.');
   const localBaseChecks = ['manifest.json', 'body.glb.gz', 'shapes.bin.gz'];
@@ -206,6 +223,7 @@ try {
   }
   await genderSelect.selectOption('male');
   await page.waitForFunction(() => document.querySelector('#humanEditorControls')?.dataset.baseGender === 'male', null, { timeout: 30000 });
+  const maleBodyAudit = await assertCompleteBody('male');
   await page.waitForFunction(() => {
     const host=document.querySelector('#humanEditorControls');
     return host?.dataset.eyeMeshReady==='true' && host?.dataset.eyeTextureReady==='true' && host?.dataset.eyeVertexColorsDisabled==='true';
@@ -250,6 +268,7 @@ try {
   // Restore female before asserting the female-only wardrobe catalog.
   await genderSelect.selectOption('female');
   await page.waitForFunction(() => document.querySelector('#humanEditorControls')?.dataset.baseGender === 'female', null, { timeout: 30000 });
+  const restoredFemaleBodyAudit = await assertCompleteBody('female');
   await wardrobeSelect.selectOption('wardrobe:tops');
   const choices = page.locator('#humanEditorControls .human-choice');
   await choices.first().waitFor({ state: 'visible' });
@@ -373,6 +392,7 @@ try {
     humanforge: 'loaded locally',
     remoteHumanForgeRequests,
     rigAudit,
+    bodyAudits: { initialFemale: initialBodyAudit, maleAfterSwitch: maleBodyAudit, femaleAfterReturn: restoredFemaleBodyAudit },
     meshCount,
     hairChoices: hairChoiceCount,
     extraHairApplied: extraHairAvailable,
