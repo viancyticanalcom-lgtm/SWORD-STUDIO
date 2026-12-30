@@ -1,4 +1,4 @@
-import { SRGBColorSpace, Color, Float32BufferAttribute, Object3D, Vector3, Matrix4, Matrix3, Quaternion } from 'three';
+import { SRGBColorSpace, Color, DoubleSide, Float32BufferAttribute, Object3D, Vector3, Matrix4, Matrix3, Quaternion } from 'three';
 
 import { HumanAvatar, loadHumanPackage, createHumanEditor, gunzipAssetBytes } from './assets/vendor/humanforge/humanforge.js';
 import { TattooLayerManager } from './tattoo-engine.js';
@@ -324,6 +324,10 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     for (const material of materials) {
       if (material) {
         material.visible = true;
+        // Imported HumanForge body winding can vary across source gender bases.
+        // Double-sided skin prevents an otherwise valid skinned body from being
+        // completely culled when a source surface arrives with reversed faces.
+        material.side = DoubleSide;
         material.needsUpdate = true;
       }
     }
