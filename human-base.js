@@ -368,9 +368,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     const mapImage = material?.map?.image;
     const indexCount = geometry.index?.count || 0;
     const indexArray = geometry.index?.array;
-    const positionVersion = position.version || 0;
-    if (geometry.userData.swordStudioIndexAudit?.indexArray !== indexArray ||
-        geometry.userData.swordStudioIndexAudit?.positionVersion !== positionVersion) {
+    if (geometry.userData.swordStudioIndexAudit?.indexArray !== indexArray) {
       const referenced = new Uint8Array(position.count);
       let outOfRange = 0, maxReferencedIndex = 0;
       if (indexArray) for (let i = 0; i < indexArray.length; i++) {
@@ -387,7 +385,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
         refMin.min(sample); refMax.max(sample); referencedVertexCount++;
       }
       geometry.userData.swordStudioIndexAudit = {
-        indexArray, positionVersion, referencedVertexCount, outOfRange, maxReferencedIndex,
+        indexArray, referencedVertexCount, outOfRange, maxReferencedIndex,
         referencedHeight: referencedVertexCount ? refMax.y - refMin.y : 0,
         referencedWidth: referencedVertexCount ? refMax.x - refMin.x : 0,
         referencedDepth: referencedVertexCount ? refMax.z - refMin.z : 0,
