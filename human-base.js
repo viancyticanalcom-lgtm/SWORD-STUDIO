@@ -906,6 +906,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
   const setConfig = async (nextConfig) => {
     config = normalize(nextConfig, editor);
     await avatar.setConfig(config);
+    secondarySurface.rebase?.();
     syncCustomGarmentMorphs();
     restoreFullBodySurface();
     clothingSurface.refresh();
