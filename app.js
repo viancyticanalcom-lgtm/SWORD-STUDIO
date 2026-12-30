@@ -915,6 +915,11 @@ window.__SWORD_STUDIO_DIAGNOSTICS__={
       samples++;
       if(ndc[0]>=-1&&ndc[0]<=1&&ndc[1]>=-1&&ndc[1]<=1&&ndc[2]>=-1&&ndc[2]<=1)inside++;
     }
-    return {samples,inside,ndcMin:min,ndcMax:max};
+    const sampleIds=[0,Math.floor(position.count/4),Math.floor(position.count/2),Math.floor(position.count*3/4),position.count-1];
+    const rawSamples=sampleIds.map(i=>[position.getX(i),position.getY(i),position.getZ(i)]);
+    return {
+      samples,inside,ndcMin:min,ndcMax:max,rawSamples,
+      objectWorld:Array.from(world),cameraView:Array.from(view),cameraProjection:Array.from(projection)
+    };
   }
 };
