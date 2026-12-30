@@ -131,6 +131,11 @@ try {
       visible: el.dataset.bodyVisible === 'true',
       vertices: Number(el.dataset.bodyVertices || 0),
       triangles: Number(el.dataset.bodyTriangles || 0),
+      drawTriangles: Number(el.dataset.bodyDrawTriangles || 0),
+      drawRangeCount: Number(el.dataset.bodyDrawRangeCount || 0),
+      normalCount: Number(el.dataset.bodyNormalCount || 0),
+      normalMagnitudeSamples: Number(el.dataset.bodyNormalMagnitudeSamples || 0),
+      materialColor: el.dataset.bodyMaterialColor || '',
       expectedTriangles: Number(el.dataset.bodyExpectedTriangles || 0),
       height: Number(el.dataset.bodyHeight || 0),
       skinnedHeight: Number(el.dataset.bodySkinnedHeight || 0),
@@ -147,7 +152,8 @@ try {
     }));
     if (audit.gender !== expectedGender) throw new Error('Expected ' + expectedGender + ' base, got ' + audit.gender + '.');
     if (!audit.visible || audit.vertices < 10000) throw new Error(expectedGender + ' body mesh is missing or hidden: ' + JSON.stringify(audit));
-    if (!audit.expectedTriangles || audit.triangles < audit.expectedTriangles * 0.98) throw new Error(expectedGender + ' body geometry is incomplete: ' + JSON.stringify(audit));
+    if (!audit.expectedTriangles || audit.triangles < audit.expectedTriangles * 0.98 || audit.drawTriangles < audit.expectedTriangles * 0.98) throw new Error(expectedGender + ' body draw geometry is incomplete: ' + JSON.stringify(audit));
+    if (audit.normalCount !== audit.vertices || audit.normalMagnitudeSamples < 100) throw new Error(expectedGender + ' body normals are missing or degenerate: ' + JSON.stringify(audit));
     if (!Number.isFinite(audit.height) || audit.height < 1.2 || audit.height > 2.2) throw new Error(expectedGender + ' body bounds do not describe a complete humanoid: ' + JSON.stringify(audit));
     if (audit.skinIndexCount !== audit.vertices || audit.skinWeightCount !== audit.vertices || audit.positiveWeightSamples < 100) throw new Error(expectedGender + ' body skinning attributes are incomplete: ' + JSON.stringify(audit));
     if (audit.invalidSkinnedSamples || !Number.isFinite(audit.skinnedHeight) || audit.skinnedHeight < 1.2 || audit.skinnedHeight > 2.2) throw new Error(expectedGender + ' body collapses or leaves the expected bounds after skinning: ' + JSON.stringify(audit));
