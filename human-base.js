@@ -841,7 +841,11 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
   };
   await avatar.setConfig(config);
   let bodyRenderCount = 0;
-  avatar.body.onBeforeRender = () => { bodyRenderCount++; };
+  const bodyRenderHost = typeof document !== 'undefined' ? document.getElementById('humanEditorControls') : null;
+  avatar.body.onBeforeRender = () => {
+    bodyRenderCount++;
+    if (bodyRenderHost) bodyRenderHost.dataset.bodyRenderCount = String(bodyRenderCount);
+  };
   // Diagnostic fallback: isolate body geometry/skinning from PBR lighting and
   // normal-dependent shading. Keep the same skin atlas and vertex colors.
   if (gender === 'female') {
