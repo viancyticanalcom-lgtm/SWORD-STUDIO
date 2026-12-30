@@ -368,6 +368,15 @@ function renderHumanEditor(){
   humanEditorHost.dataset.bodyMaterialColor=String(bodyStatus.materialColor||'');
   humanEditorHost.dataset.bodyExpectedTriangles=String(bodyStatus.expectedTriangles||0);
   humanEditorHost.dataset.bodyHeight=String(bodyStatus.height||0);
+  humanEditorHost.dataset.bodyRawBounds=JSON.stringify([bodyStatus.rawMinX,bodyStatus.rawMaxX,bodyStatus.rawMinY,bodyStatus.rawMaxY,bodyStatus.rawMinZ,bodyStatus.rawMaxZ]);
+  humanEditorHost.dataset.bodyBindMatrix=JSON.stringify(bodyStatus.bindMatrix||[]);
+  humanEditorHost.dataset.bodyBindMatrixInverse=JSON.stringify(bodyStatus.bindMatrixInverse||[]);
+  humanEditorHost.dataset.bodyMatrixWorld=JSON.stringify(bodyStatus.bodyMatrixWorld||[]);
+  humanEditorHost.dataset.bodyScale=JSON.stringify(bodyStatus.bodyScale||[]);
+  humanEditorHost.dataset.bodyQuaternion=JSON.stringify(bodyStatus.bodyQuaternion||[]);
+  humanEditorHost.dataset.bodyBoneMatrixCount=String(bodyStatus.boneMatrixCount||0);
+  humanEditorHost.dataset.bodyHasBoneTexture=String(bodyStatus.hasBoneTexture===true);
+  humanEditorHost.dataset.bodyBoneTextureSize=JSON.stringify(bodyStatus.boneTextureSize||[]);
   humanEditorHost.dataset.bodySkinnedHeight=String(bodyStatus.skinnedHeight||0);
   humanEditorHost.dataset.bodySkinnedWidth=String(bodyStatus.skinnedWidth||0);
   humanEditorHost.dataset.bodySkinnedDepth=String(bodyStatus.skinnedDepth||0);
