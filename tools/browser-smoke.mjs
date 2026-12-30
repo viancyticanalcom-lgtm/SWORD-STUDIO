@@ -125,6 +125,8 @@ try {
   const initialEyeSize=await page.locator('#humanEditorControls').getAttribute('data-eye-texture-size');
   if(!initialEyeSize || !/^[1-9]\d*x[1-9]\d*$/.test(initialEyeSize)) throw new Error('The female eye surface did not receive a decoded iris/pupil texture: '+initialEyeSize);
 
+  const sectionSelect = page.locator('#humanSectionSelect');
+  const genderSelect = page.locator('#humanGenderSelect');
   const assertCompleteBody = async expectedGender => {
     const audit = await page.locator('#humanEditorControls').evaluate(el => ({
       gender: el.dataset.baseGender || '',
@@ -215,8 +217,6 @@ try {
   await page.locator('#autoRotateBtn').click();
   await page.screenshot({ path: 'artifacts/sword-studio-initial.png', fullPage: true });
 
-  const sectionSelect = page.locator('#humanSectionSelect');
-  const genderSelect = page.locator('#humanGenderSelect');
   // The initial HumanForge proxy outfit is not a release blocker. The critical
   // smoke gate is successful character creation and the editor's actual features.
   const shoeSectionOption = page.locator('#humanSectionSelect option[value="wardrobe:shoes"]');
