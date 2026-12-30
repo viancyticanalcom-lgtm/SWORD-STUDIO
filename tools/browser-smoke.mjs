@@ -126,6 +126,7 @@ try {
   if(!initialEyeSize || !/^[1-9]\d*x[1-9]\d*$/.test(initialEyeSize)) throw new Error('The female eye surface did not receive a decoded iris/pupil texture: '+initialEyeSize);
 
   const assertCompleteBody = async expectedGender => {
+    await page.waitForFunction(() => Number(document.querySelector('#humanEditorControls')?.dataset.bodyRenderCount || 0) > 0, null, { timeout: 10000 });
     const audit = await page.locator('#humanEditorControls').evaluate(el => ({
       gender: el.dataset.baseGender || '',
       visible: el.dataset.bodyVisible === 'true',
