@@ -339,168 +339,28 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
   const getBodyStatus = () => {
     const body = avatar.body;
     const geometry = body?.geometry;
-    if (!geometry?.attributes?.position) return { mesh: false, visible: false, vertices: 0, triangles: 0, expectedTriangles: Number(pkg.manifest.body?.triangles) || 0, height: 0, skinnedHeight: 0 };
+    const position = geometry?.getAttribute('position');
+    if (!position) {
+      return {
+        mesh: false, visible: false, vertices: 0, triangles: 0,
+        expectedTriangles: Number(pkg.manifest.body?.triangles) || 0,
+        height: 0, bones: 0, materialVisible: false, groupVisible: false,
+      };
+    }
     geometry.computeBoundingBox();
     const bounds = geometry.boundingBox;
-    const position = geometry.attributes.position;
-    const skinIndex = geometry.getAttribute('skinIndex');
-    const skinWeight = geometry.getAttribute('skinWeight');
-    avatar.group.updateMatrixWorld(true);
-    body.skeleton?.update?.();
-    const step = Math.max(1, Math.floor(position.count / 768));
-    const skinnedMin = new Vector3(Infinity, Infinity, Infinity);
-    const skinnedMax = new Vector3(-Infinity, -Infinity, -Infinity);
-    const worldMin = new Vector3(Infinity, Infinity, Infinity);
-    const worldMax = new Vector3(-Infinity, -Infinity, -Infinity);
-    const sample = new Vector3();
-    const worldSample = new Vector3();
-    let skinnedSamples = 0, invalidSkinnedSamples = 0, positiveWeightSamples = 0;
-    for (let i = 0; i < position.count; i += step) {
-      sample.fromBufferAttribute(position, i);
-      if (typeof body.applyBoneTransform === 'function') body.applyBoneTransform(i, sample);
-      if (![sample.x, sample.y, sample.z].every(Number.isFinite)) { invalidSkinnedSamples++; continue; }
-      skinnedMin.min(sample); skinnedMax.max(sample);
-      worldSample.copy(sample); body.localToWorld(worldSample);
-      worldMin.min(worldSample); worldMax.max(worldSample);
-      skinnedSamples++;
-      if (skinWeight && skinWeight.getX(i) + skinWeight.getY(i) + skinWeight.getZ(i) + skinWeight.getW(i) > 0.98) positiveWeightSamples++;
-    }
     const materials = Array.isArray(body.material) ? body.material : [body.material];
     const material = materials.find(Boolean);
-    const mapImage = material?.map?.image;
-    const indexCount = geometry.index?.count || 0;
-    const indexArray = geometry.index?.array;
-    if (geometry.userData.swordStudioIndexAudit?.indexArray !== indexArray) {
-      const referenced = new Uint8Array(position.count);
-      let outOfRange = 0, maxReferencedIndex = 0;
-      if (indexArray) for (let i = 0; i < indexArray.length; i++) {
-        const vertexIndex = Number(indexArray[i]);
-        if (!Number.isInteger(vertexIndex) || vertexIndex < 0 || vertexIndex >= position.count) { outOfRange++; continue; }
-        referenced[vertexIndex] = 1;
-        if (vertexIndex > maxReferencedIndex) maxReferencedIndex = vertexIndex;
-      }
-      const refMin = new Vector3(Infinity, Infinity, Infinity);
-      const refMax = new Vector3(-Infinity, -Infinity, -Infinity);
-      let referencedVertexCount = 0;
-      for (let i = 0; i < referenced.length; i++) if (referenced[i]) {
-        sample.fromBufferAttribute(position, i);
-        refMin.min(sample); refMax.max(sample); referencedVertexCount++;
-      }
-      geometry.userData.swordStudioIndexAudit = {
-        indexArray, referencedVertexCount, outOfRange, maxReferencedIndex,
-        referencedHeight: referencedVertexCount ? refMax.y - refMin.y : 0,
-        referencedWidth: referencedVertexCount ? refMax.x - refMin.x : 0,
-        referencedDepth: referencedVertexCount ? refMax.z - refMin.z : 0,
-      };
-    }
-    const indexAudit = geometry.userData.swordStudioIndexAudit;
-    const mh = avatar.mh;
-    if (!geometry.userData.swordStudioMhAudit) {
-      const mhUnique = new Set(mh || []);
-      geometry.userData.swordStudioMhAudit = {
-        mhUniqueCount: mhUnique.size,
-        mhMin: mh?.length ? Math.min(...mh) : 0,
-        mhMax: mh?.length ? Math.max(...mh) : 0,
-        mhSamples: mh ? [0,1,2,3,4,100,101,102,1000,1001,5000,10000,mh.length-1].filter(i => i >= 0 && i < mh.length).map(i => [i, mh[i]]) : [],
-      };
-    }
-    if (!geometry.userData.swordStudioPositionSamples) {
-      geometry.userData.swordStudioPositionSamples = [0,1,2,3,4,100,101,102,1000,1001,5000,10000,position.count-1]
-        .filter(i => i >= 0 && i < position.count)
-        .map(i => [i, position.getX(i), position.getY(i), position.getZ(i)]);
-    }
-    const mhAudit = geometry.userData.swordStudioMhAudit;
-    const positionSamples = geometry.userData.swordStudioPositionSamples;
-    const normal = geometry.getAttribute('normal');
-    let normalMagnitudeSamples = 0;
-    if (normal) {
-      for (let i = 0; i < normal.count; i += Math.max(1, Math.floor(normal.count / 512))) {
-        const length = Math.hypot(normal.getX(i), normal.getY(i), normal.getZ(i));
-        if (Number.isFinite(length) && length > 0.5) normalMagnitudeSamples++;
-      }
-    }
     return {
       mesh: body.isMesh === true,
       visible: body.visible === true && avatar.group.visible !== false,
+      groupVisible: avatar.group.visible !== false,
       vertices: position.count,
-      mhUniqueCount: mhAudit.mhUniqueCount,
-      mhMin: mhAudit.mhMin,
-      mhMax: mhAudit.mhMax,
-      mhSamples: mhAudit.mhSamples,
-      positionSamples,
       triangles: (avatar.fullIndex?.length || 0) / 3,
-      drawTriangles: indexCount / 3,
-      drawRangeCount: geometry.drawRange?.count ?? 0,
-      referencedVertexCount: indexAudit.referencedVertexCount,
-      outOfRangeIndices: indexAudit.outOfRange,
-      maxReferencedIndex: indexAudit.maxReferencedIndex,
-      referencedHeight: indexAudit.referencedHeight,
-      referencedWidth: indexAudit.referencedWidth,
-      referencedDepth: indexAudit.referencedDepth,
-      normalCount: normal?.count || 0,
-      normalMagnitudeSamples,
-      materialColor: material?.color?.getHexString?.() || null,
       expectedTriangles: Number(pkg.manifest.body?.triangles) || 0,
       height: bounds ? bounds.max.y - bounds.min.y : 0,
-      width: bounds ? bounds.max.x - bounds.min.x : 0,
-      depth: bounds ? bounds.max.z - bounds.min.z : 0,
-      rawMinX: bounds?.min.x ?? 0,
-      rawMaxX: bounds?.max.x ?? 0,
-      rawMinY: bounds?.min.y ?? 0,
-      rawMaxY: bounds?.max.y ?? 0,
-      rawMinZ: bounds?.min.z ?? 0,
-      rawMaxZ: bounds?.max.z ?? 0,
-      bindMatrix: body.bindMatrix?.elements ? Array.from(body.bindMatrix.elements) : [],
-      bindMatrixInverse: body.bindMatrixInverse?.elements ? Array.from(body.bindMatrixInverse.elements) : [],
-      bodyMatrixWorld: body.matrixWorld?.elements ? Array.from(body.matrixWorld.elements) : [],
-      bodyScale: body.scale ? [body.scale.x, body.scale.y, body.scale.z] : [],
-      bodyQuaternion: body.quaternion ? [body.quaternion.x, body.quaternion.y, body.quaternion.z, body.quaternion.w] : [],
-      boneMatrixCount: body.skeleton?.boneMatrices?.length || 0,
-      hasBoneTexture: !!body.skeleton?.boneTexture,
-      boneTextureSize: body.skeleton?.boneTexture?.image ? [body.skeleton.boneTexture.image.width, body.skeleton.boneTexture.image.height] : [],
-      skinnedHeight: skinnedSamples ? skinnedMax.y - skinnedMin.y : 0,
-      skinnedWidth: skinnedSamples ? skinnedMax.x - skinnedMin.x : 0,
-      skinnedDepth: skinnedSamples ? skinnedMax.z - skinnedMin.z : 0,
-      skinnedMinX: skinnedSamples ? skinnedMin.x : 0,
-      skinnedMaxX: skinnedSamples ? skinnedMax.x : 0,
-      skinnedMinY: skinnedSamples ? skinnedMin.y : 0,
-      skinnedMaxY: skinnedSamples ? skinnedMax.y : 0,
-      skinnedMinZ: skinnedSamples ? skinnedMin.z : 0,
-      skinnedMaxZ: skinnedSamples ? skinnedMax.z : 0,
-      worldMinX: skinnedSamples ? worldMin.x : 0,
-      worldMaxX: skinnedSamples ? worldMax.x : 0,
-      worldMinY: skinnedSamples ? worldMin.y : 0,
-      worldMaxY: skinnedSamples ? worldMax.y : 0,
-      worldMinZ: skinnedSamples ? worldMin.z : 0,
-      worldMaxZ: skinnedSamples ? worldMax.z : 0,
-      bodyPositionY: body.position.y,
-      groupPositionY: avatar.group.position.y,
-      groupChildren: avatar.group.children.map(child => ({
-        name: child.name || child.type,
-        mesh: child.isMesh === true,
-        visible: child.visible !== false,
-        vertices: child.geometry?.attributes?.position?.count || 0,
-      })),
-      lastReshape: body.userData?.swordStudioLastReshape || null,
-      skinnedSamples,
-      invalidSkinnedSamples,
-      positiveWeightSamples,
-      skinIndexCount: skinIndex?.count || 0,
-      skinWeightCount: skinWeight?.count || 0,
       bones: body.skeleton?.bones?.length || 0,
       materialVisible: material?.visible !== false,
-      materialOpacity: Number(material?.opacity ?? 0),
-      materialTransparent: material?.transparent === true,
-      materialSide: material?.side ?? null,
-      materialDepthTest: material?.depthTest !== false,
-      materialDepthWrite: material?.depthWrite !== false,
-      materialColorWrite: material?.colorWrite !== false,
-      materialAlphaTest: Number(material?.alphaTest ?? 0),
-      renderOrder: body.renderOrder,
-      layersMask: body.layers?.mask ?? 0,
-      materialColor: material?.color?.getHexString?.() || null,
-      skinTextureReady: !!mapImage && (mapImage.width || mapImage.videoWidth || 0) > 0 && (mapImage.height || mapImage.videoHeight || 0) > 0,
-      frustumCulled: body.frustumCulled === true,
     };
   };
   const syncCustomGarmentMorphs = () => {
