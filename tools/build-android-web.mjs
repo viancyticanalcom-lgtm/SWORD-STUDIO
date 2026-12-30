@@ -64,10 +64,36 @@ for(const genderFolder of ['human','human-female']){
     await unlink(compressedPath);
     asset.file=asset.file.slice(0,-3);
   }
+  if(manifest.baseGender!== (genderFolder==='human-female'?'female':'male')){
+    throw new Error('Wrong HumanForge baseGender in '+genderFolder+': '+manifest.baseGender);
+  }
   for(const file of [manifest.body.file,manifest.shapes.file]){
     const assetPath=join(folder,file);
     const data=await readFile(assetPath);
     if(!data.length)throw new Error('Empty bundled HumanForge asset: '+genderFolder+'/'+file);
+  }
+  // Parse the actual bundled body GLB. A non-empty file is not proof that it
+  // contains a drawable, skinned humanoid mesh (the previous check missed this).
+  const bodyBytes=await readFile(join(folder,manifest.body.file));
+  if(bodyBytes.toString('ascii',0,4)!=='glTF'||bodyBytes.readUInt32LE(4)!==2){
+    throw new Error('Invalid GLB header in '+genderFolder+'/'+manifest.body.file);
+  }
+  const jsonLength=bodyBytes.readUInt32LE(12);
+  const jsonType=bodyBytes.readUInt32LE(16);
+  if(jsonType!==0x4E4F534A||jsonLength<2||20+jsonLength>bodyBytes.length){
+    throw new Error('Invalid GLB JSON chunk in '+genderFolder+'/'+manifest.body.file);
+  }
+  const bodyGltf=JSON.parse(bodyBytes.toString('utf8',20,20+jsonLength).trim());
+  const drawable=(bodyGltf.meshes||[]).some(mesh=>(mesh.primitives||[]).some(primitive=>
+    primitive.attributes?.POSITION!==undefined &&
+    primitive.attributes?.JOINTS_0!==undefined &&
+    primitive.attributes?.WEIGHTS_0!==undefined
+  ));
+  if(!drawable||(bodyGltf.skins||[]).length<1){
+    throw new Error('No skinned drawable body mesh in '+genderFolder+'/'+manifest.body.file);
+  }
+  if((bodyGltf.nodes||[]).length<1){
+    throw new Error('No scene nodes in '+genderFolder+'/'+manifest.body.file);
   }
   // Keep the original iris/pupil eye surface mesh inside the APK. Android can
   // strip the .gz suffix, so store the compressed bytes under .glb and let the
