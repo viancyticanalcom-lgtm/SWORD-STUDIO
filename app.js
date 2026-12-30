@@ -919,6 +919,5 @@ window.__SWORD_STUDIO_DIAGNOSTICS__={
       if(ndc[0]>=-1&&ndc[0]<=1&&ndc[1]>=-1&&ndc[1]<=1&&ndc[2]>=-1&&ndc[2]<=1)inside++;
     }
     return {samples,inside,ndcMin:min,ndcMax:max};
-  };
   }
 };
