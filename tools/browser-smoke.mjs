@@ -196,6 +196,29 @@ try {
     return audit;
   };
   const initialBodyAudit = await assertCompleteBody('female');
+  const initialRenderAudit = await page.evaluate(() => {
+    const diagnostics = window.__SWORD_STUDIO_DIAGNOSTICS__;
+    const body = diagnostics?.scene?.getObjectByName('body');
+    const probe = diagnostics?.scene?.getObjectByName('body-static-debug-probe');
+    const rendererInfo = diagnostics?.renderer?.info?.render || {};
+    return {
+      bodyFound: !!body,
+      bodyVisible: body?.visible === true,
+      bodyParent: body?.parent?.type || null,
+      bodyLayers: body?.layers?.mask ?? null,
+      bodyRenderOrder: body?.renderOrder ?? null,
+      bodyIndexCount: body?.geometry?.index?.count ?? 0,
+      probeFound: !!probe,
+      probeVisible: probe?.visible === true,
+      probeParent: probe?.parent?.type || null,
+      probeLayers: probe?.layers?.mask ?? null,
+      probeRenderOrder: probe?.renderOrder ?? null,
+      cameraLayers: diagnostics?.camera?.layers?.mask ?? null,
+      drawCalls: rendererInfo.calls ?? null,
+      drawnTriangles: rendererInfo.triangles ?? null,
+    };
+  });
+  console.log('BODY_RENDER_AUDIT ' + JSON.stringify(initialRenderAudit));
 
   const meshCount = Number(await page.locator('#objectCount').textContent());
   if (!meshCount || meshCount < 1) throw new Error('HumanForge loaded without visible mesh objects.');
@@ -454,6 +477,7 @@ try {
     remoteHumanForgeRequests,
     rigAudit,
     bodyAudits: { initialFemale: initialBodyAudit, maleAfterSwitch: maleBodyAudit, femaleAfterReturn: restoredFemaleBodyAudit },
+    initialRenderAudit,
     meshCount,
     hairChoices: hairChoiceCount,
     extraHairApplied: extraHairAvailable,
