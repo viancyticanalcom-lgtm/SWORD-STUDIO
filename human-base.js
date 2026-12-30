@@ -1,4 +1,4 @@
-import { SRGBColorSpace, Color, DoubleSide, Float32BufferAttribute, Mesh, MeshBasicMaterial, Object3D, Vector3, Matrix4, Matrix3, Quaternion } from 'three';
+import { SRGBColorSpace, Color, Float32BufferAttribute, Object3D, Vector3, Matrix4, Matrix3, Quaternion } from 'three';
 
 import { HumanAvatar, loadHumanPackage, createHumanEditor, gunzipAssetBytes } from './assets/vendor/humanforge/humanforge.js';
 import { TattooLayerManager } from './tattoo-engine.js';
@@ -324,10 +324,6 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     for (const material of materials) {
       if (material) {
         material.visible = true;
-        // Imported HumanForge body winding can vary across source gender bases.
-        // Double-sided skin prevents an otherwise valid skinned body from being
-        // completely culled when a source surface arrives with reversed faces.
-        material.side = DoubleSide;
         material.needsUpdate = true;
       }
     }
@@ -878,49 +874,9 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     });
   };
   await avatar.setConfig(config);
-  // Temporary static-mesh probe: render the already-deformed body positions
-  // without the GPU skinning path to isolate skeleton/shader issues.
-  if (gender === 'female') {
-    const staticProbe = new Mesh(avatar.body.geometry, new MeshBasicMaterial({
-      color: new Color('#ff00ff'),
-      side: DoubleSide,
-      depthTest: false,
-      depthWrite: false,
-      wireframe: false,
-    }));
-    staticProbe.name = 'body-static-debug-probe';
-    staticProbe.position.copy(avatar.body.position);
-    staticProbe.quaternion.copy(avatar.body.quaternion);
-    staticProbe.scale.copy(avatar.body.scale);
-    staticProbe.renderOrder = 999;
-    staticProbe.frustumCulled = false;
-    avatar.group.add(staticProbe);
-  }
-  let bodyRenderCount = 0;
-  const bodyRenderHost = typeof document !== 'undefined' ? document.getElementById('humanEditorControls') : null;
-  avatar.body.onBeforeRender = () => {
-    bodyRenderCount++;
-    if (bodyRenderHost) bodyRenderHost.dataset.bodyRenderCount = String(bodyRenderCount);
-  };
-  // Diagnostic fallback: isolate body geometry/skinning from PBR lighting and
-  // normal-dependent shading. Keep the same skin atlas and vertex colors.
-  if (gender === 'female') {
-    const sourceMaterial = avatar.skinMat;
-    const diagnosticMaterial = new MeshBasicMaterial({
-      // Deliberately remove every texture/light dependency for one isolation run.
-      map: null,
-      color: new Color('#ff00ff'),
-      vertexColors: false,
-      side: DoubleSide,
-      transparent: false,
-      depthTest: false,
-      depthWrite: false,
-      wireframe: false,
-    });
-    avatar.skinMat = diagnosticMaterial;
-    avatar.body.material = diagnosticMaterial;
-    sourceMaterial.dispose();
-  }
+  // The secondary-surface binding is created before the first reshape. Its
+  // original snapshot is therefore empty until we rebase from the real body.
+  secondarySurface.rebase?.();
   const bodyAudit = assertRenderableBody('inicialización');
   console.info('SWORD STUDIO: malla corporal renderizable.', { gender, ...bodyAudit });
   syncCustomGarmentMorphs();
@@ -934,14 +890,9 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     editor = makeEditor(nextGender);
     const compatibleWardrobe = new Set(pkg.manifest.proxies.filter(proxy => wardrobeIds.has(proxy.id) && ((proxy.assetFit || fitForId(proxy.id)) === 'unisex' || (proxy.assetFit || fitForId(proxy.id)) === nextGender)).map(proxy => proxy.id));
     let compatibleClothes = config.clothes.filter(id => !wardrobeIds.has(id) || compatibleWardrobe.has(id));
-    if (nextGender === 'female') {
-      const hasUnderwearTop = compatibleClothes.some(id => pkg.manifest.proxies.find(p => p.id === id)?.category === 'underwearTop');
-      const hasUnderwearBottom = compatibleClothes.some(id => pkg.manifest.proxies.find(p => p.id === id)?.category === 'underwearBottom');
-      if (!hasUnderwearTop && wardrobeIds.has('wolgade_female_top_01')) compatibleClothes.push('wolgade_female_top_01');
-      if (!hasUnderwearBottom && wardrobeIds.has('wolgade_female_panties_01')) compatibleClothes.push('wolgade_female_panties_01');
-    }
     config = normalize({ ...config, gender: nextGender === 'male' ? 1 : 0, clothes: compatibleClothes }, editor);
     await avatar.setConfig(config);
+    secondarySurface.rebase?.();
     assertRenderableBody('actualización de apariencia');
     syncCustomGarmentMorphs();
     restoreFullBodySurface();
