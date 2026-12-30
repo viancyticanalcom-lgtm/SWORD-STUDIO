@@ -339,19 +339,54 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
   const getBodyStatus = () => {
     const body = avatar.body;
     const geometry = body?.geometry;
-    if (!geometry?.attributes?.position) return { mesh: false, visible: false, vertices: 0, triangles: 0, expectedTriangles: Number(pkg.manifest.body?.triangles) || 0, height: 0 };
+    if (!geometry?.attributes?.position) return { mesh: false, visible: false, vertices: 0, triangles: 0, expectedTriangles: Number(pkg.manifest.body?.triangles) || 0, height: 0, skinnedHeight: 0 };
     geometry.computeBoundingBox();
     const bounds = geometry.boundingBox;
+    const position = geometry.attributes.position;
+    const skinIndex = geometry.getAttribute('skinIndex');
+    const skinWeight = geometry.getAttribute('skinWeight');
+    avatar.group.updateMatrixWorld(true);
+    body.skeleton?.update?.();
+    const step = Math.max(1, Math.floor(position.count / 768));
+    const skinnedMin = new Vector3(Infinity, Infinity, Infinity);
+    const skinnedMax = new Vector3(-Infinity, -Infinity, -Infinity);
+    const sample = new Vector3();
+    let skinnedSamples = 0, invalidSkinnedSamples = 0, positiveWeightSamples = 0;
+    for (let i = 0; i < position.count; i += step) {
+      sample.fromBufferAttribute(position, i);
+      if (typeof body.applyBoneTransform === 'function') body.applyBoneTransform(i, sample);
+      if (![sample.x, sample.y, sample.z].every(Number.isFinite)) { invalidSkinnedSamples++; continue; }
+      skinnedMin.min(sample); skinnedMax.max(sample); skinnedSamples++;
+      if (skinWeight && skinWeight.getX(i) + skinWeight.getY(i) + skinWeight.getZ(i) + skinWeight.getW(i) > 0.98) positiveWeightSamples++;
+    }
+    const materials = Array.isArray(body.material) ? body.material : [body.material];
+    const material = materials.find(Boolean);
+    const mapImage = material?.map?.image;
     return {
       mesh: body.isMesh === true,
       visible: body.visible === true && avatar.group.visible !== false,
-      vertices: geometry.attributes.position.count,
+      vertices: position.count,
       triangles: (avatar.fullIndex?.length || 0) / 3,
       expectedTriangles: Number(pkg.manifest.body?.triangles) || 0,
       height: bounds ? bounds.max.y - bounds.min.y : 0,
       width: bounds ? bounds.max.x - bounds.min.x : 0,
       depth: bounds ? bounds.max.z - bounds.min.z : 0,
+      skinnedHeight: skinnedSamples ? skinnedMax.y - skinnedMin.y : 0,
+      skinnedWidth: skinnedSamples ? skinnedMax.x - skinnedMin.x : 0,
+      skinnedDepth: skinnedSamples ? skinnedMax.z - skinnedMin.z : 0,
+      skinnedSamples,
+      invalidSkinnedSamples,
+      positiveWeightSamples,
+      skinIndexCount: skinIndex?.count || 0,
+      skinWeightCount: skinWeight?.count || 0,
       bones: body.skeleton?.bones?.length || 0,
+      materialVisible: material?.visible !== false,
+      materialOpacity: Number(material?.opacity ?? 0),
+      materialTransparent: material?.transparent === true,
+      materialSide: material?.side ?? null,
+      materialColor: material?.color?.getHexString?.() || null,
+      skinTextureReady: !!mapImage && (mapImage.width || mapImage.videoWidth || 0) > 0 && (mapImage.height || mapImage.videoHeight || 0) > 0,
+      frustumCulled: body.frustumCulled === true,
     };
   };
   const syncCustomGarmentMorphs = () => {
