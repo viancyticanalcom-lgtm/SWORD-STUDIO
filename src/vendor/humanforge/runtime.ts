@@ -698,6 +698,30 @@ export class HumanAvatar {
     const mh = this.mh;
     for (let i = 0; i < mh.length; i++) pos.setXYZ(i, P[mh[i] * 3], P[mh[i] * 3 + 1], P[mh[i] * 3 + 2]);
     pos.needsUpdate = true;
+    // Record the exact CPU reshape output before any editor-side surface binding
+    // or rendering code can mutate the body geometry.
+    const sourceMin = [Infinity, Infinity, Infinity], sourceMax = [-Infinity, -Infinity, -Infinity];
+    for (let i = 0; i < P.length; i += 3) {
+      for (let k = 0; k < 3; k++) {
+        if (P[i + k] < sourceMin[k]) sourceMin[k] = P[i + k];
+        if (P[i + k] > sourceMax[k]) sourceMax[k] = P[i + k];
+      }
+    }
+    const meshMin = [Infinity, Infinity, Infinity], meshMax = [-Infinity, -Infinity, -Infinity];
+    for (let i = 0; i < pos.array.length; i += 3) {
+      for (let k = 0; k < 3; k++) {
+        if (pos.array[i + k] < meshMin[k]) meshMin[k] = pos.array[i + k];
+        if (pos.array[i + k] > meshMax[k]) meshMax[k] = pos.array[i + k];
+      }
+    }
+    this.body.userData.swordStudioLastReshape = {
+      count: (this.body.userData.swordStudioLastReshape?.count || 0) + 1,
+      gender: this.config.gender,
+      sourceMin, sourceMax, meshMin, meshMax,
+      firstMeshVertex: [pos.getX(0), pos.getY(0), pos.getZ(0)],
+      midMeshVertex: [pos.getX(Math.floor(pos.count / 2)), pos.getY(Math.floor(pos.count / 2)), pos.getZ(Math.floor(pos.count / 2))],
+      lastMeshVertex: [pos.getX(pos.count - 1), pos.getY(pos.count - 1), pos.getZ(pos.count - 1)],
+    };
     const hidden = new Uint8Array(man.vertexCount);
     for (const p of this.proxies.values()) p.meta.deleteVerts?.forEach(([a, b]) => hidden.fill(1, a, b + 1));
     const full = this.fullIndex;
