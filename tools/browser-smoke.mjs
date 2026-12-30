@@ -133,11 +133,25 @@ try {
       triangles: Number(el.dataset.bodyTriangles || 0),
       expectedTriangles: Number(el.dataset.bodyExpectedTriangles || 0),
       height: Number(el.dataset.bodyHeight || 0),
+      skinnedHeight: Number(el.dataset.bodySkinnedHeight || 0),
+      skinnedWidth: Number(el.dataset.bodySkinnedWidth || 0),
+      skinnedDepth: Number(el.dataset.bodySkinnedDepth || 0),
+      skinIndexCount: Number(el.dataset.bodySkinIndexCount || 0),
+      skinWeightCount: Number(el.dataset.bodySkinWeightCount || 0),
+      positiveWeightSamples: Number(el.dataset.bodyPositiveWeightSamples || 0),
+      invalidSkinnedSamples: Number(el.dataset.bodyInvalidSkinnedSamples || 0),
+      materialVisible: el.dataset.bodyMaterialVisible === 'true',
+      materialOpacity: Number(el.dataset.bodyMaterialOpacity || 0),
+      skinTextureReady: el.dataset.bodySkinTextureReady === 'true',
+      materialSide: el.dataset.bodyMaterialSide || '',
     }));
     if (audit.gender !== expectedGender) throw new Error('Expected ' + expectedGender + ' base, got ' + audit.gender + '.');
     if (!audit.visible || audit.vertices < 10000) throw new Error(expectedGender + ' body mesh is missing or hidden: ' + JSON.stringify(audit));
     if (!audit.expectedTriangles || audit.triangles < audit.expectedTriangles * 0.98) throw new Error(expectedGender + ' body geometry is incomplete: ' + JSON.stringify(audit));
     if (!Number.isFinite(audit.height) || audit.height < 1.2 || audit.height > 2.2) throw new Error(expectedGender + ' body bounds do not describe a complete humanoid: ' + JSON.stringify(audit));
+    if (audit.skinIndexCount !== audit.vertices || audit.skinWeightCount !== audit.vertices || audit.positiveWeightSamples < 100) throw new Error(expectedGender + ' body skinning attributes are incomplete: ' + JSON.stringify(audit));
+    if (audit.invalidSkinnedSamples || !Number.isFinite(audit.skinnedHeight) || audit.skinnedHeight < 1.2 || audit.skinnedHeight > 2.2) throw new Error(expectedGender + ' body collapses or leaves the expected bounds after skinning: ' + JSON.stringify(audit));
+    if (!audit.materialVisible || audit.materialOpacity < 0.95 || !audit.skinTextureReady) throw new Error(expectedGender + ' body skin material is not render-ready: ' + JSON.stringify(audit));
     return audit;
   };
   const initialBodyAudit = await assertCompleteBody('female');
