@@ -351,6 +351,16 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
     const bounds = geometry.boundingBox;
     const materials = Array.isArray(body.material) ? body.material : [body.material];
     const material = materials.find(Boolean);
+    // A compact geometry fingerprint lets browser smoke tests confirm that a
+    // morph actually changed the body, not merely that the mesh stayed visible.
+    let positionSignature = 0;
+    const sampleCount = Math.min(64, position.count);
+    for (let sample = 0; sample < sampleCount; sample++) {
+      const index = Math.floor(sample * (position.count - 1) / Math.max(1, sampleCount - 1));
+      positionSignature += (position.getX(index) * 0.754877666 +
+        position.getY(index) * 0.569840296 +
+        position.getZ(index) * 0.438289) * (sample + 1);
+    }
     return {
       mesh: body.isMesh === true,
       visible: body.visible === true && avatar.group.visible !== false,
@@ -359,6 +369,7 @@ export async function loadHumanBase({ gender = 'female', config: savedConfig = n
       triangles: (avatar.fullIndex?.length || 0) / 3,
       expectedTriangles: Number(pkg.manifest.body?.triangles) || 0,
       height: bounds ? bounds.max.y - bounds.min.y : 0,
+      positionSignature: Number(positionSignature.toFixed(7)),
       bones: body.skeleton?.bones?.length || 0,
       materialVisible: material?.visible !== false,
     };
