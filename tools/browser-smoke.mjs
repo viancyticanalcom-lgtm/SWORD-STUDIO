@@ -136,6 +136,7 @@ try {
       triangles: Number(el.dataset.bodyTriangles || 0),
       expectedTriangles: Number(el.dataset.bodyExpectedTriangles || 0),
       height: Number(el.dataset.bodyHeight || 0),
+      positionSignature: Number(el.dataset.bodyPositionSignature || 0),
       bones: Number(el.dataset.bodyBones || 0),
       materialVisible: el.dataset.bodyMaterialVisible === 'true',
     }));
@@ -173,6 +174,11 @@ try {
   });
   await page.waitForTimeout(500);
   const bodyAfterMorphAudit = await assertCompleteBody('female');
+  if (Math.abs(bodyAfterMorphAudit.positionSignature - initialBodyAudit.positionSignature) < 0.00001) {
+    throw new Error('Female musculature control did not change the actual body vertex positions: ' + JSON.stringify({
+      before: initialBodyAudit.positionSignature, after: bodyAfterMorphAudit.positionSignature
+    }));
+  }
   const meshCount = Number(await page.locator('#objectCount').textContent());
   if (!meshCount || meshCount < 1) throw new Error('HumanForge loaded without visible mesh objects.');
   const localBaseChecks = ['manifest.json', 'body.glb.gz', 'shapes.bin.gz'];
