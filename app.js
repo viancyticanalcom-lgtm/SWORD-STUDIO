@@ -359,6 +359,7 @@ function renderHumanEditor(){
   humanEditorHost.dataset.bodyTriangles=String(bodyStatus.triangles||0);
   humanEditorHost.dataset.bodyExpectedTriangles=String(bodyStatus.expectedTriangles||0);
   humanEditorHost.dataset.bodyHeight=String(bodyStatus.height||0);
+  humanEditorHost.dataset.bodyPositionSignature=String(bodyStatus.positionSignature||0);
   humanEditorHost.dataset.bodyBones=String(bodyStatus.bones||0);
   humanEditorHost.dataset.bodyMaterialVisible=String(bodyStatus.materialVisible===true);
   humanEditorHost.dataset.eyeMeshReady=String(eyeStatus.meshFound===true);
